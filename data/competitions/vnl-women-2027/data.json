@@ -1,0 +1,380 @@
+{
+  "status": "upcoming",
+  "stageLabel": "파이널 · 태국(보도)",
+  "dateLabel": "2027-06-02 ~ 2027-07-25",
+  "locationLabel": "예선 9개 개최지",
+  "venueLabel": "파이널 · 태국(보도)",
+  "venuePrimary": "예선 9개 개최지",
+  "venueSecondary": "파이널 · 태국(보도)",
+  "teamCount": 19,
+  "groupCount": 114,
+  "matchCount": null,
+  "knockoutTeamCount": 8,
+  "champion": null,
+  "championAchievement": null,
+  "upcomingOverviewNote": "대회 시작 전 · 공식 발표 기준으로 순차 업데이트",
+  "recordNote": "경기별 일시·선수명단 미발표 · 파이널 개최국은 언론 보도이며 FIVB 공식 공개 확인 중.",
+  "scheduleNote": "FIVB 예선 개최국·조편성 발표. 경기별 일시 미발표 · 파이널 기간 확정, 개최국은 언론 보도.",
+  "standingsNote": "예선 시작 전 · 공식 순위 발표 후 표시",
+  "standingsRule": "2027 공식 세부 규정 확인 후 반영",
+  "meaning": {
+    "eyebrow": "SEASON STRUCTURE",
+    "title": "대회 의미 · 시즌 구조",
+    "note": "공식 예선 일정과 보도된 파이널 개최국을 구분합니다."
+  },
+  "qualifications": [
+    {
+      "id": "finals",
+      "className": "is-wc",
+      "brand": "VNL 파이널",
+      "pill": "개최국 보도",
+      "title": "태국 개최 예정",
+      "description": "파이널 07.21~07.25 · 11월 27일 ge 보도. FIVB 공식 공개 및 개최 도시·경기장 확인 전입니다.",
+      "foot": "공식 파이널 기간 · 개최국 보도",
+      "resultTeams": []
+    },
+    {
+      "id": "preliminary",
+      "className": "is-la",
+      "brand": "예선 개최지",
+      "pill": "3주",
+      "title": "주차별 예선 개최국",
+      "description": "1주차 06.02~06.06 캐나다·브라질·중국 / 2주차 06.16~06.20 중국 마카오·미국·네덜란드 / 3주차 07.07~07.11 브라질·튀르키예·일본",
+      "foot": "팀당 매주 4경기 · 총 12경기",
+      "resultTeams": []
+    },
+    {
+      "id": "ranking",
+      "className": "is-wr",
+      "brand": "예선 운영",
+      "pill": "19개국",
+      "title": "단일 예선 종합순위",
+      "description": "각 팀은 배정된 상대와 예선 12경기를 치릅니다. 같은 개최지의 모든 팀과 경기하는 것은 아닙니다.",
+      "foot": "경기별 일정 및 세부 규정 공식 발표 예정",
+      "resultTeams": []
+    }
+  ],
+  "matches": [],
+  "standings": {
+    "rows": []
+  },
+  "participants": [
+    {
+      "code": "BEL",
+      "name": "벨기에",
+      "en": "Belgium",
+      "flag": "https://flagcdn.com/w80/be.png"
+    },
+    {
+      "code": "BRA",
+      "name": "브라질",
+      "en": "Brazil",
+      "flag": "https://flagcdn.com/w80/br.png"
+    },
+    {
+      "code": "CAN",
+      "name": "캐나다",
+      "en": "Canada",
+      "flag": "https://flagcdn.com/w80/ca.png"
+    },
+    {
+      "code": "CHN",
+      "name": "중국",
+      "en": "China",
+      "flag": "https://flagcdn.com/w80/cn.png"
+    },
+    {
+      "code": "CZE",
+      "name": "체코",
+      "en": "Czechia",
+      "flag": "https://flagcdn.com/w80/cz.png"
+    },
+    {
+      "code": "DOM",
+      "name": "도미니카공화국",
+      "en": "Dominican Republic",
+      "flag": "https://flagcdn.com/w80/do.png"
+    },
+    {
+      "code": "FRA",
+      "name": "프랑스",
+      "en": "France",
+      "flag": "https://flagcdn.com/w80/fr.png"
+    },
+    {
+      "code": "GER",
+      "name": "독일",
+      "en": "Germany",
+      "flag": "https://flagcdn.com/w80/de.png"
+    },
+    {
+      "code": "ITA",
+      "name": "이탈리아",
+      "en": "Italy",
+      "flag": "https://flagcdn.com/w80/it.png"
+    },
+    {
+      "code": "JPN",
+      "name": "일본",
+      "en": "Japan",
+      "flag": "https://flagcdn.com/w80/jp.png"
+    },
+    {
+      "code": "NED",
+      "name": "네덜란드",
+      "en": "Netherlands",
+      "flag": "https://flagcdn.com/w80/nl.png"
+    },
+    {
+      "code": "POL",
+      "name": "폴란드",
+      "en": "Poland",
+      "flag": "https://flagcdn.com/w80/pl.png"
+    },
+    {
+      "code": "RUS",
+      "name": "러시아",
+      "en": "Russia",
+      "flag": "https://flagcdn.com/w80/ru.png"
+    },
+    {
+      "code": "SLO",
+      "name": "슬로베니아",
+      "en": "Slovenia",
+      "flag": "https://flagcdn.com/w80/si.png"
+    },
+    {
+      "code": "SRB",
+      "name": "세르비아",
+      "en": "Serbia",
+      "flag": "https://flagcdn.com/w80/rs.png"
+    },
+    {
+      "code": "THA",
+      "name": "태국",
+      "en": "Thailand",
+      "flag": "https://flagcdn.com/w80/th.png"
+    },
+    {
+      "code": "TUR",
+      "name": "튀르키예",
+      "en": "Türkiye",
+      "flag": "https://flagcdn.com/w80/tr.png"
+    },
+    {
+      "code": "UKR",
+      "name": "우크라이나",
+      "en": "Ukraine",
+      "flag": "https://flagcdn.com/w80/ua.png"
+    },
+    {
+      "code": "USA",
+      "name": "미국",
+      "en": "USA",
+      "flag": "https://flagcdn.com/w80/us.png"
+    }
+  ],
+  "finalRanking": [],
+  "finalRankingFull": [],
+  "rosters": {},
+  "rosterNote": "2027 대회 등록 선수명단 공식 발표 전",
+  "rosterPendingLabel": "2027 공식 등록 선수명단 발표 예정",
+  "rosterSourceNote": "2026 대회 명단을 재사용하지 않습니다.",
+  "resourcesNote": "공식 발표 및 별도 언론 보도를 구분합니다.",
+  "resources": [
+    {
+      "title": "FIVB · 2027 VNL 예선 개최국·조편성 (공식, 2026.11.25)",
+      "url": "https://www.fivb.com/vnl-2027-host-countries-revealed-and-the-must-see-matchups-set/"
+    },
+    {
+      "title": "Volleyball World · 2027 예선 일정·조편성 (공식)",
+      "url": "https://en.volleyballworld.com/news/vnl-2027-host-countries-revealed-and-the-must-see-matchups-set"
+    },
+    {
+      "title": "JVA · 19개 참가국 및 일본 경기 대진 (공식)",
+      "url": "https://www.jva.or.jp/topics/20261125-2/"
+    },
+    {
+      "title": "Volleyball Canada · 퀘벡 개최 발표 (공식)",
+      "url": "https://volleyball.ca/en/news/volleyball-nations-league-returns-to-quebec-in-2027"
+    },
+    {
+      "title": "ge · 파이널 개최국 보도 (2026.11.27)",
+      "url": "https://ge.globo.com/volei/noticia/2026/11/27/tailandia-e-china-vao-sediar-as-finais-da-vnl-2027.ghtml"
+    }
+  ],
+  "preliminaryPools": [
+    {
+      "week": 1,
+      "startDate": "2027-06-02",
+      "endDate": "2027-06-06",
+      "pools": [
+        {
+          "hostCode": "CAN",
+          "hostLabel": "캐나다",
+          "teamCodes": [
+            "CAN",
+            "GER",
+            "DOM",
+            "FRA",
+            "BEL",
+            "UKR"
+          ],
+          "city": "퀘벡",
+          "venue": "Vidéotron Centre",
+          "sourceUrl": "https://volleyball.ca/en/news/volleyball-nations-league-returns-to-quebec-in-2027"
+        },
+        {
+          "hostCode": "BRA",
+          "hostLabel": "브라질",
+          "teamCodes": [
+            "BRA",
+            "ITA",
+            "POL",
+            "NED",
+            "SRB",
+            "RUS",
+            "CZE"
+          ]
+        },
+        {
+          "hostCode": "CHN",
+          "hostLabel": "중국",
+          "teamCodes": [
+            "CHN",
+            "TUR",
+            "USA",
+            "JPN",
+            "THA",
+            "SLO"
+          ]
+        }
+      ],
+      "sourceId": "FIVB-VNL-2027-PRELIMINARY-20261125"
+    },
+    {
+      "week": 2,
+      "startDate": "2027-06-16",
+      "endDate": "2027-06-20",
+      "pools": [
+        {
+          "hostCode": "CHN",
+          "hostLabel": "중국 마카오",
+          "teamCodes": [
+            "CHN",
+            "POL",
+            "CAN",
+            "RUS",
+            "DOM",
+            "CZE",
+            "THA"
+          ]
+        },
+        {
+          "hostCode": "USA",
+          "hostLabel": "미국",
+          "teamCodes": [
+            "USA",
+            "BRA",
+            "JPN",
+            "SRB",
+            "FRA",
+            "BEL"
+          ]
+        },
+        {
+          "hostCode": "NED",
+          "hostLabel": "네덜란드",
+          "teamCodes": [
+            "NED",
+            "ITA",
+            "TUR",
+            "GER",
+            "UKR",
+            "SLO"
+          ]
+        }
+      ],
+      "sourceId": "FIVB-VNL-2027-PRELIMINARY-20261125"
+    },
+    {
+      "week": 3,
+      "startDate": "2027-07-07",
+      "endDate": "2027-07-11",
+      "pools": [
+        {
+          "hostCode": "BRA",
+          "hostLabel": "브라질",
+          "teamCodes": [
+            "BRA",
+            "CHN",
+            "SRB",
+            "GER",
+            "THA",
+            "UKR"
+          ]
+        },
+        {
+          "hostCode": "TUR",
+          "hostLabel": "튀르키예",
+          "teamCodes": [
+            "TUR",
+            "POL",
+            "RUS",
+            "CZE",
+            "FRA",
+            "BEL",
+            "SLO"
+          ]
+        },
+        {
+          "hostCode": "JPN",
+          "hostLabel": "일본",
+          "teamCodes": [
+            "JPN",
+            "ITA",
+            "USA",
+            "NED",
+            "CAN",
+            "DOM"
+          ]
+        }
+      ],
+      "sourceId": "FIVB-VNL-2027-PRELIMINARY-20261125"
+    }
+  ],
+  "finals": {
+    "startDate": "2027-07-21",
+    "endDate": "2027-07-25",
+    "dateStatus": "OFFICIAL",
+    "hostCode": "THA",
+    "hostCountry": "태국",
+    "hostStatus": "MEDIA_REPORTED",
+    "city": null,
+    "venue": null,
+    "hostSourceUrl": "https://ge.globo.com/volei/noticia/2026/11/27/tailandia-e-china-vao-sediar-as-finais-da-vnl-2027.ghtml",
+    "dateSourceUrl": "https://www.fivb.com/vnl-2027-host-countries-revealed-and-the-must-see-matchups-set/"
+  },
+  "sourceMetadata": {
+    "retrievedAt": "2026-11-29",
+    "identityStatus": "PROVISIONAL_MASTER_NOT_VERIFIED",
+    "sources": [
+      {
+        "sourceId": "FIVB-VNL-2027-PRELIMINARY-20261125",
+        "issuer": "FIVB",
+        "url": "https://www.fivb.com/vnl-2027-host-countries-revealed-and-the-must-see-matchups-set/",
+        "publishedAt": "2026-11-25",
+        "status": "OFFICIAL"
+      },
+      {
+        "sourceId": "GE-VNL-2027-FINALS-20261127",
+        "issuer": "ge",
+        "url": "https://ge.globo.com/volei/noticia/2026/11/27/tailandia-e-china-vao-sediar-as-finais-da-vnl-2027.ghtml",
+        "publishedAt": "2026-11-27",
+        "status": "MEDIA_REPORTED"
+      }
+    ],
+    "preliminaryMatchCountDerivation": "19 teams × 12 matches ÷ 2 = 114; no match-level records generated.",
+    "finalsTeamCountStatus": "MEDIA_REPORTED"
+  }
+}

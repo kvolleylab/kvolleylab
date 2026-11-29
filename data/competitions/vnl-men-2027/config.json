@@ -1,0 +1,121 @@
+{
+  "schemaVersion": 2,
+  "slug": "vnl-men-2027",
+  "competition": {
+    "competitionId": "DRAFT-VNL-2027-MEN",
+    "displayName": "2027 VNL 남자부",
+    "officialName": "Volleyball Nations League 2027 · Men",
+    "season": "2027",
+    "gender": "men",
+    "competitionFamily": "fivb"
+  },
+  "structure": {
+    "labels": {
+      "groupsTab": "예선순위",
+      "groupsKpi": "예선 경기",
+      "groupsKpiUnit": "경기",
+      "knockoutKpi": "파이널 진출",
+      "standingsTitle": "예선순위",
+      "standingsEyebrow": "PRELIMINARY STANDINGS",
+      "participantsTitle": "참가국",
+      "rostersTab": "참가국·선수명단",
+      "knockoutTab": "대진·최종순위"
+    },
+    "calendar": true,
+    "schedule": {
+      "stages": [
+        "전체",
+        "예선",
+        "8강",
+        "준결승",
+        "3위결정전",
+        "결승"
+      ]
+    },
+    "standings": {
+      "mode": "single-league",
+      "title": "예선 종합순위",
+      "showStatus": false,
+      "statusLabels": {
+        "host-qualified": "개최국"
+      }
+    },
+    "knockout": {
+      "mode": "bracket-8",
+      "title": "파이널 토너먼트"
+    },
+    "participants": {
+      "mode": "flat",
+      "groupLabel": "VNL 2027 남자부 참가국",
+      "linkMode": "team-roster",
+      "sort": "name-ko",
+      "searchLabels": {
+        "label": "참가국 검색",
+        "placeholder": "국가명 검색",
+        "sortNote": "국가명 가나다순",
+        "emptyMessage": "검색한 국가가 없습니다."
+      }
+    },
+    "roster": {
+      "mode": "full"
+    },
+    "presentation": "international-home-v2",
+    "heroPresentation": "preserve",
+    "meaningPlacement": "before-calendar",
+    "divisionLabel": "남자부",
+    "hubUrl": "competition.html",
+    "hubCategoryLabel": "국제대회",
+    "hubLabel": "VNL",
+    "overviewMetrics": {
+      "scheduleLabel": "등록 경기",
+      "third": "qualifiers",
+      "teamUnit": "개국",
+      "iconStyle": "solid"
+    },
+    "teamResults": {
+      "summary": "record",
+      "preliminaryStages": [
+        "예선"
+      ]
+    },
+    "genderLinks": {
+      "men": "/competition-engine.html?competition=vnl-men-2027",
+      "women": "/competition-engine.html?competition=vnl-women-2027"
+    }
+  },
+  "hero": {
+    "pcImage": "/assets/images/competitions/vnl-men-2026-hero.webp?v=20260918-1",
+    "mobileImage": "/assets/images/competitions/vnl-men-2026-hero.webp?v=20260918-1",
+    "alt": "Volleyball Nations League 경기 이미지",
+    "showImage": true,
+    "mode": "photo",
+    "position": "center center",
+    "mobilePosition": "right center",
+    "mimeType": "image/webp",
+    "b64Chunks": [
+      "/assets/images/competitions/vnl-men-2026-hero-hq.b64",
+      "/assets/images/competitions/vnl-men-2026-hero-hq-01a.b64",
+      "/assets/images/competitions/vnl-men-2026-hero-hq-01b.b64",
+      "/assets/images/competitions/vnl-men-2026-hero-hq-01c.b64",
+      "/assets/images/competitions/vnl-men-2026-hero-hq-02.b64",
+      "/assets/images/competitions/vnl-men-2026-hero-hq-03.b64",
+      "/assets/images/competitions/vnl-men-2026-hero-hq-04a.b64",
+      "/assets/images/competitions/vnl-men-2026-hero-hq-04b.b64",
+      "/assets/images/competitions/vnl-men-2026-hero-hq-04c.b64",
+      "/assets/images/competitions/vnl-men-2026-hero-hq-05.b64",
+      "/assets/images/competitions/vnl-men-2026-hero-hq-06a.b64",
+      "/assets/images/competitions/vnl-men-2026-hero-hq-06b.b64",
+      "/assets/images/competitions/vnl-men-2026-hero-hq-06c.b64",
+      "/assets/images/competitions/vnl-men-2026-hero-hq-07a.b64",
+      "/assets/images/competitions/vnl-men-2026-hero-hq-07b.b64",
+      "/assets/images/competitions/vnl-men-2026-hero-hq-07c.b64",
+      "/assets/images/competitions/vnl-men-2026-hero-hq-08a.b64"
+    ],
+    "b64Length": 72760
+  },
+  "seo": {
+    "title": "2027 VNL 남자부 | K-Volley Lab",
+    "description": "2027 VNL 남자부 참가국 19개국, 예선 개최국 및 파이널 일정. 경기별 일정은 공식 발표 후 반영."
+  },
+  "data": "data.json"
+}

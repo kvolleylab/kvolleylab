@@ -3,7 +3,7 @@ import {resolveHeroSource,renderCard} from './international-hub-cards-v1.js';
 import {categoryIcon} from './international-hub-icons-v1.js';
 const root=document.getElementById('hubContent');
 const params=new URLSearchParams(location.search);
-const selectedYear=/^\d{4}$/.test(params.get('year')||'')?Number(params.get('year')):2026;
+const selectedYear=/^\d{4}$/.test(params.get('year')||'')?Number(params.get('year')):(params.get('category')==='vnl'?2027:2026);
 const category=params.get('category')||'';
 const isList=params.get('view')==='all';
 const categoryLabel=CATEGORIES.find(([key])=>key===category)?.[1];
