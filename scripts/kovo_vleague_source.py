@@ -31,6 +31,9 @@ from urllib.parse import parse_qsl, urlencode, urlsplit
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 
 
+from kvl_vleague_runtime import CONTEXT
+
+
 API_ORIGIN = "https://user-api.kovo.co.kr"
 PAGE_SIZE = 200
 MAX_BYTES = 2_000_000
@@ -39,10 +42,10 @@ MAX_LIVE_LOOKUPS = 4
 MAX_RETRY_WAIT = 30
 KST = timezone(timedelta(hours=9))
 SEASONS = {
-    "2026-27": {
-        "season_id": "023", "match_type": "001", "phase_id": "201",
+    CONTEXT.season: {
+        "season_id": CONTEXT.season_id, "match_type": "001", "phase_id": "201",
         "expected_matches_per_gender": 126, "rounds": 6, "teams": 7,
-        "start_year": 2026, "end_year": 2027,
+        "start_year": CONTEXT.start_year, "end_year": CONTEXT.end_year,
     }
 }
 GENDERS = {"MALE": "1", "FEMALE": "2"}
@@ -107,7 +110,7 @@ def validate_request_url(url):
     params = dict(pairs)
     if parts.path == "/stat/real-time":
         require(set(params) == {"season", "round", "gnum", "gcode", "hcode", "acode", "page", "size"}
-                and params["season"] == "023" and params["gcode"] == "001"
+                and params["season"] == CONTEXT.season_id and params["gcode"] == "001"
                 and re.fullmatch(r"[1-6]", params["round"])
                 and re.fullmatch(r"[1-9]\d{0,2}|1000", params["gnum"])
                 and all(re.fullmatch(r"[12]\d{3}", params[k]) for k in ("hcode", "acode"))
@@ -116,7 +119,7 @@ def validate_request_url(url):
                 and params["page"] == "0" and params["size"] == "1",
                 "Unapproved live-points query")
         return url
-    require(params.get("seasonCode") == "023"
+    require(params.get("seasonCode") == CONTEXT.season_id
             and params.get("leagueCode") in {"201", *POSTSEASON_PHASES}
             and params.get("gender") in ("1", "2"), "Unapproved season/phase/gender")
     if parts.path == "/stat/game-schedule":
@@ -308,9 +311,9 @@ def live_game_points(data, match, *, observation=None):
     # and the normalized schedule supply those invariants; do not infer them
     # from a team name or accept a different season/phase's broadcast.
     context_ok = (match.get("phase_id") == "201" and match.get("match_type") == "001"
-                  and match.get("season_id") == "023" and type(match.get("gender")) is str
+                  and match.get("season_id") == CONTEXT.season_id and type(match.get("gender")) is str
                   and match["gender"] in GENDERS
-                  and match.get("source_key") == f"023:001:{match.get('gender')}:{match.get('number')}"
+                  and match.get("source_key") == f"{CONTEXT.season_id}:001:{match.get('gender')}:{match.get('number')}"
                   and all(isinstance(expected[k], str)
                           and re.fullmatch(GENDERS.get(match.get("gender"), "!") + r"\d{3}", expected[k])
                           for k in ("homeCode", "awayCode")))
@@ -671,7 +674,7 @@ def normalize_standings(data, *, season, gender, source_url, observed_at):
     return {"gender": gender, "source_url": source_url, "observed_at": observed_at, "rows": rows}
 
 
-def collect_season(season="2026-27", *, fetcher=None, include_standings=True, now=None,
+def collect_season(season=CONTEXT.season, *, fetcher=None, include_standings=True, now=None,
                    live_observations=None, genders=None):
     """Read complete requested divisions and every supported postseason phase.
 
@@ -723,7 +726,7 @@ def collect_season(season="2026-27", *, fetcher=None, include_standings=True, no
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--season", default="2026-27")
+    parser.add_argument("--season", default=CONTEXT.season)
     parser.add_argument("--output", required=True, help="Review snapshot path, never an operating data file")
     args = parser.parse_args(argv)
     try:

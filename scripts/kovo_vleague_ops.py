@@ -27,14 +27,13 @@ from urllib.request import HTTPRedirectHandler, Request, build_opener
 
 from kvl_competition_lifecycle import LifecycleError, require_update_window
 
+from kvl_vleague_runtime import CONTEXT
+
 REPOSITORY = "kvolleylab/kvolleylab"
 PREFIX = "/repos/" + REPOSITORY
 API = "https://api.github.com"
 SITE = "https://kvolleylab.com"
-DATA_PATHS = (
-    "data/competitions/v-league-men-2026-27/data.json",
-    "data/competitions/v-league-women-2026-27/data.json",
-)
+DATA_PATHS = tuple(CONTEXT.data_paths.values())
 ISSUE_TITLE = "[V-리그 자동 업데이트] 운영 확인 필요"
 ISSUE_MARKER = "<!-- kvl-vleague-failure-v1:"
 MAX_BYTES = 3_000_000
@@ -463,7 +462,7 @@ def safe_failure(report, ops_report=None):
             {k: item[k] for k in ("source_key", "expected_sets", "verified_sets")}
             for item in (gaps[:4] if isinstance(gaps, list) else [])
             if isinstance(item, dict) and isinstance(item.get("source_key"), str)
-            and re.fullmatch(r"023:001:(?:MALE|FEMALE):(?:[1-9]\d{0,2}|1000)", item["source_key"])
+            and re.fullmatch(rf"{CONTEXT.season_id}:001:(?:MALE|FEMALE):(?:[1-9]\d{{0,2}}|1000)", item["source_key"])
             and type(item.get("expected_sets")) is int and type(item.get("verified_sets")) is int
             and 0 <= item["verified_sets"] < item["expected_sets"] <= 5]
         pending = report.get("standings_reconciliation_pending", [])

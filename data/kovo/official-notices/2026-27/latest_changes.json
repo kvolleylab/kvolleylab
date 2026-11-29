@@ -1,4 +1,23 @@
 {
-  "changes": [],
+  "changes": [
+    {
+      "change": "new",
+      "id": 160339,
+      "title": "2026-2027시즌 우리카드 외국인 선수 등록 공시",
+      "url": "https://kovo.co.kr/news/official-notices/160339"
+    },
+    {
+      "change": "new",
+      "id": 160269,
+      "title": "2026-2027시즌 KB손해보험 추가선수 등록",
+      "url": "https://kovo.co.kr/news/official-notices/160269"
+    },
+    {
+      "change": "new",
+      "id": 160137,
+      "title": "2026-2027시즌 한국전력 추가선수 등록",
+      "url": "https://kovo.co.kr/news/official-notices/160137"
+    }
+  ],
   "season": "2026-27"
 }

@@ -209,20 +209,30 @@
       "total_krw": null
     },
     {
-      "contract_source": "https://kovo.co.kr/news/official-notices/158805",
+      "contract_source": "https://kovo.co.kr/news/official-notices/160269",
       "gender": "남",
-      "last_change_source": "https://kovo.co.kr/news/official-notices/158805",
+      "last_change_source": "https://kovo.co.kr/news/official-notices/160269",
       "last_status": "registration",
-      "latest_change_date": "2026-11-06",
-      "name": "이한샘 (수련선수)",
+      "latest_change_date": "2026-11-26",
+      "name": "이한샘",
       "number": "22",
       "option_krw": 0,
       "position": "세터",
       "registration_source": "https://kovo.co.kr/news/official-notices/158805",
-      "salary_date": "2026-11-06",
-      "salary_krw": 24000000,
+      "salary_date": "2026-11-26",
+      "salary_krw": 40000000,
       "team": "KB손해보험",
-      "total_krw": 24000000
+      "total_krw": 40000000,
+      "training_registration_transition": {
+        "event_id": "160269-01",
+        "gender": "남",
+        "name": "이한샘",
+        "number": "22",
+        "previous_name": "이한샘 (수련선수)",
+        "previous_source": "https://kovo.co.kr/news/official-notices/158805",
+        "source_url": "https://kovo.co.kr/news/official-notices/160269",
+        "team": "KB손해보험"
+      }
     },
     {
       "contract_source": "https://kovo.co.kr/news/official-notices/155580",
@@ -1569,6 +1579,22 @@
       "total_krw": 50000000
     },
     {
+      "contract_source": "",
+      "gender": "남",
+      "last_change_source": "https://kovo.co.kr/news/official-notices/160339",
+      "last_status": "foreign_or_asian_quota",
+      "latest_change_date": "2026-11-27",
+      "name": "안드레스 비예나",
+      "number": "13",
+      "option_krw": null,
+      "position": "아포짓",
+      "registration_source": "https://kovo.co.kr/news/official-notices/160339",
+      "salary_date": "",
+      "salary_krw": null,
+      "team": "우리카드",
+      "total_krw": null
+    },
+    {
       "contract_source": "https://kovo.co.kr/news/official-notices/155579",
       "gender": "남",
       "last_change_source": "https://kovo.co.kr/news/official-notices/155579",
@@ -1937,20 +1963,30 @@
       "total_krw": null
     },
     {
-      "contract_source": "https://kovo.co.kr/news/official-notices/158324",
+      "contract_source": "https://kovo.co.kr/news/official-notices/160137",
       "gender": "남",
-      "last_change_source": "https://kovo.co.kr/news/official-notices/158324",
+      "last_change_source": "https://kovo.co.kr/news/official-notices/160137",
       "last_status": "registration",
-      "latest_change_date": "2026-10-30",
-      "name": "옹민혁(수련선수)",
+      "latest_change_date": "2026-11-24",
+      "name": "옹민혁",
       "number": "14",
       "option_krw": 0,
       "position": "리베로",
       "registration_source": "https://kovo.co.kr/news/official-notices/158324",
-      "salary_date": "2026-10-30",
-      "salary_krw": 2400000,
+      "salary_date": "2026-11-24",
+      "salary_krw": 40000000,
       "team": "한국전력",
-      "total_krw": 2400000
+      "total_krw": 40000000,
+      "training_registration_transition": {
+        "event_id": "160137-01",
+        "gender": "남",
+        "name": "옹민혁",
+        "number": "14",
+        "previous_name": "옹민혁(수련선수)",
+        "previous_source": "https://kovo.co.kr/news/official-notices/158324",
+        "source_url": "https://kovo.co.kr/news/official-notices/160137",
+        "team": "한국전력"
+      }
     },
     {
       "contract_source": "https://kovo.co.kr/news/official-notices/159206",
@@ -4687,9 +4723,12 @@
       "159300-01",
       "159300-02",
       "159300-03",
-      "159854-01"
+      "159854-01",
+      "160137-01",
+      "160269-01",
+      "160339-01"
     ],
-    "applied_events": 93,
+    "applied_events": 96,
     "blocked_events": [
       {
         "event_id": "157686-01",
@@ -4860,7 +4899,7 @@
       {
         "gender": "남",
         "team": "우리카드",
-        "total": 22
+        "total": 23
       },
       {
         "gender": "남",
@@ -4908,7 +4947,29 @@
         "total": 23
       }
     ],
-    "total": 287,
+    "total": 288,
+    "training_registration_updates": [
+      {
+        "event_id": "160137-01",
+        "gender": "남",
+        "name": "옹민혁",
+        "number": "14",
+        "previous_name": "옹민혁(수련선수)",
+        "previous_source": "https://kovo.co.kr/news/official-notices/158324",
+        "source_url": "https://kovo.co.kr/news/official-notices/160137",
+        "team": "한국전력"
+      },
+      {
+        "event_id": "160269-01",
+        "gender": "남",
+        "name": "이한샘",
+        "number": "22",
+        "previous_name": "이한샘 (수련선수)",
+        "previous_source": "https://kovo.co.kr/news/official-notices/158805",
+        "source_url": "https://kovo.co.kr/news/official-notices/160269",
+        "team": "KB손해보험"
+      }
+    ],
     "warnings": [
       {
         "name": "이다현",

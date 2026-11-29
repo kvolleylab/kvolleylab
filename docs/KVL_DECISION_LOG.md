@@ -5,6 +5,19 @@
 Status: USER REQUESTED / IMPLEMENTED ON FEATURE BRANCH / QA PENDING / NOT DEPLOYED.
 남자와 동일한 로드맵·필터·상단 출전권 양식을 재사용하고 여자 로즈 성별 선택을 제공. 남자 65건 원본 및 VNL PR #446/#445 보호. 여자 75건 선별 기록/공식 출처와 미확인 목록을 별도 저장하고 여자 대표팀 홈 및 검증 목록 연결. LA28 본선 미확정. MASTER 행별 검증 및 실제 브라우저/CI/운영 배포는 미실시. [검증 준비](validation/women-senior-roadmap-v1-20261130.md). 별도 배포 승인 필요.
 
+2026-11-30 후속: 사용자 운영 반영 승인 완료. 이전 head 54b356cf3ceb9b6ed71474fa1f51900d3ccbe49b에서 모델·회귀 54/54, 실제 브랜치 PC1440/모바일390·360 및 연령별 대표팀 QA 통과. 전체 감사 46278281267은 취소되어 완료 증거 없음. 최신 main 596700caafa1537daf55cced22066bb34d2129d3의 새 시즌 결정과 양쪽 기존 기록을 모두 보존하며 별도 #449 브랜치에 동기화. 최신 통합 head에서 재검증하기 전 운영 배포 금지. #445/#446, 남자 원본, MASTER 미변경.
+
+
+## 2026-11-29 · 공식 새 시즌 준비 및 소유자 승인 전환 v1
+
+Status: USER REQUESTED / IMPLEMENTED ON FEATURE BRANCH / NOT DEPLOYED.
+사용자는 현재 V-리그 복구 구조를 다른 자동화에 재사용하고, 공식 새 시즌 일정·참가팀 감지 → 설정·페이지·MASTER 연결안 준비 → 과거 기록/ID/규칙 검사 → 한 번 승인 후 시즌 갱신 → 정상 시 무알림/복구 불가 시 알림을 진행하도록 요청했다.
+기준 main `a3d58d25e8e34d1cf7cffa9ce95cd7540cae7221`, 브랜치 `feature/season-preparation-20261129`.
+공식 시즌 목록 기반 읽기 준비, 해시로 묶은 검토/승인, 이전 시즌 archive 검증, 새 MASTER 탭 초기화/readback, 새 시즌 런타임/홈 진입, Worker 기간 선택을 구현한다. 현재 2026–27 활성 설정·원장·점수·순위·선수명단·ID·국제대회·Cup은 불변이다. 새 팀/규칙 변경은 자동 승인하지 않는다. 선수 공시 수집과 명단 게시, 선수 MASTER, 신인 드래프트 수집은 서로 다른 운영 단계임을 기록했다.
+2026-11-29 실제 공식 목록에 다음 시즌 없음. 현재 시즌 공식 자료로 탐색 계약을 검증했지만 합성 다음 시즌 테스트나 개막 전 배포는 실제 연속 라이브 검증이 아니다. GitHub 코드 병합/Pages와 Worker 재배포는 별도 승인 후, 미래 시즌 활성화는 준비안별 소유자 승인 이후다. [운영 기준](KVL_SEASON_AUTOMATION_v1.md), [검증 기록](validation/season-automation-v1-20261129.md).
+
+후속 진행 지시로 PR #447의 승인·실행 정책 범위를 공통 검증하고 archive/운영기간 불일치를 MASTER 생성 전에 차단했다. 동일 승인 Pages 실패 재개와 준비 장애 복구 후 재발 알림을 보완했으며 PR 전용 실제 Chromium 1440/390/360 검사를 추가했다. 새 시즌 91/runtime9/lifecycle53 로컬 회귀 통과, 실제 브라우저·GitHub 최종 증거는 PR에 누적한다. 별도 선수 공시의 수련선수 추가등록 중복 문제는 독립 수정 브랜치에서 검증하며 이 PR의 운영 승인 범위에 섞지 않는다.
+
 ## 2026-11-27 · 연령별 대표팀 남녀 버튼 공통화와 여자 로즈 테마 v1
 
 Status: USER REQUESTED / IMPLEMENTED ON FIX BRANCH / PENDING QA / NOT DEPLOYED.
