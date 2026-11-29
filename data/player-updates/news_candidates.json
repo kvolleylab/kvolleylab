@@ -76,6 +76,21 @@
       "url": "https://www.mk.co.kr/news/sports/12208414"
     },
     {
+      "candidate_id": "KVL-NEWS-2a5118f7791d623aa52c722b",
+      "feed_url": "https://www.newsis.com/RSS/sports.xml",
+      "first_seen_at": "2026-11-29T15:26:52.193255+00:00",
+      "may_update_player_master": false,
+      "published_at": "2026-11-29T18:01:36+09:00",
+      "published_at_raw": "Sun, 29 Nov 2026 18:01:36 +0900",
+      "publisher": "뉴시스",
+      "revision_id": "f011999f034e29d35ba33756d0b17424bf218294ea4d8876694aa71e16ebbfd8",
+      "source_id": "KVL-SRC-RSS-NEWSIS-SPORTS",
+      "source_type": "publisher_rss",
+      "status": "unverified_report",
+      "title": "여자배구 신생팀 SOOP, 도로공사 7연승 저지하고 창단 첫 승(종합)",
+      "url": "https://www.newsis.com/view/NISX20261129_0003887757"
+    },
+    {
       "candidate_id": "KVL-NEWS-2b8f350bdb6ac544047e8cd8",
       "feed_url": "https://www.newsis.com/RSS/sports.xml",
       "first_seen_at": "2026-11-06T03:25:33.796955+00:00",
