@@ -1,0 +1,150 @@
+name: V-League Reviewed Season Activation
+
+on:
+  workflow_dispatch:
+    inputs:
+      proposal_path:
+        description: 'Reviewed proposal already committed on main: data/automation/season-proposals/YYYY-YY'
+        type: string
+        required: true
+      approved_package_sha256:
+        description: 'Exact package SHA-256 approved by the repository owner after all review blockers are resolved'
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+# Share the existing match publisher lock. Never seed a new MASTER or switch
+# the active pointer concurrently with a score publisher on main.
+concurrency:
+  group: kvl-vleague-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  activate:
+    if: >-
+      github.event_name == 'workflow_dispatch' &&
+      github.repository == 'kvolleylab/kvolleylab' &&
+      github.ref == 'refs/heads/main' &&
+      github.actor == 'kvolleylab' && github.triggering_actor == 'kvolleylab'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write
+      pages: write
+      id-token: write
+    env:
+      PROPOSAL_PATH: ${{ inputs.proposal_path }}
+      APPROVED_PACKAGE_SHA256: ${{ inputs.approved_package_sha256 }}
+      GH_TOKEN: ${{ github.token }}
+      KVL_VLEAGUE_PUBLISH_APPROVED: 'true'
+      KVL_SEASON_ACTIVATION_APPROVED: 'true'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 1
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Validate bounded proposal arguments before any authentication
+        shell: bash
+        run: |
+          python - <<'PY'
+          import os, pathlib, re
+          relative = os.environ['PROPOSAL_PATH']
+          if not re.fullmatch(r'data/automation/season-proposals/20\d{2}-\d{2}', relative):
+              raise SystemExit('PROPOSAL_PATH_INVALID')
+          if not re.fullmatch(r'[a-f0-9]{64}', os.environ['APPROVED_PACKAGE_SHA256']):
+              raise SystemExit('APPROVED_PACKAGE_HASH_INVALID')
+          root = pathlib.Path('.').resolve()
+          if not (root / relative).resolve().is_relative_to(root):
+              raise SystemExit('PROPOSAL_PATH_INVALID')
+          PY
+      - name: Verify current main and the existing Pages configuration read-only
+        run: python -B scripts/kovo_vleague_ops.py preflight --root . --report "$RUNNER_TEMP/kvl-season-activation/preflight.json"
+      - name: Check exact approval, archive, reviewed rules, page QA and fresh official identity
+        id: reviewed
+        # A failed/missing review gate exits before the Google auth step.
+        run: |
+          python -B scripts/kvl_season_activate.py check --root . --proposal "$PROPOSAL_PATH" --approved-package-sha256 "$APPROVED_PACKAGE_SHA256" --output "$RUNNER_TEMP/kvl-season-activation/check"
+          python - <<'PYOUTPUT'
+          import json, os, pathlib
+          receipt = json.loads((pathlib.Path(os.environ['RUNNER_TEMP']) / 'kvl-season-activation/check/receipt.json').read_text())
+          with open(os.environ['GITHUB_OUTPUT'], 'a') as output:
+              output.write('already_active=' + str(receipt.get('already_active') is True).lower() + '\n')
+          PYOUTPUT
+      - name: Authenticate only the owner-approved activation to the existing workbook
+        if: steps.reviewed.outputs.already_active != 'true'
+        id: google-auth
+        uses: google-github-actions/auth@v3
+        with:
+          workload_identity_provider: ${{ vars.KVL_GOOGLE_WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ vars.KVL_GOOGLE_SERVICE_ACCOUNT }}
+          token_format: access_token
+          access_token_scopes: https://www.googleapis.com/auth/spreadsheets
+          create_credentials_file: false
+          export_environment_variables: false
+      - name: Bootstrap only the reviewed new-season sheet and verify exact readback
+        env:
+          KVL_GOOGLE_ACCESS_TOKEN: ${{ steps.google-auth.outputs.access_token }}
+        run: python -B scripts/kvl_season_activate.py activate --root . --proposal "$PROPOSAL_PATH" --approved-package-sha256 "$APPROVED_PACKAGE_SHA256" --output "$RUNNER_TEMP/kvl-season-activation/activate"
+      - name: Commit only the exact new-season activation allowlist
+        shell: bash
+        run: |
+          python - <<'PY'
+          import json, os, pathlib, subprocess, sys
+          sys.path.insert(0, 'scripts')
+          from kvl_vleague_runtime import load_runtime
+          context = load_runtime('.')
+          if context.legacy:
+              raise SystemExit('NEW_SEASON_POINTER_REQUIRED')
+          season = context.season
+          expected = set(context.data_paths.values()) | {
+              path.replace('/data.json', '/config.json') for path in context.data_paths.values()
+          } | {context.state_path, context.policy_path,
+               f'config/automation/vleague-{season}-runtime_v1.json',
+               f'data/automation/approvals/vleague-{season}.json',
+               'config/automation/vleague-active.json',
+               'config/automation/vleague-active-public.json'}
+          receipt_path = pathlib.Path(os.environ['RUNNER_TEMP']) / 'kvl-season-activation/activate/receipt.json'
+          receipt = json.loads(receipt_path.read_text())
+          files = receipt.get('changed_files')
+          if not isinstance(files, list) or len(files) != len(expected) or set(files) != expected:
+              raise SystemExit('ACTIVATION_OUTPUT_ALLOWLIST_MISMATCH')
+          def git(*args):
+              return subprocess.check_output(['git', *args], text=True).strip()
+          dirty = set(git('diff', '--name-only').splitlines()) | set(git('diff', '--cached', '--name-only').splitlines())
+          dirty |= set(git('ls-files', '--others', '--exclude-standard').splitlines())
+          if not dirty <= expected:
+              raise SystemExit('UNEXPECTED_ACTIVATION_FILE_CHANGE')
+          head = git('rev-parse', 'HEAD')
+          remote = subprocess.check_output(['gh', 'api', '/repos/kvolleylab/kvolleylab/git/ref/heads/main', '--jq', '.object.sha'], text=True).strip()
+          if head != remote:
+              raise SystemExit('MAIN_HEAD_CHANGED')
+          subprocess.run(['git', 'add', '--', *sorted(expected)], check=True)
+          staged = set(git('diff', '--cached', '--name-only').splitlines())
+          if not staged <= expected:
+              raise SystemExit('UNEXPECTED_STAGED_CHANGE')
+          if staged:
+              subprocess.run(['git', 'config', 'user.name', 'github-actions[bot]'], check=True)
+              subprocess.run(['git', 'config', 'user.email', '41898282+github-actions[bot]@users.noreply.github.com'], check=True)
+              subprocess.run(['git', 'commit', '-m', f'Activate owner-approved V-League {season} operating package'], check=True)
+              subprocess.run(['git', 'push', 'origin', 'HEAD:main'], check=True)
+          PY
+      - name: Request Pages and verify exact approved new-season files
+        # Activation may precede opening day. This dedicated approval-bound
+        # verifier does not loosen the normal score publisher's operating window.
+        run: python -B scripts/kvl_season_activate.py deploy --root . --sha "$(git rev-parse HEAD)" --output "$RUNNER_TEMP/kvl-season-activation/deploy"
+      - name: Keep sanitized activation receipts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: vleague-season-activation-${{ github.run_id }}
+          path: ${{ runner.temp }}/kvl-season-activation/
+          retention-days: 90
+          if-no-files-found: ignore

@@ -3,13 +3,16 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
 <title>2026-27 V-리그 | K-Volley Lab</title>
 <meta name="description" content="2026-27 V-리그 남자부·여자부 일정, 순위, 참가팀과 포스트시즌.">
+<script src="assets/js/kvl-vleague-season-v1.js?v=20261129-1"></script>
 <script>
-(()=>{
+(async()=>{
   const p=new URLSearchParams(location.search);
   const raw=(p.get('competition')||'').trim();
   const gender=(p.get('gender')||p.get('division')||'men').toLowerCase();
-  const allowed=new Set(['v-league-men-2026-27','v-league-women-2026-27']);
-  const slug=allowed.has(raw)?raw:(gender.startsWith('w')?'v-league-women-2026-27':'v-league-men-2026-27');
+  const season=window.KVLVLeagueSeasonV1?await window.KVLVLeagueSeasonV1.load():'2026-27';
+  const archive=raw.match(/^v-league-(men|women)-(20\d{2})-(\d{2})$/);
+  const validArchive=archive&&Number(archive[3])===(Number(archive[2])+1)%100;
+  const slug=validArchive?raw:'v-league-'+(gender.startsWith('w')?'women':'men')+'-'+season;
   p.set('competition',slug);
   if(!p.get('view'))p.set('view','overview');
   p.delete('gender');p.delete('division');

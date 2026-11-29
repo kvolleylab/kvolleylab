@@ -61,7 +61,7 @@
 
     {type:'divider'},
     group('vleague',icon.league,'프로 V-리그',[
-      link('vleague-home','competition-engine.html?competition=v-league-men-2026-27',null,'V-리그 홈'),
+      link('vleague-home','v-league.html',null,'V-리그 홈'),
       link('vleague-cup','competition-engine.html?competition=kovo-cup-men-2026',null,'KOVO컵'),
       link('vleague-draft','v-league-draft.html',null,'신인 드래프트')
     ]),

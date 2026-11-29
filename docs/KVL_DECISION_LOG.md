@@ -1,5 +1,14 @@
 # K-Volley Lab — Decision Log & Session Handoff
 
+
+## 2026-11-29 · 공식 새 시즌 준비 및 소유자 승인 전환 v1
+
+Status: USER REQUESTED / IMPLEMENTED ON FEATURE BRANCH / NOT DEPLOYED.
+사용자는 현재 V-리그 복구 구조를 다른 자동화에 재사용하고, 공식 새 시즌 일정·참가팀 감지 → 설정·페이지·MASTER 연결안 준비 → 과거 기록/ID/규칙 검사 → 한 번 승인 후 시즌 갱신 → 정상 시 무알림/복구 불가 시 알림을 진행하도록 요청했다.
+기준 main `a3d58d25e8e34d1cf7cffa9ce95cd7540cae7221`, 브랜치 `feature/season-preparation-20261129`.
+공식 시즌 목록 기반 읽기 준비, 해시로 묶은 검토/승인, 이전 시즌 archive 검증, 새 MASTER 탭 초기화/readback, 새 시즌 런타임/홈 진입, Worker 기간 선택을 구현한다. 현재 2026–27 활성 설정·원장·점수·순위·선수명단·ID·국제대회·Cup은 불변이다. 새 팀/규칙 변경은 자동 승인하지 않는다. 선수 공시 수집과 명단 게시, 선수 MASTER, 신인 드래프트 수집은 서로 다른 운영 단계임을 기록했다.
+2026-11-29 실제 공식 목록에 다음 시즌 없음. 현재 시즌 공식 자료로 탐색 계약을 검증했지만 합성 다음 시즌 테스트나 개막 전 배포는 실제 연속 라이브 검증이 아니다. GitHub 코드 병합/Pages와 Worker 재배포는 별도 승인 후, 미래 시즌 활성화는 준비안별 소유자 승인 이후다. [운영 기준](KVL_SEASON_AUTOMATION_v1.md), [검증 기록](validation/season-automation-v1-20261129.md).
+
 ## 2026-11-27 · 연령별 대표팀 남녀 버튼 공통화와 여자 로즈 테마 v1
 
 Status: USER REQUESTED / IMPLEMENTED ON FIX BRANCH / PENDING QA / NOT DEPLOYED.

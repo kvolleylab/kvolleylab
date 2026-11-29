@@ -169,11 +169,20 @@ main.homeproto{max-width:1180px;margin:0 auto;padding:0 0 28px}
 </div>
 
 </main>
-<script src="assets/js/kvl-competition-data-v2.js?v=20261113-partial-live-1"></script>
+<script src="assets/js/kvl-competition-data-v2.js?v=20261129-season-1"></script>
+<script src="assets/js/kvl-vleague-season-v1.js?v=20261129-1"></script>
 <script>
-(()=>{'use strict';
+(async()=>{'use strict';
+const vLeagueSeason=window.KVLVLeagueSeasonV1?await window.KVLVLeagueSeasonV1.load():'2026-27';
+// Only the two current-season shortcuts change; historical and player URLs stay explicit.
+for(const link of document.querySelectorAll('.quick-tags a,.home-bar a')){
+ const url=new URL(link.href,location.href);
+ if(url.origin===location.origin&&url.pathname==='/competition-engine.html'&&url.searchParams.get('competition')==='v-league-men-2026-27'){
+  url.searchParams.set('competition','v-league-men-'+vLeagueSeason);link.href=url.pathname+url.search;
+ }
+}
 const competitions=[
-{name:'2026–27 V-리그',label:'PRO LEAGUE',cat:'pro',men:'v-league-men-2026-27',women:'v-league-women-2026-27',mc:'#193c5c',wc:'#9e4774'},
+{name:vLeagueSeason.replace('-','–')+' V-리그',label:'PRO LEAGUE',cat:'pro',men:'v-league-men-'+vLeagueSeason,women:'v-league-women-'+vLeagueSeason,mc:'#193c5c',wc:'#9e4774'},
 {name:'2026 KOVO컵',label:'KOVO CUP',cat:'pro',men:'kovo-cup-men-2026',women:'kovo-cup-women-2026',mc:'#171718',wc:'#a34277'},
 {name:'2026 아시안게임',label:'ASIAN GAMES',cat:'international',men:'asian-games-men-2026',women:'asian-games-women-2026',mc:'#812633',wc:'#812633'},
 {name:'2026 VNL',label:'VOLLEYBALL NATIONS LEAGUE',cat:'international',men:'vnl-men-2026',women:'vnl-women-2026',mc:'#5B3A8E',wc:'#8E315E'},
@@ -190,7 +199,7 @@ function render(){
  events.replaceChildren();
  const sex=gender==='men'?'남자부':'여자부';
  const hubs=[
-  {name:'V-리그',label:'KOVO',cat:'pro',detail:sex+' · 일정, 순위, 기록',href:'/competition-engine.html?competition=v-league-'+gender+'-2026-27'},
+  {name:'V-리그',label:'KOVO',cat:'pro',detail:sex+' · 일정, 순위, 기록',href:'/competition-engine.html?competition=v-league-'+gender+'-'+vLeagueSeason},
   {name:'국내대회',label:'DOMESTIC',cat:'domestic',detail:'대학 · 중고 · 실업 대회',href:'/domestic-competitions.html'},
   {name:'국가대표팀',label:'대한민국 배구',cat:'national',detail:'성인 · 연령별 대표팀',href:'/national-team.html'},
   {name:'국제대회',label:'INTERNATIONAL',cat:'international',detail:'국제대회 일정과 결과',href:'/competition.html'}
@@ -221,7 +230,7 @@ const matchHost=document.querySelector('#home-matches'),matchSource=document.que
 const feeds=['men','women'].flatMap(gender=>[
  {slug:'university-league-'+gender+'-2026',title:'대학 U-리그',gender},
  {slug:'kovo-cup-'+gender+'-2026',title:'KOVO컵',gender},
- {slug:'v-league-'+gender+'-2026-27',title:'V-리그',gender}
+ {slug:'v-league-'+gender+'-'+vLeagueSeason,title:'V-리그',gender}
 ]);
 const element=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n};
 const genderLabel=gender=>gender==='women'?'여자부':'남자부';

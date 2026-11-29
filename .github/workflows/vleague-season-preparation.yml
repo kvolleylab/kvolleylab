@@ -1,0 +1,114 @@
+name: V-League Next Season Preparation
+
+on:
+  workflow_dispatch:
+  schedule:
+    # Monday 09:37 KST. Discovery does not replace live match publishing.
+    - cron: '37 0 * * 1'
+  pull_request:
+    paths:
+      - 'scripts/kvl_season_*.py'
+      - 'scripts/kvl_vleague_runtime.py'
+      - 'scripts/quality_audit/checks.py'
+      - 'tests/test_kvl_season_*.py'
+      - 'tests/test_kvl_vleague_runtime.py'
+      - '.github/workflows/vleague-season-*.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: kvl-season-preparation-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  contracts:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Verify season isolation, review gates and preparation contracts offline
+        run: |
+          python -B scripts/kvl_season_regression.py -- python -B -m unittest discover -s tests -p 'test_kvl_season_*.py' -v
+          python -B scripts/kvl_season_regression.py -- python -B -m unittest discover -s tests -p 'test_kvl_vleague_runtime.py' -v
+          python -B scripts/kvl_season_regression.py -- python -B -m unittest discover -s tests -p 'test_quality_audit.py' -v
+
+  prepare:
+    if: >-
+      github.repository == 'kvolleylab/kvolleylab' &&
+      github.ref == 'refs/heads/main' &&
+      (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Read the reviewed active season without Google credentials
+        id: context
+        shell: bash
+        run: |
+          mkdir -p "$RUNNER_TEMP/kvl-season-preparation"
+          python -B scripts/kvl_vleague_runtime.py --root . --json > "$RUNNER_TEMP/kvl-season-preparation/context.json"
+          python - <<'PY'
+          import json, os, pathlib, re
+          path = pathlib.Path(os.environ['RUNNER_TEMP']) / 'kvl-season-preparation/context.json'
+          season = json.loads(path.read_text())['season']
+          if not isinstance(season, str) or not re.fullmatch(r'20\d{2}-\d{2}', season):
+              raise SystemExit('ACTIVE_SEASON_INVALID')
+          with open(os.environ['GITHUB_OUTPUT'], 'a') as output:
+              output.write('season=' + season + '\n')
+          PY
+      - name: Discover official next-season fixtures and prepare review artifacts only
+        id: proposal
+        env:
+          CURRENT_SEASON: ${{ steps.context.outputs.season }}
+        # The public client retries transient failures. NO_NEXT_SEASON exits 0;
+        # it creates no issue, commit, MASTER write, page or activation pointer.
+        run: python -B scripts/kvl_season_prepare.py --root . --current-season "$CURRENT_SEASON" --output "$RUNNER_TEMP/kvl-season-preparation/proposal"
+      - name: Preserve preparation evidence for review without publishing it
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: vleague-season-proposal-${{ github.run_id }}
+          path: ${{ runner.temp }}/kvl-season-preparation/
+          retention-days: 90
+          if-no-files-found: ignore
+      - name: Record an unrecovered preparation failure once per season
+        if: failure() && !cancelled()
+        uses: actions/github-script@v7
+        env:
+          CURRENT_SEASON: ${{ steps.context.outputs.season }}
+        with:
+          script: |
+            if (context.repo.owner !== 'kvolleylab' || context.repo.repo !== 'kvolleylab' || context.ref !== 'refs/heads/main') {
+              throw new Error('UNTRUSTED_NOTIFICATION_CONTEXT');
+            }
+            const candidate = process.env.CURRENT_SEASON || '';
+            const season = /^20\d{2}-\d{2}$/.test(candidate) ? candidate : 'context-unavailable';
+            const marker = `<!-- kvl-season-preparation-failure-v1:${season} -->`;
+            const comments = await github.paginate(github.rest.issues.listComments, {
+              owner: 'kvolleylab', repo: 'kvolleylab', issue_number: 257, per_page: 100
+            });
+            if (comments.some(c => c.user?.login === 'github-actions[bot]' && c.body?.includes(marker))) return;
+            const url = `https://github.com/kvolleylab/kvolleylab/actions/runs/${context.runId}`;
+            await github.rest.issues.createComment({
+              owner: 'kvolleylab', repo: 'kvolleylab', issue_number: 257,
+              body: `${marker}\n새 시즌 준비 작업에서 복구되지 않은 실패가 발생했습니다. 기준 시즌: ${season}.\n\n실행: ${url}\n\n현재 시즌 점수·MASTER·배포 설정은 이 작업에서 변경하지 않았습니다. 같은 준비 실패는 중복 알림하지 않습니다. 원문 응답·인증정보는 알림에 포함하지 않습니다.`
+            });
