@@ -3,6 +3,7 @@ from contextlib import ExitStack
 import json
 import os
 from pathlib import Path
+import subprocess
 import sys
 import tempfile
 from types import ModuleType, SimpleNamespace
@@ -12,6 +13,7 @@ from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 ACTIVATION = ROOT / '.github/workflows/vleague-season-activation.yml'
+PREPARATION = ROOT / '.github/workflows/vleague-season-preparation.yml'
 
 
 def embedded_python(name):
@@ -19,6 +21,55 @@ def embedded_python(name):
     step = step.split('\n      - name:', 1)[0]
     block = step.split("          python - <<'PY'\n", 1)[1].split('\n          PY', 1)[0]
     return '\n'.join(line[10:] if line.startswith(' ' * 10) else line for line in block.splitlines())
+
+
+def preparation_notification_script():
+    block = PREPARATION.read_text().split('          script: |\n', 1)[1]
+    return '\n'.join(line[12:] if line.startswith(' ' * 12) else line
+                     for line in block.splitlines())
+
+
+def run_preparation_notification(*, runs=(), comments=(), run_id=500, run_number=10,
+                                 season='2026-27'):
+    """Execute the real workflow JavaScript with in-memory GitHub responses."""
+    harness = r'''
+      const fs = require('node:fs');
+      const input = JSON.parse(fs.readFileSync(0, 'utf8'));
+      const requests = [], created = [];
+      const listRuns = () => {}, listComments = () => {};
+      const github = {rest:{
+        actions:{listWorkflowRuns:listRuns},
+        issues:{listComments,createComment:async args => {created.push(args);return {data:{id:1}};}}
+      },paginate:async(method,args)=>{
+        requests.push({kind:method===listRuns?'runs':'comments',args});
+        if(method===listRuns)return input.runs;
+        if(method===listComments)return input.comments;
+        throw Error('UNEXPECTED_GITHUB_METHOD');
+      }};
+      const context = {repo:{owner:'kvolleylab',repo:'kvolleylab'},
+        ref:'refs/heads/main',runId:input.run_id,runNumber:input.run_number};
+      const invoke = new Function('github','context','process',
+        'return (async()=>{'+input.script+'})()');
+      invoke(github,context,{env:{CURRENT_SEASON:input.season}})
+        .then(()=>process.stdout.write(JSON.stringify({requests,created})))
+        .catch(e=>{process.stderr.write(e.message);process.exitCode=1;});
+    '''
+    payload = {'script': preparation_notification_script(), 'runs': list(runs),
+               'comments': list(comments), 'run_id': run_id,
+               'run_number': run_number, 'season': season}
+    result = subprocess.run(['node', '-e', harness], input=json.dumps(payload),
+                            text=True, capture_output=True, check=True)
+    return json.loads(result.stdout)
+
+
+def successful_preparation(run_id=400, run_number=8, **changes):
+    return {'id': run_id, 'run_number': run_number, 'head_branch': 'main',
+            'status': 'completed', 'conclusion': 'success', 'event': 'schedule',
+            'updated_at': '2027-01-11T01:00:00Z', **changes}
+
+
+def bot_comment(body, created_at='2027-01-04T01:00:00Z', login='github-actions[bot]'):
+    return {'body': body, 'created_at': created_at, 'user': {'login': login}}
 
 
 class SeasonWorkflowGuards(unittest.TestCase):
@@ -122,12 +173,66 @@ class SeasonWorkflowGuards(unittest.TestCase):
         self.assertNotIn('${{ inputs.', '\n'.join(line for line in workflow.splitlines() if 'run:' in line))
 
     def test_discovery_has_no_google_or_git_write_steps(self):
-        workflow = (ROOT / '.github/workflows/vleague-season-preparation.yml').read_text()
+        workflow = PREPARATION.read_text()
         for forbidden in ('google-github-actions/auth', 'contents: write', 'git push', 'KVL_GOOGLE_ACCESS_TOKEN'):
             self.assertNotIn(forbidden, workflow)
         self.assertIn('if: failure() && !cancelled()', workflow)
         self.assertIn('github.paginate(github.rest.issues.listComments', workflow)
         self.assertLess(workflow.index('comments.some('), workflow.index('issues.createComment('))
+        self.assertIn('actions: read', workflow)
+
+    def test_first_unrecovered_preparation_failure_opens_one_incident(self):
+        first = run_preparation_notification()
+        self.assertEqual(len(first['created']), 1)
+        body = first['created'][0]['body']
+        self.assertIn('failure-v2:2026-27:after-initial', body)
+        repeated = run_preparation_notification(comments=[bot_comment(body)], run_id=501,
+                                                 run_number=11)
+        self.assertFalse(repeated['created'])
+
+    def test_successful_main_preparation_allows_a_new_failure_alert(self):
+        old = bot_comment('<!-- kvl-season-preparation-failure-v2:2026-27:after-initial -->')
+        result = run_preparation_notification(runs=[successful_preparation()], comments=[old])
+        self.assertEqual(len(result['created']), 1)
+        self.assertIn('failure-v2:2026-27:after-400', result['created'][0]['body'])
+        repeated = run_preparation_notification(runs=[successful_preparation()],
+            comments=[old, bot_comment(result['created'][0]['body'])], run_id=501, run_number=11)
+        self.assertFalse(repeated['created'])
+
+    def test_pr_validation_failed_cancelled_and_newer_runs_are_not_recovery(self):
+        old = bot_comment('<!-- kvl-season-preparation-failure-v2:2026-27:after-initial -->')
+        runs = [successful_preparation(event='pull_request'),
+                successful_preparation(head_branch='feature/test'),
+                successful_preparation(conclusion='failure'),
+                successful_preparation(conclusion='cancelled'),
+                successful_preparation(status='in_progress'),
+                successful_preparation(run_id=600, run_number=11),
+                successful_preparation(run_id=500, run_number=9)]
+        self.assertFalse(run_preparation_notification(runs=runs, comments=[old])['created'])
+
+    def test_latest_successful_manual_preparation_is_a_recovery_boundary(self):
+        runs = [successful_preparation(), successful_preparation(run_id=450, run_number=9,
+                                                                  event='workflow_dispatch')]
+        result = run_preparation_notification(runs=runs)
+        self.assertIn('after-450', result['created'][0]['body'])
+        query = result['requests'][0]
+        self.assertEqual(query['kind'], 'runs')
+        self.assertEqual(query['args']['workflow_id'], 'vleague-season-preparation.yml')
+        self.assertEqual(query['args']['branch'], 'main')
+        self.assertEqual(query['args']['status'], 'success')
+
+    def test_existing_v1_incident_deduplicates_until_later_success(self):
+        old = bot_comment('<!-- kvl-season-preparation-failure-v1:2026-27 -->')
+        self.assertFalse(run_preparation_notification(comments=[old])['created'])
+        earlier_success = successful_preparation(updated_at='2026-12-28T01:00:00Z')
+        self.assertFalse(run_preparation_notification(runs=[earlier_success], comments=[old])['created'])
+        result = run_preparation_notification(runs=[successful_preparation()], comments=[old])
+        self.assertEqual(len(result['created']), 1)
+
+    def test_comment_from_another_user_cannot_suppress_preparation_failure(self):
+        forged = bot_comment('<!-- kvl-season-preparation-failure-v2:2026-27:after-initial -->',
+                             login='someone')
+        self.assertEqual(len(run_preparation_notification(comments=[forged])['created']), 1)
 
 
 if __name__ == '__main__':

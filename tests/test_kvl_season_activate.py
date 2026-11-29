@@ -7,6 +7,7 @@ from copy import deepcopy
 from datetime import datetime, timezone
 import hashlib
 import json
+import os
 from pathlib import Path
 import re
 import sys
@@ -14,6 +15,7 @@ import subprocess
 import tempfile
 import unittest
 from unittest.mock import patch
+from urllib.parse import urlsplit
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'scripts'))
 import kvl_season_activate as activation
@@ -21,6 +23,7 @@ import kvl_season_prepare as preparation
 import kvl_season_discovery as discovery
 import kvl_vleague_runtime as runtime
 import kvl_competition_lifecycle as lifecycle
+import kovo_vleague_ops as ops
 from test_kvl_season_discovery import source
 from test_kvl_competition_lifecycle import SeasonFixture
 from test_kvl_season_prepare import snapshot, save
@@ -201,6 +204,41 @@ class ActivationTests(unittest.TestCase):
         with self.assertRaisesRegex(preparation.PreparationError,'ACTUAL_PAGE_QA_REQUIRED'):
             activation.seal(self.root,self.relative)
 
+    def test_reviewed_policy_must_match_publisher_scope_before_source_or_google(self):
+        original=deepcopy(self.policy)
+        for mismatch in ('competition_id','gender','slug','expected_regular_matches','swapped_paths'):
+            with self.subTest(mismatch=mismatch):
+                self.policy=deepcopy(original)
+                competitions=self.policy['competitions']
+                if mismatch=='competition_id':
+                    competitions[0]['competition_id']+='-WRONG'
+                    self.policy['schedule_basis']['evidence'][0]['competition_id']+='-WRONG'
+                elif mismatch=='gender':
+                    # Keep the generic policy internally consistent: the
+                    # adapter must still reject labels attached to wrong IDs.
+                    for item in competitions:
+                        item['gender']='FEMALE' if item['gender']=='MALE' else 'MALE'
+                    periods=self.policy['schedule_basis']['division_periods']
+                    periods['MALE'],periods['FEMALE']=periods['FEMALE'],periods['MALE']
+                elif mismatch=='slug':
+                    competitions[0]['slug']+='-wrong'
+                    competitions[0]['data_path']='data/competitions/'+competitions[0]['slug']+'/data.json'
+                elif mismatch=='expected_regular_matches':
+                    competitions[0]['expected_regular_matches']=125
+                else:
+                    for key in ('slug','data_path'):
+                        competitions[0][key],competitions[1][key]=competitions[1][key],competitions[0][key]
+                save(self.proposal,'policy-reviewed.json',self.policy)
+                self.review['policy_sha256']=preparation.sha(self.policy)
+                save(self.proposal,'review.json',self.review)
+                self.sealed=activation.seal(self.root,self.relative)
+                before=snapshot(self.root)
+                with patch.object(activation,'discover') as official, patch.object(activation,'BootstrapClient') as google:
+                    with self.assertRaisesRegex(preparation.PreparationError,'POLICY_TARGET_INVALID'):
+                        self.check()
+                    official.assert_not_called();google.assert_not_called()
+                self.assertEqual(snapshot(self.root),before)
+
     def test_master_seed_tamper_cannot_be_rehashed_into_unrelated_rows(self):
         seed=preparation.read(self.proposal/'master-seed.json');seed['values'][1][8]='wrong-team'
         save(self.proposal,'master-seed.json',seed)
@@ -224,15 +262,55 @@ class ActivationTests(unittest.TestCase):
         active=deepcopy(self.fixture.policy);active['archive_manifest_path']=None
         save(self.root,self.old_policy_path,active)
         relative='data/automation/archive/vleague-2026-27-regular/verified_v1/policy_v1.json'
-        save(self.root,relative,self.fixture.policy)
+        archived=deepcopy(self.fixture.policy)
+        archived['archive_manifest_path']=str(Path(relative).parent/'manifest_v1.json')
+        save(self.root,archived['archive_manifest_path'],preparation.read(self.root/self.fixture.policy['archive_manifest_path']))
+        save(self.root,relative,archived)
         self.review['previous_archive_policy_path']=relative;save(self.proposal,'review.json',self.review)
         self.sealed=activation.seal(self.root,self.relative)
         checked=self.check()
         self.assertEqual(checked['previous_policy_path'],relative)
         self.assertEqual(preparation.read(self.root/self.old_policy_path),active)
-        changed=deepcopy(self.fixture.policy);changed['identity_note']='unauthorized scope change'
+        changed=deepcopy(archived);changed['identity_note']='unauthorized scope change'
         save(self.root,relative,changed)
         with self.assertRaisesRegex(preparation.PreparationError,'PREVIOUS_POLICY_CHANGED'):self.check()
+
+    def test_archive_copy_runtime_namespace_is_checked_before_source_or_google(self):
+        for relative in (
+            'data/automation/archive/vleague-2026-27-regular/verified_v1/policy_v1.json',
+            'data/automation/archive/vleague-2026-27-regular/nested/verified_v1/policy_v1.json',
+        ):
+            with self.subTest(relative=relative):
+                save(self.root,relative,self.fixture.policy)
+                self.review['previous_archive_policy_path']=relative
+                save(self.proposal,'review.json',self.review);self.sealed=activation.seal(self.root,self.relative)
+                before=snapshot(self.root)
+                with patch.object(activation,'discover') as official, patch.object(activation,'BootstrapClient') as google:
+                    with self.assertRaisesRegex(preparation.PreparationError,'PREVIOUS_ARCHIVE_POLICY_PATH_INVALID'):
+                        self.check()
+                    official.assert_not_called();google.assert_not_called()
+                self.assertEqual(snapshot(self.root),before)
+
+    def test_package_format_and_policy_window_fail_before_source_or_google(self):
+        package=preparation.read(self.proposal/'package.json')
+        package['format']='unreviewed-format';save(self.proposal,'package.json',package)
+        self.review['package_sha256']=preparation.sha({k:v for k,v in package.items() if k!='approval_inputs'})
+        save(self.proposal,'review.json',self.review)
+        self.sealed=activation.seal(self.root,self.relative)
+        with patch.object(activation,'discover') as official, patch.object(activation,'BootstrapClient') as google:
+            with self.assertRaisesRegex(preparation.PreparationError,'FORMAT_REVIEW_REQUIRED'):self.check()
+            official.assert_not_called();google.assert_not_called()
+        package['format']=runtime.REVIEWED_FORMAT;save(self.proposal,'package.json',package)
+        shifted=json.loads(re.sub(r'202[78](?=-\d{2}-\d{2})',lambda m:str(int(m[0])+1),json.dumps(self.policy)))
+        save(self.proposal,'policy-reviewed.json',shifted)
+        self.review['package_sha256']=preparation.sha({k:v for k,v in package.items() if k!='approval_inputs'})
+        self.review['policy_sha256']=preparation.sha(shifted);save(self.proposal,'review.json',self.review)
+        self.sealed=activation.seal(self.root,self.relative)
+        before=snapshot(self.root)
+        with patch.object(activation,'discover') as official, patch.object(activation,'BootstrapClient') as google:
+            with self.assertRaisesRegex(preparation.PreparationError,'POLICY_TARGET_INVALID'):self.check()
+            official.assert_not_called();google.assert_not_called()
+        self.assertEqual(snapshot(self.root),before)
 
     def test_target_collision_detected_before_any_google_request(self):
         checked=self.check()
@@ -309,6 +387,100 @@ class ActivationTests(unittest.TestCase):
         self.assertEqual([c[0] for c in client.calls],['GET','POST','GET'])
         self.assertTrue(all('2026-27' not in p for p in result['changed_files']))
         self.assertEqual(preparation.read(self.root/'data/competitions/v-league-men-2027-28/data.json')['matches'][0]['status'],'scheduled')
+
+
+class MemoryPages:
+    """Synthetic exact-SHA Pages history; never sends network requests."""
+    def __init__(self,commit,builds,*,post_error=None):
+        self.commit=commit;self.builds=list(builds);self.post_error=post_error;self.calls=[]
+    def request(self,method,path,body=None,**kwargs):
+        self.calls.append((method,path))
+        if method=='GET' and path==ops.PREFIX:
+            return {'full_name':ops.REPOSITORY,'default_branch':'main'}
+        if method=='GET' and path==ops.PREFIX+'/pages':
+            return {'build_type':'legacy','source':{'branch':'main','path':'/'},'cname':'kvolleylab.com'}
+        if method=='GET' and path==ops.PREFIX+'/git/ref/heads/main':
+            return {'ref':'refs/heads/main','object':{'type':'commit','sha':self.commit}}
+        if method=='GET' and path==ops.PREFIX+'/pages/builds/latest':
+            value=self.builds.pop(0) if len(self.builds)>1 else self.builds[0]
+            if isinstance(value,Exception):raise value
+            return deepcopy(value)
+        if method=='POST' and path==ops.PREFIX+'/pages/builds':
+            if self.post_error:raise self.post_error
+            return {'status':'queued','commit':self.commit,'url':ops.API+ops.PREFIX+'/pages/builds/2'}
+        raise AssertionError('unexpected Pages route')
+
+
+class DeploymentTests(unittest.TestCase):
+    def setUp(self):
+        self.case=ActivationTests();self.case.setUp();self.addCleanup(self.case.doCleanups)
+        self.case.activate_synthetic();self.case.commit_synthetic();self.root=self.case.root
+        self.commit=ops.git_head(self.root)
+        self.context=runtime.load_runtime(self.root,now=NOW)
+        self.elapsed=0
+        self.before=snapshot(self.root)
+    def build(self,status,number=1):
+        return {'status':status,'commit':self.commit,'url':ops.API+ops.PREFIX+f'/pages/builds/{number}',
+                'created_at':f'2027-09-01T03:00:0{number}Z','updated_at':f'2027-09-01T03:00:0{number}Z'}
+    def deploy(self,client,*,public_pointer=True,environment=None):
+        def sleep(seconds):self.elapsed+=seconds
+        def public_reader(url,**kwargs):return preparation.read(self.root/urlsplit(url).path.lstrip('/'))
+        with patch.dict(os.environ,environment or {**ENV,'KVL_VLEAGUE_PUBLISH_APPROVED':'true'},clear=True), \
+             patch.object(activation,'load_runtime',return_value=self.context), \
+             patch.object(ops,'DATA_PATHS',tuple(self.context.data_paths.values())), \
+             patch.object(ops.GitHubClient,'from_environment',return_value=client), \
+             patch.object(ops,'read_public_json',side_effect=public_reader), \
+             patch.object(activation,'verify_active_public',return_value=public_pointer), \
+             patch.object(activation,'BootstrapClient') as google:
+            try:
+                return activation.deploy(self.root,self.commit,timeout=5,interval=1,
+                    sleeper=sleep,clock=lambda:self.elapsed)
+            finally:
+                google.assert_not_called();self.assertEqual(snapshot(self.root),self.before)
+    def posts(self,client):return [call for call in client.calls if call[0]=='POST']
+
+    def test_failed_approved_build_can_rebuild_once_and_verify_both_data_and_pointer(self):
+        client=MemoryPages(self.commit,[self.build('errored'),self.build('errored'),
+                                      self.build('queued',2),self.build('built',2)])
+        result=self.deploy(client)
+        self.assertEqual(result['status'],'DEPLOYED_VERIFIED')
+        self.assertEqual(result['expected_sha'],self.commit)
+        self.assertEqual(result['verified_files'],list(self.context.data_paths.values()))
+        self.assertTrue(result['build_requested']);self.assertEqual(len(self.posts(client)),1)
+
+    def test_existing_approved_build_is_observed_without_duplicate_post(self):
+        client=MemoryPages(self.commit,[self.build('queued'),self.build('built')])
+        self.assertFalse(self.deploy(client)['build_requested']);self.assertEqual(self.posts(client),[])
+
+    def test_new_failed_build_is_not_hidden_as_old_failure(self):
+        client=MemoryPages(self.commit,[self.build('errored'),self.build('errored',2)])
+        with self.assertRaisesRegex(preparation.PreparationError,'PAGES_BUILD_FAILED'):self.deploy(client)
+        self.assertEqual(len(self.posts(client)),1)
+
+    def test_ambiguous_post_is_not_repeated_and_same_run_retry_observes_accepted_build(self):
+        client=MemoryPages(self.commit,[self.build('errored')],post_error=ops.OpsError('NETWORK_ERROR'))
+        with self.assertRaisesRegex(ops.OpsError,'NETWORK_ERROR'):self.deploy(client)
+        self.assertEqual(len(self.posts(client)),1)
+        client.post_error=None;client.builds=[self.build('queued',2),self.build('built',2)]
+        self.assertEqual(self.deploy(client)['status'],'DEPLOYED_VERIFIED')
+        self.assertEqual(len(self.posts(client)),1)
+
+    def test_retry_cannot_publish_different_run_actor_or_main_sha(self):
+        for override,reason in (({'GITHUB_RUN_ID':'99999'},'ACTIVATION_RUN_MISMATCH'),
+                                ({'GITHUB_ACTOR':'someone'},'OWNER_MAIN_DISPATCH_REQUIRED')):
+            client=MemoryPages(self.commit,[self.build('errored')])
+            with self.subTest(override=override), self.assertRaisesRegex(preparation.PreparationError,reason):
+                self.deploy(client,environment={**ENV,'KVL_VLEAGUE_PUBLISH_APPROVED':'true',**override})
+            self.assertEqual(client.calls,[])
+        client=MemoryPages('a'*40,[self.build('errored')])
+        with self.assertRaisesRegex(ops.OpsError,'MAIN_HEAD_CHANGED'):self.deploy(client)
+        self.assertEqual(self.posts(client),[])
+
+    def test_matching_data_does_not_hide_unverified_public_activation_pointer(self):
+        client=MemoryPages(self.commit,[self.build('built')])
+        with self.assertRaisesRegex(preparation.PreparationError,'PAGES_ACTIVATION_NOT_VERIFIED'):
+            self.deploy(client,public_pointer=False)
+        self.assertEqual(len(self.posts(client)),1)
 
 
 if __name__=='__main__':unittest.main()

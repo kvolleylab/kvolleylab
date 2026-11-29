@@ -22,7 +22,8 @@ from urllib.request import Request, build_opener
 
 from kvl_season_prepare import read, encode, sha, require, safe_path, protected_hashes, prepare, PreparationError
 from kvl_season_discovery import discover, NoRedirect
-from kvl_vleague_runtime import load_runtime
+from kvl_vleague_runtime import (load_runtime, RuntimeContext, RuntimeConfigError, REVIEWED_FORMAT,
+    validate_policy_scope, validate_archive_policy_path, validate_policy_window)
 from kvl_competition_lifecycle import validate_policy, evaluate
 
 REPO='kvolleylab/kvolleylab'
@@ -111,6 +112,7 @@ def check(root, proposal, expected_sha, *, fetcher=None, environment=None, now=N
     require(re.fullmatch(r'[0-9a-f]{64}',expected_sha or '') is not None and sha(package)==expected_sha,
         'APPROVED_PACKAGE_CHANGED')
     require(package.get('schema_version')==1 and package.get('status')=='PREPARED_NOT_ACTIVE','PACKAGE_STATUS_INVALID')
+    require(package.get('format')==REVIEWED_FORMAT,'FORMAT_REVIEW_REQUIRED')
     season=package['season']; previous=package['previous_season']
     require(re.fullmatch(r'20\d{2}-\d{2}',season) is not None
         and season==f"{int(previous[:4])+1}-{(int(previous[:4])+2)%100:02d}", 'SEASON_SEQUENCE_INVALID')
@@ -127,12 +129,23 @@ def check(root, proposal, expected_sha, *, fetcher=None, environment=None, now=N
             (previous_policy_path.startswith(archive_prefix) and previous_policy_path.endswith('/policy_v1.json'))),
             'PREVIOUS_ARCHIVE_POLICY_PATH_INVALID')
     previous_policy=read(safe_path(root,previous_policy_path))
+    try:
+        validate_archive_policy_path(previous,previous_policy_path,previous_policy.get('archive_manifest_path'))
+    except RuntimeConfigError:
+        # A missing manifest is reported by the established archive-state gate.
+        if previous_policy.get('archive_manifest_path') is not None:
+            raise PreparationError('PREVIOUS_ARCHIVE_POLICY_PATH_INVALID') from None
     require({k:v for k,v in previous_policy.items() if k!='archive_manifest_path'}==
             {k:v for k,v in active_policy.items() if k!='archive_manifest_path'},'PREVIOUS_POLICY_CHANGED')
     state=evaluate(root,previous_policy,now=now)
     require(state['phase']=='ARCHIVED','PREVIOUS_SEASON_ARCHIVE_REQUIRED')
     policy=read(proposal/'policy-reviewed.json')
     validate_policy(policy)
+    try:
+        validate_policy_scope(policy, RuntimeContext(season=season, season_id=package['season_id']))
+        validate_policy_window(policy, previous_policy, season)
+    except RuntimeConfigError:
+        raise PreparationError('POLICY_TARGET_INVALID') from None
     expected_paths={f'data/competitions/v-league-{g}-{season}/{f}.json'
         for g in ('men','women') for f in ('config','data')}|{f'data/kovo/vleague/{season}/state_v1.json'}
     require(set(package['files'])==expected_paths,'CANDIDATE_SCOPE_INVALID')
@@ -300,20 +313,21 @@ def activate(root,checked,*,client=None):
     return {'status':'ACTIVATED_LOCALLY_NOT_DEPLOYED','season':season,'changed_files':sorted(files),
         'master_readback_verified':True,'approval_run_url':approval['approval_run_url']}
 
-def verify_active_public(expected, commit):
+def verify_active_public(expected, commit, *, timeout=20):
     require(re.fullmatch(r'[0-9a-f]{40}', commit or '') is not None,'INVALID_COMMIT')
     url='https://kvolleylab.com/config/automation/vleague-active-public.json?kvl_verify='+commit
     try:
-        with build_opener(NoRedirect()).open(Request(url, headers={'Cache-Control':'no-cache','Accept':'application/json'}),timeout=20) as response:
+        with build_opener(NoRedirect()).open(Request(url, headers={'Cache-Control':'no-cache','Accept':'application/json'}),timeout=timeout) as response:
             raw=response.read(10001)
             return response.status==200 and response.geturl()==url and len(raw)<=10000 and json.loads(raw)==expected
     except (HTTPError,URLError,OSError,ValueError):return False
 
-def deploy(root,commit):
+def deploy(root,commit,*,timeout=240,interval=5,sleeper=time.sleep,clock=time.monotonic):
     # A newly approved preseason page can deploy before match-write window opens.
     # Reuse strict existing Pages client, SHA and JSON verification, without
     # authorizing source/MASTER writes or relaxing the normal publisher clock.
     import kovo_vleague_ops as ops
+    require(1<=timeout<=240 and 1<=interval<=30,'INVALID_WAIT_LIMIT')
     authorization()
     root=Path(root).resolve();context=load_runtime(root)
     require(not context.legacy,'ACTIVATION_POINTER_REQUIRED')
@@ -321,21 +335,58 @@ def deploy(root,commit):
     require(approval['approval_run_url']==f"https://github.com/{REPO}/actions/runs/{os.environ['GITHUB_RUN_ID']}",
         'ACTIVATION_RUN_MISMATCH')
     client=ops.GitHubClient.from_environment();ops.preflight(root,client=client,expected_sha=commit)
-    expected=ops.expected_data(root);latest=ops.latest_build(client)
+    expected=ops.expected_data(root)
     expected_public=read(root/'config/automation/vleague-active-public.json')
+    deadline=clock()+timeout
+    def read_build():
+        return ops.read_build_with_retry(client,deadline=deadline,sleeper=sleeper,clock=clock)
+    def public_verified():
+        remaining=deadline-clock()
+        require(remaining>0,'PAGES_ACTIVATION_NOT_VERIFIED')
+        valid=all(v is True for v in ops.verify_public(expected,commit,ops.read_public_json,
+                timeout=min(10,remaining/3)).values())
+        remaining=deadline-clock()
+        return valid and remaining>0 and verify_active_public(expected_public,commit,timeout=min(10,remaining/2))
+    def same_error(build):
+        return ops.canonical({key:build.get(key) for key in ('url','created_at','updated_at','commit','status')})
+    def receipt(requested):
+        require(clock()<deadline,'PAGES_ACTIVATION_NOT_VERIFIED')
+        require(ops.remote_head(client,timeout=min(20,deadline-clock()))==commit,'MAIN_CHANGED_DURING_ACTIVATION')
+        require(clock()<deadline,'PAGES_ACTIVATION_NOT_VERIFIED')
+        return ops.deployment_receipt(root,expected,commit,requested)
+    build=read_build()
+    verified=bool(build and build['commit']==commit and build['status']=='built' and public_verified())
+    if verified:return receipt(False)
+    current_in_progress=bool(build and build['commit']==commit and build['status'] in ('queued','building'))
+    request_build=not current_in_progress
+    if request_build and (not build or build['commit']!=commit):
+        # A branch build may have appeared since the first read. Do not create
+        # a second job when the exact approved commit is already queued/built.
+        build=read_build()
+        if build and build['commit']==commit and build['status'] in ('queued','building','built'):
+            request_build=False
+    previous_error=same_error(build) if build and build['status']=='errored' else None
     requested=False
-    if not latest or latest['commit']!=commit:
-        response=client.request('POST',ops.PREFIX+'/pages/builds',{})
-        ops.validate_build_request(response,commit);requested=True
-    deadline=time.monotonic()+240
-    while time.monotonic()<deadline:
+    if request_build:
+        authorization();ops.check_context()
         require(ops.remote_head(client)==commit,'MAIN_CHANGED_DURING_ACTIVATION')
-        build=ops.latest_build(client)
+        remaining=deadline-clock();require(remaining>0,'PAGES_ACTIVATION_NOT_VERIFIED')
+        # One explicit request only. An ambiguous POST is never retried; a
+        # same-run workflow retry observes its result before considering a job.
+        response=client.request('POST',ops.PREFIX+'/pages/builds',{},timeout=min(20,remaining))
+        ops.validate_build_request(response,commit);requested=True
+    while clock()<deadline:
+        require(ops.remote_head(client)==commit,'MAIN_CHANGED_DURING_ACTIVATION')
+        build=read_build()
         if build and build['commit']==commit and build['status']=='built':
-            if all(v is True for v in ops.verify_public(expected,commit,ops.read_public_json).values()) and verify_active_public(expected_public,commit):
-                return ops.deployment_receipt(root,expected,commit,requested)
-        require(not build or build['commit']!=commit or build['status']!='errored','PAGES_BUILD_FAILED')
-        time.sleep(5)
+            if public_verified():return receipt(requested)
+        if build and build['commit']==commit and build['status']=='errored':
+            # The latest endpoint can briefly retain the old failed build
+            # after accepting a rebuild. A distinct failed build still stops.
+            require(requested and same_error(build)==previous_error,'PAGES_BUILD_FAILED')
+        remaining=deadline-clock()
+        if remaining<=0:break
+        sleeper(min(interval,remaining))
     raise PreparationError('PAGES_ACTIVATION_NOT_VERIFIED')
 
 def main():

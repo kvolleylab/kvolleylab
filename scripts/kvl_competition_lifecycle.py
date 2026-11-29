@@ -23,7 +23,7 @@ from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from kovo_vleague_standings import StandingsError, validate_final_match
 
-from kvl_vleague_runtime import CONTEXT, bound_json, RuntimeConfigError
+from kvl_vleague_runtime import CONTEXT, bound_json, RuntimeConfigError, validate_policy_scope
 
 DEFAULT_POLICY = CONTEXT.policy_path
 REGULAR_STAGE = re.compile(r"[1-6]라운드")
@@ -524,13 +524,10 @@ def require_update_window(root, *, candidates=None):
         previous = evaluate(root, previous_policy)
         require(previous["phase"] == "ARCHIVED", "PREVIOUS_SEASON_NOT_ARCHIVED")
     policy = load_policy(root)
-    require(policy["season"] == CONTEXT.season and policy["automation_id"] == CONTEXT.automation_id
-            and {c["gender"]: (c["competition_id"], c["slug"]) for c in policy["competitions"]} ==
-            {gender: (CONTEXT.competition_ids[gender], Path(path).parent.name)
-             for gender, path in CONTEXT.data_paths.items()}
-            and all(c["expected_regular_matches"] == 126 for c in policy["competitions"])
-            and policy["identity_state_path"] == CONTEXT.state_path,
-            "PUBLISHER_SCOPE_MISMATCH")
+    try:
+        validate_policy_scope(policy, CONTEXT)
+    except RuntimeConfigError as exc:
+        raise LifecycleError("PUBLISHER_SCOPE_MISMATCH") from exc
     result = evaluate(root, policy, candidates=candidates)
     require(result["allow_update"], result["reason_code"])
     return result

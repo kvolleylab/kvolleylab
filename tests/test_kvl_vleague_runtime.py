@@ -141,6 +141,19 @@ class RuntimeTests(unittest.TestCase):
         with self.assertRaises(runtime.RuntimeConfigError):
             runtime.load_runtime(self.root, now=datetime.fromisoformat("2026-11-29T19:00:00+09:00"))
 
+    def test_rehashed_runtime_policy_cannot_change_publisher_competition_scope(self):
+        for field, value in (("competition_id", "UNRELATED-COMPETITION"), ("gender", "UNKNOWN"),
+                             ("slug", "v-league-men-2026-27"), ("expected_regular_matches", 125),
+                             ("data_path", "data/competitions/v-league-men-2026-27/data.json")):
+            with self.subTest(field=field):
+                pointer, config, receipt = self.synthetic_binding()
+                policy = json.loads((self.root / config["policy_path"]).read_text())
+                policy["competitions"][0][field] = value
+                config["policy_sha256"] = self.put(config["policy_path"], policy)
+                self.rebind(pointer, config, receipt)
+                with self.assertRaisesRegex(runtime.RuntimeConfigError, "RUNTIME_POLICY_SCOPE_INVALID"):
+                    runtime.load_runtime(self.root, now=NOW)
+
     def test_archive_policy_copy_does_not_require_mutating_previous_active_policy(self):
         pointer, config, receipt = self.synthetic_binding()
         previous = receipt["previous_archive"]

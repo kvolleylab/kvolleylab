@@ -19,6 +19,7 @@ import re
 
 
 POINTER_PATH = "config/automation/vleague-active.json"
+REVIEWED_FORMAT = "kovo-vleague-7x6-v1"
 LEGACY_MASTER = ("180no_j27R_uw2adWH2BiWbbZ6QUWKVblqymIqNvkBU8", 330275994, "경기일정_MASTER")
 
 
@@ -132,6 +133,52 @@ class RuntimeContext:
         return f"vleague-{self.season}-regular"
 
 
+def validate_policy_scope(policy, context):
+    """One scope contract shared by approval, runtime loading and the publisher.
+
+    A policy can be internally well formed yet name different competition IDs
+    from its generated pages. Detect that mismatch before a new MASTER exists.
+    Competition order and descriptive metadata are immaterial; identities,
+    genders, paths and reviewed regular-season coverage are exact.
+    """
+    require(type(policy) is dict and policy.get("season") == context.season
+            and policy.get("automation_id") == context.automation_id
+            and policy.get("auto_next_season") is False and policy.get("auto_postseason") is True
+            and policy.get("identity_state_path") == context.state_path
+            and policy.get("timezone") == "Asia/Seoul", "RUNTIME_POLICY_SCOPE_INVALID")
+    competitions = policy.get("competitions")
+    require(type(competitions) is list and len(competitions) == 2
+            and all(type(item) is dict for item in competitions), "RUNTIME_POLICY_SCOPE_INVALID")
+    expected = {gender: (context.competition_ids[gender], Path(path).parent.name, path, 126)
+                for gender, path in context.data_paths.items()}
+    require(all(type(item.get("expected_regular_matches")) is int
+                and type(item.get("gender")) is str for item in competitions)
+            and {item.get("gender"): (item.get("competition_id"), item.get("slug"),
+                                      item.get("data_path"), item.get("expected_regular_matches"))
+                 for item in competitions} == expected, "RUNTIME_POLICY_SCOPE_INVALID")
+
+
+def validate_archive_policy_path(season, policy_path, archive_path):
+    """Accept the original policy or its same-directory immutable archive copy."""
+    prefix = f"data/automation/archive/vleague-{season}-regular/"
+    require(type(policy_path) is str and type(archive_path) is str
+            and archive_path.startswith(prefix), "RUNTIME_PREVIOUS_ARCHIVE_INVALID")
+    copied = bool(re.fullmatch(re.escape(prefix) + r"[A-Za-z0-9_-]+/policy_v1\.json", policy_path))
+    require(policy_path == f"config/automation/vleague-{season}_v1.json" or
+            (copied and PurePosixPath(policy_path).parent == PurePosixPath(archive_path).parent),
+            "RUNTIME_PREVIOUS_ARCHIVE_INVALID")
+    return copied
+
+
+def validate_policy_window(policy, previous_policy, season):
+    previous_end = timestamp(previous_policy.get("update_window", {}).get("ends_at"))
+    start = timestamp(policy.get("update_window", {}).get("starts_at"))
+    end = timestamp(policy.get("update_window", {}).get("ends_at"))
+    year = int(season[:4])
+    require(previous_end <= start < end and start.year == year and end.year == year + 1,
+            "RUNTIME_POLICY_WINDOW_INVALID")
+
+
 def load_runtime(root, *, now=None):
     """Load immutable exact-hash binding. Tests may supply a clock; CLI may not."""
     root = Path(root).resolve()
@@ -145,7 +192,7 @@ def load_runtime(root, *, now=None):
             "RUNTIME_POINTER_INVALID")
     config = bound_json(root, pointer["runtime_path"], pointer["runtime_sha256"])
     require(set(config) == {"schema_version", "season", "season_id", "format", "master", "policy_path", "policy_sha256"}
-            and config.get("schema_version") == 1 and config.get("format") == "kovo-vleague-7x6-v1",
+            and config.get("schema_version") == 1 and config.get("format") == REVIEWED_FORMAT,
             "RUNTIME_FORMAT_UNREVIEWED")
     season = config.get("season")
     require(type(season) is str and re.fullmatch(r"20\d{2}-\d{2}", season), "RUNTIME_SEASON_INVALID")
@@ -189,11 +236,7 @@ def load_runtime(root, *, now=None):
             and type(previous.get("path")) is str
             and previous["path"].startswith(archive_prefix),
             "RUNTIME_PREVIOUS_ARCHIVE_INVALID")
-    archived_policy_copy = bool(re.fullmatch(re.escape(archive_prefix) + r"[A-Za-z0-9_-]+/policy_v1\.json",
-                                             previous["policy_path"]))
-    require(previous["policy_path"] == previous_config_path or
-            (archived_policy_copy and PurePosixPath(previous["policy_path"]).parent == PurePosixPath(previous["path"]).parent),
-            "RUNTIME_PREVIOUS_ARCHIVE_INVALID")
+    archived_policy_copy = validate_archive_policy_path(previous_season, previous["policy_path"], previous["path"])
     previous_policy = bound_json(root, previous["policy_path"], previous["policy_sha256"])
     if archived_policy_copy:
         # Closing a season must not rewrite its active hash-bound policy. An
@@ -216,14 +259,8 @@ def load_runtime(root, *, now=None):
     context = RuntimeContext(season, season_id, master["spreadsheet_id"], master["sheet_id"], master["sheet_name"],
                              config["policy_path"], config["policy_sha256"], previous["policy_path"], previous["policy_sha256"],
                              previous["path"], previous["sha256"], pointer["runtime_sha256"])
-    require(policy.get("season") == season and policy.get("automation_id") == context.automation_id
-            and policy.get("auto_next_season") is False and policy.get("auto_postseason") is True
-            and policy.get("identity_state_path") == context.state_path
-            and policy.get("timezone") == "Asia/Seoul", "RUNTIME_POLICY_SCOPE_INVALID")
-    start = timestamp(policy.get("update_window", {}).get("starts_at"))
-    end = timestamp(policy.get("update_window", {}).get("ends_at"))
-    require(previous_end <= start < end and start.year == year and end.year == year + 1,
-            "RUNTIME_POLICY_WINDOW_INVALID")
+    validate_policy_scope(policy, context)
+    validate_policy_window(policy, previous_policy, season)
     return context
 
 

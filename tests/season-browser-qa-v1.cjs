@@ -44,10 +44,10 @@ function futureData(){
   " for i,team in enumerate(data['participants']):team['logo']=real['participants'][i]['logo']",
   " p.write_text(json.dumps(data,ensure_ascii=False))",
   "result=prepare(root,observed(),previous='2026-27')",
-  "write_proposal(root,result,root/'proposal')",
+  "write_proposal(root,result,root/'data/automation/season-proposals/2027-28')",
   'print(root)'
  ].join('\n')],{cwd:ROOT,encoding:'utf8'}).trim();
- const overlay=path.join(temporary,'proposal/candidate');
+ const overlay=path.join(temporary,'data/automation/season-proposals/2027-28/candidate');
  const data=Object.fromEntries(['men','women'].map(g=>[g,JSON.parse(fs.readFileSync(path.join(overlay,`data/competitions/v-league-${g}-2027-28/data.json`),'utf8'))]));
  return {name:'synthetic-future',season:'2027-28',temporary,overlay,data,
   now:Date.parse(data.men.matches[0].date+'T00:00:00+09:00'),targets:{men:data.men.matches[0],women:data.women.matches[0]},
@@ -132,6 +132,8 @@ async function runCase(browser,scenario,width,kind,gender){
    await page.waitForURL(url=>url.pathname==='/competition-engine.html'&&url.searchParams.get('competition')===expected,{timeout:15000});
    await page.locator('body[data-kvl-render-state="ready"]').waitFor({timeout:20000});
    record.destination=new URL(page.url()).pathname+new URL(page.url()).search;
+   record.screenshot=`${scenario.name}-${width}-${name}.png`;
+   await page.screenshot({path:path.join(OUT,record.screenshot)});
   }else if(kind==='home'){
    await page.locator('#home-matches[aria-busy="false"]').waitFor({timeout:20000});
    const host=page.locator('#home-matches');await host.scrollIntoViewIfNeeded();
