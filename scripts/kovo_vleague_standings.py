@@ -23,6 +23,9 @@ import re
 from urllib.parse import parse_qs, urlparse
 
 
+from kvl_vleague_runtime import CONTEXT
+
+
 REGULAR_STAGES = frozenset(f"{number}라운드" for number in range(1, 7))
 POSTSEASON_STAGES = frozenset(("준플레이오프", "플레이오프", "챔피언결정전"))
 CANDIDATE_ORDER = ("points", "wins", "setRatio", "pointRatio")
@@ -132,9 +135,9 @@ def _official_source_url(snapshot):
              and parsed.path == "/stat/league/team-rank" and not parsed.fragment,
              "unapproved official standings source")
     query = parse_qs(parsed.query)
-    _require(query.get("seasonCode") == ["023"] and query.get("leagueCode") == ["201"]
+    _require(query.get("seasonCode") == [CONTEXT.season_id] and query.get("leagueCode") == ["201"]
              and query.get("round") == ["0"] and query.get("gender") in (["1"], ["2"]),
-             "official standings must cover the 2026-27 whole regular season")
+             f"official standings must cover the {CONTEXT.season} whole regular season")
     return value
 
 

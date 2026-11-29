@@ -33,10 +33,12 @@ from urllib.parse import parse_qs, quote, urlencode, urlsplit
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 
 
-MASTER_SPREADSHEET_ID = "180no_j27R_uw2adWH2BiWbbZ6QUWKVblqymIqNvkBU8"
-MASTER_SHEET_NAME = "경기일정_MASTER"
-MASTER_SHEET_ID = 330275994
-MASTER_RANGE = "'경기일정_MASTER'!A1:S600"
+from kvl_vleague_runtime import CONTEXT
+
+MASTER_SPREADSHEET_ID = CONTEXT.master_spreadsheet_id
+MASTER_SHEET_NAME = CONTEXT.master_sheet_name
+MASTER_SHEET_ID = CONTEXT.master_sheet_id
+MASTER_RANGE = CONTEXT.master_range
 HEADERS = ["MatchID", "SeasonID", "성별", "라운드", "단계", "날짜", "요일",
            "시간(KST)", "홈팀", "원정팀", "경기장", "도시", "상태", "홈세트",
            "원정세트", "세트스코어", "SourceURL", "검증상태", "비고"]
@@ -46,7 +48,7 @@ POSTSEASON_PHASES = {"QPO": ("204", "준플레이오프", 1),
                      "PO": ("202", "플레이오프", 3),
                      "CH": ("203", "챔피언결정전", 5)}
 POSTSEASON_ROWS = {
-    f"VL2627-{gender}-{phase}-{game:03d}": 254 + offset + index
+    f"{CONTEXT.match_prefix}-{gender}-{phase}-{game:03d}": 254 + offset + index
     for gender, offset in (("M", 0), ("W", 9))
     for index, (phase, game) in enumerate(
         [(phase, game) for phase, (_, _, maximum) in POSTSEASON_PHASES.items()
@@ -54,8 +56,8 @@ POSTSEASON_ROWS = {
 }
 STATUS_LABELS = {"scheduled": "예정", "live": "진행중", "final": "종료",
                  "postponed": "연기", "cancelled": "취소", "not_required": "미실시"}
-MATCH_ID = re.compile(r"VL2627-([MW])-(\d{3})\Z")
-POSTSEASON_ID = re.compile(r"VL2627-([MW])-(QPO|PO|CH)-(\d{3})\Z")
+MATCH_ID = re.compile(re.escape(CONTEXT.match_prefix) + r"-([MW])-(\d{3})\Z")
+POSTSEASON_ID = re.compile(re.escape(CONTEXT.match_prefix) + r"-([MW])-(QPO|PO|CH)-(\d{3})\Z")
 LOCK_MARKER = re.compile(r"\[\s*(?:LOCK|MANUAL|수동|잠금)\s*\]|자동\s*갱신\s*금지|수동\s*확정", re.I)
 SCOPES = ["https://www.googleapis.com/auth/spreadsheets"]
 
@@ -114,7 +116,7 @@ def _index(values):
         mid = row[0]
         _identity(mid)
         _require(mid not in records, f"Duplicate MASTER MatchID: {mid}")
-        _require(row[1] == "v-league-2026-27", f"Wrong MASTER season: {mid}")
+        _require(row[1] == f"v-league-{CONTEXT.season}", f"Wrong MASTER season: {mid}")
         records[mid] = (row_number, row)
     _require(records, "Empty MASTER")
     return records
@@ -142,7 +144,7 @@ def _desired_values(record, row):
     mid = record["match_id"]
     division, phase, series_game = _identity(mid)
     male = division == "M"
-    gender, slug = ("남자", "v-league-men-2026-27") if male else ("여자", "v-league-women-2026-27")
+    gender, slug = ("남자", f"v-league-men-{CONTEXT.season}") if male else ("여자", f"v-league-women-{CONTEXT.season}")
     _require(record.get("competition_slug") == slug and row[2] == gender, f"Gender or competition conflict: {mid}")
     round_number = str(record.get("round", ""))
     if phase is None:
@@ -159,7 +161,7 @@ def _desired_values(record, row):
              and row[8] != row[9], f"Home/away identity conflict: {mid}")
     source_key = record.get("source_key", "")
     expected_gender = "MALE" if male else "FEMALE"
-    _require(isinstance(source_key, str) and re.fullmatch(rf"023:001:{expected_gender}:(?:[1-9]\d{{0,2}}|1000)", source_key),
+    _require(isinstance(source_key, str) and re.fullmatch(rf"{CONTEXT.season_id}:001:{expected_gender}:(?:[1-9]\d{{0,2}}|1000)", source_key),
              f"Official source identity missing: {mid}")
     _require(record.get("source_verified") is not False and
              record.get("review_status", "VERIFIED") in {"VERIFIED", "OFFICIAL_VERIFIED"},
@@ -167,7 +169,7 @@ def _desired_values(record, row):
     source_url = _official_url(record.get("source_url"))
     if phase is not None:
         query = parse_qs(urlsplit(source_url).query)
-        _require(query.get("seasonCode") == ["023"] and query.get("leagueCode") == [phase_id]
+        _require(query.get("seasonCode") == [CONTEXT.season_id] and query.get("leagueCode") == [phase_id]
                  and query.get("gender") == ["1" if male else "2"] and query.get("gcode") == ["001"],
                  f"Postseason source URL conflicts with the fixture: {mid}")
     status = record.get("status")
@@ -180,8 +182,8 @@ def _desired_values(record, row):
         parsed_day = date.fromisoformat(day)
     except ValueError:
         raise MasterError(f"Invalid date: {mid}") from None
-    _require(parsed_day.isoformat() == day and date(2026, 10, 1) <= parsed_day <= date(2027, 5, 1),
-             f"Date outside 2026-27 season: {mid}")
+    _require(parsed_day.isoformat() == day and date(CONTEXT.start_year, 10, 1) <= parsed_day <= date(CONTEXT.end_year, 5, 1),
+             f"Date outside {CONTEXT.season} season: {mid}")
     time = _text(record, "time")
     _require(re.fullmatch(r"(?:[01]\d|2[0-3]):[0-5]\d", time), f"Invalid KST time: {mid}")
     venue = _text(record, "venue")
@@ -240,7 +242,7 @@ def _verify_qualification_gap(target, records, gender, validate_final_match):
     source = urlsplit(_official_url(evidence.get("source_url")))
     query = parse_qs(source.query)
     _require(source.hostname == "user-api.kovo.co.kr" and source.path == "/stat/league/team-rank"
-             and query.get("seasonCode") == ["023"] and query.get("leagueCode") == ["201"]
+             and query.get("seasonCode") == [CONTEXT.season_id] and query.get("leagueCode") == ["201"]
              and query.get("gender") == ["1" if gender == "M" else "2"],
              "Qualification decision needs this division's official regular standings")
     regular = [r for r in records if _identity(r.get("match_id"))[:2] == (gender, None)]
@@ -347,7 +349,7 @@ def build_update_plan(values, matched_records, *, spreadsheet_id=MASTER_SPREADSH
         if creation:
             division, phase, game = _identity(mid)
             template = [""] * 19
-            identity = {1: mid, 2: "v-league-2026-27", 3: "남자" if division == "M" else "여자",
+            identity = {1: mid, 2: f"v-league-{CONTEXT.season}", 3: "남자" if division == "M" else "여자",
                         4: str(game), 5: POSTSEASON_PHASES[phase][1],
                         9: _text(record, "home_name"), 10: _text(record, "away_name")}
             for column, value in identity.items():

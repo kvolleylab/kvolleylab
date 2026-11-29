@@ -64,6 +64,28 @@ def score_errors(score):
     return [] if wins == [h, a] else ['SET_TOTAL_MISMATCH']
 
 
+def vleague_identity(config):
+    """Read the season from a canonical package, never from the active pointer.
+
+    Audits must keep checking archived seasons after rollover. This validates
+    package identity only; it does not authorize a season or assert source truth.
+    """
+    slug = config.get('slug', '')
+    parsed = re.fullmatch(r'v-league-(men|women)-(\d{4})-(\d{2})', slug)
+    if not parsed:
+        raise ValueError('Invalid V-League competition slug')
+    gender, start, end = parsed.groups()
+    if int(end) != (int(start) + 1) % 100:
+        raise ValueError('V-League season must span consecutive years')
+    season = start + '-' + end
+    division = 'M' if gender == 'men' else 'W'
+    comp = config.get('competition', {})
+    if (comp.get('gender') != gender or comp.get('season') != season
+            or comp.get('competitionId') != f'KVL-COMP-VLEAGUE-{division}-{season}'):
+        raise ValueError('V-League package identity mismatch')
+    return season, gender, f'VL{start[-2:]}{end}-{division}-'
+
+
 def matches(config, data, path):
     scope, errors = 'matches:' + config.get('slug', path), []
     rows, teams = data.get('matches', []), data.get('participants', [])
@@ -80,6 +102,12 @@ def matches(config, data, path):
             add('COMPETITION_REQUIRED', field, None, field)
     if config.get('schemaVersion') != 2:
         add('SCHEMA_VERSION', 'schema', config.get('schemaVersion'), 2)
+    league_prefix = None
+    if config.get('slug', '').startswith('v-league-'):
+        try:
+            _, _, league_prefix = vleague_identity(config)
+        except ValueError:
+            add('COMPETITION_IDENTITY', 'competitionId')
     if len(team_by_id) != len(teams):
         add('DUPLICATE_TEAM_ID', 'participants', len(teams), len(team_by_id))
     for i, m in enumerate(rows):
@@ -89,6 +117,8 @@ def matches(config, data, path):
         if mid in ids:
             add('DUPLICATE_MATCH_ID', mid, mid, 'unique')
         ids.add(mid)
+        if league_prefix and not re.fullmatch(re.escape(league_prefix) + r'(?:(?:QPO|PO|CH)-)?\d{3}', mid):
+            add('MATCH_SEASON_IDENTITY', mid, mid, 'current package season/division match ID')
         codes = [m.get(s, {}).get('code') for s in ('home', 'away')]
         for side, code in zip(('home', 'away'), codes):
             if code not in team_by_id:
@@ -133,9 +163,16 @@ def competition_links(loaded):
     for config, data, *_ in loaded:
         slug, comp = config['slug'], config['competition']
         covered.append(slug)
-        expected_gender = 'women' if '-women-' in slug else 'men'
-        expected_season = '2026-27' if slug.startswith('v-league-') else '2026'
-        if comp['gender'] != expected_gender or comp['season'] != expected_season:
+        if slug.startswith('v-league-'):
+            try:
+                vleague_identity(config)
+                identity_valid = True
+            except ValueError:
+                identity_valid = False
+        else:
+            expected_gender = 'women' if '-women-' in slug else 'men'
+            identity_valid = comp['gender'] == expected_gender and comp['season'] == '2026'
+        if not identity_valid:
             errors.append(finding('COMPETITION_IDENTITY', 'competition-links', slug, severity='P1'))
         cid = comp['competitionId']; covered.append(cid)
         if cid in seen_competitions:
@@ -147,7 +184,7 @@ def competition_links(loaded):
                 errors.append(finding('CROSS_COMPETITION_MATCH_ID', 'competition-links', mid, severity='P1'))
             seen_games.add(mid)
     return assessed('competition-links', errors, count=len(seen_games), covered=covered,
-                    note='4개 대상 대회의 경기/대회 ID 중복 및 남녀부·시즌 연결')
+                    note='검사 대상 대회의 경기/대회 ID 중복 및 남녀부·시즌 연결')
 
 
 def standings(config, data, path):
@@ -297,9 +334,13 @@ def compare_matches(local, remote, scope, *, source_url=None, checked_at=None,
 
 def normalized_local(config, data):
     names = {t['code']: t['name'] for t in data['participants']}
+    season_id = ('kovo-cup-2026' if config['slug'].startswith('kovo-cup')
+                 else 'v-league-2026-27')
+    if config['slug'].startswith('v-league-'):
+        season_id = 'v-league-' + vleague_identity(config)[0]
     return [dict(id=m['id'], date=m['date'], time=m['time'],
                  gender=config['competition']['gender'],
-                 season_id='kovo-cup-2026' if config['slug'].startswith('kovo-cup') else 'v-league-2026-27',
+                 season_id=season_id,
                  home_name=names.get(m['home'].get('code')),
                  away_name=names.get(m['away'].get('code')), stage=m.get('stage'),
                  status=match_state(m), score=m.get('score')) for m in data['matches']]
