@@ -36,6 +36,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
+      - name: Install the existing YAML regression dependency
+        run: python -m pip install --disable-pip-version-check 'PyYAML==6.0.3'
       - name: Verify season isolation, review gates and preparation contracts offline
         run: |
           python -B scripts/kvl_season_regression.py -- python -B -m unittest discover -s tests -p 'test_kvl_season_*.py' -v
