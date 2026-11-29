@@ -1,10 +1,15 @@
-import {failed, selectEvents, ordered, dateLabel, participationLabel, validateData} from './national-history-model-v1.mjs';
+import {historyGender,historyPath,genderText,genderQuery,genderHref} from './national-history-gender-v1.mjs?v=20261130';
+import {failed, selectEvents, ordered, dateLabel, participationLabel, validateData} from './national-history-model-v1.mjs?v=20261130';
 const $=id=>document.getElementById(id), esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const chevron='<span class="chevron" aria-hidden="true"></span>';
 const filters=['all','key','olympic','failure'];
-const params=new URLSearchParams(location.search);
+const params=new URLSearchParams(location.search),gender=historyGender(params);
+function setGenderLinks(){for(const [id,g] of [['roadmap-gender-men','M'],['roadmap-gender-women','F']]){const a=$(id);if(!a)continue;a.href=genderHref(location.href,g);if(g===gender)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');}}
+document.body.dataset.roadmapGender=gender==='F'?'women':'men';
+if(gender==='F'){document.title='대한민국 여자대표팀 로드맵 | K-Volley Lab';document.querySelector('.national-journey-title').textContent='대한민국 여자대표팀 로드맵';document.querySelector('meta[name=description]').content='대한민국 여자배구 국가대표팀의 연도별 대회 기록과 올림픽 출전 경로';document.querySelector('link[rel=canonical]').href='https://kvolleylab.com/olympic-roadmap.html?gender=women';}
+$('roadmap-audit-link').href='national-team-history-verification.html'+genderQuery(gender);setGenderLinks();
 let filter=filters.includes(params.get('filter'))?params.get('filter'):'all', db;
-const yearLabels={2000:'올림픽 본선 참가',2001:'아시아 정상',2002:'부산에서 금메달',2003:'아시아 2연패',2004:'아테네를 향한 도전',2006:'아시안게임 2연패',2008:'베이징 출전권 경쟁',2012:'런던 출전권 경쟁',2014:'세계선수권 · 아시아컵',2016:'리우 출전권 미획득',2018:'첫 VNL · 아시안게임 은메달',2020:'도쿄 올림픽 도전',2024:'파리 올림픽',2025:'세계무대 복귀',2026:'LA28 첫 진출 관문',2027:'LA28 핵심 경쟁',2028:'마지막 출전 경로'};
+const yearLabels=gender==='F'?{2000:'시드니 올림픽',2002:'부산 아시안게임 은메달',2004:'아테네 올림픽',2008:'베이징 본선 미출전',2012:'런던 올림픽 4위',2014:'인천 아시안게임 금메달',2016:'리우 올림픽',2018:'첫 VNL · 아시안게임 동메달',2020:'도쿄 올림픽 출전권 · 4위',2023:'항저우 아시안게임 · 파리 예선',2024:'파리 본선 미출전',2025:'VNL 강등',2026:'월드컵 출전권 확보',2027:'LA28 핵심 경쟁',2028:'마지막 출전 경로'}:{2000:'올림픽 본선 참가',2001:'아시아 정상',2002:'부산에서 금메달',2003:'아시아 2연패',2004:'아테네를 향한 도전',2006:'아시안게임 2연패',2008:'베이징 출전권 경쟁',2012:'런던 출전권 경쟁',2014:'세계선수권 · 아시아컵',2016:'리우 출전권 미획득',2018:'첫 VNL · 아시안게임 은메달',2020:'도쿄 올림픽 도전',2024:'파리 올림픽',2025:'세계무대 복귀',2026:'LA28 첫 진출 관문',2027:'LA28 핵심 경쟁',2028:'마지막 출전 경로'};
 function safeUrl(raw){try{const u=new URL(raw);return u.protocol==='https:'?u.href:'#';}catch{return '#';}}
 function resultRows(e){
   let mainClass=(e.actualParticipation===false||(e.category==='qualification-allocation'&&failed(e)))?'failure':e.eventStatus==='scheduled_confirmed'?(e.participationConfirmed?'good':'pending'):e.displayStyle==='gate'?'good':'';
@@ -12,7 +17,7 @@ function resultRows(e){
   const outcomes=e.qualificationOutcomes.filter(o=>o.label&&!seen.has(o.label)).filter(o=>{
     if(e.category==='olympics')return false;
     if(e.category==='olympic-qualifier')return false;
-    if(e.id==='kor-m-2028-world-ranking')return false;
+    if((e.id==='kor-m-2028-world-ranking'||e.id==='kor-w-world-ranking-2028'))return false;
     return true;
   }).map(o=>{seen.add(o.label);const c=o.status.startsWith('not_qualified')?'failure':o.status==='qualified'?'good':'pending';return `<span class="result ${c}">${c==='failure'?'<i class="failure-dot" aria-hidden="true"></i>':''}${esc(o.label)}</span>`}).join('');
   return `<span class="result ${mainClass}">${mainClass==='failure'?'<i class="failure-dot" aria-hidden="true"></i>':''}${esc(e.result)}</span>${outcomes}`;
@@ -28,7 +33,7 @@ function eventDetail(e){
 }
 function eventRow(e){
   const future=e.eventStatus==='scheduled_confirmed', classes=[e.displayStyle,failed(e)?'failed':'',future?'future':'',e.importance!=='normal'?'major':''].join(' ');
-  const sub=future?`${dateLabel(e)}${e.location?' · '+e.location:''}`:e.id==='olympics-2020-men'?'공식 명칭 Tokyo 2020 · 2021년 개최':'';
+  const sub=future?`${dateLabel(e)}${e.location?' · '+e.location:''}`:(e.id==='olympics-2020-men'||e.id==='kor-w-olympics-2020')?'공식 명칭 Tokyo 2020 · 2021년 개최':'';
   return `<details class="event ${classes}" id="${esc(e.id)}" data-event="${esc(e.id)}"><summary aria-label="${esc(e.year+' '+e.nameKo+' · '+e.result)}"><div><span class="event-title">${esc(e.nameKo)}${e.displayStyle==='gate'&&e.category!=='olympics'?'<span class="key-badge">핵심</span>':''}</span>${sub?`<span class="event-subtitle">${esc(sub)}</span>`:''}</div><div class="event-results">${resultRows(e)}</div>${chevron}</summary>${eventDetail(e)}</details>`;
 }
 function yearBlock(year,events,open){
@@ -47,12 +52,12 @@ function render(){
   $('load-message').className='sr-only';$('load-message').textContent=`${events.length}개 기록을 표시합니다.`;
   $('coverage-note').textContent=db.coverageNote;
   $('verified-date').textContent=`${db.verifiedAt.replaceAll('-','.')} 확인`;
-  const url=new URL(location.href);url.searchParams.set('filter',filter);history.replaceState(null,'',url);
+  const url=new URL(location.href);url.searchParams.set('filter',filter);history.replaceState(null,'',url);setGenderLinks();
 }
 function openRecord(id){const el=$(id);if(!el)return;for(let p=el.parentElement;p;p=p.parentElement)if(p.tagName==='DETAILS')p.open=true;el.open=true;el.scrollIntoView({block:'center'});}
 document.querySelector('.filters').addEventListener('click',e=>{const b=e.target.closest('[data-filter]');if(!b||!db)return;filter=b.dataset.filter;const url=new URL(location.href);url.searchParams.delete('event');history.replaceState(null,'',url);render();});
 $('timeline').addEventListener('click',e=>{const b=e.target.closest('[data-close]');if(b){const row=$(b.dataset.close);row.open=false;row.querySelector('summary').focus();}});
 $('jump-current').addEventListener('click',()=>{const y=$('year-'+db.displayPolicy.currentYear);if(y){y.open=true;y.scrollIntoView({block:'start'});y.querySelector('summary').focus({preventScroll:true});}});
 $('top').addEventListener('click',()=>window.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'}));
-async function load(){try{const r=await fetch('data/national/men-senior-history-v1.json');if(!r.ok)throw Error('자료 응답 오류');db=await r.json();if(validateData(db).length)throw Error('자료 검증 실패');render();const requested=params.get('event');if(requested&&db.events.some(e=>e.id===requested)){if(!selectEvents(db.events,filter).some(e=>e.id===requested)){filter='all';render();}openRecord(requested);}}catch(error){$('load-message').className='load-message';$('load-message').innerHTML='기록을 불러오지 못했습니다. <button type="button" id="retry">다시 불러오기</button> · <a href="national-team-history-verification.html">검증 목록 보기</a>';$('retry').addEventListener('click',load);}}
+async function load(){try{const r=await fetch(historyPath(gender));if(!r.ok)throw Error('자료 응답 오류');db=await r.json();if(validateData(db,gender).length)throw Error('자료 검증 실패');render();const requested=params.get('event');if(requested&&db.events.some(e=>e.id===requested)){if(!selectEvents(db.events,filter).some(e=>e.id===requested)){filter='all';render();}openRecord(requested);}}catch(error){$('load-message').className='load-message';$('load-message').innerHTML='기록을 불러오지 못했습니다. <button type="button" id="retry">다시 불러오기</button> · <a href="national-team-history-verification.html'+genderQuery(gender)+'">검증 목록 보기</a>';$('retry').addEventListener('click',load);}}
 load();

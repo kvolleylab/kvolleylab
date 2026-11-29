@@ -1,7 +1,8 @@
-import {validateData} from './national-history-model-v1.mjs';
+import {historyGender,historyPath} from './national-history-gender-v1.mjs?v=20261130';
+import {validateData} from './national-history-model-v1.mjs?v=20261130';
 import {compactEventView} from './national-history-detail-model-v1.mjs?v=20261124-worldleague-v1';
 
-const timeline=document.getElementById('timeline');
+const timeline=document.getElementById('timeline'),gender=historyGender(new URLSearchParams(location.search));
 const node=(tag,className,text)=>{const el=document.createElement(tag);if(className)el.className=className;if(text)el.textContent=text;return el;};
 async function json(url){const r=await fetch(url,{cache:'no-cache'});if(!r.ok)throw Error('detail_data');return r.json();}
 function improveEvent(container,event,db,summaries){
@@ -50,8 +51,8 @@ function improveEvent(container,event,db,summaries){
 async function init(){
   if(!timeline)return;
   try{
-    const [db,summaries]=await Promise.all([json('data/national/men-senior-history-v1.json'),json('data/national/men-senior-history-summaries-v1.json').catch(()=>null)]);
-    if(validateData(db).length)return;
+    const [db,summaries]=await Promise.all([json(historyPath(gender)),gender==='M'?json('data/national/men-senior-history-summaries-v1.json').catch(()=>null):Promise.resolve(null)]);
+    if(validateData(db,gender).length)return;
     const records=new Map(db.events.map(e=>[e.id,e]));
     const update=()=>{for(const row of timeline.querySelectorAll('[data-event]')){const event=records.get(row.dataset.event);if(event)improveEvent(row,event,db,summaries);}timeline.dataset.detailView='compact-v1';};
     // The existing renderer replaces timeline children for filters; observe only that level.

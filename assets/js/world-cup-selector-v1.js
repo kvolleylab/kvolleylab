@@ -12,7 +12,7 @@ export function mountWorldCupSelector(root,cycle) {
   panel.setAttribute('aria-labelledby','oq-world-cup-title');
   (root.querySelector('#oq-continental-panel') || root.querySelector('.oq-quota-grid')).after(panel);
   const requested=new URLSearchParams(location.search).get('worldcup');
-  let gender=normalGender(requested), bundle=null, loading=false;
+  let gender=normalGender(requested||new URLSearchParams(location.search).get('gender')), bundle=null, loading=false;
   function remember(open){const url=new URL(location.href);if(open)url.searchParams.set('worldcup',gender);else url.searchParams.delete('worldcup');history.replaceState(history.state,'',url);}
   function render(){panel.dataset.gender=gender;panel.innerHTML=quickHTML(bundle,gender);panel.querySelectorAll('[data-world-cup-gender]').forEach(button=>button.addEventListener('click',()=>{gender=button.dataset.worldCupGender;render();remember(true);panel.querySelector(`[data-world-cup-gender="${gender}"]`).focus({preventScroll:true});}));}
   async function load(){if(loading)return;loading=true;panel.innerHTML='<h3 id="oq-world-cup-title">FIVB 월드컵 출전권</h3><p role="status">대회 정보를 불러오고 있습니다.</p>';try{bundle=await loadWorldCup(cycle);render();}catch{panel.innerHTML=`<h3 id="oq-world-cup-title">FIVB 월드컵 출전권</h3><p role="status">대회 정보를 불러오지 못했습니다.</p><button class="wc-retry" type="button">다시 불러오기</button> <a href="${esc(safeURL(config.fallbackUrl))}">기존 월드컵 안내 →</a>`;panel.querySelector('button').addEventListener('click',load);}finally{loading=false;}}

@@ -18,11 +18,12 @@ export function participationLabel(e) {
   if(e.participationConfirmed===true) return '대한민국 출전 확정 · 개최 전';
   return '대한민국 출전 미확정';
 }
-export function validateData(db) {
+export function validateData(db, expectedGender='M') {
   const errors=[], ids=new Set(), sources=new Set(db.sources.map(s=>s.id));
+  if(!['M','F'].includes(expectedGender)||(db.scope?.gender&&db.scope.gender!==expectedGender))errors.push('dataset gender scope');
   for(const e of db.events){
     if(ids.has(e.id)) errors.push(`duplicate: ${e.id}`); ids.add(e.id);
-    if(e.country!=='KOR'||e.gender!=='M'||e.ageCategory!=='senior') errors.push(`scope: ${e.id}`);
+    if(e.country!=='KOR'||e.gender!==expectedGender||e.ageCategory!=='senior') errors.push(`scope: ${e.id}`);
     if(!e.sourceIds?.length||e.sourceIds.some(s=>!sources.has(s))) errors.push(`source: ${e.id}`);
     if(e.startDate&&e.endDate&&e.startDate>e.endDate) errors.push(`date: ${e.id}`);
     if(e.eventStatus==='scheduled_confirmed'&&(e.actualParticipation!==null||e.finalRank!==null)) errors.push(`future result: ${e.id}`);
