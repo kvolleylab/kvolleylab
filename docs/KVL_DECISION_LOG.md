@@ -1218,3 +1218,23 @@ Status: IMPLEMENTED IN DRAFT / PARTIAL QA / NOT DEPLOYED. 최신 main c5455085ed
 ## 2026-11-28 · 공통 선수 프로필 v1 — 팀 팝업 디자인 우선 및 실제 브라우저 QA 보완
 
 Status: IMPLEMENTED IN DRAFT / QA PENDING / NOT DEPLOYED. 사용자 요청에 따라 팀 찾기의 네이비 헤더/520px PC 팝업/정보 행 디자인을 선수 찾기에 적용하고 iframe 제거. 확인된 기본정보, 등번호·시즌, 학교, 드래프트, 소속·대표팀·수상 이력, 공식 링크를 직접 표시. 팀 모바일의 기존 인라인 상세 유지, 선수 모바일의 동일 콘텐츠 팝업 유지. 공통 신원 연결 및 메모 권한·기존 보호 ID 정책 유지. 실제 Chromium 실행 46018947108에서 닫기 버튼 15/16px 불일치 검출, 국제 46018947073에서 VB 접근성 라벨 누락, 팀 46018947061에서 공통 카탈로그 초기 요청과 팀 메타데이터 재시도 경쟁 확인. 16px 공통 적용, 기존 VB 링크 접근성 라벨 보존, 팀 카탈로그 지연 로드 및 검수 데이터 요청 공유로 수정. 기존 V리그 연동/선수 드래프트/관리자 인증 QA는 해당 이전 head에서 통과했으나 최신 head로 재검증 필요. 최신 main의 국가대표 메뉴 변경은 병합하되 운영 main에는 쓰지 않음. 실제 브라우저 최종 성공, 실계정 검수 및 별도 운영 승인 전 병합 금지. PR #442 Draft 유지.
+
+
+## 2026-11-30 · 공통 품질 감사 v2 독립 복구 (#450)
+
+Status: USER AUTHORIZED DEVELOPMENT / INDEPENDENT BRANCH / NOT DEPLOYED.
+기준 main `b0f42c06c6911174d9833ed8c3ca9a1d088786b5`, 브랜치
+`fix/quality-audit-v2-450`. 사용자가 반복 Runner shutdown 조사, 기존 검사
+전부 유지, 단계별 증거 보존, 동일 commit/tree/base/구현 digest 검증 및
+실패·미실행·미검증 차단을 지시했다. 실제 전체 품질 PASS와 운영 승인은
+별도이며, 기능 PR #445/#446/#449 및 운영 원본·MASTER·Supabase·수집기·
+ChatGPT 후속 확인 자동화를 변경하지 않는다. #445 병합은 금지한다.
+
+기존 v1의 P0/P1 중심 gate는 P2 실패·미검증을 전체 PASS로 표현할 수 있었다.
+v2는 모든 필수 검사 완료/PASS 및 증거 무결성을 요구한다. 기존 YAML/JSON
+오류와 인증·공개등급·배포 연결 미검증을 제거하거나 PASS로 승격하지 않는다.
+검사 분할/정제된 체크포인트/최종 보고서 및 배포 후보 소비기를 독립 개발한다.
+일정·기존 Issue 이력 정책은 보존하며 운영 적용은 사용자 별도 승인 전 금지한다.
+최신 실행 증거와 제한은 `docs/quality-audit/V2_VALIDATION.md`, 검사 대응표는
+`docs/quality-audit/V2_CHECK_MAPPING.md`, 운영 절차는
+`docs/quality-audit/OPERATIONS_v2.md`에 기록한다.

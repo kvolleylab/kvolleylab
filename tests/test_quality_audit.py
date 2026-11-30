@@ -313,7 +313,10 @@ class ExportAndWorkflow(unittest.TestCase):
         self.assertEqual(events['schedule'], [{'cron': '0 0 * * *'}])
         self.assertEqual(events['push']['branches'], ['main'])
         self.assertEqual(events['push']['paths'], ['.github/workflows/kvl-quality-audit-v1.yml',
-                                                'scripts/quality_audit/**', 'tests/test_quality_audit.py'])
+                                                'scripts/quality_audit/**', 'tests/test_quality_audit.py',
+                                                'tests/test_quality_audit_v2.py', 'tests/test_quality_audit_release_v2.py',
+                                                'tests/quality-audit-profile-shards.test.cjs', 'tests/player-profile-coverage.test.mjs',
+                                                'tests/quality-audit-ui-shards.test.cjs'])
         self.assertEqual(wf['permissions'], {'contents': 'read'})
         self.assertEqual(wf['jobs']['audit']['permissions']['contents'], 'read')
         self.assertNotIn('write', wf['jobs']['audit']['permissions'].values())
