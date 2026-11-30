@@ -11,7 +11,7 @@ import json
 from pathlib import Path
 import re
 
-from .pipeline_v2 import IDENTITY_KEYS, VERSION, canonical, file_digest, valid_timing
+from .pipeline_v2 import IDENTITY_KEYS, VERSION, canonical, digest, file_digest, valid_timing, validate_manifest
 
 REQUIRED_FILES = ('report.json', 'report.md', 'state.json')
 MAX_ARTIFACT_BYTES = 12_000_000
@@ -45,6 +45,28 @@ def same_identity(actual, expected):
     return isinstance(actual, dict) and canonical(actual) == canonical(expected)
 
 
+def required_check_ids(manifest):
+    """Bind the exact atomic and compatibility IDs to the trusted plan digest.
+
+    Derived legacy IDs add coverage summaries; they never replace atomic IDs.
+    This matches the versioned aggregation contract, not counts supplied by an
+    artifact whose fields might have been edited and re-sealed together.
+    """
+    require(isinstance(manifest, list) and bool(manifest), 'MANIFEST_INVALID')
+    validate_manifest(manifest)
+    require(all(isinstance(stage.get('kind'), str) and stage['kind'] and
+                all(isinstance(cid, str) and cid for cid in stage['check_ids'])
+                for stage in manifest), 'MANIFEST_INVALID')
+    required = [cid for stage in manifest for cid in stage['check_ids']]
+    kinds = {stage['kind'] for stage in manifest}
+    if 'node-profile' in kinds:
+        required.append('regression:player-profile-coverage.test.mjs')
+    if {'python', 'ui'} <= kinds:
+        required += ['regression:python', 'ui:runner', 'audit:execution']
+    require(len(set(required)) == len(required), 'MANIFEST_INVALID')
+    return required
+
+
 def _verify(directory, expected):
     validate_expected(expected)
     directory = Path(directory)
@@ -76,6 +98,10 @@ def _verify(directory, expected):
     require(canonical(report.get('gate')) == canonical({'enforced': True, 'outcome': 'PASS', 'blockers': []}) and
             report.get('execution_status') == 'COMPLETE', 'REPORT_GATE_NOT_PASS')
 
+    manifest = report.get('manifest')
+    require(digest(manifest) == expected['manifest_digest'], 'MANIFEST_DIGEST_MISMATCH')
+    required_ids = required_check_ids(manifest)
+
     checks, coverage = report.get('checks'), report.get('coverage')
     require(isinstance(checks, list) and bool(checks) and isinstance(coverage, dict), 'COVERAGE_INVALID')
     require(type(coverage.get('required_count')) is int and
@@ -89,6 +115,7 @@ def _verify(directory, expected):
         require(row.get('outcome') == 'PASS' and row.get('complete') is True, 'CHECK_NOT_PASS')
         require(type(row.get('count')) is int and row['count'] >= 0 and valid_timing(row), 'CHECK_SCHEMA_INVALID')
     require(len(set(ids)) == len(ids), 'CHECK_ID_DUPLICATE')
+    require(Counter(ids) == Counter(required_ids), 'REQUIRED_CHECK_SET_MISMATCH')
     require(canonical(report.get('summary')) == canonical(dict(Counter(row['outcome'] for row in checks))), 'SUMMARY_MISMATCH')
 
     stages = report.get('stages')
@@ -100,6 +127,7 @@ def _verify(directory, expected):
                 stage.get('error_kind') is None and valid_timing(stage), 'STAGE_INVALID')
         stage_ids.append(stage['stage_id'])
     require(len(set(stage_ids)) == len(stage_ids), 'STAGE_ID_DUPLICATE')
+    require(Counter(stage_ids) == Counter(stage['id'] for stage in manifest), 'REQUIRED_STAGE_SET_MISMATCH')
 
     findings = report.get('findings')
     require(isinstance(findings, list) and type(state.get('schema_version')) is int and state['schema_version'] == 1 and

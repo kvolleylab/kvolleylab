@@ -6,11 +6,11 @@ on:
     paths:
       - '.github/workflows/kvl-quality-audit-v1.yml'
       - 'scripts/quality_audit/**'
-      - 'tests/test_quality_audit.py'
-      - 'tests/test_quality_audit_v2.py'
-      - 'tests/test_quality_audit_release_v2.py'
+      - 'tests/test_quality_audit*.py'
       - 'tests/quality-audit-profile-shards.test.cjs'
+      - 'tests/quality-audit-bounded-assert.test.cjs'
       - 'tests/player-profile-coverage.test.mjs'
+      - 'tests/player-integration.test.mjs'
       - 'tests/quality-audit-ui-shards.test.cjs'
   workflow_dispatch:
     inputs:
@@ -69,7 +69,7 @@ jobs:
       - name: Synthetic acceptance (legacy and v2 failure gates)
         run: |
           python -B -m unittest discover -s tests -p 'test_quality_audit*.py' -v
-          node --test tests/quality-audit-ui-shards.test.cjs tests/quality-audit-profile-shards.test.cjs
+          node --test tests/quality-audit-ui-shards.test.cjs tests/quality-audit-profile-shards.test.cjs tests/quality-audit-bounded-assert.test.cjs
       - name: Freeze target, base, implementation and all required IDs
         id: plan
         env:

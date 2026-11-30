@@ -12,22 +12,33 @@ from scripts.quality_audit import release_gate_v2 as release
 from scripts.quality_audit.core import check, finding
 
 
-def passing_artifact(output):
+def passing_artifact(output, stages=None):
     start, end = '2026-11-30T01:00:00+00:00', '2026-11-30T01:00:01+00:00'
-    stages = [dict(id='synthetic', kind='synthetic', check_ids=['alpha', 'beta'])]
+    stages = stages or [dict(id='synthetic', kind='synthetic', check_ids=['alpha', 'beta'])]
     plan = dict(version=pipeline.VERSION, commit_sha='a' * 40, tree_sha='b' * 40,
                 head_sha='c' * 40, base_sha='d' * 40, implementation_digest='e' * 64,
                 manifest_digest=pipeline.digest(stages), run_id='acceptance-450', live=False,
                 stages=stages, created_at=start)
-    rows = []
-    for name in ['alpha', 'beta']:
-        row = check(name, 'PASS', count=1, covered=[name])
-        row.update(started_at=start, finished_at=end, duration_seconds=1.0)
-        rows.append(row)
-    result = dict(identity=pipeline.identity(plan), stage_id='synthetic', checks=rows,
-                  started_at=start, finished_at=end, duration_seconds=1.0,
-                  execution_status='COMPLETE', error_kind=None, telemetry=[], events=[])
-    verified = pipeline.aggregate(plan, [{'result': result}], plan['base_sha'])
+    bundles = []
+    for stage in stages:
+        rows = []
+        for name in stage['check_ids']:
+            row = check(name, 'PASS', count=1, covered=[name])
+            row.update(started_at=start, finished_at=end, duration_seconds=1.0)
+            if stage['kind'] == 'node-profile':
+                index = stage['profile_shard_index']
+                catalog = [f'synthetic-profile-{number}' for number in range(1843)]
+                selected = catalog[index::8]
+                row['evidence'] = dict(profile_shard_index=index, profile_shard_count=8,
+                    profile_total=len(catalog), profile_selected=len(selected),
+                    profile_catalog_sha256=pipeline.digest(catalog),
+                    profile_selected_ids_sha256=pipeline.digest(selected))
+            rows.append(row)
+        result = dict(identity=pipeline.identity(plan), stage_id=stage['id'], checks=rows,
+                      started_at=start, finished_at=end, duration_seconds=1.0,
+                      execution_status='COMPLETE', error_kind=None, telemetry=[], events=[])
+        bundles.append({'result': result})
+    verified = pipeline.aggregate(plan, bundles, plan['base_sha'])
     assert verified['outcome'] == 'PASS'
     pipeline.write_report(plan, verified, output)
     return plan
@@ -233,6 +244,52 @@ class Consumer(unittest.TestCase):
         public = json.dumps(result)
         self.assertNotIn('private-token-do-not-display', public)
         self.assertNotIn(str(self.directory), public)
+
+    def test_canonical_manifest_is_present_and_bound_to_independent_digest(self):
+        report = self.read('report.json')
+        self.assertEqual(report['manifest'], self.plan['stages'])
+        self.assertEqual(pipeline.digest(report['manifest']), self.expected['manifest_digest'])
+        for mutate in [lambda r: r.pop('manifest'),
+                       lambda r: r['manifest'][0]['check_ids'].pop(),
+                       lambda r: r['manifest'][0].update(kind='different-kind')]:
+            passing_artifact(self.directory)
+            self.change_report(mutate)
+            self.assertIn('MANIFEST_DIGEST_MISMATCH', self.verify()['blockers'])
+
+    def test_resealed_reduced_or_renamed_check_set_cannot_forge_complete_pass(self):
+        def reduce(report):
+            report['checks'].pop()
+            report['coverage'].update(required_count=1, observed_count=1, nonpass_ids=[])
+            report['summary'] = {'PASS': 1}
+        for mutate in [reduce, lambda r: r['checks'][1].update(id='a-different-passing-check')]:
+            passing_artifact(self.directory)
+            self.change_report(mutate)
+            self.assertIn('REQUIRED_CHECK_SET_MISMATCH', self.verify()['blockers'])
+
+    def test_resealed_renamed_stage_cannot_replace_required_stage(self):
+        self.change_report(lambda r: r['stages'][0].update(stage_id='replacement'))
+        self.assertIn('REQUIRED_STAGE_SET_MISMATCH', self.verify()['blockers'])
+
+    def test_all_atomic_and_derived_legacy_ids_remain_mandatory(self):
+        stages = [dict(id='python', kind='python', check_ids=['synthetic:python']),
+                  dict(id='ui', kind='ui', check_ids=['synthetic:ui'])]
+        stages += [dict(id=f'profile-{index}', kind='node-profile', profile_shard_index=index,
+                        check_ids=[f'synthetic:profile:{index}']) for index in range(8)]
+        self.plan = passing_artifact(self.directory, stages)
+        self.expected = pipeline.identity(self.plan)
+        # Ten atomic IDs + four required compatibility summaries.
+        self.assertEqual(self.verify()['check_count'], 14)
+        derived = ['regression:python', 'ui:runner', 'audit:execution',
+                   'regression:player-profile-coverage.test.mjs']
+        for omitted in ['synthetic:python', 'synthetic:profile:0', *derived]:
+            with self.subTest(omitted=omitted):
+                passing_artifact(self.directory, stages)
+                def remove_required(report):
+                    report['checks'] = [row for row in report['checks'] if row['id'] != omitted]
+                    report['coverage'].update(required_count=13, observed_count=13, nonpass_ids=[])
+                    report['summary'] = {'PASS': 13}
+                self.change_report(remove_required)
+                self.assertIn('REQUIRED_CHECK_SET_MISMATCH', self.verify()['blockers'])
 
 
 if __name__ == '__main__':

@@ -12,7 +12,9 @@ Python `regression:python` 결과는 아래 모든 Python 파일 검사 및 통�
 
 모든 아래 항목은 필수다. 상시 NOT VERIFIED/NOT RUN이던 항목도 보존하고 전체 PASS를 차단한다. 실행 완료와 배포 허용은 서로 다른 판정이다.
 
-현재 생성 시점: 52개 독립 단계, 192개 원시 검사 ID. 실행별 고정 manifest가 최종 권위 있는 목록이다.
+현재 생성 시점: 38개 독립 단계, 193개 원시 검사 ID. 실행별 고정 manifest가 최종 권위 있는 목록이다.
+
+선수 통합 검사는 단독 Job에서 실행하며 첫 전체 객체 비교의 strict deep equality는 유지한다. 큰 실패 diff 출력만 제한하여 실패 진단의 메모리 급증을 방지한다. UI는 실제 24화면 실행이 각 약11초로 측정되어 viewport별 3개 Job으로 묶으며 모든72개 ID와 개별 체크포인트를 유지한다.
 
 | v2 검사 ID | 기존 검사/호출 | 독립 단계 |
 |---|---|---|
@@ -73,13 +75,13 @@ Python `regression:python` 결과는 아래 모든 Python 파일 검사 및 통�
 | `regression:draft-lottery.test.mjs` | `regression:draft-lottery.test.mjs` | `node-04` |
 | `regression:draft-profile-routing.test.mjs` | `regression:draft-profile-routing.test.mjs` | `node-05` |
 | `regression:player-reviewed-identities.test.mjs` | `regression:player-reviewed-identities.test.mjs` | `node-05` |
-| `regression:player-integration.test.mjs` | `regression:player-integration.test.mjs` | `node-05` |
 | `regression:draft-board.test.mjs` | `regression:draft-board.test.mjs` | `node-05` |
-| `regression:draft-board-store.test.mjs` | `regression:draft-board-store.test.mjs` | `node-06` |
+| `regression:draft-board-store.test.mjs` | `regression:draft-board-store.test.mjs` | `node-05` |
 | `regression:draft-board-ui.test.mjs` | `regression:draft-board-ui.test.mjs` | `node-06` |
 | `regression:draft-board-observed.test.mjs` | `regression:draft-board-observed.test.mjs` | `node-06` |
 | `regression:draft-applicant-list.test.mjs` | `regression:draft-applicant-list.test.mjs` | `node-06` |
-| `regression:draft-women.test.mjs` | `regression:draft-women.test.mjs` | `node-07` |
+| `regression:draft-women.test.mjs` | `regression:draft-women.test.mjs` | `node-06` |
+| `regression:player-integration.test.mjs` | `regression:player-integration.test.mjs` | `node-integration` |
 | `regression:player-profile-coverage.test.mjs:shard:0` | `regression:player-profile-coverage.test.mjs → 8개 전체 분할 필수` | `node-profile-0` |
 | `regression:player-profile-coverage.test.mjs:shard:1` | `regression:player-profile-coverage.test.mjs → 8개 전체 분할 필수` | `node-profile-1` |
 | `regression:player-profile-coverage.test.mjs:shard:2` | `regression:player-profile-coverage.test.mjs → 8개 전체 분할 필수` | `node-profile-2` |
@@ -134,80 +136,81 @@ Python `regression:python` 결과는 아래 모든 Python 파일 검사 및 통�
 | `regression:python:test_kvl_vleague_job_isolation.py` | `regression:python → unittest discover (test_kvl_vleague_job_isolation.py)` | `python-08` |
 | `regression:python:test_kvl_vleague_runtime.py` | `regression:python → unittest discover (test_kvl_vleague_runtime.py)` | `python-08` |
 | `regression:python:test_quality_audit.py` | `regression:python → unittest discover (test_quality_audit.py)` | `python-08` |
+| `regression:python:test_quality_audit_missing_v2.py` | `regression:python → test_quality_audit_missing_v2.py` | `python-08` |
 | `regression:python:test_quality_audit_release_v2.py` | `regression:python → unittest discover (test_quality_audit_release_v2.py)` | `python-08` |
-| `regression:python:test_quality_audit_v2.py` | `regression:python → unittest discover (test_quality_audit_v2.py)` | `python-08` |
-| `ui:kovo-cup-men-2026:overview:1180` | `ui:kovo-cup-men-2026:overview:1180` | `ui-1180-01` |
-| `ui:kovo-cup-men-2026:schedule:1180` | `ui:kovo-cup-men-2026:schedule:1180` | `ui-1180-01` |
-| `ui:kovo-cup-men-2026:groups:1180` | `ui:kovo-cup-men-2026:groups:1180` | `ui-1180-01` |
-| `ui:kovo-cup-men-2026:knockout:1180` | `ui:kovo-cup-men-2026:knockout:1180` | `ui-1180-01` |
-| `ui:kovo-cup-men-2026:rosters:1180` | `ui:kovo-cup-men-2026:rosters:1180` | `ui-1180-02` |
-| `ui:kovo-cup-men-2026:resources:1180` | `ui:kovo-cup-men-2026:resources:1180` | `ui-1180-02` |
-| `ui:kovo-cup-women-2026:overview:1180` | `ui:kovo-cup-women-2026:overview:1180` | `ui-1180-02` |
-| `ui:kovo-cup-women-2026:schedule:1180` | `ui:kovo-cup-women-2026:schedule:1180` | `ui-1180-02` |
-| `ui:kovo-cup-women-2026:groups:1180` | `ui:kovo-cup-women-2026:groups:1180` | `ui-1180-03` |
-| `ui:kovo-cup-women-2026:knockout:1180` | `ui:kovo-cup-women-2026:knockout:1180` | `ui-1180-03` |
-| `ui:kovo-cup-women-2026:rosters:1180` | `ui:kovo-cup-women-2026:rosters:1180` | `ui-1180-03` |
-| `ui:kovo-cup-women-2026:resources:1180` | `ui:kovo-cup-women-2026:resources:1180` | `ui-1180-03` |
-| `ui:v-league-men-2026-27:overview:1180` | `ui:v-league-men-2026-27:overview:1180` | `ui-1180-04` |
-| `ui:v-league-men-2026-27:schedule:1180` | `ui:v-league-men-2026-27:schedule:1180` | `ui-1180-04` |
-| `ui:v-league-men-2026-27:groups:1180` | `ui:v-league-men-2026-27:groups:1180` | `ui-1180-04` |
-| `ui:v-league-men-2026-27:knockout:1180` | `ui:v-league-men-2026-27:knockout:1180` | `ui-1180-04` |
-| `ui:v-league-men-2026-27:rosters:1180` | `ui:v-league-men-2026-27:rosters:1180` | `ui-1180-05` |
-| `ui:v-league-men-2026-27:resources:1180` | `ui:v-league-men-2026-27:resources:1180` | `ui-1180-05` |
-| `ui:v-league-women-2026-27:overview:1180` | `ui:v-league-women-2026-27:overview:1180` | `ui-1180-05` |
-| `ui:v-league-women-2026-27:schedule:1180` | `ui:v-league-women-2026-27:schedule:1180` | `ui-1180-05` |
-| `ui:v-league-women-2026-27:groups:1180` | `ui:v-league-women-2026-27:groups:1180` | `ui-1180-06` |
-| `ui:v-league-women-2026-27:knockout:1180` | `ui:v-league-women-2026-27:knockout:1180` | `ui-1180-06` |
-| `ui:v-league-women-2026-27:rosters:1180` | `ui:v-league-women-2026-27:rosters:1180` | `ui-1180-06` |
-| `ui:v-league-women-2026-27:resources:1180` | `ui:v-league-women-2026-27:resources:1180` | `ui-1180-06` |
-| `ui:kovo-cup-men-2026:overview:390` | `ui:kovo-cup-men-2026:overview:390` | `ui-390-01` |
-| `ui:kovo-cup-men-2026:schedule:390` | `ui:kovo-cup-men-2026:schedule:390` | `ui-390-01` |
-| `ui:kovo-cup-men-2026:groups:390` | `ui:kovo-cup-men-2026:groups:390` | `ui-390-01` |
-| `ui:kovo-cup-men-2026:knockout:390` | `ui:kovo-cup-men-2026:knockout:390` | `ui-390-01` |
-| `ui:kovo-cup-men-2026:rosters:390` | `ui:kovo-cup-men-2026:rosters:390` | `ui-390-02` |
-| `ui:kovo-cup-men-2026:resources:390` | `ui:kovo-cup-men-2026:resources:390` | `ui-390-02` |
-| `ui:kovo-cup-women-2026:overview:390` | `ui:kovo-cup-women-2026:overview:390` | `ui-390-02` |
-| `ui:kovo-cup-women-2026:schedule:390` | `ui:kovo-cup-women-2026:schedule:390` | `ui-390-02` |
-| `ui:kovo-cup-women-2026:groups:390` | `ui:kovo-cup-women-2026:groups:390` | `ui-390-03` |
-| `ui:kovo-cup-women-2026:knockout:390` | `ui:kovo-cup-women-2026:knockout:390` | `ui-390-03` |
-| `ui:kovo-cup-women-2026:rosters:390` | `ui:kovo-cup-women-2026:rosters:390` | `ui-390-03` |
-| `ui:kovo-cup-women-2026:resources:390` | `ui:kovo-cup-women-2026:resources:390` | `ui-390-03` |
-| `ui:v-league-men-2026-27:overview:390` | `ui:v-league-men-2026-27:overview:390` | `ui-390-04` |
-| `ui:v-league-men-2026-27:schedule:390` | `ui:v-league-men-2026-27:schedule:390` | `ui-390-04` |
-| `ui:v-league-men-2026-27:groups:390` | `ui:v-league-men-2026-27:groups:390` | `ui-390-04` |
-| `ui:v-league-men-2026-27:knockout:390` | `ui:v-league-men-2026-27:knockout:390` | `ui-390-04` |
-| `ui:v-league-men-2026-27:rosters:390` | `ui:v-league-men-2026-27:rosters:390` | `ui-390-05` |
-| `ui:v-league-men-2026-27:resources:390` | `ui:v-league-men-2026-27:resources:390` | `ui-390-05` |
-| `ui:v-league-women-2026-27:overview:390` | `ui:v-league-women-2026-27:overview:390` | `ui-390-05` |
-| `ui:v-league-women-2026-27:schedule:390` | `ui:v-league-women-2026-27:schedule:390` | `ui-390-05` |
-| `ui:v-league-women-2026-27:groups:390` | `ui:v-league-women-2026-27:groups:390` | `ui-390-06` |
-| `ui:v-league-women-2026-27:knockout:390` | `ui:v-league-women-2026-27:knockout:390` | `ui-390-06` |
-| `ui:v-league-women-2026-27:rosters:390` | `ui:v-league-women-2026-27:rosters:390` | `ui-390-06` |
-| `ui:v-league-women-2026-27:resources:390` | `ui:v-league-women-2026-27:resources:390` | `ui-390-06` |
-| `ui:kovo-cup-men-2026:overview:360` | `ui:kovo-cup-men-2026:overview:360` | `ui-360-01` |
-| `ui:kovo-cup-men-2026:schedule:360` | `ui:kovo-cup-men-2026:schedule:360` | `ui-360-01` |
-| `ui:kovo-cup-men-2026:groups:360` | `ui:kovo-cup-men-2026:groups:360` | `ui-360-01` |
-| `ui:kovo-cup-men-2026:knockout:360` | `ui:kovo-cup-men-2026:knockout:360` | `ui-360-01` |
-| `ui:kovo-cup-men-2026:rosters:360` | `ui:kovo-cup-men-2026:rosters:360` | `ui-360-02` |
-| `ui:kovo-cup-men-2026:resources:360` | `ui:kovo-cup-men-2026:resources:360` | `ui-360-02` |
-| `ui:kovo-cup-women-2026:overview:360` | `ui:kovo-cup-women-2026:overview:360` | `ui-360-02` |
-| `ui:kovo-cup-women-2026:schedule:360` | `ui:kovo-cup-women-2026:schedule:360` | `ui-360-02` |
-| `ui:kovo-cup-women-2026:groups:360` | `ui:kovo-cup-women-2026:groups:360` | `ui-360-03` |
-| `ui:kovo-cup-women-2026:knockout:360` | `ui:kovo-cup-women-2026:knockout:360` | `ui-360-03` |
-| `ui:kovo-cup-women-2026:rosters:360` | `ui:kovo-cup-women-2026:rosters:360` | `ui-360-03` |
-| `ui:kovo-cup-women-2026:resources:360` | `ui:kovo-cup-women-2026:resources:360` | `ui-360-03` |
-| `ui:v-league-men-2026-27:overview:360` | `ui:v-league-men-2026-27:overview:360` | `ui-360-04` |
-| `ui:v-league-men-2026-27:schedule:360` | `ui:v-league-men-2026-27:schedule:360` | `ui-360-04` |
-| `ui:v-league-men-2026-27:groups:360` | `ui:v-league-men-2026-27:groups:360` | `ui-360-04` |
-| `ui:v-league-men-2026-27:knockout:360` | `ui:v-league-men-2026-27:knockout:360` | `ui-360-04` |
-| `ui:v-league-men-2026-27:rosters:360` | `ui:v-league-men-2026-27:rosters:360` | `ui-360-05` |
-| `ui:v-league-men-2026-27:resources:360` | `ui:v-league-men-2026-27:resources:360` | `ui-360-05` |
-| `ui:v-league-women-2026-27:overview:360` | `ui:v-league-women-2026-27:overview:360` | `ui-360-05` |
-| `ui:v-league-women-2026-27:schedule:360` | `ui:v-league-women-2026-27:schedule:360` | `ui-360-05` |
-| `ui:v-league-women-2026-27:groups:360` | `ui:v-league-women-2026-27:groups:360` | `ui-360-06` |
-| `ui:v-league-women-2026-27:knockout:360` | `ui:v-league-women-2026-27:knockout:360` | `ui-360-06` |
-| `ui:v-league-women-2026-27:rosters:360` | `ui:v-league-women-2026-27:rosters:360` | `ui-360-06` |
-| `ui:v-league-women-2026-27:resources:360` | `ui:v-league-women-2026-27:resources:360` | `ui-360-06` |
+| `regression:python:test_quality_audit_v2.py` | `regression:python → unittest discover (test_quality_audit_v2.py)` | `python-09` |
+| `ui:kovo-cup-men-2026:overview:1180` | `ui:kovo-cup-men-2026:overview:1180` | `ui-1180` |
+| `ui:kovo-cup-men-2026:schedule:1180` | `ui:kovo-cup-men-2026:schedule:1180` | `ui-1180` |
+| `ui:kovo-cup-men-2026:groups:1180` | `ui:kovo-cup-men-2026:groups:1180` | `ui-1180` |
+| `ui:kovo-cup-men-2026:knockout:1180` | `ui:kovo-cup-men-2026:knockout:1180` | `ui-1180` |
+| `ui:kovo-cup-men-2026:rosters:1180` | `ui:kovo-cup-men-2026:rosters:1180` | `ui-1180` |
+| `ui:kovo-cup-men-2026:resources:1180` | `ui:kovo-cup-men-2026:resources:1180` | `ui-1180` |
+| `ui:kovo-cup-women-2026:overview:1180` | `ui:kovo-cup-women-2026:overview:1180` | `ui-1180` |
+| `ui:kovo-cup-women-2026:schedule:1180` | `ui:kovo-cup-women-2026:schedule:1180` | `ui-1180` |
+| `ui:kovo-cup-women-2026:groups:1180` | `ui:kovo-cup-women-2026:groups:1180` | `ui-1180` |
+| `ui:kovo-cup-women-2026:knockout:1180` | `ui:kovo-cup-women-2026:knockout:1180` | `ui-1180` |
+| `ui:kovo-cup-women-2026:rosters:1180` | `ui:kovo-cup-women-2026:rosters:1180` | `ui-1180` |
+| `ui:kovo-cup-women-2026:resources:1180` | `ui:kovo-cup-women-2026:resources:1180` | `ui-1180` |
+| `ui:v-league-men-2026-27:overview:1180` | `ui:v-league-men-2026-27:overview:1180` | `ui-1180` |
+| `ui:v-league-men-2026-27:schedule:1180` | `ui:v-league-men-2026-27:schedule:1180` | `ui-1180` |
+| `ui:v-league-men-2026-27:groups:1180` | `ui:v-league-men-2026-27:groups:1180` | `ui-1180` |
+| `ui:v-league-men-2026-27:knockout:1180` | `ui:v-league-men-2026-27:knockout:1180` | `ui-1180` |
+| `ui:v-league-men-2026-27:rosters:1180` | `ui:v-league-men-2026-27:rosters:1180` | `ui-1180` |
+| `ui:v-league-men-2026-27:resources:1180` | `ui:v-league-men-2026-27:resources:1180` | `ui-1180` |
+| `ui:v-league-women-2026-27:overview:1180` | `ui:v-league-women-2026-27:overview:1180` | `ui-1180` |
+| `ui:v-league-women-2026-27:schedule:1180` | `ui:v-league-women-2026-27:schedule:1180` | `ui-1180` |
+| `ui:v-league-women-2026-27:groups:1180` | `ui:v-league-women-2026-27:groups:1180` | `ui-1180` |
+| `ui:v-league-women-2026-27:knockout:1180` | `ui:v-league-women-2026-27:knockout:1180` | `ui-1180` |
+| `ui:v-league-women-2026-27:rosters:1180` | `ui:v-league-women-2026-27:rosters:1180` | `ui-1180` |
+| `ui:v-league-women-2026-27:resources:1180` | `ui:v-league-women-2026-27:resources:1180` | `ui-1180` |
+| `ui:kovo-cup-men-2026:overview:390` | `ui:kovo-cup-men-2026:overview:390` | `ui-390` |
+| `ui:kovo-cup-men-2026:schedule:390` | `ui:kovo-cup-men-2026:schedule:390` | `ui-390` |
+| `ui:kovo-cup-men-2026:groups:390` | `ui:kovo-cup-men-2026:groups:390` | `ui-390` |
+| `ui:kovo-cup-men-2026:knockout:390` | `ui:kovo-cup-men-2026:knockout:390` | `ui-390` |
+| `ui:kovo-cup-men-2026:rosters:390` | `ui:kovo-cup-men-2026:rosters:390` | `ui-390` |
+| `ui:kovo-cup-men-2026:resources:390` | `ui:kovo-cup-men-2026:resources:390` | `ui-390` |
+| `ui:kovo-cup-women-2026:overview:390` | `ui:kovo-cup-women-2026:overview:390` | `ui-390` |
+| `ui:kovo-cup-women-2026:schedule:390` | `ui:kovo-cup-women-2026:schedule:390` | `ui-390` |
+| `ui:kovo-cup-women-2026:groups:390` | `ui:kovo-cup-women-2026:groups:390` | `ui-390` |
+| `ui:kovo-cup-women-2026:knockout:390` | `ui:kovo-cup-women-2026:knockout:390` | `ui-390` |
+| `ui:kovo-cup-women-2026:rosters:390` | `ui:kovo-cup-women-2026:rosters:390` | `ui-390` |
+| `ui:kovo-cup-women-2026:resources:390` | `ui:kovo-cup-women-2026:resources:390` | `ui-390` |
+| `ui:v-league-men-2026-27:overview:390` | `ui:v-league-men-2026-27:overview:390` | `ui-390` |
+| `ui:v-league-men-2026-27:schedule:390` | `ui:v-league-men-2026-27:schedule:390` | `ui-390` |
+| `ui:v-league-men-2026-27:groups:390` | `ui:v-league-men-2026-27:groups:390` | `ui-390` |
+| `ui:v-league-men-2026-27:knockout:390` | `ui:v-league-men-2026-27:knockout:390` | `ui-390` |
+| `ui:v-league-men-2026-27:rosters:390` | `ui:v-league-men-2026-27:rosters:390` | `ui-390` |
+| `ui:v-league-men-2026-27:resources:390` | `ui:v-league-men-2026-27:resources:390` | `ui-390` |
+| `ui:v-league-women-2026-27:overview:390` | `ui:v-league-women-2026-27:overview:390` | `ui-390` |
+| `ui:v-league-women-2026-27:schedule:390` | `ui:v-league-women-2026-27:schedule:390` | `ui-390` |
+| `ui:v-league-women-2026-27:groups:390` | `ui:v-league-women-2026-27:groups:390` | `ui-390` |
+| `ui:v-league-women-2026-27:knockout:390` | `ui:v-league-women-2026-27:knockout:390` | `ui-390` |
+| `ui:v-league-women-2026-27:rosters:390` | `ui:v-league-women-2026-27:rosters:390` | `ui-390` |
+| `ui:v-league-women-2026-27:resources:390` | `ui:v-league-women-2026-27:resources:390` | `ui-390` |
+| `ui:kovo-cup-men-2026:overview:360` | `ui:kovo-cup-men-2026:overview:360` | `ui-360` |
+| `ui:kovo-cup-men-2026:schedule:360` | `ui:kovo-cup-men-2026:schedule:360` | `ui-360` |
+| `ui:kovo-cup-men-2026:groups:360` | `ui:kovo-cup-men-2026:groups:360` | `ui-360` |
+| `ui:kovo-cup-men-2026:knockout:360` | `ui:kovo-cup-men-2026:knockout:360` | `ui-360` |
+| `ui:kovo-cup-men-2026:rosters:360` | `ui:kovo-cup-men-2026:rosters:360` | `ui-360` |
+| `ui:kovo-cup-men-2026:resources:360` | `ui:kovo-cup-men-2026:resources:360` | `ui-360` |
+| `ui:kovo-cup-women-2026:overview:360` | `ui:kovo-cup-women-2026:overview:360` | `ui-360` |
+| `ui:kovo-cup-women-2026:schedule:360` | `ui:kovo-cup-women-2026:schedule:360` | `ui-360` |
+| `ui:kovo-cup-women-2026:groups:360` | `ui:kovo-cup-women-2026:groups:360` | `ui-360` |
+| `ui:kovo-cup-women-2026:knockout:360` | `ui:kovo-cup-women-2026:knockout:360` | `ui-360` |
+| `ui:kovo-cup-women-2026:rosters:360` | `ui:kovo-cup-women-2026:rosters:360` | `ui-360` |
+| `ui:kovo-cup-women-2026:resources:360` | `ui:kovo-cup-women-2026:resources:360` | `ui-360` |
+| `ui:v-league-men-2026-27:overview:360` | `ui:v-league-men-2026-27:overview:360` | `ui-360` |
+| `ui:v-league-men-2026-27:schedule:360` | `ui:v-league-men-2026-27:schedule:360` | `ui-360` |
+| `ui:v-league-men-2026-27:groups:360` | `ui:v-league-men-2026-27:groups:360` | `ui-360` |
+| `ui:v-league-men-2026-27:knockout:360` | `ui:v-league-men-2026-27:knockout:360` | `ui-360` |
+| `ui:v-league-men-2026-27:rosters:360` | `ui:v-league-men-2026-27:rosters:360` | `ui-360` |
+| `ui:v-league-men-2026-27:resources:360` | `ui:v-league-men-2026-27:resources:360` | `ui-360` |
+| `ui:v-league-women-2026-27:overview:360` | `ui:v-league-women-2026-27:overview:360` | `ui-360` |
+| `ui:v-league-women-2026-27:schedule:360` | `ui:v-league-women-2026-27:schedule:360` | `ui-360` |
+| `ui:v-league-women-2026-27:groups:360` | `ui:v-league-women-2026-27:groups:360` | `ui-360` |
+| `ui:v-league-women-2026-27:knockout:360` | `ui:v-league-women-2026-27:knockout:360` | `ui-360` |
+| `ui:v-league-women-2026-27:rosters:360` | `ui:v-league-women-2026-27:rosters:360` | `ui-360` |
+| `ui:v-league-women-2026-27:resources:360` | `ui:v-league-women-2026-27:resources:360` | `ui-360` |
 
 통합 파생 검사(원시 체크포인트와 구분):
 

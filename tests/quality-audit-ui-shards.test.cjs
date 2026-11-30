@@ -3,8 +3,9 @@ const assert=require('node:assert/strict');
 const {test}=require('node:test');
 const {spawnSync,spawn}=require('node:child_process');
 const fs=require('node:fs'),os=require('node:os'),path=require('node:path');
+const vm=require('node:vm');
 const entry=path.resolve(__dirname,'../scripts/quality_audit/ui.cjs');
-const {selection,manifest}=require(entry);
+const {selection,manifest,inspectRoster}=require(entry);
 const widths=[1180,390,360];
 const slugs=['kovo-cup-men-2026','kovo-cup-women-2026','v-league-men-2026-27','v-league-women-2026-27'];
 const views=['overview','schedule','groups','knockout','rosters','resources'];
@@ -115,4 +116,44 @@ test('completed check is streamed before browser shutdown; a killed process is n
  });
  assert.equal(JSON.parse(output.trim()).id,oldIDs[0]);
  assert.equal(JSON.parse(output.trim()).outcome,'PASS');
+});
+
+function rosterPage({native=false,cup=false,wrongProfile=false,missingTeam=false}={}){
+ let selected=false,teamClicked=false,athleteClicked=false;
+ const choice='11/Synthetic Player',name='Synthetic Player';
+ const row={dataset:{choice},getClientRects:()=>[{}],
+  getAttribute:()=>selected?'true':'false',querySelector:()=>({textContent:name})};
+ const detail={hidden:false,getClientRects:()=>[{}],
+  querySelector:()=>({textContent:wrongProfile?'Other Player':name})};
+ const document={querySelector:()=>detail,querySelectorAll:selector=>
+  selector==='[data-roster-player]'?(cup?[{textContent:name,getClientRects:()=>[{}]}]:[]):native?[row]:[]};
+ const athlete={first(){return this;},async count(){return native?1:0;},async getAttribute(){return choice;},
+  locator:selector=>({async innerText(){return name;},async click(){
+   assert.equal(selector,'.kvlrv2-number');athleteClicked=true;selected=true;
+  }})};
+ const team={first(){return this;},async count(){return missingTeam?0:1;},async click(){teamClicked=true;}};
+ return {locator:selector=>selector.includes('participant-button')?team:athlete,
+  async waitForFunction(fn,argument){
+   assert.ok(teamClicked,'roster inspected before team was opened');
+   const complete=vm.runInNewContext('('+fn.toString()+')(argument)',{document,argument});
+   if(!complete)throw new Error('roster predicate incomplete');
+  },get athleteClicked(){return athleteClicked;}};
+}
+
+test('native V-League roster without legacy rows requires selected athlete and matching profile',async()=>{
+ const page=rosterPage({native:true});
+ assert.equal(await inspectRoster(page,'v-league-men-2026-27'),true);
+ assert.equal(page.athleteClicked,true);
+});
+
+test('Cup retains its existing visible roster contract',async()=>{
+ const page=rosterPage({cup:true});
+ assert.equal(await inspectRoster(page,'kovo-cup-women-2026'),true);
+ assert.equal(page.athleteClicked,false);
+});
+
+test('wrong player profile or legacy-only rows cannot pass native V-League check',async()=>{
+ await assert.rejects(inspectRoster(rosterPage({native:true,wrongProfile:true}),'v-league-women-2026-27'));
+ await assert.rejects(inspectRoster(rosterPage({cup:true}),'v-league-men-2026-27'));
+ assert.equal(await inspectRoster(rosterPage({missingTeam:true}),'v-league-men-2026-27'),false);
 });

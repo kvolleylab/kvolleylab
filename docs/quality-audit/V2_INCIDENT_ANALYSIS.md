@@ -66,6 +66,28 @@ CPU·메모리·디스크·프로세스 사용량의 시계열과 개별 검사 
 
 ## 배포·보호 범위
 
+### 첫 v2 실행에서 얻은 추가 근거
+
+[run46341321807의 node-05](https://github.com/kvolleylab/kvolleylab/actions/runs/46341321807/job/141593535915)에서
+`player-integration.test.mjs` 실행 중 약59초에 Runner shutdown이 재발했다.
+다른51개 stage와 최종 BLOCKED 보고서는 독립 업로드되어 보존됐다.
+v1과 달리 중단된 검사 파일을 특정했으나 호스트 종료의 직접 원인은 여전히 미확정이다.
+
+로컬 격리 재현에서 첫 case는 현재2013개와 역사적1842개 카탈로그 객체의 불일치로
+`assert/strict.deepEqual` 실패 진단을 생성했다. 비교 진입 RSS약416MiB에서
+7.854초 후 프로세스그룹 RSS1,508.68MiB까지 증가해 진단 환경의1500MiB
+보호 상한으로 실험을 중단했다. 이는 실제 Actions의 OOM 증명이 아니라 로컬
+자원 급증을 확인한 실험이다. 같은 Node24.22.3의 deep strict comparator를 사용하고
+전체 객체 diff만 생략한 실험은 비교false0.560ms, 전체1.899초/451.83MiB로
+FAIL을 유지하며 종료했다. 전체15개 case도 약4~5초에6PASS/9FAIL/skip0으로
+종료했다. 검사 실패 자체와 실패를 설명하는 문자열 생성 비용을 구분한다.
+
+따라서 첫 비교의 논리·입력·나머지 assertion을 보존하고 bounded 진단만 적용했다.
+동등성 합성 검사로 primitive/nested/container 및 큰 카탈로그의 PASS·FAIL을
+검증한다. 정상 종료를 위해 실패를 PASS로 바꾸거나 제한시간을 늘리지 않았다.
+살아 있는 자식의 RSS·CPU, host/cgroup 메모리·OOM 수치도5초마다 flush하여
+후속 호스트 종료가 발생할 경우 원인 구분에 필요한 증거를 추가한다.
+
 현재 저장소 workflow에서 `deploy-pages`, `upload-pages`, `workflow_run` 기반 감사→Pages 연결은 확인하지 못했다. 저장소 밖 GitHub Pages 설정과 required-check 정책은 별도 증거가 필요하다. v1 코드도 `security:release-enforcement`를 NOT VERIFIED로 기록한다. 따라서 감사 스크립트가 실패하는 것과 GitHub가 실제 운영 배포를 강제로 차단하는 것은 구분해야 한다.
 
 이 조사와 문서는 main, 홈페이지, MASTER, 경기/선수/역사 데이터, Supabase, 기존 운영 자동화 및 ChatGPT 후속 작업을 변경하지 않는다. #445는 보류, #446·#449는 독립 기능 승인 범위를 유지한다. 감사 v2 운영 병합·배포는 실제 검증과 별도 사용자 승인 이후다. 후속 기능 PR의 최신 main 동기화·감사·배포는 각 기존 후속 작업에서 처리한다.

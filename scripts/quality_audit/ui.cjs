@@ -54,6 +54,35 @@ async function serve(route){
  try{return route.fulfill({status:200,contentType:mime[path.extname(file)]||'application/octet-stream',body:fs.readFileSync(file)});}
  catch{return route.fulfill({status:404,body:''});}
 }
+async function inspectRoster(page,slug) {
+ const team=page.locator('[data-team-code].kvl1180-participant-button').first();
+ if(!await team.count())return false;
+ await team.click();
+ if(slug.startsWith('v-league-')) {
+  // V-League now uses the native selectable roster pane. Cup keeps the original
+  // data-roster-player rows; selecting the correct contract is not a fallback.
+  const selector='[data-vleague-roster-v2] .kvlrv2-row[data-choice]';
+  await page.waitForFunction(selector=>[...document.querySelectorAll(selector)].some(row=>
+   row.getClientRects().length&&row.querySelector('.kvlrv2-name strong')?.textContent.trim()),selector,{timeout:5000});
+  let athlete=page.locator(selector+':not([aria-selected="true"])').first();
+  if(!await athlete.count())athlete=page.locator(selector).first();
+  const choice=await athlete.getAttribute('data-choice');
+  const name=(await athlete.locator('.kvlrv2-name strong').innerText()).trim();
+  if(!choice||!name)return false;
+  // The name is a navigation link; clicking the number exercises row selection.
+  await athlete.locator('.kvlrv2-number').click();
+  await page.waitForFunction(({selector,choice,name})=>{
+   const row=[...document.querySelectorAll(selector)].find(row=>row.dataset.choice===choice);
+   const detail=document.querySelector('[data-vleague-roster-v2] [data-detail]');
+   return row?.getAttribute('aria-selected')==='true'&&detail&&!detail.hidden&&
+    detail.getClientRects().length>0&&detail.querySelector('.kvlrv2-profile-head h3')?.textContent.trim()===name;
+  },{selector,choice,name},{timeout:5000});
+ } else {
+  await page.waitForFunction(()=>[...document.querySelectorAll('[data-roster-player]')].some(row=>
+   row.getClientRects().length&&row.textContent.trim()),{},{timeout:5000});
+ }
+ return true;
+}
 async function main(argv) {
  const options=selection(argv);root=options.root;
  const expected=manifest(options);
@@ -111,9 +140,8 @@ async function main(argv) {
     if(stats.gender!==(slug.includes('-women-')?'women':'men')||stats.accent!==(slug.includes('-women-')?'#9b4c70':'#292d33'))failures.push('theme');
     if(view==='rosters') {
      stage='roster';
-     const first=page.locator('[data-team-code].kvl1180-participant-button').first();
-     if(await first.count()) {await first.click();await page.waitForFunction(()=>document.querySelectorAll('[data-roster-player]').length>0,{},{timeout:5000});}
-     else failures.push('roster');
+     if(!await inspectRoster(page,slug))failures.push('roster');
+     if(scriptErrors&&!failures.includes('script'))failures.push('script');
     }
     record({id:scope,outcome:failures.length?'FAIL':'PASS',findings:failures.map(e=>issue('UI_'+e.toUpperCase().replaceAll('-','_'),scope,e,stats)),count:1,
      covered_entities:covered,complete:true,note:'Chromium 실제 렌더: 가로 넘침·로고·점수 중앙·팀명 잘림·명단 연결. 색상 미세차/육안 전체는 별도 검수'});
@@ -128,5 +156,5 @@ async function main(argv) {
  if(actual.length!==expected.length||new Set(actual).size!==actual.length||expected.some(c=>!actual.includes(c.id))||checks.some(c=>!c.complete||c.outcome==='NOT VERIFIED'))process.exitCode=2;
  else if(checks.some(c=>c.outcome!=='PASS'))process.exitCode=1;
 }
-module.exports={selection,manifest,VIEWPORTS,SLUGS,VIEWS};
+module.exports={selection,manifest,inspectRoster,VIEWPORTS,SLUGS,VIEWS};
 if(require.main===module)main(process.argv.slice(2)).catch(()=>{record({id:'ui:runner',outcome:'NOT VERIFIED',findings:[],count:0,covered_entities:[],complete:false,operational:true,note:'브라우저 실행 또는 검사 선택 미완료'});process.exitCode=2;});

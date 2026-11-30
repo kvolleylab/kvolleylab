@@ -53,11 +53,15 @@ def manifest(root):
     for slug in rules.SLUGS:
         stages.append(dict(id='deployed-' + slug, kind='deployed', slug=slug,
                            check_ids=['deployed:' + slug]))
-    ordinary = [x for x in CORE_TESTS if x != 'player-profile-coverage.test.mjs']
+    ordinary = [x for x in CORE_TESTS if x not in {'player-profile-coverage.test.mjs', 'player-integration.test.mjs'}]
     for i in range(0, len(ordinary), 4):
         tests = ordinary[i:i + 4]
         stages.append(dict(id='node-' + str(i // 4 + 1).zfill(2), kind='node', tests=tests,
                            check_ids=['regression:' + x for x in tests]))
+    # This suite's large baseline diff showed high memory use locally. Preserve
+    # its independent evidence even when another test or runner fails.
+    stages.append(dict(id='node-integration', kind='node', tests=['player-integration.test.mjs'],
+                       check_ids=['regression:player-integration.test.mjs']))
     for index in range(8):
         stages.append(dict(id='node-profile-' + str(index), kind='node-profile',
                            tests=['player-profile-coverage.test.mjs'], profile_shard_index=index,
@@ -81,9 +85,10 @@ def manifest(root):
         targets = [x for x in ui if x['viewport'] == width]
         if len(targets) != 24 or len({x['id'] for x in targets}) != 24:
             raise ValueError('UI inventory must retain 24 original targets at each width')
-        for i in range(0, 24, 4):
-            stages.append(dict(id=f'ui-{width}-{i // 4 + 1:02}', kind='ui', viewport=width,
-                               start=i, count=4, check_ids=[x['id'] for x in targets[i:i + 4]]))
+        # Actual Chromium completed all 24 targets per width in 10-12 seconds.
+        # Preserve each of the same 72 IDs while avoiding 15 browser installs.
+        stages.append(dict(id=f'ui-{width}', kind='ui', viewport=width,
+                           start=0, count=24, check_ids=[x['id'] for x in targets]))
     ids = [x for stage in stages for x in stage['check_ids']]
     if len(ids) != len(set(ids)) or len(CORE_TESTS) != len(set(CORE_TESTS)) or not python_tests:
         raise ValueError('Duplicate or empty check inventory')

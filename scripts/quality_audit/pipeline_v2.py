@@ -125,22 +125,88 @@ def validate_plan(root, plan):
         raise ValueError('Checkout identity mismatch')
 
 
-def resource_sample(root):
-    """Numeric telemetry only: never environment, command lines or /proc content."""
+def resource_sample(root, *, proc_root=Path('/proc'), cgroup_root=Path('/sys/fs/cgroup'), pid=None):
+    """Numeric host/cgroup and live descendant metrics; no process identities.
+
+    RUSAGE_CHILDREN reports only *reaped* children. Read the numeric stat fields
+    of living descendants as well, so a running Node/Chromium process is visible
+    before shutdown. RSS sums can double-count shared pages; cgroup memory is
+    the independent container-wide measurement. Test roots never affect normal
+    calls, which always use the current process and Linux pseudo-filesystems.
+    """
+    proc_root, cgroup_root = Path(proc_root), Path(cgroup_root)
+    pid = os.getpid() if pid is None else pid
     own, children = resource.getrusage(resource.RUSAGE_SELF), resource.getrusage(resource.RUSAGE_CHILDREN)
     row = dict(at=utcnow(), cpu_user_seconds=own.ru_utime + children.ru_utime,
                cpu_system_seconds=own.ru_stime + children.ru_stime,
-               self_maxrss_kib=own.ru_maxrss, child_maxrss_kib=children.ru_maxrss,
-               disk_free_bytes=shutil.disk_usage(root).free)
+               self_maxrss_kib=own.ru_maxrss, child_maxrss_kib=children.ru_maxrss)
     try:
-        row['process_count'] = sum(p.name.isdigit() for p in Path('/proc').iterdir())
-        row['load_1m'] = os.getloadavg()[0]
-        for key, file in [('cgroup_memory_bytes', '/sys/fs/cgroup/memory.current'),
-                          ('cgroup_memory_peak_bytes', '/sys/fs/cgroup/memory.peak')]:
-            if Path(file).exists():
-                row[key] = int(Path(file).read_text())
+        row['disk_free_bytes'] = shutil.disk_usage(root).free
+        row.update(zip(('load_1m', 'load_5m', 'load_15m'), os.getloadavg()))
     except (OSError, ValueError):
         pass
+    stats = {}
+    try:
+        processes = [path for path in proc_root.iterdir() if path.name.isdigit()]
+        row['process_count'] = len(processes)
+        ticks, page_size = os.sysconf('SC_CLK_TCK'), os.sysconf('SC_PAGE_SIZE')
+        for path in processes:
+            try:
+                # The parenthesized comm may contain spaces/parentheses. It is
+                # discarded locally and never returned, printed, or persisted.
+                fields = (path / 'stat').read_text().rpartition(') ')[2].split()
+                stats[int(path.name)] = dict(parent=int(fields[1]), user=int(fields[11]) / ticks,
+                    system=int(fields[12]) / ticks, threads=int(fields[17]),
+                    vms=int(fields[20]), rss=int(fields[21]) * page_size)
+            except (OSError, ValueError, IndexError):
+                continue  # Processes may exit between enumeration and reading.
+        tree = {pid} if pid in stats else set()
+        while tree:
+            added = {key for key, values in stats.items() if values['parent'] in tree} - tree
+            if not added:
+                break
+            tree.update(added)
+        descendants = tree - {pid}
+        row.update(live_tree_process_count=len(tree), live_descendant_process_count=len(descendants),
+                   live_tree_rss_bytes=sum(stats[key]['rss'] for key in tree),
+                   live_descendant_rss_bytes=sum(stats[key]['rss'] for key in descendants),
+                   live_tree_vms_bytes=sum(stats[key]['vms'] for key in tree),
+                   live_tree_thread_count=sum(stats[key]['threads'] for key in tree),
+                   live_descendant_cpu_user_seconds=sum(stats[key]['user'] for key in descendants),
+                   live_descendant_cpu_system_seconds=sum(stats[key]['system'] for key in descendants))
+        row['cpu_user_seconds_including_live_children'] = row['cpu_user_seconds'] + row['live_descendant_cpu_user_seconds']
+        row['cpu_system_seconds_including_live_children'] = row['cpu_system_seconds'] + row['live_descendant_cpu_system_seconds']
+    except (OSError, ValueError):
+        pass
+    try:
+        for line in (proc_root / 'meminfo').read_text().splitlines():
+            name, _, value = line.partition(':')
+            key = {'MemTotal': 'host_memory_total_bytes', 'MemAvailable': 'host_memory_available_bytes',
+                   'MemFree': 'host_memory_free_bytes', 'SwapTotal': 'host_swap_total_bytes',
+                   'SwapFree': 'host_swap_free_bytes'}.get(name)
+            if key:
+                row[key] = int(value.split()[0]) * 1024
+    except (OSError, ValueError, IndexError):
+        pass
+    for key, filename in [('cgroup_memory_bytes', 'memory.current'),
+                          ('cgroup_memory_peak_bytes', 'memory.peak'),
+                          ('cgroup_memory_limit_bytes', 'memory.max'),
+                          ('cgroup_swap_bytes', 'memory.swap.current'),
+                          ('cgroup_process_count', 'pids.current')]:
+        try:
+            row[key] = int((cgroup_root / filename).read_text())
+        except (OSError, ValueError):
+            pass  # Missing controller or unlimited "max" is not a numeric limit.
+    for filename, prefix, allowed in [
+        ('memory.events', 'cgroup_memory_event_', {'low', 'high', 'max', 'oom', 'oom_kill', 'oom_group_kill'}),
+        ('cpu.stat', 'cgroup_cpu_', {'usage_usec', 'user_usec', 'system_usec', 'nr_periods', 'nr_throttled', 'throttled_usec'})]:
+        try:
+            for line in (cgroup_root / filename).read_text().splitlines():
+                fields = line.split()
+                if len(fields) == 2 and fields[0] in allowed:
+                    row[prefix + fields[0]] = int(fields[1])
+        except (OSError, ValueError):
+            pass
     return row
 
 
@@ -207,11 +273,14 @@ def run_stage(root, plan, stage_id, output, master_input=None):
 
     def monitor():
         while not stop.wait(5):
+            sample = resource_sample(root)
             with lock:
-                telemetry.append(resource_sample(root))
+                telemetry.append(sample)
+                # Flush metrics before checkpoint I/O: a host shutdown can skip
+                # artifact upload, while these already-sent job logs survive.
+                print(json.dumps({'stage': stage_id, 'event': 'heartbeat',
+                                  'completed': len(rows), 'resources': sample}), flush=True)
                 checkpoint()
-            # A numeric heartbeat distinguishes a silent subtest from a dead job.
-            print(json.dumps({'stage': stage_id, 'event': 'heartbeat', 'completed': len(rows)}), flush=True)
 
     def interrupted(signum, frame):
         raise Interrupted()
@@ -222,7 +291,7 @@ def run_stage(root, plan, stage_id, output, master_input=None):
     checkpoint()
     thread = threading.Thread(target=monitor, daemon=True)
     thread.start()
-    print(json.dumps({'stage': stage_id, 'event': 'started'}), flush=True)
+    print(json.dumps({'stage': stage_id, 'event': 'started', 'resources': telemetry[0]}), flush=True)
     try:
         execute_stage(root, stage, emit, plan['base_sha'], live=plan['live'], master_input=master_input)
         validate_plan(root, plan)
@@ -238,6 +307,7 @@ def run_stage(root, plan, stage_id, output, master_input=None):
         emit(check(key, 'NOT VERIFIED', complete=False, note='Stage interrupted or required result missing'))
     finished = utcnow()
     telemetry.append(resource_sample(root))
+    print(json.dumps({'stage': stage_id, 'event': 'finished', 'resources': telemetry[-1]}), flush=True)
     events.append(dict(event='stage-finished', id=stage_id, at=finished))
     result = dict(identity=identity(plan), stage_id=stage_id, checks=rows, started_at=started,
                   finished_at=finished, duration_seconds=time.monotonic() - clock,
@@ -344,6 +414,17 @@ def aggregate(plan, bundles, current_base, job_results=None):
         row.update(started_at=utcnow(), finished_at=utcnow(), duration_seconds=0)
         derived.append(row)
     rows.extend(derived)
+    observed_count = len(rows)
+    missing_ids = sorted({c for s in plan['stages'] for c in s['check_ids']} -
+                         {c.get('id') for c in rows})
+    # Make every missing required ID visible without claiming it was observed.
+    # These timestamps describe aggregation, never an unexecuted test.
+    for key in missing_ids:
+        row = check(key, 'NOT VERIFIED', complete=False,
+                    note='No accepted result for required ID; timestamps describe aggregation only')
+        row.update(started_at=utcnow(), finished_at=utcnow(), duration_seconds=0,
+                   timing_scope='aggregation-placeholder')
+        rows.append(row)
     nonpass = [c.get('id') for c in rows if c.get('outcome') != 'PASS' or c.get('complete') is not True]
     if nonpass:
         errors.append('REQUIRED_CHECK_NOT_PASS')
@@ -354,7 +435,8 @@ def aggregate(plan, bundles, current_base, job_results=None):
                 execution_status='COMPLETE' if seen == set(expected) and not any(e in errors for e in
                     ('STAGE_INCOMPLETE', 'ARTIFACT_MISSING_OR_CORRUPT', 'IDENTITY_MISMATCH', 'CHECK_MISSING_DUPLICATE_OR_UNKNOWN', 'CHECK_SCHEMA', 'CHECK_TIMING')) else 'NOT VERIFIED',
                 blockers=sorted(set(errors)), required_count=raw_count + len(derived),
-                observed_count=len(rows), nonpass_ids=nonpass, checks=rows, stages=stages)
+                observed_count=observed_count, reported_count=len(rows), missing_ids=missing_ids,
+                nonpass_ids=nonpass, checks=rows, stages=stages)
 
 
 def valid_timing(row):
@@ -410,11 +492,12 @@ def write_report(plan, verified, output, previous=None):
     registry['findings'] = {k: public_finding(v) for k, v in registry['findings'].items()}
     report = dict(schema_version=2, checked_at=now_kst(), github_sha=plan['commit_sha'], mode='READ_ONLY',
                   identity=identity(plan), checks=[{k: v for k, v in c.items() if k not in {'findings', 'covered_entities'}} for c in rows],
+                  manifest=plan['stages'],
                   findings=list(registry['findings'].values()), events=events,
                   summary=dict(Counter(c['outcome'] for c in rows)),
                   inventory=next((c.get('evidence', {}).get('workflow_inventory', []) for c in rows if c['id'] == 'workflow-safety'), []),
                   gate={'enforced': True, 'outcome': verified['outcome'], 'blockers': verified['blockers']},
-                  execution_status=verified['execution_status'], coverage={k: verified[k] for k in ('required_count', 'observed_count', 'nonpass_ids')},
+                  execution_status=verified['execution_status'], coverage={k: verified[k] for k in ('required_count', 'observed_count', 'reported_count', 'missing_ids', 'nonpass_ids')},
                   stages=verified['stages'], runtime={'openai_api_required': False, 'chatgpt_subscription_required': False,
                                                      'audit_code_sha256': plan['implementation_digest']})
     atomic_json(output / 'report.json', report)

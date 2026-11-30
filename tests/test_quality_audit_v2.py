@@ -376,6 +376,70 @@ class ReportBoundary(unittest.TestCase):
             self.assertFalse((Path(output) / 'release-gate.json').exists(), 'stale PASS certificate survived failed report')
 
 
+class ResourceTelemetry(unittest.TestCase):
+    def test_live_tree_uses_numeric_fields_and_excludes_unrelated_processes(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            proc, cgroup = root / 'proc', root / 'cgroup'
+            proc.mkdir(); cgroup.mkdir()
+            def process(pid, parent, rss, user):
+                folder = proc / str(pid); folder.mkdir()
+                fields = ['0'] * 22
+                fields[0] = 'S'; fields[1] = str(parent)
+                fields[11] = str(user); fields[12] = '10'; fields[17] = '2'
+                fields[20] = '100000'; fields[21] = str(rss)
+                (folder / 'stat').write_text(f'{pid} (PRIVATE_COMMAND (TOKEN)) ' + ' '.join(fields))
+                (folder / 'environ').write_text('PRIVATE_SECRET=never-read')
+            process(10, 1, 25, 100)
+            process(11, 10, 32, 200)
+            process(12, 11, 64, 300)
+            process(13, 1, 1000, 9000)
+            (proc / 'meminfo').write_text('MemTotal: 2048 kB\nMemAvailable: 1024 kB\nMemFree: 512 kB\nSwapTotal: 32 kB\nSwapFree: 16 kB\n')
+            for name, value in {'memory.current': '1048576', 'memory.peak': '2097152',
+                                'memory.max': 'max', 'pids.current': '4',
+                                'memory.events': 'oom 5\noom_kill 2\nPRIVATE_SECRET 100\n',
+                                'cpu.stat': 'usage_usec 1234\nnr_throttled 7\n'}.items():
+                (cgroup / name).write_text(value)
+            row = pipeline.resource_sample(root, proc_root=proc, cgroup_root=cgroup, pid=10)
+            self.assertEqual(row['process_count'], 4)
+            self.assertEqual(row['live_tree_process_count'], 3)
+            self.assertEqual(row['live_descendant_process_count'], 2)
+            self.assertEqual(row['live_descendant_rss_bytes'], 96 * os.sysconf('SC_PAGE_SIZE'))
+            self.assertEqual(row['live_descendant_cpu_user_seconds'], 500 / os.sysconf('SC_CLK_TCK'))
+            self.assertEqual(row['host_memory_available_bytes'], 1024 * 1024)
+            self.assertEqual(row['cgroup_memory_event_oom_kill'], 2)
+            self.assertEqual(row['cgroup_cpu_usage_usec'], 1234)
+            self.assertNotIn('cgroup_memory_limit_bytes', row)
+            self.assertTrue(all(type(value) in (int, float) for key, value in row.items() if key != 'at'))
+            for forbidden in ['PRIVATE_COMMAND', 'TOKEN', 'PRIVATE_SECRET', 'never-read', 'environ']:
+                self.assertNotIn(forbidden, json.dumps(row))
+
+    def test_running_child_rss_is_observed_before_wait_and_no_environment_is_reported(self):
+        code = 'import signal,sys; buffer=bytearray(4*1024*1024); print("READY",flush=True); signal.pause()'
+        child = subprocess.Popen([sys.executable, '-B', '-c', code], stdout=subprocess.PIPE,
+                                 env={**os.environ, 'PRIVATE_TELEMETRY_SENTINEL': 'must-not-appear'}, text=True)
+        try:
+            self.assertEqual(child.stdout.readline().strip(), 'READY')
+            row = pipeline.resource_sample(ROOT)
+            self.assertIsNone(child.poll(), 'sample must include an unreaped living child')
+            self.assertGreaterEqual(row['live_descendant_process_count'], 1)
+            self.assertGreaterEqual(row['live_descendant_rss_bytes'], 4 * 1024 * 1024)
+            self.assertNotIn('PRIVATE_TELEMETRY_SENTINEL', json.dumps(row))
+            self.assertNotIn('must-not-appear', json.dumps(row))
+        finally:
+            child.kill(); child.wait(timeout=5)
+            child.stdout.close()
+
+    def test_absent_or_disappearing_linux_metrics_do_not_break_stage_execution(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            proc = Path(temporary) / 'proc'; proc.mkdir()
+            (proc / '100').mkdir()  # disappears before its stat can be read
+            row = pipeline.resource_sample(temporary, proc_root=proc, cgroup_root=Path(temporary) / 'missing', pid=100)
+            self.assertEqual(row['live_tree_process_count'], 0)
+            self.assertIn('cpu_user_seconds', row)
+            self.assertTrue(all(type(value) in (int, float) for key, value in row.items() if key != 'at'))
+
+
 class ProcessBoundary(unittest.TestCase):
     def test_sigterm_preserves_completed_check_and_marks_remaining_unverified(self):
         plan, _ = fixture()
@@ -405,12 +469,21 @@ raise SystemExit(p.run_stage(Path(sys.argv[1]), json.loads(sys.argv[3]), 'one', 
             received = bytearray()
             with selectors.DefaultSelector() as selector:
                 selector.register(process.stdout, selectors.EVENT_READ)
-                while b'READY_FOR_TERMINATION\n' not in received:
+                # Wait for an actual five-second log heartbeat before killing.
+                # Logs must carry the numeric sample even if final upload cannot run.
+                heartbeats = []
+                while not heartbeats:
                     ready = selector.select(timeout=8)
                     self.assertTrue(ready, 'stage did not produce its first checkpoint')
                     data = os.read(process.stdout.fileno(), 4096)
                     self.assertTrue(data, 'stage exited before checkpoint')
                     received.extend(data)
+                    heartbeats = [json.loads(line) for line in received.decode().split('\n')[:-1]
+                                  if '"event": "heartbeat"' in line]
+            self.assertIn(b'READY_FOR_TERMINATION\n', received)
+            self.assertEqual(heartbeats[0]['completed'], 1)
+            self.assertGreaterEqual(heartbeats[0]['resources']['live_tree_process_count'], 1)
+            self.assertTrue(all(type(value) in (int, float) for key, value in heartbeats[0]['resources'].items() if key != 'at'))
             checkpoint = json.loads((output / 'checkpoint.json').read_text())
             self.assertEqual(checkpoint['checks'][0]['id'], 'first')
             process.send_signal(signal.SIGTERM)
@@ -442,6 +515,8 @@ class CoveragePreservation(unittest.TestCase):
         self.assertTrue(all(s['profile_shard_count'] == 8 for s in profiles))
         self.assertEqual(len(node), 26)
         self.assertCountEqual(node, CORE_TESTS)
+        integration = next(stage for stage in stages if stage['id'] == 'node-integration')
+        self.assertEqual(integration['tests'], ['player-integration.test.mjs'])
         python = [name for stage in stages if stage['kind'] == 'python' for name in stage['tests']]
         self.assertCountEqual(python, [p.name for p in (ROOT / 'tests').glob('test_*.py')])
         ui = [cid for stage in stages if stage['kind'] == 'ui' for cid in stage['check_ids']]
@@ -450,6 +525,9 @@ class CoveragePreservation(unittest.TestCase):
             for view in ['overview', 'schedule', 'groups', 'knockout', 'rosters', 'resources']]
         self.assertEqual(ui, expected)
         self.assertEqual(len(set(ui)), 72)
+        ui_stages = [stage for stage in stages if stage['kind'] == 'ui']
+        self.assertEqual(len(ui_stages), 3)
+        self.assertEqual([stage['count'] for stage in ui_stages], [24, 24, 24])
 
 
 if __name__ == '__main__':
