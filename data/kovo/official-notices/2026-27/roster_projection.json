@@ -129,6 +129,22 @@
       "total_krw": 70000000
     },
     {
+      "contract_source": "",
+      "gender": "남",
+      "last_change_source": "https://kovo.co.kr/news/official-notices/160524",
+      "last_status": "foreign_or_asian_quota",
+      "latest_change_date": "2026-11-30",
+      "name": "보이 아라네즈 아라비",
+      "number": "13",
+      "option_krw": null,
+      "position": "아웃사이드히터",
+      "registration_source": "https://kovo.co.kr/news/official-notices/160524",
+      "salary_date": "",
+      "salary_krw": null,
+      "team": "KB손해보험",
+      "total_krw": null
+    },
+    {
       "contract_source": "https://kovo.co.kr/news/official-notices/155580",
       "gender": "남",
       "last_change_source": "https://kovo.co.kr/news/official-notices/155580",
@@ -4726,9 +4742,10 @@
       "159854-01",
       "160137-01",
       "160269-01",
-      "160339-01"
+      "160339-01",
+      "160524-01"
     ],
-    "applied_events": 96,
+    "applied_events": 97,
     "blocked_events": [
       {
         "event_id": "157686-01",
@@ -4879,7 +4896,7 @@
       {
         "gender": "남",
         "team": "KB손해보험",
-        "total": 22
+        "total": 23
       },
       {
         "gender": "남",
@@ -4947,7 +4964,7 @@
         "total": 23
       }
     ],
-    "total": 288,
+    "total": 289,
     "training_registration_updates": [
       {
         "event_id": "160137-01",
