@@ -5,12 +5,19 @@ import {createRequire} from 'node:module';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
+import {validate} from '../../assets/js/draft-board-core.mjs';
 
 const require = createRequire(import.meta.url);
 export function playwright() {
   return require(process.env.KVL_PLAYWRIGHT_PATH || 'playwright');
 }
 const digest = bytes => createHash('sha256').update(bytes).digest('hex');
+const fontPrefix = '/gh/orioncactus/pretendard/dist/web/static/';
+export function allowedPublicFont(url, method) {
+  return method === 'GET' && url.origin === 'https://cdn.jsdelivr.net' && !url.username && !url.password && !url.search &&
+    (url.pathname === fontPrefix + 'pretendard.css' ||
+      /^\/gh\/orioncactus\/pretendard\/dist\/web\/static\/(woff2|woff)\/Pretendard-(Thin|ExtraLight|Light|Regular|Medium|SemiBold|Bold|ExtraBold|Black)\.woff2?$/.test(url.pathname));
+}
 const publicGithubPath = /^\/repos\/kvolleylab\/kvolleylab\/contents\/data\/drafts\/2026-27\/(?:men|women)\.json$/;
 
 export function verifyObservedAssets(assets, required) {
@@ -24,7 +31,7 @@ export function verifyObservedAssets(assets, required) {
 /** Install before navigation. No cookies, auth state, credentials, or tokens are supplied. */
 export async function installReadOnlyGuard(context, {allowedOrigins}) {
   const origins = new Set(allowedOrigins);
-  const evidence = {allowed_reads: 0, blocked_count: 0, blocked: [], websockets_blocked: 0};
+  const evidence = {allowed_reads: 0, blocked_count: 0, blocked: [], non_read_attempts: 0, websockets_blocked: 0};
   await context.routeWebSocket('**', socket => {
     evidence.websockets_blocked++;
     socket.close();
@@ -32,12 +39,14 @@ export async function installReadOnlyGuard(context, {allowedOrigins}) {
   await context.route('**/*', async route => {
     const request = route.request(), url = new URL(request.url()), method = request.method();
     let reason = !['GET', 'HEAD'].includes(method) ? 'NON_READ_METHOD' :
-      !origins.has(url.origin) ? 'ORIGIN_NOT_ALLOWED' : null;
+      !origins.has(url.origin) && !allowedPublicFont(url, method) ? 'ORIGIN_NOT_ALLOWED' : null;
     if (!reason && url.origin === 'https://api.github.com' &&
-        (!publicGithubPath.test(url.pathname) || request.headers().authorization)) {
+        (!publicGithubPath.test(url.pathname) || url.searchParams.get('ref') !== 'data/draft-board' ||
+          [...url.searchParams.keys()].some(key => key !== 'ref') || request.headers().authorization)) {
       reason = 'GITHUB_READ_SCOPE';
     }
     if (reason) {
+      if (reason === 'NON_READ_METHOD') evidence.non_read_attempts++;
       evidence.blocked_count++;
       if (evidence.blocked.length < 100) evidence.blocked.push({method, origin: url.origin, path: url.pathname, reason});
       await route.abort('blockedbyclient');
@@ -49,27 +58,112 @@ export async function installReadOnlyGuard(context, {allowedOrigins}) {
   return evidence;
 }
 
-export async function inspectPublicDraft(page, gender) {
-  await page.waitForFunction(() => document.querySelectorAll('#draftBoard [data-right]').length === 28, null, {timeout: 20000});
-  await page.evaluate(() => document.fonts.ready);
+export function decodePublicModel(bytes, {kind, gender, sourcePath, ref = null}) {
+  const division = gender === 'M' ? 'men' : 'women';
+  assert.ok(['M', 'W'].includes(gender), 'Requested division must be known');
+  assert.equal(sourcePath, `data/drafts/2026-27/${division}.json`, 'Observed source path must match requested division');
+  let modelBytes = Buffer.from(bytes), gitBlobSHA = null;
+  if (kind === 'runtime') {
+    assert.equal(ref, 'data/draft-board', 'Runtime source branch must match the approved storage boundary');
+    const record = JSON.parse(modelBytes);
+    assert.equal(typeof record.content, 'string', 'GitHub response must contain source bytes');
+    modelBytes = Buffer.from(record.content.replace(/\s/g, ''), 'base64');
+    gitBlobSHA = createHash('sha1').update(`blob ${modelBytes.length}\0`).update(modelBytes).digest('hex');
+    assert.equal(record.sha, gitBlobSHA, 'GitHub content identity must match the decoded model bytes');
+  } else assert.equal(kind, 'static', 'Observed source kind must be runtime or static');
+  const model = validate(JSON.parse(modelBytes));
+  assert.equal(model.season, '2026-27', 'Source season must match the requested season');
+  assert.equal(model.division, gender, 'Source division must match the requested division');
+  return {model, evidence: {kind, path: sourcePath, ref, git_blob_sha: gitBlobSHA,
+    model_sha256: digest(modelBytes), revision: model.revision, original_rights: model.picks.length}};
+}
+
+/** Keep payloads in memory only. Evidence contains source hashes/IDs, never full JSON/audit records. */
+export function observePublicModels(page, {siteOrigin}) {
+  const pending = [], records = [], indexes = [];
+  page.on('response', response => {
+    if (response.status() !== 200) return;
+    const url = new URL(response.url()), rel = url.pathname.slice(1);
+    const runtime = url.origin === 'https://api.github.com' && publicGithubPath.test(url.pathname);
+    const seed = url.origin === siteOrigin && /^data\/drafts\/2026-27\/(men|women)\.json$/.test(rel);
+    const index = url.origin === siteOrigin && rel === 'data/drafts/index.json';
+    if (!runtime && !seed && !index) return;
+    pending.push((async () => {
+      try {
+        const bytes = await response.body();
+        if (index) { indexes.push(JSON.parse(bytes)); return; }
+        const sourcePath = runtime ? url.pathname.split('/contents/')[1] : rel;
+        records.push(decodePublicModel(bytes, {kind: runtime ? 'runtime' : 'static',
+          gender: sourcePath.endsWith('/men.json') ? 'M' : 'W', sourcePath,
+          ref: runtime ? url.searchParams.get('ref') : null}));
+      } catch { records.push({invalid: true}); }
+    })());
+  });
+  return {async select(gender, runtime) {
+    await Promise.all(pending);
+    assert.equal(indexes.length, 1, 'One deployed source configuration must be observed');
+    const index = indexes[0], sourcePath = `data/drafts/2026-27/${gender === 'M' ? 'men' : 'women'}.json`;
+    assert.deepEqual(index.storage, {repository:'kvolleylab/kvolleylab',branch:'data/draft-board',mode:'github'}, 'Storage boundary must remain unchanged');
+    assert.equal(index.seasons.find(x=>x.season==='2026-27')?.divisions[gender]?.state, sourcePath);
+    assert.equal(records.some(x=>x.invalid), false, 'Observed draft source must have valid integrity and identity');
+    const matches = records.filter(x=>x.model.division===gender && x.evidence.kind===(runtime?'runtime':'static'));
+    assert.equal(matches.length, 1, 'Exactly one matching rendered model must be observed');
+    return matches[0];
+  }};
+}
+
+export function verifyPublicRepresentation(model, observed) {
+  validate(model);
+  assert.equal(model.picks.length, 28, 'Original model must retain all 28 permanent rights');
+  assert.equal(new Set(model.picks.map(x=>x.id)).size, 28, 'Original model right identities must be unique');
+  const fourth = model.picks.filter(x=>x.round===4);
+  const hideFourth = fourth.length===model.teams.length && fourth.every(x=>x.result.status==='passed');
+  const expected = model.picks.filter(x=>!hideFourth || x.round!==4).map(x=>x.id).sort();
+  assert.equal(observed.gender, model.division, 'Requested division must render');
+  assert.deepEqual([...observed.right_ids].sort(), expected, 'Visible rights must exactly match the original model and approved fourth-round policy');
+  assert.equal(observed.public_error, false, 'Public draft must render without a load error');
+  assert.equal(observed.admin_hidden, true, 'Anonymous page must not expose the authenticated toolbar');
+  assert.equal(observed.admin_load_hidden, true, 'Anonymous page must not expose administrator reload controls');
+  assert.equal(observed.unlabelled_edit_controls, 0, 'Anonymous page must not expose unidentified editing controls');
+  assert.deepEqual(observed.actions.filter(x=>!['right-detail','trade-detail'].includes(x)), [], 'Anonymous page must not expose mutation actions');
+  assert.ok(observed.scroll_width <= observed.document_width + 1, 'Document must not overflow horizontally');
+  return {original_rights: model.picks.length, visible_rights: expected.length,
+    fourth_round_hidden: hideFourth, expected_right_ids: expected};
+}
+
+export async function inspectPublicDraft(page, gender, models) {
+  await page.waitForFunction(() => document.querySelector('#draftBoard')?.getAttribute('aria-busy') === 'false', null, {timeout: 20000});
+  await page.waitForFunction(() => document.fonts.status === 'loaded', null, {timeout: 15000});
   const state = await page.evaluate(() => ({
     gender: document.body.dataset.gender,
-    rights: document.querySelectorAll('#draftBoard [data-right]').length,
-    unique_rights: new Set([...document.querySelectorAll('#draftBoard [data-right]')].map(x => x.dataset.right)).size,
+    right_ids: [...document.querySelectorAll('#draftBoard [data-right]')].map(x=>x.dataset.right),
     document_width: document.documentElement.clientWidth,
     scroll_width: document.documentElement.scrollWidth,
     public_error: !document.querySelector('#draftError').hidden,
     admin_hidden: document.querySelector('#adminBar').hidden,
-    edit_controls: document.querySelectorAll('#draftBoard .db-edit').length,
+    admin_load_hidden: document.querySelector('#adminLoadBar').hidden,
+    unlabelled_edit_controls: document.querySelectorAll('#draftBoard .db-edit:not([data-action])').length,
+    actions: [...document.querySelectorAll('#draftBoard [data-action]')].map(x=>x.dataset.action),
     runtime_read_confirmed: document.querySelector('#saveStatus').textContent.startsWith('저장소 확인 완료'),
+    rendered_revision: Number(document.querySelector('#saveStatus').textContent.match(/버전 (\d+)/)?.[1] ?? NaN),
     source_fallback: document.querySelector('#saveStatus').textContent.includes('저장소 연결 지연'),
   }));
   assert.equal(state.gender, gender, 'Requested division must render');
-  assert.equal(state.unique_rights, 28, 'All original rights must remain distinct');
   assert.equal(state.public_error, false, 'Public draft must render without a load error');
-  assert.equal(state.admin_hidden, true, 'Anonymous page must not expose the authenticated toolbar');
-  assert.equal(state.edit_controls, 0, 'Anonymous page must not expose editing controls');
-  assert.ok(state.scroll_width <= state.document_width + 1, 'Document must not overflow horizontally');
+  assert.ok(state.runtime_read_confirmed !== state.source_fallback, 'Rendered model source must be unambiguous');
+  const source = await models.select(gender, state.runtime_read_confirmed);
+  if (state.runtime_read_confirmed) assert.equal(state.rendered_revision, source.model.revision, 'Rendered revision must match the observed source');
+  state.representation = verifyPublicRepresentation(source.model, state);
+  state.source = source.evidence;
+  // Public detail controls share a CSS class with editors; verify their actual read-only behavior.
+  for (const action of ['right-detail', 'trade-detail']) {
+    const button = page.locator(`#draftBoard [data-action="${action}"]`).first();
+    if (!await button.count()) continue;
+    await button.click();
+    assert.equal(await page.locator('#editor').evaluate(x=>x.open), true);
+    assert.equal(await page.locator('#editor form, #editor input, #editor textarea, #editor select').count(), 0, 'Public details must contain no editable form');
+    await page.locator('#editorClose').click();
+  }
   await page.locator('#adminOpen').click();
   assert.equal(await page.locator('#editor').evaluate(x => x.open), true);
   assert.equal(await page.locator('#draftForm input[name="token"]').getAttribute('type'), 'password');
@@ -94,6 +188,7 @@ export async function runPublicAudit({root, output}) {
       const context = await browser.newContext({viewport: {width, height: 1000}, serviceWorkers: 'block'});
       const guard = await installReadOnlyGuard(context, {allowedOrigins: ['https://kvolleylab.com', 'https://api.github.com']});
       const page = await context.newPage(), assets = [], pending = [];
+      const models = observePublicModels(page, {siteOrigin: report.base_url});
       const tracked = new Set(['v-league-draft.html', 'assets/js/draft-board-page.mjs', 'assets/js/draft-board-store.mjs',
         'assets/js/draft-board-core.mjs', 'assets/js/draft-board-render.mjs']);
       page.on('response', response => {
@@ -110,7 +205,7 @@ export async function runPublicAudit({root, output}) {
       try {
         const response = await page.goto(`${report.base_url}/v-league-draft.html?season=2026-27&gender=${gender}`, {waitUntil: 'domcontentloaded', timeout: 25000});
         assert.equal(response?.status(), 200, 'Public page must return HTTP 200');
-        const observed = await inspectPublicDraft(page, gender);
+        const observed = await inspectPublicDraft(page, gender, models);
         for (const section of ['#draftResults', '#draftDraws', '#draftTrades']) {
           if (await page.locator(section).count()) await page.locator(section).scrollIntoViewIfNeeded();
         }
@@ -122,12 +217,25 @@ export async function runPublicAudit({root, output}) {
         result = {id, outcome: error.code === 'ERR_ASSERTION' ? 'FAIL' : 'NOT VERIFIED', error_kind: error.name,
           network_error: String(error.message).match(/net::[A-Z_]+/)?.[0] || null,
           note: error.code === 'ERR_ASSERTION' ? String(error.message).split('\n')[0].slice(0,180) : 'Public browser observation did not complete'};
+        try {
+          result.diagnostics = await page.evaluate(() => ({
+            board_busy: document.querySelector('#draftBoard')?.getAttribute('aria-busy') ?? null,
+            right_count: document.querySelectorAll('#draftBoard [data-right]').length,
+            public_error: document.querySelector('#draftError') ? !document.querySelector('#draftError').hidden : null,
+          }));
+          const screenshot = `${gender}-${width}-failure.png`;
+          await page.screenshot({path: path.join(output, screenshot), fullPage: true, timeout: 5000});
+          result.screenshot = screenshot; result.screenshot_sha256 = digest(await fs.readFile(path.join(output, screenshot)));
+        } catch { result.diagnostics_unavailable = true; }
       } finally {
         await Promise.allSettled(pending);
         result.asset_verification = verifyObservedAssets(assets, [...tracked]);
         if (result.outcome === 'PASS' && result.asset_verification.outcome !== 'PASS') {
           result.outcome = 'NOT VERIFIED';
           result.note = 'All five deployed page/module bytes must match the local review target';
+        }
+        if (guard.non_read_attempts) {
+          result.outcome = 'FAIL'; result.note = 'Public observation attempted a non-read request; the guard blocked every attempt';
         }
         result.assets = assets; result.network_guard = guard;
         result.duration_seconds = (Date.now() - started) / 1000;

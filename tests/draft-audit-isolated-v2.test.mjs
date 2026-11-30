@@ -6,7 +6,7 @@ import http from 'node:http';
 import os from 'node:os';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
-import {installReadOnlyGuard, playwright, verifyObservedAssets} from '../scripts/quality_audit/draft_live_readonly_v2.mjs';
+import {allowedPublicFont, decodePublicModel, inspectPublicDraft, installReadOnlyGuard, observePublicModels, playwright, verifyObservedAssets, verifyPublicRepresentation} from '../scripts/quality_audit/draft_live_readonly_v2.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const repoURL = 'https://api.github.com/repos/kvolleylab/kvolleylab';
@@ -58,6 +58,7 @@ test('read-only browser guard prevents all mutation methods from reaching a serv
     assert.deepEqual(rejected, [true,true,true,true]);
     assert.equal(server.receivedWrites(), 0);
     assert.equal(guard.blocked.filter(x=>x.reason==='NON_READ_METHOD').length, 4);
+    assert.equal(guard.non_read_attempts, 4);
     assert.ok(guard.allowed_reads >= 1);
     await context.close();
   } finally { await browser.close(); await server.close(); }
@@ -171,4 +172,78 @@ test('exact draft page in Chromium saves only to a disk-backed GitHub fixture', 
     await context.close(); await browser.close(); await server.close();
     await fs.rm(directory,{recursive:true,force:true});
   }
+});
+
+
+test('font exception permits only the observed Pretendard stylesheet and font GETs', () => {
+  const base='https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/';
+  for (const file of ['pretendard.css','woff2/Pretendard-Regular.woff2','woff/Pretendard-Bold.woff']) {
+    assert.equal(allowedPublicFont(new URL(base+file),'GET'),true);
+    for (const method of ['HEAD','POST','PUT','PATCH','DELETE']) assert.equal(allowedPublicFont(new URL(base+file),method),false);
+  }
+  for (const url of [base+'other.js',base+'pretendard.css?other=1',base+'../../other.css',base.replace('https:','http:')+'pretendard.css',base.replace('https://','https://synthetic@')+'pretendard.css',base.replace('cdn.jsdelivr.net','untrusted.example')+'pretendard.css']) {
+    assert.equal(allowedPublicFont(new URL(url),'GET'),false);
+  }
+});
+
+test('observed public source requires matching branch, division and exact Git blob bytes', async () => {
+  const bytes=await fs.readFile(path.join(root,'data/drafts/2026-27/men.json'));
+  const blobSHA=createHash('sha1').update(`blob ${bytes.length}\0`).update(bytes).digest('hex');
+  const record={sha:blobSHA,content:bytes.toString('base64')};
+  const opts={kind:'runtime',gender:'M',sourcePath:'data/drafts/2026-27/men.json',ref:'data/draft-board'};
+  const result=decodePublicModel(Buffer.from(JSON.stringify(record)),opts);
+  assert.equal(result.evidence.model_sha256,sha(bytes)); assert.equal(result.evidence.git_blob_sha,blobSHA);
+  assert.equal(result.model.picks.length,28);
+  assert.throws(()=>decodePublicModel(Buffer.from(JSON.stringify({...record,sha:'0'.repeat(40)})),opts),/content identity/);
+  assert.throws(()=>decodePublicModel(Buffer.from(JSON.stringify(record)),{...opts,ref:'main'}),/source branch/);
+  assert.throws(()=>decodePublicModel(Buffer.from(JSON.stringify(record)),{...opts,gender:'W'}),/source path/);
+});
+
+test('public audit matches completed and ongoing models without granting editor authority', async t => {
+  const server=await localServer(), browser=await playwright().chromium.launch({headless:true});
+  const seed=async gender=>JSON.parse(await fs.readFile(path.join(root,`data/drafts/2026-27/${gender==='M'?'men':'women'}.json`),'utf8'));
+  try {
+    for (const gender of ['M','W']) for (const ongoing of [false,true]) {
+      await t.test(`${gender} ${ongoing?'ongoing fourth round remains visible':'completed fourth round hides only seven passes'}`,async()=>{
+        const model=await seed(gender), before=JSON.stringify(model);
+        if (ongoing) {
+          model.event.status='selecting';
+          model.picks.find(x=>x.round===4).result={status:'waiting',actual_team:null,player:null};
+        }
+        const bytes=Buffer.from(JSON.stringify(model));
+        const blobSHA=createHash('sha1').update(`blob ${bytes.length}\0`).update(bytes).digest('hex');
+        const context=await browser.newContext({viewport:{width:gender==='W'?390:1440,height:1000},serviceWorkers:'block'});
+        await context.routeWebSocket('**',socket=>socket.close());
+        await context.route('**/*',async route=>{
+          const request=route.request(),url=new URL(request.url());
+          if (request.method()==='GET' && url.origin==='https://api.github.com' &&
+              url.pathname===`/repos/kvolleylab/kvolleylab/contents/data/drafts/2026-27/${gender==='M'?'men':'women'}.json` && url.searchParams.get('ref')==='data/draft-board') {
+            return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({sha:blobSHA,content:bytes.toString('base64')})});
+          }
+          if (url.origin===server.origin && ['GET','HEAD'].includes(request.method())) return route.continue();
+          return route.abort('blockedbyclient');
+        });
+        try {
+          const page=await context.newPage(), models=observePublicModels(page,{siteOrigin:server.origin});
+          await page.goto(`${server.origin}/v-league-draft.html?season=2026-27&gender=${gender}`);
+          const result=await inspectPublicDraft(page,gender,models);
+          assert.equal(result.source.model_sha256,sha(bytes));
+          assert.equal(result.source.git_blob_sha,blobSHA);
+          assert.equal(result.representation.original_rights,28);
+          assert.equal(result.representation.fourth_round_hidden,!ongoing);
+          assert.equal(result.representation.visible_rights,ongoing?28:21);
+          if (gender==='W') assert.ok(result.actions.includes('trade-detail'),'Women public trade detail must remain usable');
+          assert.throws(()=>verifyPublicRepresentation(model,{...result,right_ids:result.right_ids.slice(1)}),/Visible rights/);
+          assert.throws(()=>verifyPublicRepresentation(model,{...result,right_ids:[...result.right_ids,result.right_ids[0]]}),/Visible rights/);
+          assert.throws(()=>verifyPublicRepresentation(model,{...result,actions:[...result.actions,'result']}),/mutation actions/);
+          assert.throws(()=>verifyPublicRepresentation(model,{...result,admin_hidden:false}),/authenticated toolbar/);
+          assert.throws(()=>verifyPublicRepresentation(model,{...result,unlabelled_edit_controls:1}),/unidentified editing/);
+          await page.locator('#draftBoard').evaluate(el=>el.insertAdjacentHTML('beforeend','<button class="db-edit" data-action="result">Synthetic unauthorized edit</button>'));
+          await assert.rejects(()=>inspectPublicDraft(page,gender,models),/mutation actions/);
+          if (!ongoing) assert.equal(JSON.stringify(model),before,'Public inspection must not mutate the original model');
+        } finally { await context.close(); }
+      });
+    }
+    assert.equal(server.receivedWrites(),0);
+  } finally { await browser.close(); await server.close(); }
 });

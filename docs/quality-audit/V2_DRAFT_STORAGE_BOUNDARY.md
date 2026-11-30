@@ -47,7 +47,8 @@
   않았음을 서버 수신 카운터로 확인한다.
 - 공개 UI의 코드 증거 검사에서 필수 asset 누락·hash 불일치를 PASS로 처리하지 않는다.
 
-2026-11-30 로컬 실행: **9 PASS / 0 FAIL / 0 SKIPPED**, 약 3.97초.
+초기 2026-11-30 로컬 실행은 **9 PASS / 0 FAIL / 0 SKIPPED**, 약 3.97초였다.
+공개 표시 계약 회귀를 추가한 수정본은 **16 PASS / 0 FAIL / 0 SKIPPED**, 약 5.85초다.
 Node 24, Playwright 1.56.1, Chromium build 1194를 사용했다.
 이 결과는 실제 운영 GitHub 권한과 저장 성공을 증명하지 않는다.
 
@@ -65,23 +66,65 @@ node --experimental-vm-modules --test --test-reporter=tap \
 로그인 상태·쿠키·토큰을 제공하지 않으며 관리자 인증 대화상자는 빈 입력 상태로 열고 닫는다.
 모든 GET/HEAD 이외 요청과 WebSocket을 차단하고, 허용 origin은 공식 사이트 및 공개
 드래프트 JSON을 읽는 GitHub API로 제한한다. GitHub Authorization 헤더가 있는 요청도
-허용하지 않는다. 요청의 인증 헤더·본문·전체 query를 증거에 저장하지 않는다.
+허용하지 않는다. 실제 페이지에서 관측된 `https://cdn.jsdelivr.net`의
+`/gh/orioncactus/pretendard/dist/web/static/pretendard.css`와 해당 경로의 정해진
+Pretendard `woff/woff2` 파일만 **GET** 예외로 허용한다. 다른 CDN 경로·스크립트·query·
+인증정보 URL·메서드는 허용하지 않는다. 차단된 쓰기 시도도 0이 아니면 검사를 FAIL로 한다.
+요청의 인증 헤더·본문·전체 query를 증거에 저장하지 않는다.
 
-검증 항목은 남녀 선택, 28개 고유 지명권, 페이지 로드 오류, 문서 가로 넘침,
-익명 편집 도구 비노출, 빈 토큰 대화상자 열기·닫기다. 결과·추첨·거래 구역을 스크롤한
+검증 항목은 남녀 선택, **원본 모델의 28개 고유 지명권과 실제 공개 표시 대상 ID 집합의 일치**,
+페이지 로드 오류, 문서 가로 넘침, 익명 편집 도구 비노출, 빈 토큰 대화상자 열기·닫기다.
+기존 공개 화면은 4라운드 일곱 권리가 모두 `passed`인 경우에만 해당 행을 숨긴다.
+따라서 21개로 고정하거나 최소 개수만 통과시키지 않는다. 원본 모델에서 표시 대상 ID를
+계산한 뒤 DOM ID 전체와 비교하므로 누락·중복·엉뚱한 ID는 실패한다. 진행 중 4라운드는
+28개 모두를 검증한다. 기존 `.db-edit` 클래스의 `right-detail`/`trade-detail`은 읽기 전용
+상세로 구분하고, 실제 상세창에 편집 폼이 없는지도 확인한다. 기타 편집 action과 관리자
+도구 노출은 계속 실패한다. 결과·추첨·거래 구역을 스크롤한
 뒤 공개 전체 화면 screenshot과 그 SHA256를 저장한다.
 
 페이지 HTML과 page/store/core/render 모듈 **5개 모두** 실제 응답을 수집하고 local review
 파일의 SHA256와 비교한다. 하나라도 누락되거나 다르면 화면 관측 성공만으로 PASS를
 표시하지 않고 NOT VERIFIED로 기록한다. 운영 입력 브랜치의 JSON은 live source이며
 기능 commit의 정적 JSON과 동일하다고 주장하지 않는다. 저장소 실제 읽기 성공과 정적
-fallback은 별도 `runtime_read_outcome`으로 구분한다.
+fallback은 별도 `runtime_read_outcome`으로 구분한다. 실제 응답으로 받은 운영 설정의
+저장소·브랜치·경로와 모델의 시즌·성별을 검증한다. GitHub Contents 응답은 decoded content의
+Git blob SHA1을 응답 SHA와 대조하고 모델 SHA256·revision·공개 ID를 기록한다. 화면의
+저장소 읽기/fallback 표시로 사용된 모델을 선택하고, runtime revision도 대조한다.
+전체 JSON 및 모델 내부 audit 기록은 메모리에서만 다루며 증거 파일에 저장하지 않는다.
 
 2026-11-30 로컬 실행의 여섯 화면은 `net::ERR_EMPTY_RESPONSE`로 완료되지 않았다.
 환경 proxy를 이용한 원인 분리 관측에서는 `net::ERR_CERT_AUTHORITY_INVALID`가 발생했다.
 인증서 검증을 우회하지 않았으며, 이를 운영 사이트 장애로 확정하지 않는다.
 로컬 결과는 **6 NOT VERIFIED**, screenshot 없음, 운영 쓰기 없음이다.
 실제 GitHub Actions의 공개 관측 결과와 artifact를 확인하기 전 운영 UI PASS로 보고하지 않는다.
+
+### 실제 Actions에서 발견한 보조 검사 결함과 정정
+
+head `6428ab5ec8777e29ed87816b8ffce7c9e4354762`의
+[run 46361640327 attempt 1](https://github.com/kvolleylab/kvolleylab/actions/runs/46361640327/attempts/1)에서
+보조 job `141658059444`는 여섯 화면 모두 고정 `DOM 28개` 대기로 20초 timeout을 기록했다.
+운영 남녀 모델은 원본 28개를 보존하지만 4R이 전부 passed이므로 공개 DOM은 21개다.
+이는 기존 `draft-board-render.mjs`와 `tests/draft-women.test.mjs`가 명시한 승인된 표시 계약이며,
+새 보조 검사의 가정 오류다. 제품 회귀나 운영 데이터 손상으로 분류하지 않는다.
+여성 공개 거래 상세 버튼의 `.db-edit` 클래스도 실제 편집 권한과 동일하지 않다.
+
+| attempt 1 증거 | 관측 결과 |
+|---|---|
+| 공개 UI | 6 NOT VERIFIED, 각 TimeoutError |
+| 배포 코드 | 여섯 화면 모두 필수 5개 asset hash 일치 |
+| 요청 경계 | GET/HEAD 외 요청 0, 운영 쓰기 0 |
+| 차단된 읽기 | 화면마다 원래 Pretendard CSS GET 1개 |
+| artifact | `kvl-draft-public-46361640327-1`, 1,329 bytes, `report.json` 보존 |
+| artifact SHA256 | `df513526785d87c276e43dd57eb90d6f0a220a2747e3c879f6b0255cbca6eede` |
+| 당시 screenshot | 검사 대기 중단으로 없음 |
+
+[원본 artifact 15350213423](https://github.com/kvolleylab/kvolleylab/actions/runs/46361640327/artifacts/15350213423)를
+다운로드하여 ZIP hash를 API digest와 대조했다. 이 실패 기록은 정정 후 성공으로 덮어쓰지 않는다.
+
+정정본은 완료/진행 중 남녀 모델, 공개 상세 버튼, 실제 편집 action 삽입, 지명권 누락·중복,
+잘못된 소스 branch/division/blob SHA, 좁은 폰트 GET 예외를 격리 회귀로 검증한다.
+실패 때도 가능한 경우 공개 screenshot과 수치 진단을 저장한다. 운영 페이지·모듈·데이터는
+수정하지 않았다. 정정본의 실제 Actions 공개 6화면 결과는 새 commit 실행의 별도 증거로 확인해야 한다.
 
 ```sh
 KVL_PLAYWRIGHT_PATH=/path/to/node_modules/playwright \
