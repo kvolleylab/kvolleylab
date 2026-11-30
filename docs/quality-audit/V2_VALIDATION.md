@@ -44,6 +44,58 @@ Chromium준비455초, 실제검사366초, 업로드56초였다. 그 외 시간�
 
 ## 로컬 실행과 실패 진단
 
+### 수정 후 실제 Actions — 실행 완료, 품질 차단
+
+| 항목 | 두 번째 실제 실행 |
+|---|---|
+| Run | [46342861826](https://github.com/kvolleylab/kvolleylab/actions/runs/46342861826), attempt1 |
+| PR head | `52838eaf471234981e417b3576dd4dcae0bac6e7` |
+| 실제 검사 commit / tree | `b388130541fc101a822f1107fbec85224716f60c` / `34d4f5a2ca70e638d6c986682856887b354072ba` |
+| 구현 digest | `a0460ac8f8bb080528d5e04c19b3198c15a65a8f93589d1699c08e75c169d03c` |
+| Manifest digest | `039202071273a6e10ff32ecae41fd7a01e9c6f2d1c066973900474aad42054ef` |
+| Stage | **38/38개 정상 종료**, 성공25 / 품질·미검증 실패13; Runner 종료0 |
+| 필수 ID | 원시193 + 파생4 =197/197 수집, 누락·중복0 |
+| 결과 | **PASS174 / FAIL4 / NOT VERIFIED18 / NOT RUN1** |
+| 최종 상태 | **execution COMPLETE / gate BLOCKED** |
+| Python / UI | 전체 Python865개 PASS / 실제 Chromium72/72 PASS |
+| 합성 검사 | Python117 / Node18 PASS; 이후 과거미해결 state 차단 회귀4개 추가 |
+| 산출물 | plan1 + stage38 + final1 =40개, 총543,927bytes |
+| 최종 보고서 | [artifact15343186193](https://github.com/kvolleylab/kvolleylab/actions/runs/46342861826/artifacts/15343186193) |
+| 최종 ZIP SHA256 | `6dedf67d6c3b672da96c960dcc073a84bcb19a1085d34569451df9af6705ead9` |
+
+문제의 integration은 실제 Actions에서3.223초에 기존15개 검사·FAIL로 정상 종료했고,
+종료 Job의 artifact도 보존됐다. stage 약3.60초, Job20초이며 관측된 child max RSS는
+623,488KiB다. [해당 Job141598457891](https://github.com/kvolleylab/kvolleylab/actions/runs/46342861826/job/141598457891).
+
+38개 stage runner합944초(15.73분), plan·최종 포함987초(16.45분),
+stage wall167초, 전체 Job wall216초였다. Chromium준비70초, 실제 검사255초,
+stage 업로드42초다. 첫 실행의52stage1,645초에서 줄었으나 cache·검사 수정 차이가
+있어 절감 원인을 Job수 하나로 단정하지 않으며 계정 청구액으로 환산하지 않는다.
+
+같은 head의 로컬 전체 실행에서도197개 증거가 모여 execution COMPLETE였으나
+`test_kvl_season_activate.py` 한 묶음이 일시 실패하여 PASS172/FAIL6이었다.
+실제 Actions의 해당30개 검사는PASS, 로컬 단독 및 같은 순서의 후속 재현도PASS였다.
+이를 삭제하거나 최초 로컬 실행이 모두 통과했다고 바꾸지 않는다. 재현되지 않은
+최초 로컬 실패의 개별 case는 당시 산출물에 없어 확정할 수 없다. 이후 반복 진단의
+57번째 실행에서 `test_same_run_committed_activation_resumes_without_google_or_source_reads`가
+실패했으며, 전체파일 snapshot 차이는 `.git/objects/maintenance.lock` 한 파일이었다.
+fixture의 commit 뒤 백그라운드 Git maintenance가 임시 잠금을 제거하는 경합이다.
+기능 데이터는 동일했다. 검사 assertion을 바꾸지 않고 감사의 격리된 자식 환경에서만
+`maintenance.auto=false`, `gc.auto=0`을 설정해 자동 백그라운드 작업을 막는다.
+실제 저장소나 운영 Git 설정은 바꾸지 않는다. 이후 회귀 산출물에는 개인정보가 없는
+정적 Python case ID 또는 TAP 번호를 보존해 재발 시 개별 실패를 추적한다.
+
+독립 검토에서 현재 검사만PASS이고 과거의 미해결 finding이 남아 있을 때 보고서
+생성기와 소비기의 판정 불일치를 발견했다. 과거 미해결 상태도 최종 gate/인증서/CLI를
+모두BLOCKED로 만들도록 수정했으며 자동 해결 처리하지 않는다. 이 수정 이후의
+최종 head·실제 실행·반복 실행 증거는 PR #451의 최신 검증 표를 기준으로 확인한다.
+
+최종 추가 수정의 로컬 합성 검사는 **Python126/126, Node18/18 PASS**다.
+Git maintenance 경합 대응은 기존 assertion을 그대로 두고 문제 case10/10 PASS를
+확인했다. 이는 아직 새 commit의 실제 Actions나 반복 실행을 대체하지 않는다.
+
+### 첫 구현의 로컬 기준
+
 첫 v2 전체 로컬 실행은52개 stage/196개 필수 ID가 모두 수집되어
 execution COMPLETE, gate BLOCKED였다. PASS166 / FAIL4 / NOT VERIFIED25 /
 NOT RUN1이다. Python855개 test PASS, UI66/72 PASS였으며 미검증6개는 위 선택자

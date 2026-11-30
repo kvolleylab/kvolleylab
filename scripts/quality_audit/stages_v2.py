@@ -197,7 +197,13 @@ def _test_env():
                'KVL_JSDOM_PATH', 'KVL_PLAYWRIGHT_PATH', 'PLAYWRIGHT_BROWSERS_PATH',
                'SYSTEMROOT', 'LD_LIBRARY_PATH'}
     return {**{k: v for k, v in os.environ.items() if k in allowed},
-            'PYTHONDONTWRITEBYTECODE': '1'}
+            'PYTHONDONTWRITEBYTECODE': '1',
+            # Synthetic fixtures snapshot every file, including Git metadata.
+            # Avoid asynchronous maintenance racing those snapshots; never
+            # change repository/global Git config or the test assertions.
+            'GIT_CONFIG_COUNT': '2',
+            'GIT_CONFIG_KEY_0': 'maintenance.auto', 'GIT_CONFIG_VALUE_0': 'false',
+            'GIT_CONFIG_KEY_1': 'gc.auto', 'GIT_CONFIG_VALUE_1': '0'}
 
 
 @contextmanager
@@ -242,7 +248,7 @@ def _bounded_command(command, root, timeout, on_line=None, profile_shard=None):
         environment.update(KVL_AUDIT_PROFILE_SHARD_INDEX=str(index), KVL_AUDIT_PROFILE_SHARD_COUNT=str(count))
     process = subprocess.Popen(command, cwd=root, env=environment, stdout=subprocess.PIPE,
                                stderr=subprocess.STDOUT, start_new_session=True)
-    timed_out = False
+    timed_out, tail_truncated = False, False
     try:
         with selectors.DefaultSelector() as selector:
             selector.register(process.stdout, selectors.EVENT_READ)
@@ -259,6 +265,7 @@ def _bounded_command(command, root, timeout, on_line=None, profile_shard=None):
                     digest.update(part)
                     tail.extend(part)
                     if len(tail) > 262144:
+                        tail_truncated = True
                         del tail[:-262144]
                     for marker in (b'MODULE_NOT_FOUND', b'ERR_MODULE_NOT_FOUND', b'fatal: path',
                                    b'fatal: bad object', b'fatal: invalid object name'):
@@ -284,7 +291,38 @@ def _bounded_command(command, root, timeout, on_line=None, profile_shard=None):
             process.stdout.close()
     return dict(exit_code=process.returncode, timed_out=timed_out,
                 stdout_sha256=digest.hexdigest(), tail=tail.decode('utf-8', errors='replace'),
-                dependency_error=bool(markers))
+                tail_truncated=tail_truncated, dependency_error=bool(markers))
+
+
+def failure_identifiers(tail, *, is_node, tail_truncated=False):
+    """Extract only static unittest identifiers or TAP ordinals, never names/data.
+
+    Dynamic subTest arguments, TAP titles, assertion messages, and tracebacks
+    are deliberately excluded. The bounded output may not contain every
+    failure; absence is explicitly recorded as missing evidence.
+    """
+    encoded = tail.encode('utf-8')
+    truncated = tail_truncated or len(encoded) > 262144
+    text = encoded[-262144:].decode('utf-8', errors='replace')
+    identifiers = []
+    if is_node:
+        candidates = ('tap:' + item for item in
+            re.findall(r'^[ \t]*not ok ([1-9][0-9]{0,9})(?=[ \t]|$)', text, re.M))
+    else:
+        identifier = r'[A-Za-z_][A-Za-z_0-9]*'
+        headers = re.findall(
+            rf'^(?:FAIL|ERROR): ({identifier}) \(({identifier}(?:\.{identifier}){{2,}})\)(?:[ \t].*)?$',
+            text, re.M)
+        candidates = (path for method, path in headers
+                      if path.rsplit('.', 1)[-1] == method and len(path) <= 512)
+    for value in candidates:
+        if len(identifiers) == 100:
+            truncated = True
+            break
+        identifiers.append(value)
+    return {'failed_test_identifiers': identifiers,
+            'failed_test_identifiers_status': 'CAPTURED' if identifiers else 'NOT CAPTURED',
+            'failed_test_identifiers_truncated': bool(truncated)}
 
 
 def _regression(root, stage, emit):
@@ -315,7 +353,7 @@ def _regression(root, stage, emit):
                                       else r'(?:skipped|expected failures)=(\d+)')
                 incomplete_count = sum(int(x) for x in re.findall(incomplete_pattern, run['tail'], re.M))
                 if run['timed_out'] or run['dependency_error']:
-                    row = _unverified(scope, '회귀 실행 시간 초과' if run['timed_out'] else '의존성/과거 기준 commit 접근 실패')
+                    row = _unverified(scope, '회귀 실행 시간 초과' if run['timed_out'] else '의존성·과거 기준 파일 또는 테스트 하네스 접근 실패')
                 elif run['exit_code'] < 0:
                     row = _unverified(scope, '회귀 하위 프로세스 종료 신호; 코드 결함으로 확정하지 않음')
                 elif incomplete_count:
@@ -328,6 +366,8 @@ def _regression(root, stage, emit):
                         count=count, covered=[test], note='기존 회귀 실패 또는 빈 검사 묶음; 배포 차단')
                 row['evidence'] = {k: run[k] for k in ('exit_code', 'stdout_sha256', 'timed_out')}
                 row['evidence']['incomplete_test_count'] = incomplete_count
+                row['evidence'].update(failure_identifiers(run['tail'], is_node=is_node,
+                    tail_truncated=run.get('tail_truncated', False)))
                 if stage['kind'] == 'node-profile' and not run['timed_out'] and run['exit_code'] >= 0:
                     payload = json.loads(profile_report.read_text())
                     profile = payload['audit_profile_shard']

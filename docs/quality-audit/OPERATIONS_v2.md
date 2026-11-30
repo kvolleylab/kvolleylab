@@ -30,6 +30,10 @@
 - 필수 job이 성공했고 모든 필수 산출물이 존재하며 hash·스키마·시간 정보가 유효하다.
 - 해결되지 않은 finding이 없고 최종 보고서 생성과 무결성 확인까지 완료됐다.
 
+이전 감사 state에서 넘어온 미해결 finding도 포함한다. 현재 manifest에서 그 범위가
+사라졌다는 이유로 자동 해결하지 않는다. 보고서·인증서·최종 CLI 종료 코드와
+배포 후보 소비기가 같은 최종 판정을 사용한다.
+
 그 외는 `BLOCKED`다. FAIL, ERROR, NOT VERIFIED, NOT RUN, 일부 성공, 취소·강제 종료·시간 초과를 전체 PASS로 승격하지 않는다. 이전의 P0/P1 위주 gate보다 엄격한 판정이며 기존 실패 항목을 숨기지 않는다.
 
 ## 2. 실행 조건과 권한 경계
@@ -39,6 +43,7 @@
 - `browser` 수동 입력은 호환용으로 남아 있으나 v2의 UI 72개는 항상 필수다. `false`로 전체 PASS 조건을 축소할 수 없다.
 - 감사 job은 기본 `contents: read`, 필요한 main 이력 조회만 `issues: read`다. `issues: write`는 기존 조건을 만족하는 별도 notify job에 한정한다. 감사 코드에는 main push나 Pages 배포가 없다.
 - 인증 토큰, 회원정보, 비공개 MASTER, 내부 전술 데이터를 공개 workflow 입력·로그·artifact에 넣지 않는다. 회귀 하위 프로세스에는 허용한 실행환경 변수만 전달한다.
+- 격리된 회귀 자식 환경에서만 Git 자동 maintenance/gc를 끈다. 임시 저장소의 비동기 잠금 파일이 읽기 전용 snapshot 검사를 흔드는 경합을 방지하며, 운영 저장소 설정·검사 assertion·명시적 Git 쓰기 동작은 변경하지 않는다.
 - Drive 인증은 현재 workflow에 새로 연결하지 않았다. 인증 또는 자료가 없으면 NOT VERIFIED로 남긴다. 예제 자료를 실제 MASTER 대신 넣어 PASS로 만들지 않는다. 권한 있는 로컬 입력이 필요한 경우 저장소 밖의 비공개 경로만 사용한다.
 
 ## 3. 실행·재현 명령
@@ -121,6 +126,11 @@ python -B -m scripts.quality_audit.release_gate_v2 \
 
 모든 Actions 산출물 보관기간은 **14일**이다. 감사별 로그에는 원문 출력 대신 검사 ID·상태·시간·출력 digest를 남긴다. CPU 시간, 최대 RSS, 사용 가능한 디스크, process 수, cgroup 메모리 등 숫자형 자원 관측값을5초마다 로그에도 flush하며 환경변수 값·프로세스 명령행·인증자료를 수집하지 않는다.
 
+회귀 실패의 정적 Python module/class/method ID 또는 Node TAP 번호만 제한적으로
+보존한다. 동적 subTest 인수, 선수명일 수 있는 TAP 이름, 원문 오류 메시지·stack은
+복사하지 않는다. 목록 상한 또는 출력 tail 제한으로 식별이 불완전하면 그 상태를
+명시하며, 식별자 미확보가 검사PASS를 뜻하지 않는다.
+
 각 독립 job은 자기 산출물을 업로드하므로 다른 job이 종료돼도 이미 업로드된 증거는 남는다. 다만 Runner 자체 강제 종료나 업로드 서비스 실패에서는 **해당 job의 마지막 로컬 체크포인트가 원격에 보존되지 않을 수 있다**. `if: always()`도 종료된 Runner를 되살리지 못한다. 이때 누락된 stage는 실패 또는 미검증으로 남기고 최종 gate를 차단한다.
 
 확인 순서:
@@ -134,6 +144,10 @@ python -B -m scripts.quality_audit.release_gate_v2 \
 ## 6. 중단된 감사의 재실행
 
 첫 v2에서는 **서로 다른 attempt의 결과 재사용을 허용하지 않는다**. artifact 이름과 다운로드 패턴에 현재 attempt를 넣으므로 GitHub의 `Re-run failed jobs`만으로 이전 성공 stage를 새 attempt에 혼합할 수 없다. 재실행은 전체 workflow를 새 attempt 또는 새 run으로 수행한다.
+
+API로 재실행할 때도 plan부터 모든 의존 Job이 새 attempt에 실제 생성됐는지 확인한다.
+GitHub의 [job 재실행 API](https://docs.github.com/en/rest/actions/workflow-runs#re-run-a-job-from-a-workflow-run)는
+해당 Job과 의존 Job을 재실행한다. 완료된 과거 artifact를 새 attempt 이름으로 복사하지 않는다.
 
 - code/tree/base/digest가 바뀌면 기존 plan과 증거는 새 대상의 합격 증거가 아니다. 최신 기준을 조정한 독립 브랜치에서 전체 검사를 다시 수행한다.
 - 단순한 동일 실패 반복 재실행은 복구가 아니다. 마지막 완료 ID·자원 관측·오류 분류로 원인을 좁힌 뒤 변경 또는 환경 복구 근거를 남긴다.

@@ -229,6 +229,7 @@ def safe_check(row):
     evidence = row.get('evidence', {})
     result['evidence'] = {k: evidence[k] for k in ('exit_code', 'stdout_sha256', 'test_count',
                            'timed_out', 'incomplete_test_count', 'unverified_file_count', 'workflow_inventory',
+                           'failed_test_identifiers', 'failed_test_identifiers_status', 'failed_test_identifiers_truncated',
                            'profile_total', 'profile_selected', 'profile_catalog_sha256',
                            'profile_selected_ids_sha256', 'profile_shard_index', 'profile_shard_count') if k in evidence}
     return result
@@ -490,25 +491,34 @@ def write_report(plan, verified, output, previous=None):
     rows = verified['checks']
     registry, events = reconcile(rows, previous, at=now_kst(), commit=plan['commit_sha'], run_id=plan['run_id'])
     registry['findings'] = {k: public_finding(v) for k, v in registry['findings'].items()}
+    # Reconciliation deliberately retains unresolved findings when this run has
+    # no exact coverage for their scope/entity. They must block the producer's
+    # gate just as they block the downstream consumer; never resolve retired
+    # scopes merely because all currently observed checks passed.
+    blockers = set(verified['blockers'])
+    if any(item.get('verification') != 'RESOLVED' for item in registry['findings'].values()):
+        blockers.add('UNRESOLVED_FINDING')
+    gate = dict(enforced=True, outcome='BLOCKED' if blockers else verified['outcome'],
+                blockers=sorted(blockers))
     report = dict(schema_version=2, checked_at=now_kst(), github_sha=plan['commit_sha'], mode='READ_ONLY',
                   identity=identity(plan), checks=[{k: v for k, v in c.items() if k not in {'findings', 'covered_entities'}} for c in rows],
                   manifest=plan['stages'],
                   findings=list(registry['findings'].values()), events=events,
                   summary=dict(Counter(c['outcome'] for c in rows)),
                   inventory=next((c.get('evidence', {}).get('workflow_inventory', []) for c in rows if c['id'] == 'workflow-safety'), []),
-                  gate={'enforced': True, 'outcome': verified['outcome'], 'blockers': verified['blockers']},
+                  gate=gate,
                   execution_status=verified['execution_status'], coverage={k: verified[k] for k in ('required_count', 'observed_count', 'reported_count', 'missing_ids', 'nonpass_ids')},
                   stages=verified['stages'], runtime={'openai_api_required': False, 'chatgpt_subscription_required': False,
                                                      'audit_code_sha256': plan['implementation_digest']})
     atomic_json(output / 'report.json', report)
     text = render_markdown(report).replace('KVL Quality Audit v1', 'KVL Quality Audit v2')
-    text += '\n## 최종 게이트\n\n' + verified['outcome'] + '\n\n' + '\n'.join('- ' + b for b in verified['blockers']) + '\n'
+    text += '\n## 최종 게이트\n\n' + gate['outcome'] + '\n\n' + '\n'.join('- ' + b for b in gate['blockers']) + '\n'
     (output / 'report.md').write_text(text, encoding='utf-8')
     atomic_json(output / 'state.json', registry)
     atomic_json(output / 'report-seal.json', {p: file_digest(output / p) for p in ('report.json', 'report.md', 'state.json')})
     # No reusable PASS certificate unless the entire report was written and hashed.
-    atomic_json(output / 'release-gate.json', dict(identity=identity(plan), outcome=verified['outcome'],
-                report_seal_sha256=file_digest(output / 'report-seal.json'), blockers=verified['blockers']))
+    atomic_json(output / 'release-gate.json', dict(identity=identity(plan), outcome=gate['outcome'],
+                report_seal_sha256=file_digest(output / 'report-seal.json'), blockers=gate['blockers']))
     return report
 
 
@@ -569,7 +579,7 @@ def main(argv=None):
         write_failure_report(root, output, type(exc).__name__)
         return 2
     print(json.dumps({'gate': report['gate'], 'execution_status': report['execution_status'], 'summary': report['summary']}))
-    return 0 if verified['outcome'] == 'PASS' else 1
+    return 0 if report['gate']['outcome'] == 'PASS' else 1
 
 
 if __name__ == '__main__':
