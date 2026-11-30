@@ -68,8 +68,13 @@ node --experimental-vm-modules --test --test-reporter=tap \
 드래프트 JSON을 읽는 GitHub API로 제한한다. GitHub Authorization 헤더가 있는 요청도
 허용하지 않는다. 실제 페이지에서 관측된 `https://cdn.jsdelivr.net`의
 `/gh/orioncactus/pretendard/dist/web/static/pretendard.css`와 해당 경로의 정해진
-Pretendard `woff/woff2` 파일만 **GET** 예외로 허용한다. 다른 CDN 경로·스크립트·query·
+Pretendard `woff/woff2` 파일만 **GET** 예외로 허용한다. 실제 CSS가 참조하는
+`/gh/orioncactus/pretendard/packages/pretendard/dist/web/static/` prefix도 같은 정확한
+파일명·weight·extension 규칙으로만 허용한다. 다른 CDN 경로·스크립트·query·
 인증정보 URL·메서드는 허용하지 않는다. 차단된 쓰기 시도도 0이 아니면 검사를 FAIL로 한다.
+차단된 읽기 요청이나 WebSocket도 하나라도 남으면 **NOT VERIFIED**이며, 외부 추적 요청도
+예외로 PASS 처리하지 않는다. origin/path/차단 사유를 보고서에 남긴다. context를 닫아
+네트워크 증거를 확정한 뒤 최종 판정한다.
 요청의 인증 헤더·본문·전체 query를 증거에 저장하지 않는다.
 
 검증 항목은 남녀 선택, **원본 모델의 28개 고유 지명권과 실제 공개 표시 대상 ID 집합의 일치**,
@@ -135,6 +140,30 @@ node scripts/quality_audit/draft_live_readonly_v2.mjs \
 출력은 저장소 밖의 `report.json` 및 관측에 성공한 공개 screenshot이다. 각 화면이 끝날
 때 중간 보고서를 기록한다. 로그·보고서에는 공개 UI의 수치·코드 hash·차단 사유만 남기며
 실제 토큰·회원 자료·비공개 MASTER를 읽거나 보존하지 않는다.
+
+### 폰트 fallback을 놓친 보조 검사 판정의 정정
+
+[run 46363575194](https://github.com/kvolleylab/kvolleylab/actions/runs/46363575194)의
+head `bd68e5eb9aea26fc005a40e2b8e6b927c003abc8` 보조 보고서는 여섯 공개 화면을 PASS로
+기록했으나, 네트워크 증거에는 각 화면마다 위 `packages/pretendard` 경로의 폰트 GET
+12건 차단이 있었다. 원래 폰트가 아닌 fallback 화면이므로 이 기록만으로 원래 시각 상태가
+검증되었다고 인정하지 않는다. 기존 보고서·screenshot은 당시 관측 증거로 보존한다.
+운영 요청 쓰기는 0이었으며, 이는 폰트 자원 허용 경계와 PASS 판정의 검사 결함이다.
+
+수정본은 `document.fonts.status === "loaded"`만 보지 않는다. 이 값은 로드가 실패한
+font face가 있어도 loaded가 될 수 있다. 공개 화면에 실제 사용된 Pretendard weight를
+계산하고, 브라우저의 `document.fonts.load`가 선택한 face가 **실제로 존재하며 loaded인지**
+확인한다. 기본 family, 정의된 face 목록, weight별 확인 결과와 status를 보고서에 남긴다.
+실패/error/loading 상태, 정의 누락, 빈 선택 결과, 15초 내 확인 미완료는 NOT VERIFIED다.
+실제 공개 글자 내용은 보존하지 않고 고정 검증 문자열과 weight/status만 사용한다.
+
+추가 회귀는 두 허용 prefix의 정확한 파일·GET만 허용, 경로/host/query/인증정보/확장자
+변형 차단, 외부 추적 읽기·WebSocket·쓰기에 대한 실패 판정, 실제 Chromium에서 정의 없는
+폰트 및 손상된 폰트의 silent fallback 차단을 검증한다. 로컬 font alias를 쓴 정상 예시는
+FontFace 관측 코드의 합성 검증이며 운영 Pretendard 로드 증거로 사용하지 않는다.
+기존 16개 검사를 보존하고 3개를 추가했다. 2026-11-30 최종 로컬 결과는
+**19 PASS / 0 FAIL / 0 SKIPPED**, 약 6.17초이며 syntax 및 diff 검사를 통과했다.
+실제 Actions 재검증은 별도로 확인하며, 이전 실행의 PASS를 새 판정의 통과로 재사용하지 않는다.
 
 ## 남는 운영 확인
 

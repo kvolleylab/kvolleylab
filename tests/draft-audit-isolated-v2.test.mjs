@@ -6,7 +6,7 @@ import http from 'node:http';
 import os from 'node:os';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
-import {allowedPublicFont, decodePublicModel, inspectPublicDraft, installReadOnlyGuard, observePublicModels, playwright, verifyObservedAssets, verifyPublicRepresentation} from '../scripts/quality_audit/draft_live_readonly_v2.mjs';
+import {allowedPublicFont, decodePublicModel, inspectPublicDraft, installReadOnlyGuard, observePublicFonts, observePublicModels, playwright, verifyObservedAssets, verifyPublicRepresentation, verifyPublicResources} from '../scripts/quality_audit/draft_live_readonly_v2.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const repoURL = 'https://api.github.com/repos/kvolleylab/kvolleylab';
@@ -246,4 +246,79 @@ test('public audit matches completed and ongoing models without granting editor 
     }
     assert.equal(server.receivedWrites(),0);
   } finally { await browser.close(); await server.close(); }
+});
+
+
+test('observed packaged Pretendard prefix stays restricted to exact font assets and GET', () => {
+  const base='https://cdn.jsdelivr.net/gh/orioncactus/pretendard/packages/pretendard/dist/web/static/';
+  for (const weight of ['Thin','ExtraLight','Light','Regular','Medium','SemiBold','Bold','ExtraBold','Black']) {
+    for (const extension of ['woff','woff2']) {
+      const url=new URL(`${base}${extension}/Pretendard-${weight}.${extension}`);
+      assert.equal(allowedPublicFont(url,'GET'),true);
+      for (const method of ['HEAD','POST','PUT','PATCH','DELETE']) assert.equal(allowedPublicFont(url,method),false);
+    }
+  }
+  assert.equal(allowedPublicFont(new URL(base+'pretendard.css'),'GET'),true);
+  for (const suffix of ['woff2/Pretendard-Regular.woff','woff/Pretendard-Regular.woff2','woff2/Pretendard-Regular.woff2.js',
+    'woff2/Pretendard-Regular.woff2?token=synthetic','woff2/Other-Regular.woff2','woff2/Pretendard-Regular.woff2/extra',
+    'woff2/%2e%2e/other.js','woff2/%2fPretendard-Regular.woff2','other.css','../static-evil/pretendard.css']) {
+    assert.equal(allowedPublicFont(new URL(base+suffix),'GET'),false,suffix);
+  }
+  for (const url of [base.replace('packages/pretendard/','packages/other/')+'pretendard.css',
+    base.replace('https:','http:')+'pretendard.css',base.replace('cdn.jsdelivr.net','cdn.jsdelivr.net.evil.example')+'pretendard.css',
+    base.replace('https://','https://synthetic:credential@')+'pretendard.css']) {
+    assert.equal(allowedPublicFont(new URL(url),'GET'),false);
+  }
+});
+
+test('blocked reads, trackers, WebSockets and failed or missing fonts cannot produce public UI PASS', () => {
+  const guard={non_read_attempts:0,blocked_count:0,websockets_blocked:0};
+  const face={family:'Pretendard',weight:'400',style:'normal',status:'loaded'};
+  const fonts={primary_family:'Pretendard',font_set_status:'loaded',faces:[face],requested_weights:['400'],checks:[{weight:'400',outcome:'PASS',faces:[face]}]};
+  assert.equal(verifyPublicResources(guard,fonts).outcome,'PASS');
+  assert.equal(verifyPublicResources({...guard,blocked_count:12},fonts).outcome,'NOT VERIFIED');
+  assert.equal(verifyPublicResources({...guard,blocked_count:1,blocked:[{reason:'ORIGIN_NOT_ALLOWED',path:'/tracker'}]},fonts).outcome,'NOT VERIFIED');
+  assert.equal(verifyPublicResources({...guard,websockets_blocked:1},fonts).outcome,'NOT VERIFIED');
+  assert.equal(verifyPublicResources({...guard,non_read_attempts:1,blocked_count:1},fonts).outcome,'FAIL');
+  assert.equal(verifyPublicResources(null,fonts).outcome,'NOT VERIFIED');
+  for (const change of [null,{...fonts,faces:[]},{...fonts,primary_family:'Arial'},
+    {...fonts,faces:[{...face,status:'error'}]}, {...fonts,faces:[{...face,status:'loading'}]},
+    {...fonts,checks:null}, {...fonts,requested_weights:['400','700']},
+    {...fonts,checks:[{weight:'400',outcome:'NOT VERIFIED',faces:[]}]},
+    {...fonts,checks:[{weight:'400',outcome:'PASS',faces:[]}]},
+    {...fonts,checks:[{weight:'400',outcome:'PASS',faces:[{...face,status:'error'}]}]},
+    {...fonts,checks:[{weight:'400',outcome:'PASS',faces:[{...face,family:'Arial'}]}]}]) {
+    assert.equal(verifyPublicResources(guard,change).outcome,'NOT VERIFIED');
+  }
+});
+
+test('Chromium font evidence rejects silent fallback even when the document font set is loaded', async () => {
+  const browser=await playwright().chromium.launch({headless:true});
+  const context=await browser.newContext({serviceWorkers:'block'});
+  try {
+    const page=await context.newPage();
+    await page.setContent('<div id="draftBoard" style="font-family:Pretendard,Arial,sans-serif;font-weight:400">KVL</div>');
+    const guard={non_read_attempts:0,blocked_count:0,websockets_blocked:0};
+    const absent=await observePublicFonts(page);
+    assert.equal(absent.font_set_status,'loaded');
+    assert.equal(verifyPublicResources(guard,absent).outcome,'NOT VERIFIED');
+    await page.evaluate(async()=>{
+      const face=new FontFace('Pretendard','url(data:font/woff2;base64,AAAA)',{weight:'400'});
+      document.fonts.add(face); await face.load().catch(()=>{});
+    });
+    const failed=await observePublicFonts(page);
+    assert.equal(failed.font_set_status,'loaded');
+    assert.ok(failed.faces.some(face=>face.status==='error'));
+    assert.equal(verifyPublicResources(guard,failed).outcome,'NOT VERIFIED');
+    // A local font alias tests the FontFace observation path only; it is not deployed Pretendard evidence.
+    await page.evaluate(async()=>{
+      document.fonts.clear();
+      const face=new FontFace('Pretendard','local("Arial"), local("Liberation Sans"), local("DejaVu Sans")',{weight:'400'});
+      document.fonts.add(face); await face.load();
+    });
+    const loaded=await observePublicFonts(page);
+    assert.equal(verifyPublicResources(guard,loaded).outcome,'PASS');
+    assert.deepEqual(loaded.requested_weights,['400']);
+    assert.equal(loaded.checks[0].faces[0].status,'loaded');
+  } finally { await context.close(); await browser.close(); }
 });

@@ -12,12 +12,64 @@ export function playwright() {
   return require(process.env.KVL_PLAYWRIGHT_PATH || 'playwright');
 }
 const digest = bytes => createHash('sha256').update(bytes).digest('hex');
-const fontPrefix = '/gh/orioncactus/pretendard/dist/web/static/';
+const fontPrefixes = ['/gh/orioncactus/pretendard/dist/web/static/',
+  '/gh/orioncactus/pretendard/packages/pretendard/dist/web/static/'];
 export function allowedPublicFont(url, method) {
-  return method === 'GET' && url.origin === 'https://cdn.jsdelivr.net' && !url.username && !url.password && !url.search &&
-    (url.pathname === fontPrefix + 'pretendard.css' ||
-      /^\/gh\/orioncactus\/pretendard\/dist\/web\/static\/(woff2|woff)\/Pretendard-(Thin|ExtraLight|Light|Regular|Medium|SemiBold|Bold|ExtraBold|Black)\.woff2?$/.test(url.pathname));
+  if (method !== 'GET' || url.origin !== 'https://cdn.jsdelivr.net' || url.username || url.password || url.search) return false;
+  const prefix = fontPrefixes.find(value=>url.pathname.startsWith(value));
+  if (!prefix) return false;
+  const resource = url.pathname.slice(prefix.length);
+  return resource === 'pretendard.css' ||
+    /^(woff2|woff)\/Pretendard-(Thin|ExtraLight|Light|Regular|Medium|SemiBold|Bold|ExtraBold|Black)\.(woff2|woff)$/.test(resource) &&
+      resource.split('/')[0] === resource.split('.').at(-1);
 }
+
+/** Ask the browser's own font matching algorithm which faces each rendered weight uses. */
+export async function observePublicFonts(page) {
+  return page.evaluate(async () => {
+    const family = value => value.split(',')[0].replace(/["']/g, '').trim();
+    const primaryFamily = document.querySelector('#draftBoard') ? family(getComputedStyle(document.querySelector('#draftBoard')).fontFamily) : null;
+    const weights = [...new Set([...document.querySelectorAll('body *')].filter(el=>
+      el.getClientRects().length && [...el.childNodes].some(n=>n.nodeType===Node.TEXT_NODE && n.textContent.trim()) &&
+      family(getComputedStyle(el).fontFamily)==='Pretendard').map(el=>getComputedStyle(el).fontWeight))].sort();
+    const describe = face => ({family: face.family.replace(/["']/g, ''), weight: face.weight, style: face.style, status: face.status});
+    let timer;
+    const checks = await Promise.race([
+      Promise.all(weights.map(async weight => {
+        try {
+          const faces = await document.fonts.load(`${weight} 16px "Pretendard"`, '배구 KVL 0123456789');
+          return {weight, outcome: faces.length && faces.every(face=>face.status==='loaded') ? 'PASS' : 'NOT VERIFIED', faces:faces.map(describe)};
+        } catch { return {weight, outcome:'NOT VERIFIED', reason:'FONT_LOAD_ERROR', faces:[]}; }
+      })).then(async checks=>{await document.fonts.ready; return checks;}),
+      new Promise(resolve=>{timer=setTimeout(()=>resolve(null),15000);}),
+    ]);
+    clearTimeout(timer);
+    return {primary_family: primaryFamily, requested_weights:weights, checks,
+      font_set_status:document.fonts.status,
+      faces:[...document.fonts].filter(face=>face.family.replace(/["']/g,'')==='Pretendard').map(describe)};
+  });
+}
+
+export function verifyPublicResources(guard, fonts) {
+  if (!guard || !['non_read_attempts','blocked_count','websockets_blocked'].every(key=>Number.isInteger(guard[key]) && guard[key]>=0)) {
+    return {outcome:'NOT VERIFIED', reason:'NETWORK_GUARD_UNVERIFIED'};
+  }
+  if (guard.non_read_attempts > 0) return {outcome:'FAIL', reason:'NON_READ_REQUEST_BLOCKED'};
+  if (guard.blocked_count > 0 || guard.websockets_blocked > 0) return {outcome:'NOT VERIFIED', reason:'RESOURCE_OR_WEBSOCKET_BLOCKED'};
+  if (!fonts || fonts.primary_family !== 'Pretendard' || fonts.font_set_status !== 'loaded' ||
+      !fonts.faces?.length || !fonts.requested_weights?.length || !Array.isArray(fonts.checks) ||
+      fonts.checks.length !== fonts.requested_weights.length || fonts.faces.some(face=>['error','loading'].includes(face.status))) {
+    return {outcome:'NOT VERIFIED', reason:'REQUIRED_FONT_UNVERIFIED'};
+  }
+  const checked = fonts.checks.map(check=>check.weight).sort();
+  if (new Set(checked).size !== checked.length || JSON.stringify(checked) !== JSON.stringify([...fonts.requested_weights].sort()) ||
+      fonts.checks.some(check=>check.outcome !== 'PASS' || !check.faces?.length ||
+        check.faces.some(face=>face.family !== 'Pretendard' || face.status !== 'loaded'))) {
+    return {outcome:'NOT VERIFIED', reason:'REQUIRED_FONT_UNVERIFIED'};
+  }
+  return {outcome:'PASS', reason:null};
+}
+
 const publicGithubPath = /^\/repos\/kvolleylab\/kvolleylab\/contents\/data\/drafts\/2026-27\/(?:men|women)\.json$/;
 
 export function verifyObservedAssets(assets, required) {
@@ -201,7 +253,7 @@ export async function runPublicAudit({root, output}) {
           } catch { assets.push({path: rel, outcome: 'NOT VERIFIED'}); }
         })());
       });
-      let result;
+      let result, fonts;
       try {
         const response = await page.goto(`${report.base_url}/v-league-draft.html?season=2026-27&gender=${gender}`, {waitUntil: 'domcontentloaded', timeout: 25000});
         assert.equal(response?.status(), 200, 'Public page must return HTTP 200');
@@ -210,6 +262,7 @@ export async function runPublicAudit({root, output}) {
           if (await page.locator(section).count()) await page.locator(section).scrollIntoViewIfNeeded();
         }
         await page.evaluate(() => window.scrollTo(0, 0));
+        fonts = await observePublicFonts(page);
         const screenshot = `${gender}-${width}.png`;
         await page.screenshot({path: path.join(output, screenshot), fullPage: true});
         result = {id, outcome: 'PASS', observed, screenshot, screenshot_sha256: digest(await fs.readFile(path.join(output, screenshot)))};
@@ -229,18 +282,22 @@ export async function runPublicAudit({root, output}) {
         } catch { result.diagnostics_unavailable = true; }
       } finally {
         await Promise.allSettled(pending);
+        await context.close(); // Freeze guard evidence before deciding the result.
         result.asset_verification = verifyObservedAssets(assets, [...tracked]);
         if (result.outcome === 'PASS' && result.asset_verification.outcome !== 'PASS') {
           result.outcome = 'NOT VERIFIED';
           result.note = 'All five deployed page/module bytes must match the local review target';
         }
-        if (guard.non_read_attempts) {
-          result.outcome = 'FAIL'; result.note = 'Public observation attempted a non-read request; the guard blocked every attempt';
+        result.resource_verification = verifyPublicResources(guard, fonts);
+        if (result.resource_verification.outcome === 'FAIL' ||
+            result.outcome === 'PASS' && result.resource_verification.outcome !== 'PASS') {
+          result.outcome = result.resource_verification.outcome;
+          result.note = result.resource_verification.reason;
         }
+        result.fonts = fonts || null;
         result.assets = assets; result.network_guard = guard;
         result.duration_seconds = (Date.now() - started) / 1000;
         report.results.push(result);
-        await context.close();
         await fs.writeFile(path.join(output, 'report.json'), JSON.stringify(report, null, 2) + '\n');
         console.log(JSON.stringify({id, outcome: result.outcome, runtime_read_confirmed: result.observed?.runtime_read_confirmed, duration_seconds: result.duration_seconds}));
       }
