@@ -75,7 +75,8 @@ jobs:
         env:
           EVENT_BASE: ${{ github.event.pull_request.base.sha }}
           EVENT_HEAD: ${{ github.event.pull_request.head.sha }}
-          LIVE: ${{ github.event_name != 'pull_request' && (inputs.live || github.event_name == 'schedule' || github.event_name == 'push') }}
+          # Public GET-only sources use no secrets and are required on PRs too.
+          LIVE: ${{ github.event_name == 'pull_request' || inputs.live || github.event_name == 'schedule' || github.event_name == 'push' }}
         shell: bash
         run: |
           base="$(git ls-remote origin refs/heads/main | cut -f1)"
@@ -122,7 +123,7 @@ jobs:
         if: matrix.kind == 'structure' || matrix.kind == 'python'
         run: python -m pip install -r scripts/quality_audit/requirements.txt
       - name: Cache pinned browser and DOM dependencies
-        if: matrix.kind == 'ui' || matrix.kind == 'node' || matrix.kind == 'node-profile' || matrix.kind == 'data'
+        if: matrix.kind == 'ui' || matrix.kind == 'node-browser' || matrix.kind == 'node' || matrix.kind == 'node-profile' || matrix.kind == 'data'
         uses: actions/cache@v4
         with:
           path: |
@@ -133,7 +134,7 @@ jobs:
         if: matrix.kind == 'node' || matrix.kind == 'node-profile' || matrix.kind == 'data'
         run: npm install --prefix "$RUNNER_TEMP/kvl-audit-deps" --no-audit --no-fund jsdom@26.1.0
       - name: Install isolated Chromium dependency
-        if: matrix.kind == 'ui'
+        if: matrix.kind == 'ui' || matrix.kind == 'node-browser'
         run: |
           npm install --prefix "$RUNNER_TEMP/kvl-audit-deps" --no-audit --no-fund playwright@1.56.1
           node "$RUNNER_TEMP/kvl-audit-deps/node_modules/playwright/cli.js" install --with-deps chromium
@@ -242,6 +243,42 @@ jobs:
           if [ -f "$RUNNER_TEMP/kvl-audit-output/report.md" ]; then
             cat "$RUNNER_TEMP/kvl-audit-output/report.md" >> "$GITHUB_STEP_SUMMARY"
           fi
+
+  draft-public-readonly:
+    name: Supplemental draft public UI (no administrator writes)
+    needs: plan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ${{ runner.temp }}/kvl-audit-deps
+            ~/.cache/ms-playwright
+          key: kvl-audit-v2-ubuntu24-node24-jsdom26.1.0-playwright1.56.1-draft-public
+      - run: |
+          npm install --prefix "$RUNNER_TEMP/kvl-audit-deps" --no-audit --no-fund playwright@1.56.1
+          node "$RUNNER_TEMP/kvl-audit-deps/node_modules/playwright/cli.js" install --with-deps chromium
+      - name: Read deployed public UI with all network writes blocked
+        env:
+          KVL_PLAYWRIGHT_PATH: ${{ runner.temp }}/kvl-audit-deps/node_modules/playwright
+        run: node scripts/quality_audit/draft_live_readonly_v2.mjs --root . --output "$RUNNER_TEMP/kvl-draft-public"
+      - name: Preserve supplemental evidence (does not certify live administrator storage)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: kvl-draft-public-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/kvl-draft-public
+          if-no-files-found: error
+          retention-days: 14
 
   notify:
     needs: audit

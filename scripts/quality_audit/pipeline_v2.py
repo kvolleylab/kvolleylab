@@ -65,10 +65,13 @@ def implementation_digest(root):
     root = Path(root)
     paths = sorted(set(list((root / 'scripts/quality_audit').glob('*.py')) +
                        list((root / 'scripts/quality_audit').glob('*.cjs')) +
+                       list((root / 'scripts/quality_audit').glob('*.mjs')) +
                        list((root / 'scripts/quality_audit').glob('*.json')) +
                        list((root / 'tests').glob('*.py')) +
                        list((root / 'tests').glob('*.cjs')) +
                        list((root / 'tests').glob('*.mjs')) +
+                       [p for p in (root / 'tests/fixtures').rglob('*') if p.is_file()] +
+                       list((root / 'scripts').glob('*.py')) +
                        [root / 'scripts/quality_audit/requirements.txt',
                         root / '.github/workflows/kvl-quality-audit-v1.yml']))
     return digest([(p.relative_to(root).as_posix(), file_digest(p)) for p in paths])
@@ -217,7 +220,8 @@ def safe_check(row):
         raise ValueError('Unknown check outcome')
     result = {k: row[k] for k in ('id', 'outcome', 'count', 'complete', 'operational', 'note',
                                 'started_at', 'finished_at', 'duration_seconds',
-                                'source_url', 'source_checked_at') if k in row}
+                                'source_url', 'source_checked_at', 'source_coverage', 'source_digest',
+                                'final_time_semantics', 'compared_fields', 'source_failure_stage') if k in row}
     result['findings'] = [public_finding(f) for f in row.get('findings', [])]
     # Coverage is needed for the existing finding lifecycle. Private scopes use
     # opaque entity identities, never the original MASTER row identifiers.
@@ -229,6 +233,7 @@ def safe_check(row):
     evidence = row.get('evidence', {})
     result['evidence'] = {k: evidence[k] for k in ('exit_code', 'stdout_sha256', 'test_count',
                            'timed_out', 'incomplete_test_count', 'unverified_file_count', 'workflow_inventory',
+                           'source_failure_stage',
                            'failed_test_identifiers', 'failed_test_identifiers_status', 'failed_test_identifiers_truncated',
                            'profile_total', 'profile_selected', 'profile_catalog_sha256',
                            'profile_selected_ids_sha256', 'profile_shard_index', 'profile_shard_count') if k in evidence}

@@ -62,6 +62,8 @@ def manifest(root):
     # its independent evidence even when another test or runner fails.
     stages.append(dict(id='node-integration', kind='node', tests=['player-integration.test.mjs'],
                        check_ids=['regression:player-integration.test.mjs']))
+    stages.append(dict(id='node-audit-safety', kind='node-browser', tests=['draft-audit-isolated-v2.test.mjs'],
+                       check_ids=['regression:draft-audit-isolated-v2.test.mjs']))
     for index in range(8):
         stages.append(dict(id='node-profile-' + str(index), kind='node-profile',
                            tests=['player-profile-coverage.test.mjs'], profile_shard_index=index,
@@ -330,7 +332,7 @@ def _regression(root, stage, emit):
         for test, scope in zip(stage['tests'], stage['check_ids']):
             started, clock = _stamp(), time.monotonic()
             try:
-                is_node = stage['kind'] in {'node', 'node-profile'}
+                is_node = stage['kind'] in {'node', 'node-profile', 'node-browser'}
                 if is_node:
                     command = ['node', '--experimental-vm-modules', '--test', '--test-reporter=tap', 'tests/' + test]
                     timeout = 240 if test == 'player-profile-coverage.test.mjs' else 90
@@ -454,7 +456,7 @@ def execute_stage(root, stage, emit, base_sha, live=False, master_input=None):
                     count=len(proc.stdout.splitlines()), note='변경 공개 JSON의 PUBLIC+VERIFIED 및 SHA-256 근거 검사')
         row['evidence'] = {'unverified_file_count': len(failures)}
         emit(row)
-    elif kind in {'node', 'node-profile', 'python'}:
+    elif kind in {'node', 'node-profile', 'node-browser', 'python'}:
         _regression(root, stage, emit)
     elif kind == 'ui':
         command = ['node', 'scripts/quality_audit/ui.cjs', str(root), '--viewport', str(stage['viewport']),

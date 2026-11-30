@@ -509,12 +509,12 @@ class CoveragePreservation(unittest.TestCase):
     def test_manifest_keeps_26_node_72_ui_and_every_python_test_file(self):
         stages = stages_v2.manifest(ROOT)
         pipeline.validate_manifest(stages)
-        node = sorted({name for stage in stages if stage['kind'] in {'node', 'node-profile'} for name in stage['tests']})
+        node = sorted({name for stage in stages if stage['kind'] in {'node', 'node-profile', 'node-browser'} for name in stage['tests']})
         profiles = [stage for stage in stages if stage['kind'] == 'node-profile']
         self.assertEqual([s['profile_shard_index'] for s in profiles], list(range(8)))
         self.assertTrue(all(s['profile_shard_count'] == 8 for s in profiles))
-        self.assertEqual(len(node), 26)
-        self.assertCountEqual(node, CORE_TESTS)
+        self.assertEqual(len(CORE_TESTS), 26)
+        self.assertCountEqual(node, CORE_TESTS + ['draft-audit-isolated-v2.test.mjs'])
         integration = next(stage for stage in stages if stage['id'] == 'node-integration')
         self.assertEqual(integration['tests'], ['player-integration.test.mjs'])
         python = [name for stage in stages if stage['kind'] == 'python' for name in stage['tests']]
@@ -528,6 +528,21 @@ class CoveragePreservation(unittest.TestCase):
         ui_stages = [stage for stage in stages if stage['kind'] == 'ui']
         self.assertEqual(len(ui_stages), 3)
         self.assertEqual([stage['count'] for stage in ui_stages], [24, 24, 24])
+
+    def test_esm_audit_helper_changes_implementation_identity(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            for name in ['scripts/quality_audit/requirements.txt', '.github/workflows/kvl-quality-audit-v1.yml']:
+                path = root / name
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_text('synthetic fixture')
+            before = pipeline.implementation_digest(root)
+            helper = root / 'scripts/quality_audit/readonly.mjs'
+            helper.write_text('export const version = 1;')
+            added = pipeline.implementation_digest(root)
+            helper.write_text('export const version = 2;')
+            self.assertNotEqual(before, added)
+            self.assertNotEqual(added, pipeline.implementation_digest(root))
 
 
 if __name__ == '__main__':

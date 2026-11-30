@@ -338,7 +338,7 @@ def normalized_local(config, data):
                  else 'v-league-2026-27')
     if config['slug'].startswith('v-league-'):
         season_id = 'v-league-' + vleague_identity(config)[0]
-    return [dict(id=m['id'], date=m['date'], time=m['time'],
+    return [dict(id=m['id'], date=m['date'], time=m['time'], official_source_key=m.get('officialSourceKey'),
                  gender=config['competition']['gender'],
                  season_id=season_id,
                  home_name=names.get(m['home'].get('code')),
@@ -353,11 +353,14 @@ def publication_records(records):
 
 
 def security(root, paths):
-    errors, examined, coverage, legacy = [], 0, [], 0
+    from .legacy_publication_v2 import has_existing_file_review, load_existing_reviews
+    errors, examined, coverage, legacy, legacy_unreviewed = [], 0, [], 0, 0
+    existing_reviews = load_existing_reviews(root)
+    reviewed_files = {}
     private_keys = {'private_notes', 'personal_notes', 'scouting_notes', 'access_token',
                     'refresh_token', 'service_role_key', 'password', 'client_secret'}
     def walk(obj, path, pointer=''):
-        nonlocal examined, legacy
+        nonlocal examined, legacy, legacy_unreviewed
         if isinstance(obj, list):
             for i, v in enumerate(obj):
                 walk(v, path, f'{pointer}/{i}')
@@ -383,6 +386,10 @@ def security(root, paths):
                                       path=path, severity='P1', actual=state, expected='PUBLIC + VERIFIED', sensitive=True))
             elif ('player_id' in obj or 'playerId' in obj) and level is None:
                 legacy += 1
+                if path not in reviewed_files:
+                    reviewed_files[path] = has_existing_file_review(root, path, existing_reviews)
+                if not reviewed_files[path]:
+                    legacy_unreviewed += 1
             for k, v in obj.items():
                 walk(v, path, pointer + '/' + k)
     for p in paths:
@@ -394,8 +401,12 @@ def security(root, paths):
                                   actual='invalid JSON', expected='valid JSON'))
     result = assessed('security:json', errors, count=examined, covered=coverage,
                       note='명시적 비공개·인증정보·검수 전 필드 탐지. 무표식 레거시의 공개등급은 별도 미검증')
-    return [result, check('security:legacy-classification', 'NOT VERIFIED' if legacy else 'PASS',
-                         count=legacy, note='명시적 access_level 없는 선수 레코드; 기존 검수 근거의 별도 매핑 필요')]
+    return [result, check('security:legacy-classification', 'NOT VERIFIED' if legacy_unreviewed else 'PASS',
+                         count=legacy,
+                         note=('명시적 access_level 없는 객체 전체 검사: ' + str(legacy) +
+                               '; 기존 PUBLIC/VERIFIED 파일 해시·출처·검수문서 일치: ' +
+                               str(legacy - legacy_unreviewed) + '; 미검증: ' + str(legacy_unreviewed) +
+                               '. 원본 필드·공개등급·사실 검증 상태 변경 없음'))]
 
 
 def paths_check(root):

@@ -59,41 +59,41 @@ jobs:
           Path('data/audit/player_timeline_v1_audit.json').write_text(json.dumps(audit,ensure_ascii=False,indent=2),encoding='utf-8')
           Path('docs/PLAYER_TIMELINE_SCHEMA_v1.md').write_text('''# Player Timeline Schema v1
 
-## 목적
+          ## 목적
 
-선수의 학교·소속팀·국가대표·포지션 변화 이력을 `player_id` 기준으로 연결한다.
+          선수의 학교·소속팀·국가대표·포지션 변화 이력을 `player_id` 기준으로 연결한다.
 
-## 구조
+          ## 구조
 
-```json
-{
-  "player_id": "KVL-P-000001",
-  "events": [
-    {
-      "event_id": "KVL-P-000001-TL-001",
-      "start_date": "2026-01-01",
-      "end_date": "",
-      "year": 2026,
-      "event_type": "education_team | club_team | national_team | position_change | award",
-      "organization": "인하대학교",
-      "team": "인하대학교",
-      "position": "OH",
-      "status": "current | completed",
-      "note": "공개 명단 기준",
-      "source_ids": ["SRC-..."]
-    }
-  ]
-}
-```
+          ```json
+          {
+            "player_id": "KVL-P-000001",
+            "events": [
+              {
+                "event_id": "KVL-P-000001-TL-001",
+                "start_date": "2026-01-01",
+                "end_date": "",
+                "year": 2026,
+                "event_type": "education_team | club_team | national_team | position_change | award",
+                "organization": "인하대학교",
+                "team": "인하대학교",
+                "position": "OH",
+                "status": "current | completed",
+                "note": "공개 명단 기준",
+                "source_ids": ["SRC-..."]
+              }
+            ]
+          }
+          ```
 
-## 운영 원칙
+          ## 운영 원칙
 
-- 확인된 공개 출처만 기록한다.
-- 현재 명단만으로 과거 소속 기간을 추정하지 않는다.
-- 시작일을 정확히 모르면 연도 첫날을 임시 기준일로 쓰되 메모에 근거를 표시한다.
-- 포지션 변화는 별도 이벤트로 저장한다.
-- 수정·삭제 요청에 대응할 수 있도록 출처 ID를 유지한다.
-''',encoding='utf-8')
+          - 확인된 공개 출처만 기록한다.
+          - 현재 명단만으로 과거 소속 기간을 추정하지 않는다.
+          - 시작일을 정확히 모르면 연도 첫날을 임시 기준일로 쓰되 메모에 근거를 표시한다.
+          - 포지션 변화는 별도 이벤트로 저장한다.
+          - 수정·삭제 요청에 대응할 수 있도록 출처 ID를 유지한다.
+          ''',encoding='utf-8')
           assert audit['duplicate_player_ids']==0
           PY
       - name: Commit timeline data

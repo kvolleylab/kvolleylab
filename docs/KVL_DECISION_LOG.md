@@ -1238,3 +1238,16 @@ v2는 모든 필수 검사 완료/PASS 및 증거 무결성을 요구한다. 기
 최신 실행 증거와 제한은 `docs/quality-audit/V2_VALIDATION.md`, 검사 대응표는
 `docs/quality-audit/V2_CHECK_MAPPING.md`, 운영 절차는
 `docs/quality-audit/OPERATIONS_v2.md`에 기록한다.
+
+### 2026-11-30 · #450 후속 검사 복구 및 실제 데이터 결함 분리
+
+사용자 후속 조치 지시에 따라 독립 PR #451에서 오래된 역사 고정 검사를 당시
+commit으로 재현하고 현행 승인 자료의 독립 회귀를 추가했다. 실제 DOB/포지션/ID
+결함은 실패로 유지한다. 공개 공식 276경기 전수 대조를 구현하고 PR에서 인증정보
+없는 읽기를 실행한다. Drive 경기 24+252개 수동 대조 PASS는 CI 인증서와 구분한다.
+기존 공개 승인 exact hash·근거가 있는 614객체만 재사용하며 5,086객체는 미검증이다.
+공시 검수 ID만으로 해결 처리하던 문제를 고쳐 실제 현재 반영 상태를 확인한다.
+과거 workflow YAML 2개 들여쓰기를 복구했으나 main writer 재활성화 가능성은 운영
+승인 전 검토 대상으로 명시한다. MASTER placeholder 퇴역 및 데이터 복구·배포
+ruleset은 미적용 준비안이다. 운영 병합·배포, 원본/MASTER·자동화 변경 승인은
+추정하지 않는다. 상세 기록: `docs/quality-audit/V2_CONTINUATION_20261130.md`.
