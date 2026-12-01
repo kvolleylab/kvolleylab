@@ -1185,6 +1185,25 @@
           "commit": "9e91dade1efa8086627c345e76c7151a2ee7f087"
         }
       ]
+    },
+    "data/international/senior-competitions.json": {
+      "access_level": "PUBLIC",
+      "record_status": "VERIFIED",
+      "source_ids": [
+        "USER-APPROVAL-VNL-PRESENTATION-20261101",
+        "VBW-VNL-2026-W-SCHEDULE",
+        "VBW-VNL-2026-W-STANDINGS",
+        "VBW-VNL-2026-W-ROSTERS",
+        "KVL-COMP-000001",
+        "fivb-avc-men-2026-champion",
+        "fivb-avc-women-2026-champion",
+        "KVL-ASIAN-GAMES-M-2026",
+        "USER-APPROVAL-VNL-HUB-20261129"
+      ],
+      "verified_at": "2026-11-29",
+      "sha256": "e47588b61018826b58e0a6c322e8bb3039129ca2ab82ee91f54ae0633ae97507",
+      "evidence": "validation/vnl-hub-paired-rankings-20261129.md",
+      "review_note": "기존 운영 registry의 5개 항목 및 설정은 기준 main과 값 단위 동일. 신규 여자부는 기존 PUBLIC/VERIFIED config 및 data의 SHA-256 일치와 2026 성별/대회명/일정/개최지/참가국 수/우승/경로를 검증해 링크만 연결. 공개 대회 카드 정보만 포함하며 신규 선수·경기·개인 데이터 또는 미확정 2027 데이터 없음."
     }
   }
 }

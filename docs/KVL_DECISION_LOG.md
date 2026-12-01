@@ -1269,3 +1269,9 @@ DOB 및 공시 포지션 복구 코드는 독립 검증용 변경으로 다루�
 상세 근거: `V2_EVIDENCE_RECOVERY_20261201.md`, `V2_RELEASE_PROVENANCE_CONSUMER.md`,
 `V2_DRIVE_READONLY_ADAPTER.md` (모두 `docs/quality-audit/`). 실제 Actions 결과는 PR의
 정확한 head/run/artifact 링크로 기록하며 로컬 합성 통과를 전체 감사 PASS로 쓰지 않는다.
+
+## 2026-11-29 · VNL 연도별 남녀 최종순위 카드
+
+Status: USER REQUESTED / IMPLEMENTED IN ISOLATED BRANCH / MODEL CHECKS PASSED / BROWSER QA PENDING / NOT DEPLOYED. 사용자는 국제대회 VNL 필터의 PC 목록에서 대학대회와 같은 좌측 대회 정보·남자부 최종순위·여자부 최종순위의 한 줄 구성을 요청했다. 기존 대학 CSS/트로피 규격 재사용, 남자 FIVB 보라/여자 로즈 유지, 기존 모바일 개별 카드 유지. 누락된 2026 여자부 registry 항목을 기존 검수 완료 detail에서 연결하되 최근 홈 제외. 각 시즌 finalRanking을 읽고 종료 및 고유 1~4위 검증 후 표시; 미래는 종료 후 표시 안내, 이전 결과 복제 금지. 2027 이후에도 동일 구조이며 #445는 별도 운영 준비 상태로 유지. 대회 원본·대학 화면·MASTER·자동화 불변. Base a3d58d25e8e34d1cf7cffa9ce95cd7540cae7221. [검증·복구](validation/vnl-hub-paired-rankings-20261129.md).
+
+2026-11-29 후속: 사용자 명시적 운영 반영 승인(위 2026 VNL 허브 변경 범위). 공개 검수 manifest 누락을 기존 여자부 공개 검수 원본 해시 재대조 및 registry 검증으로 보완. 배포 성공과 실제 화면 검증은 별도 증거 필요. 2027 PR #445는 MASTER 미확인으로 별도 보류.

@@ -1,6 +1,7 @@
 import {CATEGORIES,groupByYear,selectItems,hubUrl,displayCard,todayKST} from './international-hub-model-v1.js?v=20261104-3';
 import {resolveHeroSource,renderCard} from './international-hub-cards-v1.js';
 import {categoryIcon} from './international-hub-icons-v1.js';
+import {vnlPairs,renderVnlPair} from './international-vnl-pair-v1.mjs?v=20261129-1';
 const root=document.getElementById('hubContent');
 const params=new URLSearchParams(location.search);
 const selectedYear=/^\d{4}$/.test(params.get('year')||'')?Number(params.get('year')):2026;
@@ -41,6 +42,18 @@ function detail(item){
 }
 async function fillGrid(grid,items,empty){
  if(!items.length){grid.innerHTML='<p class="hub-empty">'+esc(empty)+'</p>';return;}
+ if(category==='vnl'&&items.every(item=>item.family==='vnl')){
+  grid.classList.add('vnl-paired-grid');
+  const makeCards=entries=>{
+   const desktop=vnlPairs(entries,today).map(renderVnlPair);
+   const mobile=entries.map(({item,detail,photo})=>{const card=renderCard(displayCard(item,detail,today),photo);card.classList.add('vnl-mobile-card');return card;});
+   return [...desktop,...mobile];
+  };
+  grid.replaceChildren(...makeCards(items.map(item=>({item,detail:null,photo:{}}))));
+  const entries=await Promise.all(items.map(async item=>{const [photo,data]=await Promise.all([media(item),detail(item)]);return {item,detail:data,photo};}));
+  grid.replaceChildren(...makeCards(entries));
+  grid.dataset.loaded='true';return;
+ }
  // Titles and dates are immediately usable; media and current detail hydrate in place.
  grid.replaceChildren(...items.map(item=>renderCard(displayCard(item,null,today))));
  await Promise.all(items.map(async(item,i)=>{
