@@ -20,7 +20,7 @@
 | `audit` 최종 통합 | 누락·중복·신원·산출물·현재 main·job 결과 확인, 정제 보고서 생성 | 최종 보고서·state·seal·gate |
 | `notify` | 기존 승인된 main 운영 조건에서 오류 이력·중복 방지 처리 | 기존 Issue ledger; PR에는 쓰기 권한 없음 |
 
-현재 구현의 manifest는 **38개 독립 stage, 193개 원시 검사 ID**다. Node 26개 파일, Python 49개 파일, UI 72개 화면을 포함한다. 새 Python 검사 추가 등에 따라 숫자는 달라질 수 있으므로 실행마다 고정된 `plan.json`이 권위 있는 목록이다. 상세 대응은 [V2_CHECK_MAPPING.md](V2_CHECK_MAPPING.md), 기존 종료 사건과 한계는 [V2_INCIDENT_ANALYSIS.md](V2_INCIDENT_ANALYSIS.md)를 본다.
+초기 2026-11-30 구현의 manifest는 **38개 독립 stage, 193개 원시 검사 ID**였다. Node 26개 파일, Python 49개 파일, UI 72개 화면을 포함했다. 이후 필수 회귀가 추가되므로 실행마다 고정된 `plan.json`이 권위 있는 목록이다. 원래 CORE_TESTS 26개와 UI 72개는 유지한다. 상세 대응은 [V2_CHECK_MAPPING.md](V2_CHECK_MAPPING.md), 기존 종료 사건과 한계는 [V2_INCIDENT_ANALYSIS.md](V2_INCIDENT_ANALYSIS.md)를 본다.
 
 `execution_status=COMPLETE`는 모든 검사 증거가 정상 수집됐다는 뜻이다. 검사 대상이 모두 적합하다는 뜻이 아니다. 최종 `gate.outcome=PASS`는 다음 조건이 모두 충족돼야 한다.
 
@@ -38,7 +38,7 @@
 
 ## 2. 실행 조건과 권한 경계
 
-- PR: 기존 경로 제한에 해당하면 읽기 전용 검사를 실행한다. PR에서는 공식·운영 외부 조회를 하지 않으며 해당 필수 검사들은 미검증으로 남는다. 따라서 이 모드만으로 전체 품질 PASS를 주장하지 않는다.
+- PR: 기존 경로 제한에 해당하면 읽기 전용 검사를 실행한다. 현재 workflow는 비밀정보가 필요 없는 공식·운영 공개 URL의 GET 검증도 `live=true`로 실행한다. Drive나 실제 관리자 저장 등 별도 인증·권한이 필요한 검사는 이 공개 조회로 대체하지 않는다. 접근 불가와 미실행은 미검증·미실행으로 남는다.
 - main의 감사 전용 파일 변경, 기존 매일 09:00 KST 예약, 수동 실행: 기존 승인 변수와 조건을 유지한다. `KVL_QUALITY_AUDIT_APPROVED`가 비어 있거나 `true`일 때 기존 운영 실행·알림 조건이 활성이다. 이 문서는 해당 변수를 새로 설정하지 않는다.
 - `browser` 수동 입력은 호환용으로 남아 있으나 v2의 UI 72개는 항상 필수다. `false`로 전체 PASS 조건을 축소할 수 없다.
 - 감사 job은 기본 `contents: read`, 필요한 main 이력 조회만 `issues: read`다. `issues: write`는 기존 조건을 만족하는 별도 notify job에 한정한다. 감사 코드에는 main push나 Pages 배포가 없다.
@@ -187,7 +187,7 @@ GitHub의 [job 재실행 API](https://docs.github.com/en/rest/actions/workflow-r
 
 ## 9. 사용량·유지관리
 
-현재 구성은 stage 38개에 plan·최종 통합 job이 추가되고, 기존 main 알림 조건이 충족되면 notify가 추가된다. stage의 최대 동시 실행은 8개, `fail-fast: false`로 다른 검사의 증거 수집을 유지한다. 제한시간은 plan·통합 각각 5분, stage 8분, notify 4분이다. 실제 사용량은 제한시간의 합이 아니라 각 job의 실제 실행시간과 GitHub 계정 사용량으로 확인한다.
+초기 구성은 stage 38개였으며 현재 단계 수는 run별 plan으로 확인한다. plan·최종 통합 job과 추가 공개 화면 검증이 별도 실행되고, 기존 main 알림 조건이 충족되면 notify가 추가된다. stage의 최대 동시 실행은 8개, `fail-fast: false`로 다른 검사의 증거 수집을 유지한다. 제한시간은 plan·통합 각각 5분, stage 8분, notify 4분이다. 실제 사용량은 제한시간의 합이 아니라 각 job의 실제 실행시간과 GitHub 계정 사용량으로 확인한다.
 
 분할은 단일 Runner 집중과 증거 소실 위험을 줄이는 대신 checkout·언어 준비·의존성 설치·artifact 업로드 비용을 늘린다. UI는 3개 job에서 브라우저 준비가 발생한다. 고정 버전별 cache를 사용하지만 최초 cache 미스, 병렬 cache 저장 경쟁, OS 의존성 설치는 남는다. 이 버전의 총 소요시간·runner분·저장량·반복 실행 안정성은 실제 run 측정 후 PR 검증 기록에 남긴다. 첫 52개 stage 실행의 측정값과 38개로 줄인 후속 실행은 [검증 기록](V2_VALIDATION.md)에서 구분한다. 검사 범위를 줄이지 않고 viewport당24개 화면으로 묶어 설치 중복을 줄였다.
 
@@ -204,3 +204,11 @@ GitHub의 [job 재실행 API](https://docs.github.com/en/rest/actions/workflow-r
 복구가 필요하면 먼저 실패 run·artifact·PR을 보존하고, **감사 전용 파일만** 직전 승인 버전으로 되돌리는 독립 PR을 준비한다. 다른 운영 commit, MASTER, 서비스 데이터, 기능 PR을 함께 되돌리지 않는다. 운영 rollback도 사용자 승인과 검증 기록을 따른다. v1로 돌아가면 과거 P0/P1 gate 한계도 돌아오므로 rollback을 전체 품질 PASS 또는 배포 허용 근거로 사용하지 않는다.
 
 운영 긴급 중지는 기존 승인 변수·workflow 비활성화 절차의 별도 운영 결정이다. 이 인계문서 작성이나 독립 브랜치 검증만으로 자동화 설정을 바꾸지 않는다. 기존 운영 문서와 실패 이력은 그대로 보존하고 변경 이유·승인·commit·복구 결과를 결정 로그 및 PR에 남긴다.
+
+## 11. 2026-12-01 보완 기록
+
+- 독립 [Actions 출처 소비기](V2_RELEASE_PROVENANCE_CONSUMER.md)는 승인 정책과 실제 GitHub run·workflow·check·commit/tree·base·구현 digest 및 모든 단계 artifact를 함께 검증한다. offline replay는 운영 승인 근거가 아니며 소비기는 게시 권한을 행사하지 않는다.
+- [기존 읽기 인증 어댑터](V2_DRIVE_READONLY_ADAPTER.md)는 고정된 경기일정 범위의 GET만 지원한다. PR에 운영 자격증명을 전달하거나 운영 인증 설정을 변경하지 않았다.
+- [공개 근거 복원](V2_EVIDENCE_RECOVERY_20261201.md)은 기존 승인 바이트와 연결된 범위에만 적용했다. 나머지 역사 데이터의 공개 등급을 일괄 승격하지 않는다.
+- 실제 `46633416875` 실행은 40단계·204개 ID의 증거를 모두 보존했다. 191 PASS / 4 FAIL / 8 NOT VERIFIED / 1 NOT RUN으로 gate는 BLOCKED다. wall 206초, 전체 job 실행초 합 1,094초였으며 성공 배포 비용이나 미래 실행의 상한은 아니다.
+- 이후 구현 변경은 새 commit의 전체 실행으로 검증한다. 과거 완료 보고서는 반복 안정성의 근거이며 새 head/base의 운영 배포 증거로 재사용하지 않는다.

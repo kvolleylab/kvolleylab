@@ -12,7 +12,7 @@ Python `regression:python` 결과는 아래 모든 Python 파일 검사 및 통�
 
 모든 아래 항목은 필수다. 상시 NOT VERIFIED/NOT RUN이던 항목도 보존하고 전체 PASS를 차단한다. 실행 완료와 배포 허용은 서로 다른 판정이다.
 
-현재 생성 시점: 39개 독립 단계, 198개 원시 검사 ID, 파생 4개를 포함한 202개 필수 ID. 실행별 고정 manifest가 최종 권위 있는 목록이다.
+2026-12-01 생성 시점: 40개 독립 단계, 201개 원시 검사 ID, 파생 4개를 포함한 205개 필수 ID. 실행별 고정 manifest가 최종 권위 있는 목록이다.
 
 선수 통합 검사는 단독 Job에서 실행한다. 당시 전체 객체·바이트 비교는 정확한 역사 commit에서 재현하고 현재 승인된 후속 자료를 별도 대조한다. 실제 현재 신원·DOB·포지션 결함은 실패로 유지한다. 큰 실패 diff 출력만 제한하여 실패 진단의 메모리 급증을 방지한다. UI는 실제 24화면 실행이 각 약11초로 측정되어 viewport별 3개 Job으로 묶으며 모든72개 ID와 개별 체크포인트를 유지한다.
 
@@ -137,13 +137,16 @@ Python `regression:python` 결과는 아래 모든 Python 파일 검사 및 통�
 | `regression:python:test_kvl_vleague_job_isolation.py` | `regression:python → unittest discover (test_kvl_vleague_job_isolation.py)` | `python-08` |
 | `regression:python:test_kvl_vleague_runtime.py` | `regression:python → unittest discover (test_kvl_vleague_runtime.py)` | `python-08` |
 | `regression:python:test_quality_audit.py` | `regression:python → unittest discover (test_quality_audit.py)` | `python-08` |
+| `regression:python:test_quality_audit_drive_token_v2.py` | `신규 필수 회귀; unittest discover (test_quality_audit_drive_token_v2.py)` | `python-08` |
 | `regression:python:test_quality_audit_fullseason_v2.py` | `신규 안정성·원본 대조 회귀 (전체 Python discover에 추가)` | `python-08` |
-| `regression:python:test_quality_audit_legacy_v2.py` | `신규 안정성·원본 대조 회귀 (전체 Python discover에 추가)` | `python-08` |
+| `regression:python:test_quality_audit_legacy_v2.py` | `신규 안정성·원본 대조 회귀 (전체 Python discover에 추가)` | `python-09` |
+| `regression:python:test_quality_audit_live_v2.py` | `신규 필수 회귀; unittest discover (test_quality_audit_live_v2.py)` | `python-09` |
 | `regression:python:test_quality_audit_missing_v2.py` | `regression:python → test_quality_audit_missing_v2.py` | `python-09` |
 | `regression:python:test_quality_audit_notices_v2.py` | `신규 안정성·원본 대조 회귀 (전체 Python discover에 추가)` | `python-09` |
+| `regression:python:test_quality_audit_provenance_v2.py` | `신규 필수 회귀; unittest discover (test_quality_audit_provenance_v2.py)` | `python-09` |
 | `regression:python:test_quality_audit_release_v2.py` | `regression:python → unittest discover (test_quality_audit_release_v2.py)` | `python-09` |
-| `regression:python:test_quality_audit_retirement_v2.py` | `신규 안정성·원본 대조 회귀 (전체 Python discover에 추가)` | `python-09` |
-| `regression:python:test_quality_audit_v2.py` | `regression:python → unittest discover (test_quality_audit_v2.py)` | `python-09` |
+| `regression:python:test_quality_audit_retirement_v2.py` | `신규 안정성·원본 대조 회귀 (전체 Python discover에 추가)` | `python-10` |
+| `regression:python:test_quality_audit_v2.py` | `regression:python → unittest discover (test_quality_audit_v2.py)` | `python-10` |
 | `ui:kovo-cup-men-2026:overview:1180` | `ui:kovo-cup-men-2026:overview:1180` | `ui-1180` |
 | `ui:kovo-cup-men-2026:schedule:1180` | `ui:kovo-cup-men-2026:schedule:1180` | `ui-1180` |
 | `ui:kovo-cup-men-2026:groups:1180` | `ui:kovo-cup-men-2026:groups:1180` | `ui-1180` |

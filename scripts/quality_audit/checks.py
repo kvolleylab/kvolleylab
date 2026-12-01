@@ -338,12 +338,30 @@ def normalized_local(config, data):
                  else 'v-league-2026-27')
     if config['slug'].startswith('v-league-'):
         season_id = 'v-league-' + vleague_identity(config)[0]
-    return [dict(id=m['id'], date=m['date'], time=m['time'], official_source_key=m.get('officialSourceKey'),
-                 gender=config['competition']['gender'],
-                 season_id=season_id,
-                 home_name=names.get(m['home'].get('code')),
-                 away_name=names.get(m['away'].get('code')), stage=m.get('stage'),
-                 status=match_state(m), score=m.get('score')) for m in data['matches']]
+    rows = []
+    for m in data['matches']:
+        row = dict(id=m['id'], date=m['date'], time=m['time'], official_source_key=m.get('officialSourceKey'),
+                   gender=config['competition']['gender'], season_id=season_id,
+                   home_name=names.get(m['home'].get('code')),
+                   away_name=names.get(m['away'].get('code')), stage=m.get('stage'),
+                   status=match_state(m), score=m.get('score'))
+        if row['status'] == 'live':
+            # The publisher deliberately keeps confirmed score separate from
+            # provisional observations. Preserve that contract in audit inputs;
+            # never manufacture a zero, final result or missing set points.
+            live, points = m.get('liveScore'), m.get('liveSets')
+            row['live_observation'] = dict(source_url=m.get('source'),
+                source_key=live.get('sourceKey') if isinstance(live, dict) else None,
+                observed_at=live.get('observedAt') if isinstance(live, dict) else None,
+                final_score_present=m.get('score') is not None,
+                sets=[dict(status=p.get('status'), observed_at=p.get('observedAt'))
+                      if isinstance(p, dict) else None for p in points] if isinstance(points, list) else None)
+            row['score'] = (dict(home=live.get('home'), away=live.get('away'),
+                sets=[{k: p.get(k) for k in ('home', 'away')} if isinstance(p, dict) else None
+                      for p in points] if isinstance(points, list) else None)
+                if isinstance(live, dict) else None)
+        rows.append(row)
+    return rows
 
 
 def publication_records(records):
