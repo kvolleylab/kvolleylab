@@ -18,6 +18,42 @@ async function catalogApp(url='players.html',overrides={},source=read){
  a.catalog=await a.w.KVLPlayerCatalogReady;return a;
 }
 let catalog;
+test('current catalog preserves a national-only reviewed DOB in the registered professional profile',async()=>{
+ const id='KVL-P-001527',national=JSON.parse(read('data/national/player_id_links_v1.json')).links.find(p=>p.player_id===id);
+ const a=await catalogApp();
+ try{
+  const player=a.catalog.find(p=>p.playerId===id);
+  assert.equal(player.level,'professional');
+  assert.ok(player.birthDate===national.birth_date,'existing reviewed DOB must survive without exposing it in diagnostics');
+  assert.ok(player.sourceIds.includes('KVL-NATIONAL-PLAYER-ID-LINK'));
+  assert.equal(a.catalog.filter(p=>p.playerId===id).length,1);
+ }finally{a.close()}
+});
+test('missing reviewed identity proof keeps the existing national catalog identity',async()=>{
+ const id='KVL-P-001527',national=JSON.parse(read('data/national/player_id_links_v1.json')).links.find(p=>p.player_id===id);
+ const a=await catalogApp('players.html',{'data/draft-applicants/2026-27/player-links.json':()=>new Response('',{status:404})});
+ try{
+  const player=a.catalog.find(p=>p.playerId===id);
+  assert.equal(player.level,'national');
+  assert.ok(player.birthDate===national.birth_date);
+  assert.equal(a.catalog.filter(p=>p.playerId===id).length,1);
+ }finally{a.close()}
+});
+test('actual detail loader preserves reviewed DOB and falls back safely when applicant proof is unavailable',async()=>{
+ const id='KVL-P-001527',national=JSON.parse(read('data/national/player_id_links_v1.json')).links.find(p=>p.player_id===id);
+ for(const available of [true,false]){
+  const overrides=available?{}:{'data/draft-applicants/2026-27/applicants.json':()=>new Response('',{status:404})};
+  const a=setup(read('player.html'),'player.html?id='+id,overrides);
+  try{
+   for(const file of ['player-school-master-v2.js','player-school-master-compat-v2.js','player-id-collision-quarantine-v1.js','kvl-vleague-draft-bridge-v1.js','player-detail-v2.js'])a.eval('assets/js/'+file);
+   for(let n=0;n<200&&!a.d.querySelector('.pd-title');n++)await new Promise(resolve=>setTimeout(resolve,5));
+   assert.equal(a.w.KVL_PROFILE_CONTEXT?.level,available?'professional':'national');
+   const dob=[...a.d.querySelectorAll('.pd-info-item')].find(item=>item.querySelector('span')?.textContent==='생년월일')?.querySelector('strong')?.textContent;
+   assert.ok(dob===national.birth_date,'detail must render the same reviewed DOB');
+   assert.equal(a.requestAudit.filter(r=>r.method!=='GET').length,0);
+  }finally{a.close()}
+ }
+});
 test('offline module loader preserves cache-key URLs without treating queries as filenames',async()=>{
  const files={'entry.mjs':"import {n as a} from './value.mjs?v=1';import {n as b} from './value.mjs?v=2';export const values=[a,b];",
   'value.mjs':'export const n=++globalThis.executions;'},reads=[];

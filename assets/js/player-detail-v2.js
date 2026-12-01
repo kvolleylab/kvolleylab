@@ -27,10 +27,11 @@ Promise.all([
  Promise.all(participantUrls.map(url=>loadJson(url,true).then(data=>Array.isArray(data)?{participants:data}:data||{participants:[]}))),
  window.KVLVLeagueDraftBridgeV1?.load().catch(e=>{console.warn('Source-verified rookie profiles unavailable',e);return null})||Promise.resolve(null),
  loadJson('data/competitions/v-league-men-2026-27/rosters.json',true),
- loadJson('data/competitions/v-league-women-2026-27/rosters.json',true)
-]).then(([masterPlayers,nationalLinks,timelines,observations,competitions,participantSets,bridge,men,women])=>{
+ loadJson('data/competitions/v-league-women-2026-27/rosters.json',true),
+ window.KVLVLeagueDraftBridgeV1?.loadIdentityEvidence().catch(()=>null)||Promise.resolve(null)
+]).then(([masterPlayers,nationalLinks,timelines,observations,competitions,participantSets,bridge,men,women,identityEvidence])=>{
  const api=window.KVLVLeagueDraftBridgeV1;
- const rookies=bridge&&api?api.activeProfiles(masterPlayers,bridge,men,women):[];
+ const rookies=bridge&&api?api.activeProfiles(masterPlayers,bridge,men,women,{...identityEvidence,nationalLinks}):[];
  for(const athlete of rookies){
   const at=masterPlayers.findIndex(p=>p.system?.player_id===athlete.system.player_id);
   if(at>=0)masterPlayers[at]=athlete;else masterPlayers.push(athlete);

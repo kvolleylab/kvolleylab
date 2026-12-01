@@ -156,6 +156,15 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
+      - name: Preserve supplemental read-only player browser evidence
+        if: always() && matrix.stage == 'node-player-recovery-browser'
+        uses: actions/upload-artifact@v4
+        with:
+          name: kvl-player-dob-recovery-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/kvl-player-dob-recovery-browser-report.json
+          if-no-files-found: error
+          retention-days: 14
+
   audit:
     name: KVL Quality Audit / Final gate
     needs: [plan, checks]

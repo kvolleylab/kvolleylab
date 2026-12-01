@@ -1,0 +1,49 @@
+# 감사 v2와 선수 정보 복구 결합 검증
+
+2026-12-01 KST. **검증 전용 / 운영 미반영 / 전체 감사 PASS 아님**.
+공통 감사 PR #451의 `4dc0733d7939ca047735366e39973b9cba837d0b` 위에
+독립적인 DOB/포지션 복구 코드를 결합했다. 동기화한 main은
+`f79e9de178ca0d222cd24ab2dcd51d8d8476e254`다.
+
+## 코드와 데이터 경계
+
+- 검색·상세·팀 공통 프로필은 기존 검수된 national-only DOB가 프로 신인 overlay에서
+  사라지지 않도록 검수 연결·공식 신청·등록 공시·현재 구단·번호를 함께 확인한다.
+  중복 후보·신원 충돌·근거 부족이면 기존 fallback을 보존한다. 원본 값을 채우지 않는다.
+- 공시 포지션 parser는 명시적인 `(수련선수)` 주석만 좁게 처리하고 기존 포지션,
+  단일 신원, 성별/팀, 공식 source 및 사건 순서를 검증한다. 게시 코드는 과거 projection이나
+  번호 변경만의 출처로 검수된 포지션을 덮어쓰지 않는다.
+- MASTER, 공식 공시 원문, 파생 roster/projection/queue, 경기 데이터, 회원 데이터는
+  이 복구 diff에 포함하지 않는다. 자동화 schedule·인증·운영 활성화 설정도 바꾸지 않는다.
+- 김영태 선수의 파생 후보는 저장소 밖 임시 디렉터리에서만 재생성한다. 공개 roster의
+  position/source/status 3필드만 달라지며 14팀 291명과 다른 필드를 보존한다.
+  후보 내부에서 기존 Node 8개를 그대로 실행해 7 PASS/1 전역 ID 충돌 FAIL을 확인한다.
+  원본 roster는 그대로이므로 원본 전체 회귀의 포지션 실패도 아직 남는다.
+
+## 검사 등록
+
+CORE_TESTS 26개, 기존 UI 72개, Python 자동 발견 계약과 strict full gate는 보존한다.
+신규 node-player-recovery에서 DOB 47개·기존 충돌 2개·명단 프로필 8개를 호출한다.
+기존 node-integration은 기존 18개와 새 3개를 함께 실행하고 기존 검수 신원 7개도 유지한다.
+새 node-player-recovery-browser는 Chromium 1440/390/360 × 6개 동작을 수행한다.
+총 manifest는 **42 stage / 205 atomic + 4 derived = 209 required IDs**다.
+추가 브라우저 JSON은 독립 artifact로 보존하고 필수 업로드 누락을 오류로 처리한다.
+
+브라우저는 로컬 원본을 라우팅하고 읽기 전용 인증 대체 모듈을 쓴다. 실제 Supabase 회원
+로그인·저장 시험이 아니며 외부 요청은 차단된다. 운영 글꼴이나 실제 배포 화면의 검수를
+대신하지 않는다. 기존 `draft:live-admin-storage` NOT RUN을 이 시험으로 해결하지 않는다.
+
+## 로컬 근거 및 다음 판단
+
+개별 최종 코드: Node 85/85, Chromium 18/18, KOVO Python 405/405 PASS.
+최신 main을 보존한 결합 checkout: 감사 Python 233/233 및 임시 재생성 replay 4/4 PASS.
+실제 Actions 전체 결과는 별도 run/head/attempt/artifact를 확인한 후 PR에 기록한다.
+검증되지 않은 원본 ID 충돌·JSON 오류·공개 등급·Drive/운영 연결을 PASS로 바꾸지 않는다.
+
+이 브랜치를 운영 배포하거나 #451의 승인으로 선수/자동화 변경까지 승인됐다고 해석하지 않는다.
+#445/#446/#449 원래 ref·기능 파일·데이터는 변경하지 않았으며 어느 PR도 병합하지 않는다.
+원복은 이 코드·테스트·cache 참조와 추가 stage만 revert하는 것으로 가능하다.
+원본 데이터나 운영 main을 되돌리는 절차는 필요하지 않다.
+
+개별 근거: [DOB 검증](../validation/player-dob-recovery-v1-20261201.md),
+[포지션 복구](V2_ROSTER_POSITION_RECOVERY.md), [전체 대응표](V2_CHECK_MAPPING.md).

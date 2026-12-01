@@ -64,6 +64,13 @@ def manifest(root):
                        check_ids=['regression:player-integration.test.mjs']))
     stages.append(dict(id='node-audit-safety', kind='node-browser', tests=['draft-audit-isolated-v2.test.mjs'],
                        check_ids=['regression:draft-audit-isolated-v2.test.mjs']))
+    recovery_tests = ['player-dob-recovery.test.cjs', 'player-national-pro-identity-collision.test.mjs',
+                      'vleague-roster-profile-integration.test.cjs']
+    stages.append(dict(id='node-player-recovery', kind='node', tests=recovery_tests,
+                       check_ids=['regression:' + name for name in recovery_tests]))
+    stages.append(dict(id='node-player-recovery-browser', kind='node-browser',
+                       tests=['player-dob-recovery-browser-v1.cjs'],
+                       check_ids=['regression:player-dob-recovery-browser-v1.cjs']))
     for index in range(8):
         stages.append(dict(id='node-profile-' + str(index), kind='node-profile',
                            tests=['player-profile-coverage.test.mjs'], profile_shard_index=index,

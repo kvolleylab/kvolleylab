@@ -514,7 +514,9 @@ class CoveragePreservation(unittest.TestCase):
         self.assertEqual([s['profile_shard_index'] for s in profiles], list(range(8)))
         self.assertTrue(all(s['profile_shard_count'] == 8 for s in profiles))
         self.assertEqual(len(CORE_TESTS), 26)
-        self.assertCountEqual(node, CORE_TESTS + ['draft-audit-isolated-v2.test.mjs'])
+        self.assertCountEqual(node, CORE_TESTS + ['draft-audit-isolated-v2.test.mjs',
+            'player-dob-recovery.test.cjs', 'player-national-pro-identity-collision.test.mjs',
+            'vleague-roster-profile-integration.test.cjs', 'player-dob-recovery-browser-v1.cjs'])
         integration = next(stage for stage in stages if stage['id'] == 'node-integration')
         self.assertEqual(integration['tests'], ['player-integration.test.mjs'])
         python = [name for stage in stages if stage['kind'] == 'python' for name in stage['tests']]
