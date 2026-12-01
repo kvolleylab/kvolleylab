@@ -3,6 +3,47 @@
     {
       "events": [
         {
+          "confidence": "review",
+          "destination": "",
+          "effective_date": "2026-12-01",
+          "effective_date_basis": "notice_date_fallback",
+          "event_id": "160592-01",
+          "from_team": "",
+          "gender": "남",
+          "jersey_number": "",
+          "kind": "other_player_notice",
+          "loan_end": "",
+          "loan_start": "",
+          "new_number": "",
+          "new_position": "",
+          "notes": "",
+          "notice_date": "2026-12-01",
+          "notice_id": 160592,
+          "option_krw": null,
+          "player_name": "박상우",
+          "position": "",
+          "previous_number": "",
+          "previous_position": "",
+          "registered_name": "",
+          "salary_krw": null,
+          "season": "2026-27",
+          "source_url": "https://kovo.co.kr/news/official-notices/160592",
+          "to_team": ""
+        }
+      ],
+      "gender": "남",
+      "html_sha256": "26a8e2853a08f4d370a264e1c7fdd88be7512e5e4121c57d88d245767c074535",
+      "id": 160592,
+      "kind": "other_player_notice",
+      "players": [],
+      "published_at": "2026-12-01T11:47:19.414895",
+      "source_url": "https://kovo.co.kr/news/official-notices/160592",
+      "team": "우리카드",
+      "title": "2026-2027시즌 우리카드 병역의무선수 공시"
+    },
+    {
+      "events": [
+        {
           "confidence": "high",
           "destination": "",
           "effective_date": "2026-11-30",
