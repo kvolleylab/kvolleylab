@@ -352,6 +352,58 @@ def master_rows(values):
     return records
 
 
+def _drive_input(name, mapping, *, fetch=None):
+    """GET a fixed public-facts range using an existing short-lived token or ADC.
+
+    The trusted caller must mint Sheets-readonly credentials. This adapter does
+    not request credentials, change permissions, or authorize a PR to use them.
+    Neither a worksheet override nor a caller-provided URL is accepted.
+    """
+    if (not isinstance(mapping, dict) or not set(mapping) <= {'cup', 'league'}
+            or any(not isinstance(entry, dict) or set(entry) != {'id'}
+                   or not isinstance(entry['id'], str)
+                   or not re.fullmatch(r'[a-zA-Z0-9_-]{10,200}', entry['id'])
+                   for entry in mapping.values())
+            or len({entry['id'] for entry in mapping.values()}) != len(mapping)):
+        raise ValueError('Invalid Drive target mapping')
+    if name not in mapping:
+        return None
+    token = os.environ.get('KVL_GOOGLE_ACCESS_TOKEN')
+    if token is not None:
+        if not token or len(token) > 8192 or any(not 33 <= ord(c) <= 126 for c in token):
+            raise ValueError('Invalid access token')
+    elif os.environ.get('GOOGLE_APPLICATION_CREDENTIALS'):
+        import google.auth
+        from google.auth.transport.requests import Request as AuthRequest
+        credentials, _ = google.auth.default(scopes=['https://www.googleapis.com/auth/spreadsheets.readonly'])
+        credentials.refresh(AuthRequest())
+        token = credentials.token
+    else:
+        return None
+    # Existing workload-identity Actions can provide a token without writing a
+    # credential file or adding google-auth to every PR shard's dependencies.
+    fetch = fetch or get_json
+    file_id = mapping[name]['id']
+    base = 'https://sheets.googleapis.com/v4/spreadsheets/' + file_id
+    fields = quote('spreadsheetId,sheets(properties(title))', safe='')
+    metadata = fetch(base + '?fields=' + fields, token=token)
+    if (not isinstance(metadata, dict) or metadata.get('spreadsheetId') != file_id
+            or not isinstance(metadata.get('sheets'), list)
+            or sum(isinstance(s, dict) and isinstance(s.get('properties'), dict)
+                   and s['properties'].get('title') == '경기일정_MASTER'
+                   for s in metadata['sheets']) != 1):
+        raise ValueError('Drive target metadata mismatch')
+    rng = quote("'경기일정_MASTER'!A1:S600", safe='')
+    payload = fetch(base + '/values/' + rng, token=token)
+    if (not isinstance(payload, dict) or payload.get('majorDimension') != 'ROWS'
+            or payload.get('range') not in ("'경기일정_MASTER'!A1:S600", '경기일정_MASTER!A1:S600')
+            or not isinstance(payload.get('values'), list)
+            or len(payload['values']) > 600
+            or any(not isinstance(row, list) or len(row) > 19 for row in payload['values'])):
+        raise ValueError('Drive range mismatch')
+    return payload
+
+
 def drive_checks(local, input_dir=None):
     """Opt-in private local export or allowlisted Sheets read with read-only credentials."""
     results = []
@@ -362,19 +414,9 @@ def drive_checks(local, input_dir=None):
             mapping = json.loads(os.environ.get('KVL_AUDIT_DRIVE_MAP', '{}'))
             if input_dir:
                 payload = json.loads((Path(input_dir) / f'{name}-master.json').read_text())
-            elif name in mapping and os.environ.get('GOOGLE_APPLICATION_CREDENTIALS'):
-                import google.auth
-                from google.auth.transport.requests import Request as AuthRequest
-                credentials, _ = google.auth.default(scopes=['https://www.googleapis.com/auth/spreadsheets.readonly'])
-                credentials.refresh(AuthRequest())
-                entry = mapping[name]
-                if not re.fullmatch(r'[a-zA-Z0-9_-]+', entry['id']):
-                    raise ValueError('Invalid file ID')
-                # Fixed bounded public-facts table; cannot point at a private-note worksheet.
-                rng = quote("'경기일정_MASTER'!A1:S600", safe='')
-                payload = get_json('https://sheets.googleapis.com/v4/spreadsheets/' + entry['id'] + '/values/' + rng,
-                                   token=credentials.token)
             else:
+                payload = _drive_input(name, mapping)
+            if payload is None:
                 results.append(check(scope, 'NOT VERIFIED', note='Actions 읽기 전용 Drive 인증 미설정; 자료 미접근이며 데이터 누락 아님', operational=True))
                 continue
             remote = master_rows(payload['values'])

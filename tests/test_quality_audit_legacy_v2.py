@@ -4,6 +4,7 @@ import hashlib
 import json
 from pathlib import Path
 import tempfile
+import subprocess
 import unittest
 from unittest.mock import patch
 
@@ -154,8 +155,9 @@ class LegacyPublicationEvidence(unittest.TestCase):
 
 
 class ExistingBridgeEvidenceCorrection(unittest.TestCase):
-    def test_production_contract_is_exactly_nine_previously_reviewed_files_and_614_objects(self):
+    def test_production_contract_is_exactly_ten_previously_reviewed_files_and_731_objects(self):
         expected = {
+            'data/draft-applicants/2026-27/player-links.json': (117, '55cf2901eb763dba3b4545c4016ef9972cf845d06df98f81627a8e90ca883c10'),
             'data/drafts/2026-27/men.json': (42, '302dab6456a78099f9678ee76ab4564fa867b9f05e9c3af3436e9865b571370f'),
             'data/drafts/2026-27/women.json': (34, '448554cc37ea1021567d32b366427e9b87bc4b22e978cb81ceae2d335797c2ce'),
             'data/player-updates/pilot.json': (1, '1c5216a1e7d535c6b9550e0a8f3c642d4026e40a2e5cafa5c4a233d306a0465d'),
@@ -181,7 +183,7 @@ class ExistingBridgeEvidenceCorrection(unittest.TestCase):
         scan, legacy = checks.security(root, list(expected))
         self.assertEqual(scan['outcome'], 'PASS')
         self.assertEqual(legacy['outcome'], 'PASS')
-        self.assertEqual(legacy['count'], 614)
+        self.assertEqual(legacy['count'], 731)
 
     def test_main_review_covers_exact_previously_approved_bridge_without_reclassification(self):
         root = Path(__file__).resolve().parents[1]
@@ -201,6 +203,79 @@ class ExistingBridgeEvidenceCorrection(unittest.TestCase):
         self.assertIn('승인된 bridge, education 두 JSON SHA-256을 기존 파일과 병합해 보존', evidence)
         self.assertIn('등록된 32명', evidence)
         self.assertTrue(has_existing_file_review(root, path, {path: entry}))
+
+
+class RecoveredDraftLinksPublication(unittest.TestCase):
+    PATH = 'data/draft-applicants/2026-27/player-links.json'
+    INITIAL = 'add97ace88746f7af0ecb3df5295226fa85b60f9'
+    REVIEWED = '9e91dade1efa8086627c345e76c7151a2ee7f087'
+
+    def setUp(self):
+        self.root = Path(__file__).resolve().parents[1]
+
+    def historical(self, commit, path):
+        return subprocess.run(['git', 'show', commit + ':' + path], cwd=self.root,
+                              capture_output=True, check=True).stdout
+
+    def test_exact_approved_bytes_preserve_99_links_and_only_six_approved_changes(self):
+        current = (self.root / self.PATH).read_bytes()
+        self.assertEqual(current, self.historical(self.REVIEWED, self.PATH))
+        before = json.loads(self.historical(self.INITIAL, self.PATH))
+        after = json.loads(current)
+        before = {row['applicant_id']: row for row in before['links']}
+        after = {row['applicant_id']: row for row in after['links']}
+        self.assertEqual(len(before), 117)
+        self.assertEqual(set(before), set(after))
+        self.assertEqual(sum(row['profile_verified'] is True for row in before.values()), 99)
+        self.assertTrue(all(after[key] == row for key, row in before.items() if row['profile_verified']))
+        changed = [key for key in after if before[key] != after[key]]
+        self.assertEqual(len(changed), 6)
+        for key in changed:
+            self.assertTrue(after[key]['profile_verified'])
+            self.assertEqual(after[key]['status'], 'matched')
+            self.assertTrue(any(e.get('correction_id') and e.get('reviewed_at') == '2026-10-24'
+                                for e in after[key]['evidence']))
+
+    def test_publication_review_does_not_promote_twelve_unresolved_identity_rows(self):
+        raw = (self.root / self.PATH).read_bytes()
+        rows = json.loads(raw)['links']
+        self.assertEqual(sum(row['profile_verified'] is True for row in rows), 105)
+        unresolved = [row for row in rows if row['profile_verified'] is False]
+        self.assertEqual(len(unresolved), 12)
+        self.assertEqual(sum(row['status'] == 'needs_review' for row in unresolved), 1)
+        self.assertEqual(sum(row['status'] == 'unmatched' for row in unresolved), 11)
+        self.assertTrue(all(row['player_id'] is None for row in unresolved))
+        scan, legacy = checks.security(self.root, [self.PATH])
+        self.assertEqual(scan['outcome'], 'PASS')
+        self.assertEqual(legacy['outcome'], 'PASS')
+        self.assertEqual(legacy['count'], 117)
+        self.assertEqual((self.root / self.PATH).read_bytes(), raw)
+
+    def test_existing_approval_documents_and_release_references_are_pinned(self):
+        documents = {
+            'docs/PLAYER_DRAFT_INTEGRATION_v1.md': ('851387c932f613528894533c428bf90b3cfad83a',
+                '78472bb7edcd8eabd6139ca0feed4b8e350d4551653ce708b8e9cdf7e411f6a4'),
+            'docs/PLAYER_NAME_REVIEW_20261024.md': (self.REVIEWED,
+                '63d77c18ae865666e55ce84d3a947b2adec35ba5b2184ac6cf9e59f6109613e3'),
+        }
+        for path, (commit, digest) in documents.items():
+            with self.subTest(path=path):
+                raw = (self.root / path).read_bytes()
+                self.assertEqual(hashlib.sha256(raw).hexdigest(), digest)
+                self.assertEqual(raw, self.historical(commit, path))
+        entry = load_existing_reviews(self.root)[self.PATH]
+        self.assertEqual(entry['verified_at'], '2026-10-24')
+        self.assertEqual([x['pull_request'] for x in entry['approval_evidence']], [152, 157])
+        self.assertEqual([x['commit'] for x in entry['approval_evidence']], [self.INITIAL, self.REVIEWED])
+        self.assertTrue(has_existing_file_review(self.root, self.PATH, {self.PATH: entry}))
+
+    def test_unapproved_changelog_is_not_granted_publication_by_shared_review_history(self):
+        path = 'data/changelog/player_corrections_v1.json'
+        self.assertNotIn(path, publication.FROZEN_REVIEW_CONTRACT)
+        self.assertFalse(has_existing_file_review(self.root, path, load_existing_reviews(self.root)))
+        result = checks.security(self.root, [path])[1]
+        self.assertEqual(result['outcome'], 'NOT VERIFIED')
+        self.assertEqual(result['count'], 9)
 
 
 if __name__ == '__main__':

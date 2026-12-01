@@ -1,7 +1,7 @@
 """Reuse an existing exact-file publication review without changing source rows.
 
 This is a privacy/publication classification adapter, not a new approval and not
-proof that every underlying sporting fact is verified. Only the frozen nine-file
+proof that every underlying sporting fact is verified. Only the frozen ten-file
 legacy review contract is eligible. New approvals require an explicit reviewed
 contract revision, even if the public manifest has already been updated.
 Explicit nonpublic or unverified fields still require the full security scan.
@@ -17,7 +17,7 @@ MANIFEST_PATH = 'scripts/quality_audit/public-review-manifest.json'
 
 
 # This is the reviewed legacy snapshot, not a list generated during an audit.
-# Reuse is limited to these nine exact files (614 legacy objects) and their exact
+# Reuse is limited to these ten exact files (731 legacy objects) and their exact
 # approval metadata and evidence bytes. New files, source/approval changes,
 # evidence edits and updated data require a separate review and an explicit
 # contract revision; updating the public manifest alone grants no classification.
@@ -195,6 +195,19 @@ FROZEN_REVIEW_CONTRACT = {
         "evidence": "docs/validation/vleague-player-profile-enrichment-v1-20261126.json",
         "evidence_sha256": "752020db043f097da0e0b5e27422a1f512ef6d97c9202af46714d7fdb69fbb28",
         "legacy_object_count": 188
+    },
+    "data/draft-applicants/2026-27/player-links.json": {
+        "sha256": "55cf2901eb763dba3b4545c4016ef9972cf845d06df98f81627a8e90ca883c10",
+        "access_level": "PUBLIC",
+        "record_status": "VERIFIED",
+        "source_ids": [
+            "KOVO-2026-27-M-157978",
+            "KOVO-2026-27-W-157977"
+        ],
+        "verified_at": "2026-10-24",
+        "evidence": "docs/quality-audit/V2_EVIDENCE_RECOVERY_20261201.md",
+        "evidence_sha256": "39212053e3d7c716c4d18f6b5cf777cfdb0634c32827bc89ea8906c789b59db2",
+        "legacy_object_count": 117
     }
 }
 
