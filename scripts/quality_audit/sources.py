@@ -11,7 +11,7 @@ import sys
 from urllib.parse import quote
 from urllib.request import Request, urlopen, build_opener, HTTPRedirectHandler
 
-from .core import check, now_kst
+from .core import assessed, check, finding, now_kst
 from .checks import compare_matches
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -201,6 +201,110 @@ def _cup_fullseason(fetch, gender, phase, observed_at):
                       pages=pages, source_urls=urls)
 
 
+def _live_fullseason_findings(local, source, scope, checked):
+    """Compare known public live observations; absent points are not disagreement.
+
+    A commit snapshot and a later poll are different observations. Preserve
+    their times and exact discrepancies without inventing a freshness waiver.
+    Incomplete completed-set prefixes still block the complete audit.
+    """
+    mid, errors = local['id'], []
+    metadata = local.get('live_observation')
+    metadata = metadata if isinstance(metadata, dict) else {}
+
+    def timestamp(value):
+        try:
+            stamp = datetime.fromisoformat(value.replace('Z', '+00:00'))
+            return stamp if stamp.tzinfo is not None else None
+        except (AttributeError, TypeError, ValueError):
+            return None
+
+    local_at, remote_at = timestamp(metadata.get('observed_at')), timestamp(source['observed_at'])
+    context = dict(match_id=mid, official_source_key=source['source_key'],
+                   local_observed_at=local_at.isoformat() if local_at else None,
+                   source_observed_at=remote_at.isoformat() if remote_at else None,
+                   observation_times=('DIFFERENT' if local_at and remote_at and local_at != remote_at
+                                      else 'SAME' if local_at and remote_at else 'NOT VERIFIED'))
+
+    def add(rule, actual, expected, *, verified=True):
+        errors.append(finding(rule, scope, mid + ':score', severity='P1',
+            status='CONFIRMED' if verified else 'NOT VERIFIED', actual=actual, expected=expected,
+            related=context, source_url=source['source_url'], source_checked_at=checked))
+
+    won = source['sets_won']
+    source_points = source['sets'] or []
+    source_prefix = season_source.verified_live_sets(source_points, won)
+    count = sum(won.values())
+    if len(source_prefix) != count:
+        add('SOURCE_LIVE_SET_POINTS_INCOMPLETE', dict(set_wins=won, verified_completed_sets=len(source_prefix)),
+            dict(required_completed_sets=count), verified=False)
+    next_set_reached_end = False
+    if len(source_points) == count + 1 and count < 5:
+        current = source_points[count]
+        target = 15 if count == 4 else 25
+        # A legitimate ongoing rally has not yet reached a two-point winning
+        # margin at the set target. Both a legal terminal score with lagging
+        # counters and impossible overshoot (e.g. 26:15) remain unverified.
+        next_set_reached_end = (max(current.values()) >= target
+                                and abs(current['home'] - current['away']) >= 2)
+    if max(won.values()) == 3 or len(source_points) > count + 1 or next_set_reached_end:
+        add('SOURCE_LIVE_COUNTER_OR_FINALITY_UNVERIFIED', 'points/counters or end marker not yet corroborated',
+            'coherent in-progress counters and completed-set prefix', verified=False)
+    if local.get('status') != 'live':
+        # The shared comparator records the actual status disagreement. A
+        # scheduled/final row is not required to carry provisional live fields.
+        return errors
+    provenance_valid = (metadata.get('source_key') == source['source_key']
+        and metadata.get('source_url') == source['source_url'] and local_at and remote_at
+        and local_at <= remote_at and local_at.astimezone(season_source.KST).date().isoformat() == source['date'])
+    if not provenance_valid:
+        add('LOCAL_LIVE_PROVENANCE_UNVERIFIED', 'missing, mismatched or invalid observation provenance',
+            'same official identity/source and valid same-day observation time', verified=False)
+    if metadata.get('final_score_present'):
+        add('LOCAL_LIVE_FINAL_SCORE_CONFLICT', 'confirmed score on live record', 'provisional liveScore only')
+
+    score = local.get('score')
+    valid_score = (isinstance(score, dict) and all(type(score.get(k)) is int and 0 <= score[k] <= 3
+                   for k in ('home', 'away')) and min(score[k] for k in ('home', 'away')) < 3)
+    if not valid_score:
+        add('LOCAL_LIVE_SCORE_INVALID', 'missing or invalid live set-win counters', 'integer liveScore counters')
+        return errors
+    local_won = {k: score[k] for k in ('home', 'away')}
+    if local_won != won:
+        add('SOURCE_LIVE_WINS', local_won, won)
+    if max(local_won.values()) == 3:
+        add('LOCAL_LIVE_FINALITY_UNVERIFIED', 'third win without confirmed final score',
+            'officially confirmed complete result', verified=False)
+    points = score.get('sets')
+    valid_points = (isinstance(points, list) and len(points) <= 5 and all(isinstance(p, dict)
+        and all(type(p.get(k)) is int and 0 <= p[k] <= 199 for k in ('home', 'away')) for p in points))
+    if not valid_points:
+        add('LOCAL_LIVE_SET_POINTS_INVALID', 'missing or invalid liveSets', 'bounded completed-set list')
+        return errors
+    local_prefix = season_source.verified_live_sets(points, local_won)
+    if len(local_prefix) != len(points):
+        add('LOCAL_LIVE_SET_POINTS_INVALID', 'nonterminal or counter-conflicting liveSets',
+            'only legal completed sets corroborated by local liveScore')
+    if len(local_prefix) != sum(local_won.values()):
+        add('LOCAL_LIVE_SET_POINTS_INCOMPLETE', dict(set_wins=local_won, verified_completed_sets=len(local_prefix)),
+            dict(required_completed_sets=sum(local_won.values())), verified=False)
+    set_metadata = metadata.get('sets')
+    if not (isinstance(set_metadata, list) and len(set_metadata) == len(points)
+            and all(isinstance(p, dict) and p.get('status') == 'completed'
+                and timestamp(p.get('observed_at')) and local_at
+                and timestamp(p['observed_at']) <= local_at
+                and timestamp(p['observed_at']).astimezone(season_source.KST).date().isoformat() == source['date']
+                for p in set_metadata)):
+        add('LOCAL_LIVE_SET_PROVENANCE_UNVERIFIED', 'missing or invalid completed-set observation metadata',
+            'same-day completed observations no later than liveScore', verified=False)
+    for index, (left, right) in enumerate(zip(local_prefix, source_prefix), 1):
+        if left != right:
+            add('SOURCE_LIVE_SET_POINTS_' + str(index),
+                dict(set=index, home=left['home'], away=left['away']),
+                dict(set=index, home=right['home'], away=right['away']))
+    return errors
+
+
 def fullseason_check(local, fetch=read_fullseason_json):
     """Complete 24 Cup + 252 regular fixtures; fail closed on source uncertainty."""
     scope, checked = 'official:full-season', now_kst()
@@ -250,7 +354,8 @@ def fullseason_check(local, fetch=read_fullseason_json):
         require(len(observed) == 276 and len({r['source_key'] for r in observed}) == 276,
                 'Full-season source identity duplicate')
         failure_stage = 'REMOTE_IDENTITY_MAPPING'
-        remote = []
+        remote, live_findings, live_covered = [], [], []
+        local_by_id = {row['id']: row for row in local}
         for row in observed:
             cup = row['match_type'] == '002'
             mid = f"KOVOCUP26-{row['number']:02d}" if cup else mapping.get(row['source_key'])
@@ -262,6 +367,14 @@ def fullseason_check(local, fetch=read_fullseason_json):
                              status=row['status'], source_url=row['source_url'], score=None)
             if row['status'] == 'scheduled':
                 converted['time'] = row['time']
+            elif row['status'] == 'live':
+                # Live stores only corroborated completed points, never the
+                # current rally. Compare its own observation contract below.
+                converted.pop('score')
+                converted['live_observation'] = dict(score=dict(row['sets_won'], sets=row['sets'] or []),
+                    observed_at=row['observed_at'], source_key=row['source_key'])
+                live_covered.append(mid + ':score')
+                live_findings.extend(_live_fullseason_findings(local_by_id[mid], row, scope, checked))
             else:
                 # Existing audit contract: recorded first serve may replace
                 # planned fixture time. Never turn it into a schedule edit.
@@ -269,6 +382,11 @@ def fullseason_check(local, fetch=read_fullseason_json):
             remote.append(converted)
         require(len({r['id'] for r in remote}) == 276, 'Mapped official identity duplicate')
         result = compare_matches(local, remote, scope, checked_at=checked, complete=True)
+        if live_covered:
+            result = assessed(scope, result['findings'] + live_findings, count=result['count'],
+                              covered=result['covered_entities'] + live_covered, note=result['note'])
+            if any(f['verification'] == 'NOT VERIFIED' for f in live_findings):
+                result['complete'] = False
         result.update(source_checked_at=checked, source_coverage=coverage,
                       source_digest=sha256(json.dumps(remote, ensure_ascii=False, sort_keys=True,
                                                       separators=(',', ':')).encode()).hexdigest(),
@@ -276,7 +394,8 @@ def fullseason_check(local, fetch=read_fullseason_json):
                       compared_fields=['identity', 'date', 'gender', 'season', 'teams', 'stage', 'status',
                                        'scheduled_time', 'set_wins', 'all_set_points'])
         result['note'] = ('공식 전체 276경기: 컵 남녀 각12(조별9·준결2·결승1), 정규리그 남녀 각126. '
-                          '공식 ID·일자·팀·단계·상태·세트승수·모든 세트점수 전수 비교. '
+                          '공식 ID·일자·팀·단계·상태·세트승수·종료 전체/진행 완료 세트점수 전수 비교. '
+                          '진행 관측시각 차이는 면제하지 않으며 완료 세트 증거 부족은 미검증으로 차단. '
                           '예정경기 시각 비교; 종료/진행 기록시각은 실제 시작으로 예정시각 비교에 사용하지 않음.')
         result['evidence'] = {key: result[key] for key in ('source_coverage', 'source_digest',
                               'final_time_semantics', 'compared_fields')}

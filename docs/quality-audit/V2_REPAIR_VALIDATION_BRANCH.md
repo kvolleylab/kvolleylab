@@ -26,7 +26,8 @@ CORE_TESTS 26개, 기존 UI 72개, Python 자동 발견 계약과 strict full ga
 신규 node-player-recovery에서 DOB 47개·기존 충돌 2개·명단 프로필 8개를 호출한다.
 기존 node-integration은 기존 18개와 새 3개를 함께 실행하고 기존 검수 신원 7개도 유지한다.
 새 node-player-recovery-browser는 Chromium 1440/390/360 × 6개 동작을 수행한다.
-총 manifest는 **42 stage / 205 atomic + 4 derived = 209 required IDs**다.
+최초 결합 manifest는 **42 stage / 205 atomic + 4 derived = 209 required IDs**였다.
+진행 경기 비교 회귀가 추가된 후속 구성은 **42 stage / 206 atomic + 4 derived = 210 required IDs**다.
 추가 브라우저 JSON은 독립 artifact로 보존하고 필수 업로드 누락을 오류로 처리한다.
 
 브라우저는 로컬 원본을 라우팅하고 읽기 전용 인증 대체 모듈을 쓴다. 실제 Supabase 회원
@@ -40,6 +41,12 @@ CORE_TESTS 26개, 기존 UI 72개, Python 자동 발견 계약과 strict full ga
 실제 Actions 전체 결과는 별도 run/head/attempt/artifact를 확인한 후 PR에 기록한다.
 검증되지 않은 원본 ID 충돌·JSON 오류·공개 등급·Drive/운영 연결을 PASS로 바꾸지 않는다.
 
+최초 결합 Actions `46634045679`에서는 추가 Chromium 검사 자체는 PASS였으나 추가
+보고서 업로드가 실패했다. 격리 회귀 환경은 `RUNNER_TEMP`를 의도적으로 전달하지 않아
+보고서는 `/tmp`에 생성됐는데 업로더가 runner 임시 디렉터리를 찾았기 때문이다.
+업로드 경로를 실제 고정 경로에 맞췄으며 비밀 환경 변수 차단을 완화하지 않았다.
+원래 단계 checkpoint/result/seal과 최종 BLOCKED 보고서는 이 실패에서도 보존됐다.
+
 이 브랜치를 운영 배포하거나 #451의 승인으로 선수/자동화 변경까지 승인됐다고 해석하지 않는다.
 #445/#446/#449 원래 ref·기능 파일·데이터는 변경하지 않았으며 어느 PR도 병합하지 않는다.
 원복은 이 코드·테스트·cache 참조와 추가 stage만 revert하는 것으로 가능하다.
@@ -47,3 +54,7 @@ CORE_TESTS 26개, 기존 UI 72개, Python 자동 발견 계약과 strict full ga
 
 개별 근거: [DOB 검증](../validation/player-dob-recovery-v1-20261201.md),
 [포지션 복구](V2_ROSTER_POSITION_RECOVERY.md), [전체 대응표](V2_CHECK_MAPPING.md).
+
+후속 검증은 공통 감사 `125cd21a449dc6d0d470982dd7379d4cd0c7cf7f`와 main
+`f0f7c6338937d92112af0ab5cf7f3bb5f16a2617`을 보존한 새 commit으로 수행한다.
+라이브 관측 정규화와 역사 회귀의 읽기 의존성 보완을 포함하며 과거 run 증거를 섞지 않는다.

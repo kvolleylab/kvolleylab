@@ -12,7 +12,7 @@ Python `regression:python` 결과는 아래 모든 Python 파일 검사 및 통�
 
 모든 아래 항목은 필수다. 상시 NOT VERIFIED/NOT RUN이던 항목도 보존하고 전체 PASS를 차단한다. 실행 완료와 배포 허용은 서로 다른 판정이다.
 
-현재 생성 시점: 39개 독립 단계, 198개 원시 검사 ID, 파생 4개를 포함한 202개 필수 ID. 실행별 고정 manifest가 최종 권위 있는 목록이다.
+2026-12-01 결합 검증 생성 시점: 42개 독립 단계, 206개 원시 검사 ID, 파생 4개를 포함한 210개 필수 ID. 실행별 고정 manifest가 최종 권위 있는 목록이다.
 
 선수 통합 검사는 단독 Job에서 실행한다. 당시 전체 객체·바이트 비교는 정확한 역사 commit에서 재현하고 현재 승인된 후속 자료를 별도 대조한다. 실제 현재 신원·DOB·포지션 결함은 실패로 유지한다. 큰 실패 diff 출력만 제한하여 실패 진단의 메모리 급증을 방지한다. UI는 실제 24화면 실행이 각 약11초로 측정되어 viewport별 3개 Job으로 묶으며 모든72개 ID와 개별 체크포인트를 유지한다.
 
@@ -83,6 +83,10 @@ Python `regression:python` 결과는 아래 모든 Python 파일 검사 및 통�
 | `regression:draft-women.test.mjs` | `regression:draft-women.test.mjs` | `node-06` |
 | `regression:player-integration.test.mjs` | `regression:player-integration.test.mjs` | `node-integration` |
 | `regression:draft-audit-isolated-v2.test.mjs` | `신규 격리 Chromium 저장·차단 회귀; 운영 저장 대체 아님` | `node-audit-safety` |
+| `regression:player-dob-recovery.test.cjs` | `신규 필수 회귀 (player-dob-recovery.test.cjs)` | `node-player-recovery` |
+| `regression:player-national-pro-identity-collision.test.mjs` | `신규 필수 회귀 (player-national-pro-identity-collision.test.mjs)` | `node-player-recovery` |
+| `regression:vleague-roster-profile-integration.test.cjs` | `신규 필수 회귀 (vleague-roster-profile-integration.test.cjs)` | `node-player-recovery` |
+| `regression:player-dob-recovery-browser-v1.cjs` | `신규 필수 회귀 (player-dob-recovery-browser-v1.cjs)` | `node-player-recovery-browser` |
 | `regression:player-profile-coverage.test.mjs:shard:0` | `regression:player-profile-coverage.test.mjs → 8개 전체 분할 필수` | `node-profile-0` |
 | `regression:player-profile-coverage.test.mjs:shard:1` | `regression:player-profile-coverage.test.mjs → 8개 전체 분할 필수` | `node-profile-1` |
 | `regression:player-profile-coverage.test.mjs:shard:2` | `regression:player-profile-coverage.test.mjs → 8개 전체 분할 필수` | `node-profile-2` |
@@ -101,49 +105,53 @@ Python `regression:python` 결과는 아래 모든 Python 파일 검사 및 통�
 | `regression:python:test_kovo_official_notices.py` | `regression:python → unittest discover (test_kovo_official_notices.py)` | `python-02` |
 | `regression:python:test_kovo_public_match_detail_probe.py` | `regression:python → unittest discover (test_kovo_public_match_detail_probe.py)` | `python-02` |
 | `regression:python:test_kovo_public_schedule_probe.py` | `regression:python → unittest discover (test_kovo_public_schedule_probe.py)` | `python-02` |
+| `regression:python:test_kovo_roster_recovery_replay.py` | `신규 필수 회귀 (test_kovo_roster_recovery_replay.py)` | `python-02` |
 | `regression:python:test_kovo_team_roster_publish.py` | `regression:python → unittest discover (test_kovo_team_roster_publish.py)` | `python-02` |
-| `regression:python:test_kovo_verify_roster_contracts.py` | `regression:python → unittest discover (test_kovo_verify_roster_contracts.py)` | `python-02` |
+| `regression:python:test_kovo_verify_roster_contracts.py` | `regression:python → unittest discover (test_kovo_verify_roster_contracts.py)` | `python-03` |
 | `regression:python:test_kovo_vleague_final_attribution.py` | `regression:python → unittest discover (test_kovo_vleague_final_attribution.py)` | `python-03` |
 | `regression:python:test_kovo_vleague_final_supplement.py` | `regression:python → unittest discover (test_kovo_vleague_final_supplement.py)` | `python-03` |
 | `regression:python:test_kovo_vleague_live_points.py` | `regression:python → unittest discover (test_kovo_vleague_live_points.py)` | `python-03` |
 | `regression:python:test_kovo_vleague_master.py` | `regression:python → unittest discover (test_kovo_vleague_master.py)` | `python-03` |
 | `regression:python:test_kovo_vleague_ops.py` | `regression:python → unittest discover (test_kovo_vleague_ops.py)` | `python-03` |
-| `regression:python:test_kovo_vleague_pending_standings.py` | `regression:python → unittest discover (test_kovo_vleague_pending_standings.py)` | `python-03` |
+| `regression:python:test_kovo_vleague_pending_standings.py` | `regression:python → unittest discover (test_kovo_vleague_pending_standings.py)` | `python-04` |
 | `regression:python:test_kovo_vleague_resilience.py` | `regression:python → unittest discover (test_kovo_vleague_resilience.py)` | `python-04` |
 | `regression:python:test_kovo_vleague_resilience_workflow.py` | `regression:python → unittest discover (test_kovo_vleague_resilience_workflow.py)` | `python-04` |
 | `regression:python:test_kovo_vleague_set_transition.py` | `regression:python → unittest discover (test_kovo_vleague_set_transition.py)` | `python-04` |
 | `regression:python:test_kovo_vleague_source.py` | `regression:python → unittest discover (test_kovo_vleague_source.py)` | `python-04` |
 | `regression:python:test_kovo_vleague_source_resilience.py` | `regression:python → unittest discover (test_kovo_vleague_source_resilience.py)` | `python-04` |
-| `regression:python:test_kovo_vleague_standings.py` | `regression:python → unittest discover (test_kovo_vleague_standings.py)` | `python-04` |
+| `regression:python:test_kovo_vleague_standings.py` | `regression:python → unittest discover (test_kovo_vleague_standings.py)` | `python-05` |
 | `regression:python:test_kovo_vleague_update.py` | `regression:python → unittest discover (test_kovo_vleague_update.py)` | `python-05` |
 | `regression:python:test_kvl_competition_lifecycle.py` | `regression:python → unittest discover (test_kvl_competition_lifecycle.py)` | `python-05` |
 | `regression:python:test_kvl_player_current_value.py` | `regression:python → unittest discover (test_kvl_player_current_value.py)` | `python-05` |
 | `regression:python:test_kvl_player_current_value_pilot.py` | `regression:python → unittest discover (test_kvl_player_current_value_pilot.py)` | `python-05` |
 | `regression:python:test_kvl_player_current_value_sources.py` | `regression:python → unittest discover (test_kvl_player_current_value_sources.py)` | `python-05` |
-| `regression:python:test_kvl_player_current_value_workflow.py` | `regression:python → unittest discover (test_kvl_player_current_value_workflow.py)` | `python-05` |
+| `regression:python:test_kvl_player_current_value_workflow.py` | `regression:python → unittest discover (test_kvl_player_current_value_workflow.py)` | `python-06` |
 | `regression:python:test_kvl_player_master_access_check.py` | `regression:python → unittest discover (test_kvl_player_master_access_check.py)` | `python-06` |
 | `regression:python:test_kvl_player_master_apply.py` | `regression:python → unittest discover (test_kvl_player_master_apply.py)` | `python-06` |
 | `regression:python:test_kvl_player_master_export.py` | `regression:python → unittest discover (test_kvl_player_master_export.py)` | `python-06` |
 | `regression:python:test_kvl_player_master_pilot.py` | `regression:python → unittest discover (test_kvl_player_master_pilot.py)` | `python-06` |
 | `regression:python:test_kvl_player_master_plan.py` | `regression:python → unittest discover (test_kvl_player_master_plan.py)` | `python-06` |
-| `regression:python:test_kvl_player_master_publish.py` | `regression:python → unittest discover (test_kvl_player_master_publish.py)` | `python-06` |
+| `regression:python:test_kvl_player_master_publish.py` | `regression:python → unittest discover (test_kvl_player_master_publish.py)` | `python-07` |
 | `regression:python:test_kvl_player_updates.py` | `regression:python → unittest discover (test_kvl_player_updates.py)` | `python-07` |
 | `regression:python:test_kvl_season_activate.py` | `regression:python → unittest discover (test_kvl_season_activate.py)` | `python-07` |
 | `regression:python:test_kvl_season_discovery.py` | `regression:python → unittest discover (test_kvl_season_discovery.py)` | `python-07` |
 | `regression:python:test_kvl_season_prepare.py` | `regression:python → unittest discover (test_kvl_season_prepare.py)` | `python-07` |
 | `regression:python:test_kvl_season_quality.py` | `regression:python → unittest discover (test_kvl_season_quality.py)` | `python-07` |
-| `regression:python:test_kvl_season_regression.py` | `regression:python → unittest discover (test_kvl_season_regression.py)` | `python-07` |
+| `regression:python:test_kvl_season_regression.py` | `regression:python → unittest discover (test_kvl_season_regression.py)` | `python-08` |
 | `regression:python:test_kvl_season_workflows.py` | `regression:python → unittest discover (test_kvl_season_workflows.py)` | `python-08` |
 | `regression:python:test_kvl_vleague_job_isolation.py` | `regression:python → unittest discover (test_kvl_vleague_job_isolation.py)` | `python-08` |
 | `regression:python:test_kvl_vleague_runtime.py` | `regression:python → unittest discover (test_kvl_vleague_runtime.py)` | `python-08` |
 | `regression:python:test_quality_audit.py` | `regression:python → unittest discover (test_quality_audit.py)` | `python-08` |
-| `regression:python:test_quality_audit_fullseason_v2.py` | `신규 안정성·원본 대조 회귀 (전체 Python discover에 추가)` | `python-08` |
-| `regression:python:test_quality_audit_legacy_v2.py` | `신규 안정성·원본 대조 회귀 (전체 Python discover에 추가)` | `python-08` |
+| `regression:python:test_quality_audit_drive_token_v2.py` | `신규 필수 회귀; unittest discover (test_quality_audit_drive_token_v2.py)` | `python-08` |
+| `regression:python:test_quality_audit_fullseason_v2.py` | `신규 안정성·원본 대조 회귀 (전체 Python discover에 추가)` | `python-09` |
+| `regression:python:test_quality_audit_legacy_v2.py` | `신규 안정성·원본 대조 회귀 (전체 Python discover에 추가)` | `python-09` |
+| `regression:python:test_quality_audit_live_v2.py` | `신규 필수 회귀; unittest discover (test_quality_audit_live_v2.py)` | `python-09` |
 | `regression:python:test_quality_audit_missing_v2.py` | `regression:python → test_quality_audit_missing_v2.py` | `python-09` |
 | `regression:python:test_quality_audit_notices_v2.py` | `신규 안정성·원본 대조 회귀 (전체 Python discover에 추가)` | `python-09` |
-| `regression:python:test_quality_audit_release_v2.py` | `regression:python → unittest discover (test_quality_audit_release_v2.py)` | `python-09` |
-| `regression:python:test_quality_audit_retirement_v2.py` | `신규 안정성·원본 대조 회귀 (전체 Python discover에 추가)` | `python-09` |
-| `regression:python:test_quality_audit_v2.py` | `regression:python → unittest discover (test_quality_audit_v2.py)` | `python-09` |
+| `regression:python:test_quality_audit_provenance_v2.py` | `신규 필수 회귀; unittest discover (test_quality_audit_provenance_v2.py)` | `python-09` |
+| `regression:python:test_quality_audit_release_v2.py` | `regression:python → unittest discover (test_quality_audit_release_v2.py)` | `python-10` |
+| `regression:python:test_quality_audit_retirement_v2.py` | `신규 안정성·원본 대조 회귀 (전체 Python discover에 추가)` | `python-10` |
+| `regression:python:test_quality_audit_v2.py` | `regression:python → unittest discover (test_quality_audit_v2.py)` | `python-10` |
 | `ui:kovo-cup-men-2026:overview:1180` | `ui:kovo-cup-men-2026:overview:1180` | `ui-1180` |
 | `ui:kovo-cup-men-2026:schedule:1180` | `ui:kovo-cup-men-2026:schedule:1180` | `ui-1180` |
 | `ui:kovo-cup-men-2026:groups:1180` | `ui:kovo-cup-men-2026:groups:1180` | `ui-1180` |
