@@ -4,8 +4,8 @@
   "hashes": {
     "index.html": "e140caef07fed756cc645b988afce4d5b2496c992e6775be5c9a60d985983cdb",
     "roadmap.css": "e4f7924eaa61eb3b62b8e16a90b39fc7068cbdbd95b065c1d5be058331afca70",
-    "roadmap.js": "4ffe073a8c236d1140ebf6c18172c25cf025c1aa085ffe2e67f092f7b973835d",
-    "model.mjs": "da193df0a7e9f26eb123d8fb8345f6e068595e66b145a254ef9ec793af113157",
+    "roadmap.js": "5fe1108397b48915cc4b1a2845617acc34fd722330e326c7b95f15b50f0997f9",
+    "model.mjs": "147b1b8719d3c641e0433709ce2384b3d6a242110db84e591a1932e77d36bcbb",
     "data/roadmap_v1.json": "1b447a24915445b9bae8867c518aa575a94ec2054311c0b4cea77a9887e2985b"
   },
   "reviewedAmendments": [
@@ -63,6 +63,15 @@
         "roadmap.js": "fb25aadb641b7b531faad9622cae8e1f1a373b9a126b8b5b09b26bfe9619093e"
       },
       "evidence": "docs/validation/roadmap-worldleague-history-v1.md"
+    },
+    {
+      "date": "2026-11-30",
+      "reason": "User approved gender selection and separate women's history on the existing senior roadmap. Reviewed source-level changes to the shared validator and gender-aware route renderer only; the original men's 65 records and roadmap CSS hashes remain exactly unchanged. Dedicated tests require male/female separation, original men's routes, and no invented future results.",
+      "previousHashes": {
+        "model.mjs": "da193df0a7e9f26eb123d8fb8345f6e068595e66b145a254ef9ec793af113157",
+        "roadmap.js": "4ffe073a8c236d1140ebf6c18172c25cf025c1aa085ffe2e67f092f7b973835d"
+      },
+      "evidence": "docs/validation/women-senior-roadmap-v1-20261130.md"
     }
   ]
 }

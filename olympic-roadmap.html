@@ -16,14 +16,16 @@
   <link rel="stylesheet" href="assets/css/olympic-host-v1.css?v=20261122-v1">
   <link rel="stylesheet" href="assets/css/world-ranking-v1.css?v=20261122-v1">
   <link rel="stylesheet" href="assets/css/national-history-detail-v1.css?v=20261123-type-v1">
-  <script type="module" src="assets/js/national-history-detail-v1.js?v=20261124-worldleague-v1"></script>
+  <script type="module" src="assets/js/national-history-detail-v1.js?v=20261130-women-v1"></script>
   <script src="assets/js/unified-nav.js?v=20261117-roadmap-v1" defer></script>
-  <script type="module" src="assets/js/olympic-qualification-summary-v1.js?v=20261122-ranking-v1"></script>
-  <script type="module" src="assets/js/national-history-roadmap-v1.js?v=20261124-worldleague-v1"></script>
+  <script type="module" src="assets/js/olympic-qualification-summary-v1.js?v=20261130-women-v1"></script>
+  <script type="module" src="assets/js/national-history-roadmap-v1.js?v=20261130-women-v1"></script>
+  <link rel="stylesheet" href="assets/css/national-history-gender-v1.css?v=20261130">
 </head>
 <body class="olympic-site">
   <a class="skip" href="#timeline">기록으로 바로 가기</a>
   <div class="olympic-site-page olympic-summary-page">
+  <nav class="roadmap-gender-switch" aria-label="성인 대표팀 선택"><a id="roadmap-gender-men" href="olympic-roadmap.html?filter=all" aria-current="page">남자대표팀</a><a id="roadmap-gender-women" href="olympic-roadmap.html?gender=women&amp;filter=all">여자대표팀</a></nav>
   <section class="oq-summary" id="olympic-summary" aria-labelledby="oq-title"><p role="status">올림픽 출전권 자료를 불러오고 있습니다.</p></section>
   <main class="roadmap" id="roadmap">
     <header class="roadmap-heading">
@@ -45,7 +47,7 @@
     <div class="empty-state" id="empty-state" hidden>이 조건에 해당하는 검증 기록이 없습니다.</div>
     <footer class="roadmap-footer">
       <p>대회 또는 연도를 누르면 상세 기록을 볼 수 있습니다.<br><span id="coverage-note"></span></p>
-      <div><span id="verified-date"></span><a href="national-team-history-verification.html">검증 목록·미확인 항목 <span aria-hidden="true">↗</span></a></div>
+      <div><span id="verified-date"></span><a id="roadmap-audit-link" href="national-team-history-verification.html">검증 목록·미확인 항목 <span aria-hidden="true">↗</span></a></div>
     </footer>
   </main>
   <footer class="page-footer"><span>K-VOLLEY LAB</span><span>대한민국 배구의 기록을 이어갑니다.</span></footer>
