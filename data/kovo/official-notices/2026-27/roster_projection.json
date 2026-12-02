@@ -4843,6 +4843,14 @@
         "notice_id": 159851,
         "reason": "not_verified",
         "source_url": "https://kovo.co.kr/news/official-notices/159851"
+      },
+      {
+        "event_id": "160592-01",
+        "kind": "other_player_notice",
+        "name": "박상우",
+        "notice_id": 160592,
+        "reason": "not_verified",
+        "source_url": "https://kovo.co.kr/news/official-notices/160592"
       }
     ],
     "prior_season_events_ignored": 31,

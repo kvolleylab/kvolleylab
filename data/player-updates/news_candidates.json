@@ -196,6 +196,21 @@
       "url": "https://www.newsis.com/view/NISX20261120_0003877459"
     },
     {
+      "candidate_id": "KVL-NEWS-6d8e9a0d2c8108d66b2d3285",
+      "feed_url": "https://www.newsis.com/RSS/sports.xml",
+      "first_seen_at": "2026-12-01T19:22:47.886082+00:00",
+      "may_update_player_master": false,
+      "published_at": "2026-12-01T13:41:33+09:00",
+      "published_at_raw": "Tue, 01 Dec 2026 13:41:33 +0900",
+      "publisher": "뉴시스",
+      "revision_id": "a3f3770cf1c33e91b85afea75b4e1e9477b19fc7577b29b5e4e359ff0b92c4ce",
+      "source_id": "KVL-SRC-RSS-NEWSIS-SPORTS",
+      "source_type": "publisher_rss",
+      "status": "unverified_report",
+      "title": "유니폼 바꿔 입은 비예나-아히, 친정팀 상대로 V-리그 복귀전 눈앞",
+      "url": "https://www.newsis.com/view/NISX20261201_0003890356"
+    },
+    {
       "candidate_id": "KVL-NEWS-7324794c3c031f25d72bb04f",
       "feed_url": "https://www.mk.co.kr/rss/71000001/",
       "first_seen_at": "2026-11-16T02:44:19.995333+00:00",
@@ -256,6 +271,21 @@
       "url": "https://www.newsis.com/view/NISX20261124_0003880928"
     },
     {
+      "candidate_id": "KVL-NEWS-8129f57b2b5ea221ff66d7c3",
+      "feed_url": "https://www.newsis.com/RSS/sports.xml",
+      "first_seen_at": "2026-12-01T19:22:47.886082+00:00",
+      "may_update_player_master": false,
+      "published_at": "2026-12-01T21:37:39+09:00",
+      "published_at_raw": "Tue, 01 Dec 2026 21:37:39 +0900",
+      "publisher": "뉴시스",
+      "revision_id": "37f0f5fec2dc7aac938cca6b65bc8d56838bf66d06cb473044a184b3494460e5",
+      "source_id": "KVL-SRC-RSS-NEWSIS-SPORTS",
+      "source_type": "publisher_rss",
+      "status": "unverified_report",
+      "title": "비예나, 친정팀 KB손보전 32점…남자배구 우리카드 완승",
+      "url": "https://www.newsis.com/view/NISX20261201_0003891397"
+    },
+    {
       "candidate_id": "KVL-NEWS-81f728bc1933821297486e51",
       "feed_url": "https://www.newsis.com/RSS/sports.xml",
       "first_seen_at": "2026-11-19T19:33:01.352863+00:00",
@@ -314,6 +344,21 @@
       "status": "unverified_report",
       "title": "여자배구 IBK기업은행, SOOP 3-1 꺾고 개막 3연승 선두",
       "url": "https://www.newsis.com/view/NISX20261110_0003862848"
+    },
+    {
+      "candidate_id": "KVL-NEWS-973efeed7f18e8f59feb8d10",
+      "feed_url": "https://www.mk.co.kr/rss/71000001/",
+      "first_seen_at": "2026-12-01T19:22:47.886082+00:00",
+      "may_update_player_master": false,
+      "published_at": "",
+      "published_at_raw": "Tue, 01 Dec 2026 23:40:24 +09:00",
+      "publisher": "매일경제",
+      "revision_id": "53ff2cbd2747068ec06d8d8714f54ef76a1962caf3eeae0207ce37e18212fdd5",
+      "source_id": "KVL-SRC-RSS-MK-SPORTS",
+      "source_type": "publisher_rss",
+      "status": "unverified_report",
+      "title": "‘V리그 복귀’ 32점 폭격 비예나, 친정팀에 비수 꽂다…우리카드, KB손해보험 꺾고 4연패 탈출",
+      "url": "https://www.mk.co.kr/news/sports/12223371"
     },
     {
       "candidate_id": "KVL-NEWS-ac08dee959ea85fdab5faa9a",

@@ -323,6 +323,7 @@ class ExportAndWorkflow(unittest.TestCase):
         self.assertEqual(events['schedule'], [{'cron': '0 0 * * *'}])
         self.assertEqual(events['push']['branches'], ['main'])
         self.assertEqual(events['push']['paths'], ['.github/workflows/kvl-quality-audit-v1.yml',
+            'config/quality-audit/**',
                                                 'scripts/quality_audit/**', 'tests/test_quality_audit*.py',
                                                 'tests/quality-audit-profile-shards.test.cjs', 'tests/quality-audit-bounded-assert.test.cjs',
                                                 'tests/player-profile-coverage.test.mjs', 'tests/player-integration.test.mjs',

@@ -395,6 +395,7 @@ class SourceAndTransport(unittest.TestCase):
             files = {provenance.WORKFLOW_PATH: b'name: trusted\n',
                      'scripts/quality_audit/requirements.txt': b'',
                      'scripts/quality_audit/runner.py': b'# approved\n',
+                     'config/quality-audit/retired-inputs-v1.json': b'{"status":"APPLIED"}\n',
                      'tests/fixtures/evidence.json': b'{}', 'scripts/helper.py': b'# helper\n',
                      'index.html': b'not implementation'}
             for name, value in files.items():
@@ -406,10 +407,19 @@ class SourceAndTransport(unittest.TestCase):
             commit = subprocess.check_output(['git', 'commit-tree', tree], cwd=root, input='fixture\n', text=True, env=env).strip()
             expected = pipeline.digest(sorted((name, hashlib.sha256(value).hexdigest()) for name, value in files.items()
                                               if provenance.implementation_path(name)))
+            self.assertEqual(expected, pipeline.implementation_digest(root))
+            self.assertTrue(provenance.implementation_path('config/quality-audit/retired-inputs-v1.json'))
+            self.assertFalse(provenance.implementation_path('config/unrelated.json'))
+            self.assertFalse(provenance.implementation_path('config/quality-audit/nested/unreviewed.json'))
             policy = dict(identity=dict(commit_sha=commit, tree_sha=tree, implementation_digest=expected),
                           workflow=dict(sha256=hashlib.sha256(files[provenance.WORKFLOW_PATH]).hexdigest()))
             (root / 'scripts/quality_audit/runner.py').write_text('malicious working copy')
+            (root / 'config/quality-audit/retired-inputs-v1.json').write_text('malicious working copy')
             provenance.GitObjects(root).verify(policy)
+            policy['identity']['implementation_digest'] = pipeline.digest(sorted((name, hashlib.sha256(value).hexdigest()) for name, value in files.items()
+                if provenance.implementation_path(name) and not name.startswith('config/quality-audit/')))
+            with self.assertRaisesRegex(provenance.Rejected, 'UNTRUSTED_AUDIT_IMPLEMENTATION'):
+                provenance.GitObjects(root).verify(policy)
             policy['identity']['implementation_digest'] = '0' * 64
             with self.assertRaisesRegex(provenance.Rejected, 'UNTRUSTED_AUDIT_IMPLEMENTATION'):
                 provenance.GitObjects(root).verify(policy)

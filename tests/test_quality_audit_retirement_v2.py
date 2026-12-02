@@ -307,6 +307,160 @@ class RetirementEvidenceTests(unittest.TestCase):
         self.assertEqual(result['id'], 'security:retirement')
         self.assertEqual(result['outcome'], 'PASS')
         self.assertNotEqual(result['id'], 'security:json')
+        self.assertNotIn('retirement_verified_from_head', result)
+        self.assertNotIn('retirement_manifest_sha256', result)
+
+    def install_manifest(self, value=None, raw=None):
+        self.write(retirement._MANIFEST,
+                   raw if raw is not None else self.json_bytes(value or self.applied()))
+        self.commit()
+
+    def assert_committed_blocked(self, expected=None):
+        result = retirement.committed_retirement_check(self.root)
+        self.assertEqual(result['id'], 'security:retirement')
+        self.assertEqual(result['outcome'], 'FAIL', result)
+        self.assertTrue(result['complete'])
+        self.assertEqual(result['covered_entities'], [])
+        self.assertNotIn('retirement_verified_from_head', result)
+        self.assertNotIn('retirement_manifest_sha256', result)
+        self.assertNotIn('retirement_contract_id', result)
+        if expected:
+            self.assertIn(expected, result['findings'][0]['actual'])
+        return result
+
+    def test_committed_manifest_pass_proves_exact_bytes_without_writes(self):
+        self.install_manifest()
+        before = self.head(), self.git('status', '--porcelain')
+        manifest, digest = retirement.load_committed_retirement_manifest(self.root)
+        raw = (self.root / retirement._MANIFEST).read_bytes()
+        self.assertEqual(manifest, self.applied())
+        self.assertEqual(digest, sha256(raw).hexdigest())
+        result = retirement.committed_retirement_check(self.root)
+        self.assertEqual(result['outcome'], 'PASS', result)
+        self.assertTrue(result['complete'])
+        self.assertEqual(result['count'], 1)
+        self.assertEqual(result['covered_entities'], [self.original])
+        self.assertEqual(result['findings'], [])
+        self.assertIs(result['retirement_verified_from_head'], True)
+        self.assertEqual(result['retirement_contract_id'], self.contract['retirement_id'])
+        self.assertEqual(result['retirement_manifest_sha256'], digest)
+        self.assertEqual(before, (self.head(), self.git('status', '--porcelain')))
+
+    def test_missing_manifest_fails_mandatory_check(self):
+        self.assert_committed_blocked('FILE_UNAVAILABLE')
+
+    def test_untracked_manifest_does_not_authorize_retirement(self):
+        self.write(retirement._MANIFEST, self.json_bytes(self.applied()))
+        self.assert_committed_blocked('COMMITTED_FILE_MISSING')
+
+    def test_manifest_working_tree_bytes_must_match_head(self):
+        self.install_manifest()
+        with (self.root / retirement._MANIFEST).open('ab') as stream:
+            stream.write(b'\n')
+        self.assert_committed_blocked('COMMITTED_BYTES_MISMATCH')
+
+    def test_manifest_hash_tracks_exact_committed_format(self):
+        self.install_manifest()
+        first = retirement.committed_retirement_check(self.root)['retirement_manifest_sha256']
+        raw = (self.root / retirement._MANIFEST).read_bytes() + b'\n'
+        self.install_manifest(raw=raw)
+        result = retirement.committed_retirement_check(self.root)
+        self.assertEqual(result['outcome'], 'PASS', result)
+        self.assertNotEqual(first, result['retirement_manifest_sha256'])
+        self.assertEqual(result['retirement_manifest_sha256'], sha256(raw).hexdigest())
+
+    def test_malformed_manifest_fails_without_leaking_content(self):
+        self.install_manifest(raw=b'{"SYNTHETIC_PRIVATE_SENTINEL":')
+        result = self.assert_committed_blocked('INVALID_EVIDENCE_JSON')
+        self.assertNotIn('SYNTHETIC_PRIVATE_SENTINEL', json.dumps(result))
+        self.assertNotIn(str(self.root), json.dumps(result))
+
+    def test_duplicate_manifest_keys_fail_even_when_values_equal(self):
+        raw = self.json_bytes(self.applied()).rstrip()
+        self.install_manifest(raw=raw[:-1] + b', "status": "APPLIED"}\n')
+        self.assert_committed_blocked('INVALID_EVIDENCE_JSON')
+
+    def test_nonfinite_manifest_values_fail(self):
+        for value in (b'NaN', b'Infinity', b'-Infinity'):
+            with self.subTest(value=value):
+                self.install_manifest(raw=b'{"status": ' + value + b'}')
+                self.assert_committed_blocked('INVALID_EVIDENCE_JSON')
+
+    def test_nonobject_manifest_fails(self):
+        for value in (b'[]', b'null', b'"APPLIED"'):
+            with self.subTest(value=value):
+                self.install_manifest(raw=value)
+                self.assert_committed_blocked('MANIFEST_INVALID')
+
+    def test_manifest_proposal_is_not_verified_without_proof(self):
+        self.install_manifest(value=retirement.candidate_manifest())
+        result = retirement.committed_retirement_check(self.root)
+        self.assertEqual(result['outcome'], 'NOT VERIFIED')
+        self.assertFalse(result['complete'])
+        self.assertNotIn('retirement_verified_from_head', result)
+
+    def test_manifest_changed_contract_cannot_authorize_different_target(self):
+        value = self.applied()
+        value['original']['path'] = 'data/master/unapproved.json'
+        self.install_manifest(value=value)
+        self.assert_committed_blocked('MANIFEST_CONTRACT_MISMATCH')
+
+    def test_manifest_symlink_rejected_on_disk(self):
+        self.install_manifest()
+        path = self.root / retirement._MANIFEST
+        raw = path.read_bytes()
+        self.write('manifest-target.json', raw)
+        path.unlink()
+        path.symlink_to(self.root / 'manifest-target.json')
+        self.assert_committed_blocked('UNSAFE_PATH')
+
+    def test_manifest_committed_symlink_cannot_be_hidden_by_regular_file(self):
+        self.install_manifest()
+        path = self.root / retirement._MANIFEST
+        raw = path.read_bytes()
+        path.unlink()
+        path.symlink_to('manifest-target.json')
+        self.commit()
+        path.unlink()
+        path.write_bytes(raw)
+        self.assert_committed_blocked('COMMITTED_FILE_NOT_REGULAR')
+
+    def test_committed_manifest_does_not_waive_archive_verification(self):
+        self.install_manifest()
+        self.write(self.archive, b'PLACEHOLDER\n')
+        self.commit()
+        self.assert_committed_blocked('ARCHIVE_BYTES_MISMATCH')
+
+    def test_committed_manifest_does_not_waive_replacement_verification(self):
+        self.install_manifest()
+        self.write(self.contract['replacements']['legacy']['path'], b'{"matches": []}')
+        self.commit()
+        self.assert_committed_blocked('REPLACEMENT_DIGEST_MISMATCH')
+
+    def test_imported_docs_runtime_module_blocks(self):
+        self.write('app.js', b'import "./docs/runtime.mjs";')
+        self.write('docs/runtime.mjs', f'fetch({json.dumps(self.original)});'.encode())
+        self.commit()
+        self.assert_blocked('RUNTIME_REFERENCE_PRESENT')
+
+    def test_archive_html_runtime_reference_blocks(self):
+        self.write('archive/old-page.html',
+                   f'<script>fetch({json.dumps(self.original)});</script>'.encode())
+        self.commit()
+        self.assert_blocked('RUNTIME_REFERENCE_PRESENT')
+
+    def test_document_json_evidence_can_preserve_historical_path(self):
+        self.write('docs/history.json', self.json_bytes({'retired_path': self.original}))
+        self.write('archive/history.json', self.json_bytes({'retired_path': self.original}))
+        self.commit()
+        self.assertEqual(self.validate()['outcome'], 'PASS')
+
+    def test_actual_core_module_is_scanned_without_reference_exception(self):
+        core_path = Path(retirement.__file__).with_name('core.py')
+        self.write('scripts/quality_audit/core.py', core_path.read_bytes())
+        self.install_manifest()
+        result = retirement.committed_retirement_check(self.root)
+        self.assertEqual(result['outcome'], 'PASS', result)
 
 
 if __name__ == '__main__':

@@ -22,6 +22,7 @@ from . import checks as rules
 from .core import assessed, check, finding
 from .export_gate import validate_changed
 from .runner import CORE_TESTS, inventory, notices
+from .retirement_v2 import committed_retirement_check
 from .sources import deployed_checks, drive_checks, official_checks
 
 LIMITATIONS = {
@@ -44,7 +45,7 @@ def manifest(root):
     stages = [
         dict(id='structure', kind='structure', check_ids=['workflow-safety', 'paths']),
         dict(id='data', kind='data', check_ids=data_ids),
-        dict(id='security', kind='security', check_ids=['security:json', 'security:legacy-classification']),
+        dict(id='security', kind='security', check_ids=['security:json', 'security:legacy-classification', 'security:retirement']),
         dict(id='drive', kind='drive', check_ids=['drive:cup', 'drive:league']),
         dict(id='official', kind='official', check_ids=OFFICIAL_IDS),
         dict(id='limitations', kind='limitations', check_ids=list(LIMITATIONS)),
@@ -417,6 +418,7 @@ def execute_stage(root, stage, emit, base_sha, live=False, master_input=None):
     elif kind == 'data':
         _data(root, emit)
     elif kind == 'security':
+        _timed(emit, committed_retirement_check, root)
         paths = sorted(p.relative_to(root).as_posix() for p in (root / 'data').rglob('*.json'))
         _timed(emit, rules.security, root, paths)
     elif kind == 'drive':

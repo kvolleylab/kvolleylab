@@ -513,6 +513,8 @@ class CoveragePreservation(unittest.TestCase):
         profiles = [stage for stage in stages if stage['kind'] == 'node-profile']
         self.assertEqual([s['profile_shard_index'] for s in profiles], list(range(8)))
         self.assertTrue(all(s['profile_shard_count'] == 8 for s in profiles))
+        security = next(stage for stage in stages if stage['id'] == 'security')
+        self.assertCountEqual(security['check_ids'], ['security:json', 'security:legacy-classification', 'security:retirement'])
         self.assertEqual(len(CORE_TESTS), 26)
         self.assertCountEqual(node, CORE_TESTS + ['draft-audit-isolated-v2.test.mjs'])
         integration = next(stage for stage in stages if stage['id'] == 'node-integration')
@@ -543,6 +545,28 @@ class CoveragePreservation(unittest.TestCase):
             helper.write_text('export const version = 2;')
             self.assertNotEqual(before, added)
             self.assertNotEqual(added, pipeline.implementation_digest(root))
+
+
+    def test_retirement_config_changes_identity_and_triggers_own_workflow(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            for name in ['scripts/quality_audit/requirements.txt', '.github/workflows/kvl-quality-audit-v1.yml']:
+                path = root / name
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_text('synthetic fixture')
+            before = pipeline.implementation_digest(root)
+            config = root / 'config/quality-audit/retired-inputs-v1.json'
+            config.parent.mkdir(parents=True)
+            config.write_text('{"status":"PROPOSED"}')
+            added = pipeline.implementation_digest(root)
+            config.write_text('{"status":"APPLIED"}')
+            self.assertNotEqual(before, added)
+            self.assertNotEqual(added, pipeline.implementation_digest(root))
+        import yaml
+        workflow = yaml.safe_load((ROOT / '.github/workflows/kvl-quality-audit-v1.yml').read_text())
+        events = workflow.get('on', workflow.get(True))
+        for event in ['push', 'pull_request']:
+            self.assertIn('config/quality-audit/**', events[event]['paths'])
 
 
 if __name__ == '__main__':

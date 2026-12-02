@@ -9,8 +9,9 @@ and the complete prior match survives in the two pinned live replacements.
 The manifest has schema_version, retirement_id, status, original, prior_valid,
 archive and replacements fields. All fields except status are pinned below.
 Changing a replacement or retirement target requires a reviewed contract update;
-editing the supplied manifest alone cannot authorize a different source. No
-manifest is installed, and no existing audit or finding lifecycle is changed.
+editing the supplied manifest alone cannot authorize a different source. The
+committed adapter additionally verifies the installed manifest against HEAD;
+only that adapter can issue proof consumed by the narrow finding lifecycle.
 """
 from copy import deepcopy
 from hashlib import sha256
@@ -58,6 +59,7 @@ CONTRACT = {
 _MAX_BYTES = 16 * 1024 * 1024
 _RUNTIME_SUFFIXES = {'.html', '.js', '.mjs', '.cjs', '.jsx', '.ts', '.tsx',
                      '.py', '.sh', '.yml', '.yaml', '.json', '.toml', '.css'}
+_DOCUMENT_RUNTIME_SUFFIXES = _RUNTIME_SUFFIXES - {'.json'}
 _SELF = 'scripts/quality_audit/retirement_v2.py'
 _MANIFEST = 'config/quality-audit/retired-inputs-v1.json'
 
@@ -134,8 +136,19 @@ def _committed_file(root, path, raw):
 
 
 def _json(raw):
+    def unique_object(pairs):
+        value = {}
+        for key, item in pairs:
+            if key in value:
+                raise ValueError('duplicate key')
+            value[key] = item
+        return value
+
+    def reject_constant(value):
+        raise ValueError('non-finite value')
+
     try:
-        return json.loads(raw)
+        return json.loads(raw, object_pairs_hook=unique_object, parse_constant=reject_constant)
     except (ValueError, UnicodeError):
         raise _InvalidEvidence('INVALID_EVIDENCE_JSON') from None
 
@@ -153,13 +166,22 @@ def _matches(payload, id_key, count):
 
 
 def _runtime_references(root, original):
+    """Conservative literal scan, not dynamic URL or external-consumer analysis.
+
+    Historical reports and test fixtures may name the retired input. Executable
+    pages/scripts/configuration inside docs or archive are still runtime inputs
+    and must not be exempted merely because of their directory.
+    """
     names = _git(root, 'ls-files', '-z').decode('utf-8').split('\0')
     head_names = set(_git(root, 'ls-tree', '-r', '--name-only', '-z', 'HEAD').decode('utf-8').split('\0'))
     needles = [original.encode(), PurePosixPath(original).name.encode()]
     for name in sorted(set(names) | head_names):
-        if (not name or name.startswith(('docs/', 'tests/', 'archive/'))
+        suffix = PurePosixPath(name).suffix.lower()
+        if (not name or name.startswith('tests/')
                 or name in {_SELF, _MANIFEST}
-                or PurePosixPath(name).suffix.lower() not in _RUNTIME_SUFFIXES):
+                or suffix not in _RUNTIME_SUFFIXES
+                or (name.startswith(('docs/', 'archive/'))
+                    and suffix not in _DOCUMENT_RUNTIME_SUFFIXES)):
             continue
         raw = _read(root, name)
         _require(not any(needle in raw for needle in needles), 'RUNTIME_REFERENCE_PRESENT')
@@ -236,9 +258,7 @@ def validate_retirement(root, manifest):
     return result
 
 
-def retirement_check(root, manifest):
-    """Optional standalone adapter; does not resolve old security:json findings."""
-    evidence = validate_retirement(root, manifest)
+def _retirement_result_check(evidence):
     scope = 'security:retirement'
     findings = []
     if evidence['outcome'] != 'PASS':
@@ -249,3 +269,44 @@ def retirement_check(root, manifest):
     return check(scope, evidence['outcome'], findings=findings, count=1,
                  covered=[evidence['original_path']] if evidence['outcome'] == 'PASS' else [],
                  note='One explicit retirement contract; no JSON or publication check exemption.')
+
+
+def retirement_check(root, manifest):
+    """Standalone adapter, without committed-manifest proof for reconciliation."""
+    return _retirement_result_check(validate_retirement(root, manifest))
+
+
+def load_committed_retirement_manifest(root):
+    """Read one strict JSON manifest and attest its exact regular-file HEAD bytes.
+
+    This function is read-only. Errors use fixed codes; file contents, exception
+    details and local paths never become evidence output.
+    """
+    try:
+        root = Path(root).resolve(strict=True)
+        raw = _read(root, _MANIFEST)
+        _committed_file(root, _MANIFEST, raw)
+        manifest = _json(raw)
+        _require(isinstance(manifest, dict), 'MANIFEST_INVALID')
+        return manifest, _digest(raw)
+    except _InvalidEvidence:
+        raise
+    except (OSError, ValueError, TypeError):
+        raise _InvalidEvidence('MANIFEST_UNAVAILABLE_OR_MALFORMED') from None
+
+
+def committed_retirement_check(root):
+    """Mandatory branch contract: missing or unverifiable evidence cannot pass."""
+    try:
+        manifest, manifest_digest = load_committed_retirement_manifest(root)
+        result = _retirement_result_check(validate_retirement(root, manifest))
+        if result['outcome'] == 'PASS':
+            result.update(retirement_verified_from_head=True,
+                          retirement_contract_id=CONTRACT['retirement_id'],
+                          retirement_manifest_sha256=manifest_digest)
+        return result
+    except _InvalidEvidence as error:
+        return _retirement_result_check({
+            'outcome': 'FAIL', 'blockers': [str(error)],
+            'original_path': CONTRACT['original']['path'],
+        })

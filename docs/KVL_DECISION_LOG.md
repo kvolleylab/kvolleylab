@@ -1269,3 +1269,16 @@ DOB 및 공시 포지션 복구 코드는 독립 검증용 변경으로 다루�
 상세 근거: `V2_EVIDENCE_RECOVERY_20261201.md`, `V2_RELEASE_PROVENANCE_CONSUMER.md`,
 `V2_DRIVE_READONLY_ADAPTER.md` (모두 `docs/quality-audit/`). 실제 Actions 결과는 PR의
 정확한 head/run/artifact 링크로 기록하며 로컬 합성 통과를 전체 감사 PASS로 쓰지 않는다.
+
+### 2026-12-02 · #450 VNL PLACEHOLDER 원문 보관 전환
+
+Status: USER AUTHORIZED DEVELOPMENT / ISOLATED BRANCH / QA PENDING / NOT DEPLOYED.
+사용자는 기존 VNL MASTER 경로의 정확한 11 bytes PLACEHOLDER를 원문 그대로
+보관하는 별도 PR 개발을 승인했다. 공통 감사 #451의 125cd21a 및 최신 main
+d4022cf7 기준 `fix/audit-placeholder-archive-450`에서만 적용한다. 기존 경기
+1건 전체 보존·고정 대체 데이터 hash·Git 역사·archive bytes·참조 부재와 필수
+retirement 검사를 추가하며 정확한 기존 JSON_PARSE finding 하나만 증거 기반으로
+해결할 수 있다. 다른 MASTER·선수·경기·역사 원본·운영 자동화·Supabase 및 기능
+PR #445/#446/#449는 변경하지 않는다. manifest APPLIED는 브랜치 상태이며 운영
+승인이 아니다. 전체 감사 및 별도 운영 승인 전 병합·배포 금지.
+근거/복구: `docs/quality-audit/V2_PLACEHOLDER_RETIREMENT_20261202.md`.
