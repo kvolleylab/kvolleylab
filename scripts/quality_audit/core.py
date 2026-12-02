@@ -9,6 +9,12 @@ KST = ZoneInfo('Asia/Seoul')
 OUTCOMES = {'PASS', 'FAIL', 'NOT VERIFIED', 'NOT RUN'}
 LEVELS = {'P0': 0, 'P1': 1, 'P2': 2, 'P3': 3}
 
+# This is the identity of one reviewed non-data placeholder, not a filename
+# exclusion. The adapter verifies its exact bytes, archive and Git ancestry.
+_RETIRED_ENTITY_SHA256 = '810b3d77c474b4c4d4f8e24e4cd41af7f0e6c9b83fb60a3cdf5a213e83a16e92'
+_RETIRED_FINDING_ID = 'KVL-QA-CF9992DBB4ABFE4F'
+_RETIREMENT_CONTRACT = 'KVL-VNL-2026-MEN-PLACEHOLDER-V1'
+
 
 def now_kst():
     return datetime.now(KST).isoformat(timespec='seconds')
@@ -61,6 +67,37 @@ def public_finding(item):
         f['entity'] = 'opaque-' + sha256(item['entity'].encode()).hexdigest()[:16]
         f['redacted'] = True
     return f
+
+
+def _verified_placeholder_retirement(checks):
+    """Return one retired entity only with complete, committed adapter proof.
+
+    A missing file alone never supplies coverage. The current JSON scan must
+    also finish; its failures on other inputs are retained by reconciliation.
+    The standalone proposal adapter intentionally cannot provide this proof.
+    """
+    retirement = [c for c in checks if c.get('id') == 'security:retirement']
+    json_checks = [c for c in checks if c.get('id') == 'security:json']
+    if len(retirement) != 1 or len(json_checks) != 1:
+        return None
+    evidence, scan = retirement[0], json_checks[0]
+    covered = evidence.get('covered_entities')
+    digest = evidence.get('retirement_manifest_sha256')
+    if (evidence.get('outcome') != 'PASS' or evidence.get('complete') is not True
+            or type(evidence.get('count')) is not int or evidence['count'] != 1
+            or evidence.get('findings') != []
+            or evidence.get('retirement_verified_from_head') is not True
+            or evidence.get('retirement_contract_id') != _RETIREMENT_CONTRACT
+            or not isinstance(digest, str) or len(digest) != 64
+            or any(char not in '0123456789abcdef' for char in digest)
+            or not isinstance(covered, list) or len(covered) != 1
+            or not isinstance(covered[0], str)
+            or sha256(covered[0].encode()).hexdigest() != _RETIRED_ENTITY_SHA256
+            or stable_id('JSON_PARSE', 'security:json', covered[0]) != _RETIRED_FINDING_ID
+            or scan.get('complete') is not True
+            or scan.get('outcome') not in {'PASS', 'FAIL'}):
+        return None
+    return covered[0]
 
 
 def reconcile(checks, previous=None, *, at=None, commit='UNKNOWN', run_id=None):
@@ -128,11 +165,18 @@ def reconcile(checks, previous=None, *, at=None, commit='UNKNOWN', run_id=None):
     for c in list(coverage.values()):
         coverage['restricted-' + sha256(c['id'].encode()).hexdigest()[:16]] = {
             'covered_entities': ['opaque-' + sha256(e.encode()).hexdigest()[:16] for e in c['covered_entities']]}
+    retired_entity = _verified_placeholder_retirement(checks)
     for fid, old in registry.items():
         if fid in seen or old['verification'] == 'RESOLVED':
             continue
         c = coverage.get(old['check_id'])
-        if c and old['entity'] in c['covered_entities']:
+        retired = (retired_entity is not None and fid == _RETIRED_FINDING_ID
+                   and old.get('id') == _RETIRED_FINDING_ID
+                   and old.get('rule') == 'JSON_PARSE'
+                   and old.get('check_id') == 'security:json'
+                   and old.get('path') == retired_entity
+                   and old.get('entity') == retired_entity)
+        if retired or (c and old['entity'] in c['covered_entities']):
             old.update(verification='RESOLVED', processing='RESOLVED', resolved_at=at,
                        last_seen=at, github_sha=commit, last_run=run_id)
     return dict(schema_version=1, findings=registry, operations=ops), events
