@@ -67,6 +67,7 @@ def implementation_digest(root):
                        list((root / 'scripts/quality_audit').glob('*.cjs')) +
                        list((root / 'scripts/quality_audit').glob('*.mjs')) +
                        list((root / 'scripts/quality_audit').glob('*.json')) +
+                       list((root / 'config/quality-audit').glob('*.json')) +
                        list((root / 'tests').glob('*.py')) +
                        list((root / 'tests').glob('*.cjs')) +
                        list((root / 'tests').glob('*.mjs')) +
@@ -221,7 +222,8 @@ def safe_check(row):
     result = {k: row[k] for k in ('id', 'outcome', 'count', 'complete', 'operational', 'note',
                                 'started_at', 'finished_at', 'duration_seconds',
                                 'source_url', 'source_checked_at', 'source_coverage', 'source_digest',
-                                'final_time_semantics', 'compared_fields', 'source_failure_stage') if k in row}
+                                'final_time_semantics', 'compared_fields', 'source_failure_stage',
+                                'retirement_verified_from_head', 'retirement_contract_id', 'retirement_manifest_sha256') if k in row}
     result['findings'] = [public_finding(f) for f in row.get('findings', [])]
     # Coverage is needed for the existing finding lifecycle. Private scopes use
     # opaque entity identities, never the original MASTER row identifiers.

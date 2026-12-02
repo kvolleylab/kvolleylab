@@ -174,16 +174,31 @@ class NoticeApplicationEvidence(unittest.TestCase):
         self.files[ROSTER]['SYN']['players'][0]['position'] = 'MB'
         self.assertEqual(self.inspect()['outcome'], 'PASS')
 
-    def test_repository_retains_ten_candidates_and_does_not_hide_regressed_position(self):
+    def test_repository_covers_entire_growing_queue_and_retains_original_candidates(self):
         root = Path(__file__).resolve().parents[1]
+        events = json.loads((root / QUEUE).read_text())['blocked_events']
+        expected_ids = {event['event_id'] for event in events}
+        # The official collector can append candidates. Preserve the original
+        # ten and require exact coverage of every current ID, rather than cap
+        # inspection at the November 30 queue length.
+        original_ids = {
+            '157686-01', '158242-01', '158318-01', '158323-01', '158486-01',
+            '158551-01', '159303-01', '159395-01', '159741-01', '159851-01',
+        }
+        self.assertLessEqual(original_ids, expected_ids)
+        self.assertEqual(len(expected_ids), len(events))
         result = notices(root)
         self.assertEqual(result['outcome'], 'NOT VERIFIED')
-        self.assertEqual(result['count'], 10)
-        self.assertEqual(len(result['findings']), 9)
+        self.assertEqual(result['count'], len(events))
         unresolved = {item['entity'] for item in result['findings']}
+        # Only this source-linked event has independently reviewed application
+        # evidence. New candidates must remain unresolved until such evidence
+        # is separately reviewed; queue growth is never an automatic PASS.
+        self.assertEqual(unresolved, expected_ids - {'158242-01'})
+        self.assertEqual(len(result['findings']), len(unresolved))
         self.assertIn('157686-01', unresolved)
         self.assertNotIn('158242-01', unresolved)
-        self.assertEqual(len(result['covered_entities']), 10)
+        self.assertEqual(result['covered_entities'], sorted(expected_ids))
 
 
 if __name__ == '__main__':

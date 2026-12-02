@@ -207,6 +207,7 @@ def implementation_path(path):
     parts = path.split('/')
     return ((len(parts) == 3 and parts[:2] == ['scripts', 'quality_audit'] and
              Path(path).suffix in ('.py', '.cjs', '.mjs', '.json')) or
+            (len(parts) == 3 and parts[:2] == ['config', 'quality-audit'] and Path(path).suffix == '.json') or
             (len(parts) == 2 and parts[0] == 'tests' and Path(path).suffix in ('.py', '.cjs', '.mjs')) or
             path.startswith('tests/fixtures/') or
             (len(parts) == 2 and parts[0] == 'scripts' and path.endswith('.py')) or

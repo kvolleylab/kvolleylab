@@ -58,3 +58,27 @@ CORE_TESTS 26개, 기존 UI 72개, Python 자동 발견 계약과 strict full ga
 후속 검증은 공통 감사 `125cd21a449dc6d0d470982dd7379d4cd0c7cf7f`와 main
 `f0f7c6338937d92112af0ab5cf7f3bb5f16a2617`을 보존한 새 commit으로 수행한다.
 라이브 관측 정규화와 역사 회귀의 읽기 의존성 보완을 포함하며 과거 run 증거를 섞지 않는다.
+
+## 2026-12-02 · 승인된 PLACEHOLDER 보관 전환 결합
+
+기존 #452 head `d7f257f467a2e56346eb282b29961944d6d81893`에 독립 #453
+head `d02d682aee306a2459910c4cb27b9eb6d875e7c4`를 결합했다. 기준 main은
+`d4022cf7071bfc9f6e70c5efaa54114204517739`이며, 그동안 운영 자동화가
+갱신한 10개 데이터 파일은 해당 main bytes 그대로 보존한다.
+
+기존 DOB/포지션 복구 구현·시험 21개 파일은 #452의 bytes를 보존했다.
+감사 workflow·stage·manifest 회귀는 양쪽 필수 검사를 함께 유지하고,
+대응표의 유일한 병합 충돌은 실제 manifest를 재생성해 해소했다.
+현재 구성은 **42 stage / 208 atomic + 4 derived = 212 required IDs**다.
+기존 CORE_TESTS 26개, UI 72개와 추가 DOB Chromium 18개가 그대로 필수다.
+
+보호 데이터의 main 대비 차이는 승인된 11-byte PLACEHOLDER의 원문 보관 이동
+한 건뿐이다. 실제 경기·선수·MASTER의 다른 bytes는 변경하지 않는다.
+누락·변조·경로 참조가 있는 보관 계약은 실패하고, 정확한 과거 JSON_PARSE
+한 건만 확인된 보관 증거로 해결한다. 기존 ID 충돌과 운영 미검증을 유지한다.
+
+로컬 검증: 감사 Python **287/287**, DOB·충돌보호·프로필 Node **57/57**,
+KOVO roster 관련 Python **43/43 PASS**. 임시 후보 replay 안의 기존 Node
+8개는 **7 PASS / 1 전역 ID 충돌 FAIL**을 예상대로 보존했다. 로컬에서
+추가 Chromium을 중복 실행하지 않으며 정확한 결합 commit의 실제 Actions에서
+검증한다. 실제 전체 감사·산출물 검증 전에는 PASS 또는 배포 가능으로 표기하지 않는다.

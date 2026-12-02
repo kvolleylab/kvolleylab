@@ -12682,6 +12682,43 @@
       "source_url": "https://kovo.co.kr/news/official-notices/160546",
       "source_version": "1a36437efa6198ef62eab6a537ff03d034c46b9b01df5cd50c5a3a80381f637c",
       "team_as_published": "KB손해보험"
+    },
+    {
+      "blocking_reasons": [
+        "unsupported_notice_kind"
+      ],
+      "candidate_id": "KVL-PC-6b2eee6ef35b0db74f87f9e9",
+      "effective_date": "",
+      "effective_date_basis": "notice_date_fallback",
+      "gender": "남",
+      "kind": "other_player_notice",
+      "name_as_published": "박상우",
+      "observed": {
+        "destination": "",
+        "from_team": "",
+        "jersey_number": "",
+        "loan_end": "",
+        "loan_start": "",
+        "new_number": "",
+        "new_position": "",
+        "position": "",
+        "previous_number": "",
+        "previous_position": "",
+        "registered_name": "",
+        "to_team": ""
+      },
+      "parser_confidence": "review",
+      "published_at": "2026-12-01T11:47:19.414895",
+      "review_status": "needs_review",
+      "revision_id": "KVL-PCR-28cd0cb17f4e4dd406fbb32edab350a1f467013cd6a3ac1230ea06497eeb5acd",
+      "season": "2026-27",
+      "source_body_sha256": "26a8e2853a08f4d370a264e1c7fdd88be7512e5e4121c57d88d245767c074535",
+      "source_id": "KVL-SRC-KOVO-NOTICE-160592",
+      "source_title": "2026-2027시즌 우리카드 병역의무선수 공시",
+      "source_type": "official_notice",
+      "source_url": "https://kovo.co.kr/news/official-notices/160592",
+      "source_version": "e331cd2146ee6d7014d5f32166c1b907be5211e2568aa37f8ef3aa5ffaa871c9",
+      "team_as_published": "우리카드"
     }
   ],
   "master_connection": "NOT_CONNECTED",

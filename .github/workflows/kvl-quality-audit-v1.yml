@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - '.github/workflows/kvl-quality-audit-v1.yml'
+      - 'config/quality-audit/**'
       - 'scripts/quality_audit/**'
       - 'tests/test_quality_audit*.py'
       - 'tests/quality-audit-profile-shards.test.cjs'
@@ -37,6 +38,7 @@ on:
       - 'scripts/**'
       - 'tests/**'
       - '.github/workflows/kvl-quality-audit-v1.yml'
+      - 'config/quality-audit/**'
   schedule:
     - cron: '0 0 * * *'  # Existing 09:00 KST schedule, activation unchanged.
 
