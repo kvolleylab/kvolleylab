@@ -12,7 +12,7 @@ Python `regression:python` 결과는 아래 모든 Python 파일 검사 및 통�
 
 모든 아래 항목은 필수다. 상시 NOT VERIFIED/NOT RUN이던 항목도 보존하고 전체 PASS를 차단한다. 실행 완료와 배포 허용은 서로 다른 판정이다.
 
-2026-12-02 결합 검증 생성 시점: 42개 독립 단계, 208개 원시 검사 ID, 파생 4개를 포함한 212개 필수 ID. 실행별 고정 manifest가 최종 권위 있는 목록이다.
+2026-12-03 후속 검증 생성 시점: 42개 독립 단계, 209개 원시 검사 ID, 파생 4개를 포함한 213개 필수 ID. 기존 208개 ID를 보존하고 읽기 전용 정합성 계획 Python 파일1개를 추가했다. 실행별 고정 manifest가 최종 권위 있는 목록이다.
 
 선수 통합 검사는 단독 Job에서 실행한다. 당시 전체 객체·바이트 비교는 정확한 역사 commit에서 재현하고 현재 승인된 후속 자료를 별도 대조한다. 실제 현재 신원·DOB·포지션 결함은 실패로 유지한다. 큰 실패 diff 출력만 제한하여 실패 진단의 메모리 급증을 방지한다. UI는 실제 24화면 실행이 각 약11초로 측정되어 viewport별 3개 Job으로 묶으며 모든72개 ID와 개별 체크포인트를 유지한다.
 
@@ -150,6 +150,7 @@ Python `regression:python` 결과는 아래 모든 Python 파일 검사 및 통�
 | `regression:python:test_quality_audit_missing_v2.py` | `regression:python → test_quality_audit_missing_v2.py` | `python-09` |
 | `regression:python:test_quality_audit_notices_v2.py` | `신규 안정성·원본 대조 회귀 (전체 Python discover에 추가)` | `python-09` |
 | `regression:python:test_quality_audit_provenance_v2.py` | `신규 필수 회귀; unittest discover (test_quality_audit_provenance_v2.py)` | `python-09` |
+| `regression:python:test_quality_audit_reconciliation_v2.py` | 읽기 전용 후보·불완전 증거·개인정보 보호 추가 회귀 | `python-10` |
 | `regression:python:test_quality_audit_release_v2.py` | `regression:python → unittest discover (test_quality_audit_release_v2.py)` | `python-10` |
 | `regression:python:test_quality_audit_retirement_lifecycle_v2.py` | 신규: 정확한 과거 JSON_PARSE finding 보관 전환 회귀 | `python-10` |
 | `regression:python:test_quality_audit_retirement_v2.py` | `신규 안정성·원본 대조 회귀 (전체 Python discover에 추가)` | `python-10` |

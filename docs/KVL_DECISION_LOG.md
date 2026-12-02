@@ -1282,3 +1282,13 @@ retirement 검사를 추가하며 정확한 기존 JSON_PARSE finding 하나만 
 PR #445/#446/#449는 변경하지 않는다. manifest APPLIED는 브랜치 상태이며 운영
 승인이 아니다. 전체 감사 및 별도 운영 승인 전 병합·배포 금지.
 근거/복구: `docs/quality-audit/V2_PLACEHOLDER_RETIREMENT_20261202.md`.
+
+### 2026-12-03 · #450 최신 공시·원장 정정 후보 준비
+
+Status: REVIEW REQUIRED / NOT APPLIED / NOT DEPLOYED. 사용자 후속 진행 지시에 따라
+최신 main 07c24ea2 및 #452 검증 head를 결합한 독립 브랜치에서 읽기 전용 검토 코드를
+추가했다. 공식 전체 공시와 현재 구단 명단, Drive 공통/대표팀/프로 원장을 재확인하여
+김영태·정의영 자유신분, 박상우 병역 공시, ID 충돌32건과 이름 차이3건을 구분했다.
+신규 ID 후보는 예약/발급하지 않았으며 원본·회원자료·기존 자동화를 변경하지 않았다.
+원본 보존형 정정 레지스트리와 참조 이동, 운영 반영은 미승인 준비안이다.
+근거·현재→후보·영향·차단 조건: `docs/quality-audit/V2_SOURCE_RECONCILIATION_20261203.md`.
