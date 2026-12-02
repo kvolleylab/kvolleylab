@@ -316,6 +316,21 @@
       "url": "https://www.newsis.com/view/NISX20261122_0003878152"
     },
     {
+      "candidate_id": "KVL-NEWS-892d083ed9f035eb172c8e35",
+      "feed_url": "https://www.newsis.com/RSS/sports.xml",
+      "first_seen_at": "2026-12-02T16:11:05.155597+00:00",
+      "may_update_player_master": false,
+      "published_at": "2026-12-02T16:43:57+09:00",
+      "published_at_raw": "Wed, 02 Dec 2026 16:43:57 +0900",
+      "publisher": "뉴시스",
+      "revision_id": "f0e9dd79bf99ea80b5118a90aae3b9671686a5e05d444d5833352e79c0b63f16",
+      "source_id": "KVL-SRC-RSS-NEWSIS-SPORTS",
+      "source_type": "publisher_rss",
+      "status": "unverified_report",
+      "title": "2026~2027시즌 프로배구 올스타전 제천서 개최",
+      "url": "https://www.newsis.com/view/NISX20261202_0003892818"
+    },
+    {
       "candidate_id": "KVL-NEWS-91ddc23ef5073473cb448e67",
       "feed_url": "https://www.newsis.com/RSS/sports.xml",
       "first_seen_at": "2026-11-19T19:33:01.352863+00:00",
