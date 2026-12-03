@@ -1,0 +1,350 @@
+"""Synthetic acceptance of source coverage and independently verified publish proof.
+
+No private MASTER data or real credentials are fixtures. A green test does not
+attest the real source or activate publishing. Run in the ordinary Python shard.
+"""
+from copy import deepcopy
+from datetime import datetime, timezone
+from hashlib import sha256
+from io import BytesIO
+import json
+import os
+from pathlib import Path
+import subprocess
+import tempfile
+import unittest
+from unittest.mock import patch
+from urllib.error import HTTPError
+from urllib.parse import unquote
+from zipfile import ZipFile
+
+from scripts.quality_audit import roster_source_v2 as roster
+from scripts.quality_audit import sync_provenance_v2 as sync
+from scripts.quality_audit.core import check
+from scripts.quality_audit.pipeline_v2 import safe_check
+from scripts.quality_audit.stages_v2 import execute_stage, manifest
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def row(index=1):
+    return roster.identity(f'KVL-P-{index:06d}', '합성선수' + str(index), '2000-01-02')
+
+
+def xlsx(*, formula=False, duplicate=False, extra=None, birth='2000-01-02 00:00:00'):
+    out = BytesIO()
+    def cell(address, value):
+        return f'<c r="{address}" t="inlineStr"><is><t>{value}</t></is></c>'
+    header = ''.join(cell(c + '4', v) for c, v in [('A', '선수ID'), ('C', '한글명'), ('G', '생년월일'), ('P', '검수상태')])
+    values = [('A', 'KVL-P-000001'), ('C', '합성선수1'), ('G', birth), ('P', '확정')]
+    body = ''.join(cell(c + '5', v) for c, v in values)
+    if formula:
+        body = body.replace('<is><t>KVL-', '<f>PRIVATE()</f><is><t>KVL-')
+    if duplicate:
+        body += cell('A5', 'KVL-P-000001')
+    with ZipFile(out, 'w') as z:
+        z.writestr('xl/workbook.xml', f'<workbook xmlns="{roster.NS["m"]}" xmlns:r="{roster.NS["r"]}"><sheets><sheet name="선수마스터" r:id="rId1"/></sheets></workbook>')
+        z.writestr('xl/_rels/workbook.xml.rels', '<Relationships><Relationship Id="rId1" Target="worksheets/sheet1.xml"/></Relationships>')
+        z.writestr('xl/worksheets/sheet1.xml', f'<worksheet xmlns="{roster.NS["m"]}"><sheetData><row r="4">{header}</row><row r="5">{body}</row></sheetData></worksheet>')
+        if extra:
+            z.writestr(*extra)
+    return out.getvalue()
+
+
+class RosterSourceContracts(unittest.TestCase):
+    def setUp(self):
+        self.local = [dict(row(i + 1), source=alias) for i, alias in enumerate(roster.SOURCES)]
+        self.sources = {alias: roster.source_records([row(i + 1)]) for i, alias in enumerate(roster.SOURCES)}
+
+    def test_complete_exact_source_coverage_passes(self):
+        outcome, counts = roster.compare_identities(self.local, self.sources)
+        self.assertEqual(outcome, 'PASS')
+        self.assertEqual(counts['matched'], len(roster.SOURCES))
+
+    def test_missing_source_missing_id_unknown_dob_and_review_hold_block(self):
+        for change in ('source', 'id', 'dob', 'review', 'source_unresolved'):
+            sources = deepcopy(self.sources)
+            if change == 'source':
+                del sources['pro-women']
+            elif change == 'id':
+                sources['common']['rows'][0]['id'] = 'KVL-P-000010'
+            elif change == 'dob':
+                sources['common']['rows'][0]['dob'] = ''
+                sources['common']['unresolved_rows'] = 1
+            elif change == 'review':
+                sources['common']['rows'][0]['reviewed'] = False
+                sources['common']['unresolved_rows'] = 1
+            else:
+                sources['common']['unresolved_rows'] = 1
+            with self.subTest(change=change):
+                self.assertEqual(roster.compare_identities(self.local, sources)[0], 'NOT VERIFIED')
+
+    def test_known_name_or_dob_conflict_fails_even_if_another_source_is_missing(self):
+        for key, value in [('name', '다른합성선수'), ('dob', '2001-01-02')]:
+            sources = deepcopy(self.sources)
+            sources['common']['rows'][0][key] = value
+            del sources['pro-women']
+            self.assertEqual(roster.compare_identities(self.local, sources)[0], 'FAIL')
+
+    def test_duplicate_source_id_is_never_last_row_wins(self):
+        sources = deepcopy(self.sources)
+        sources['common']['rows'] *= 2
+        with self.assertRaises(roster.ContractError):
+            roster.compare_identities(self.local, sources)
+
+    def test_common_workbook_exact_header_and_midnight_normalization(self):
+        result = roster.common_xlsx(xlsx())
+        self.assertEqual(result, roster.source_records([row()]))
+
+    def test_common_formulas_duplicate_cells_and_zip_bomb_block(self):
+        for raw in (xlsx(formula=True), xlsx(duplicate=True), xlsx(extra=('bomb', b'x' * (roster.MAX_BYTES + 1)))):
+            with self.assertRaises(roster.ContractError):
+                roster.common_xlsx(raw)
+        with self.assertRaises(roster.ContractError):
+            roster._xml(b'<!DOCTYPE root [<!ENTITY x "private">]><root>&x;</root>')
+
+    def test_dates_are_not_fuzzily_repaired(self):
+        for value in ('2000-01-02 01:00:00', '2000.1.2', '2000-02-30', '01/02/2000', 36527):
+            with self.subTest(value=value), self.assertRaises(ValueError):
+                roster.dob(value)
+
+    def test_native_pro_range_missing_ids_are_explicit_incomplete_rows(self):
+        values = [roster.IDENTITY_HEADER, ['남', '합성팀', '1', '합성선수1', '2000.01.02', 'L', '', 'KVL-P-000001', '확정'],
+                  ['남', '합성팀', '2', '합성선수2', '2000-01-02', 'S', '', '', '미연결']]
+        payload = {'range': roster.RANGE, 'majorDimension': 'ROWS', 'values': values}
+        self.assertEqual(roster.pro_sheet(payload)['unresolved_rows'], 1)
+        self.assertEqual(roster.pro_sheet(payload)['rows'][0]['dob'], '2000-01-02')
+        for edit in ({'range': "'개인메모'!A1:Z300"}, {'majorDimension': 'COLUMNS'}, {'values': values * 100}):
+            with self.assertRaises(roster.ContractError):
+                roster.pro_sheet({**payload, **edit})
+
+    def test_all_existing_loader_inputs_are_inventoried_without_deduplication(self):
+        local, counts = roster.local_census(ROOT)
+        self.assertEqual(set(counts), set(roster.INPUTS))
+        self.assertEqual(sum(counts.values()), len(local))
+        self.assertGreater(len(local), 2000)
+        self.assertEqual(set(r['source'] for r in local), set(roster.SOURCES))
+        self.assertGreater(len(local), len({r['id'] for r in local}))
+        international = [r for r in local if r['source'] == 'international']
+        self.assertTrue(international and all(r['id'].startswith('KVL-I-') for r in international))
+
+    def test_new_loader_input_is_not_silently_omitted(self):
+        original = Path.read_text
+        def read(path, *args, **kwargs):
+            result = original(path, *args, **kwargs)
+            return result + "\n// data/master/synthetic_new_source.json" if path.name == 'player-search-v2.js' else result
+        with patch.object(Path, 'read_text', read), self.assertRaisesRegex(roster.ContractError, 'CATALOG_INPUT_SCOPE'):
+            roster.local_census(ROOT)
+
+    def test_international_legacy_number_never_joins_domestic_source(self):
+        self.local.append(dict(roster.identity('KVL-I-000001', '해외합성선수', '1990-01-01'), source='international'))
+        result, counts = roster.compare_identities(self.local, self.sources)
+        self.assertEqual(result, 'NOT VERIFIED')
+        self.assertEqual(counts['conflicts'], 0)
+        self.assertEqual(counts['missing'], 1)
+
+    def test_malformed_or_duplicate_config_and_token_injection_rejected(self):
+        for value in ([], {'private': {'id': 'synthetic_id123'}}, {'common': {'id': '../password'}},
+                      {'common': {'id': 'synthetic_id123', 'range': 'A:Z'}},
+                      {'common': {'id': 'synthetic_id123'}, 'pro-men': {'id': 'synthetic_id123'}}):
+            with patch.dict(os.environ, {'KVL_AUDIT_ROSTER_MAP': json.dumps(value)}, clear=True), self.assertRaises(ValueError):
+                roster.mapping_from_env('KVL_AUDIT_ROSTER_MAP', roster.SOURCES)
+        for token in ('', 'a\nb', 'a b', 'x' * 8193):
+            with patch.dict(os.environ, {'KVL_GOOGLE_ACCESS_TOKEN': token}, clear=True), self.assertRaises(ValueError):
+                roster.access_token()
+
+    def test_source_version_change_during_read_blocks(self):
+        raw, file_id = xlsx(), 'synthetic_common_123'
+        meta = dict(id=file_id, mimeType='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+                    size=str(len(raw)), version='1', modifiedTime='2026-01-01T00:00:00Z')
+        calls = []
+        def fetch(url, *, token):
+            self.assertEqual(token, 'synthetic-token')
+            self.assertTrue(url.startswith('https://www.googleapis.com/drive/v3/files/' + file_id))
+            calls.append(url)
+            return {**meta, 'version': str(len(calls))}
+        with self.assertRaisesRegex(roster.ContractError, 'SOURCE_CHANGED_DURING_READ'):
+            roster.read_source('common', {'id': file_id}, 'synthetic-token', fetch=fetch, binary=lambda *_: raw)
+
+    def test_absent_ci_auth_never_reuses_manual_exports(self):
+        with patch.dict(os.environ, {}, clear=True), patch.object(roster, 'read_source') as read:
+            result = roster.roster_source_check(ROOT, live=True)
+        read.assert_not_called()
+        self.assertEqual(result['outcome'], 'NOT VERIFIED')
+        self.assertFalse(result['evidence']['authenticated_read'])
+
+    def test_real_stage_emits_each_old_required_id_once_and_checkpoints_timing(self):
+        stage = next(s for s in manifest(ROOT) if s['id'] == 'limitations')
+        results = []
+        with patch.dict(os.environ, {}, clear=True):
+            execute_stage(ROOT, stage, results.append, 'a' * 40, live=False)
+        self.assertEqual([r['id'] for r in results], stage['check_ids'])
+        for result in results[:2]:
+            self.assertIn('started_at', result)
+            self.assertIn('finished_at', result)
+            self.assertNotEqual(result['outcome'], 'PASS')
+
+    def test_source_evidence_drops_all_private_values_and_untrusted_keys(self):
+        result = check('drive:roster-full', 'NOT VERIFIED')
+        result['evidence'] = dict(secret='PRIVATE_TOKEN', reason='PRIVATE_TOKEN',
+            source_status={'private-master': 'PRIVATE_TOKEN', 'common': 'PRIVATE_TOKEN'},
+            input_counts={'PRIVATE_MASTER': 42}, comparison={'total': 3, 'name': 'PRIVATE_NAME', 'missing': 'PRIVATE_TOKEN'})
+        safe = safe_check(result)
+        self.assertNotIn('PRIVATE', json.dumps(safe))
+        self.assertEqual(safe['evidence']['comparison'], {'total': 3})
+
+
+class DeploymentProvenanceContracts(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.root = Path(self.tmp.name)
+        subprocess.run(['git', 'init', '-q'], cwd=self.root, check=True)
+        for path in sync.PATHS:
+            target = self.root / path
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_bytes(b'{"synthetic":true}\n')
+        subprocess.run(['git', 'add', '.'], cwd=self.root, check=True)
+        subprocess.run(['git', '-c', 'user.name=Synthetic', '-c', 'user.email=synthetic@example.invalid',
+                        'commit', '-qm', 'Synthetic deployment'], cwd=self.root, check=True)
+        self.sha = sync.git(self.root, 'rev-parse', 'HEAD').decode().strip()
+        self.tree = sync.git(self.root, 'rev-parse', 'HEAD^{tree}').decode().strip()
+        self.build = dict(url='https://api.github.com/repos/kvolleylab/kvolleylab/pages/builds/1234',
+                          status='built', commit=self.sha, error={'message': None},
+                          created_at='2026-12-01T01:03:00Z', updated_at='2026-12-01T01:04:00Z')
+        self.sources = {name: dict(version='2', modifiedTime='2026-12-01T01:00:00Z') for name in ('cup', 'league')}
+        self.public = {path: (self.root / path).read_bytes() for path in sync.PATHS}
+        self.manifest = dict(schema='KVL_DEPLOYMENT_V2', repository='kvolleylab/kvolleylab', commit=self.sha,
+            tree=self.tree, generated_at='2026-12-01T01:02:00Z',
+            sources={name: dict(version='2', modified_at=s['modifiedTime'], observed_at='2026-12-01T01:01:00Z')
+                     for name, s in self.sources.items()},
+            exports=[dict(path=p, source='cup' if '/kovo-cup-' in p else 'league', sha256=sha256(b).hexdigest())
+                     for p, b in self.public.items()])
+        self.now = datetime(2026, 12, 1, 1, 5, tzinfo=timezone.utc)
+
+    def verify(self):
+        return sync.verify_sync(self.root, self.sha, json.dumps(self.manifest).encode(), self.build,
+                                self.sources, self.public, now=self.now)
+
+    def test_complete_independently_matching_proof_passes(self):
+        self.assertEqual(self.verify()['export_count'], 4)
+
+    def test_missing_duplicate_or_extra_exports_block(self):
+        original = deepcopy(self.manifest['exports'])
+        for values in (original[:-1], original + original[:1], original[:3] + original[:1],
+                       original[:3] + [dict(original[0], path='../../private')]):
+            self.manifest['exports'] = values
+            with self.assertRaises(roster.ContractError):
+                self.verify()
+
+    def test_mixed_commit_tree_base_or_failed_build_block(self):
+        original_m, original_b = deepcopy(self.manifest), deepcopy(self.build)
+        for target, key, value in [('manifest', 'commit', 'a' * 40), ('manifest', 'tree', 'b' * 40),
+                                   ('manifest', 'repository', 'other/repo'), ('build', 'commit', 'c' * 40),
+                                   ('build', 'status', 'errored'), ('build', 'error', {'message': 'failed'}),
+                                   ('build', 'url', 'https://untrusted.invalid/1234')]:
+            self.manifest, self.build = deepcopy(original_m), deepcopy(original_b)
+            getattr(self, target)[key] = value
+            with self.subTest(target=target, key=key), self.assertRaises(roster.ContractError):
+                self.verify()
+
+    def test_modified_live_or_proposed_bytes_do_not_match_same_sha_claim(self):
+        path = sync.PATHS[0]
+        self.public[path] += b' '
+        with self.assertRaisesRegex(roster.ContractError, 'EXPORT_CONTENT_MISMATCH'):
+            self.verify()
+        self.public[path] = (self.root / path).read_bytes()
+        (self.root / path).write_bytes(b'{"different":true}')
+        with self.assertRaisesRegex(roster.ContractError, 'EXPORT_CONTENT_MISMATCH'):
+            self.verify()
+
+    def test_source_revision_and_modified_time_must_match_actual_provider(self):
+        for key, value in [('version', '3'), ('modifiedTime', '2026-12-01T01:00:01Z')]:
+            self.sources['cup'] = dict(version='2', modifiedTime='2026-12-01T01:00:00Z')
+            self.sources['cup'][key] = value
+            with self.assertRaisesRegex(roster.ContractError, 'SOURCE_REVISION_CHANGED'):
+                self.verify()
+
+    def test_unordered_future_and_naive_timestamps_block(self):
+        for value in ('2026-12-01T01:04:01Z', '2027-01-01T00:00:00Z', '2026-12-01T01:02:00'):
+            self.manifest['generated_at'] = value
+            with self.assertRaises(roster.ContractError):
+                self.verify()
+        self.manifest['generated_at'] = '2026-12-01T01:02:00Z'
+        self.build['updated_at'] = '2026-12-01T02:00:00Z'
+        with self.assertRaises(roster.ContractError):
+            self.verify()
+
+    def test_missing_manifest_auth_corrupt_response_and_http_error_never_pass(self):
+        for response in (b'<html>not a manifest</html>', b'{"schema":"KVL_DEPLOYMENT_V2"}'):
+            with patch.dict(os.environ, {}, clear=True), patch.object(sync, 'public_bytes', return_value=response):
+                result = sync.sync_timestamp_check(self.root, self.sha, live=True)
+            self.assertEqual(result['outcome'], 'NOT VERIFIED')
+        with patch.object(sync, 'public_bytes', side_effect=HTTPError(sync.MANIFEST_URL, 404, 'PRIVATE_TEXT', None, None)):
+            result = sync.sync_timestamp_check(self.root, self.sha, live=True)
+        self.assertEqual(result['evidence']['reason'], 'PROVIDER_HTTP_404')
+        self.assertNotIn('PRIVATE_TEXT', json.dumps(result))
+
+    def test_duplicate_json_keys_and_redirect_urls_rejected(self):
+        with self.assertRaises(roster.ContractError):
+            sync.strict_json(b'{"schema":1,"schema":2}')
+        with self.assertRaises(roster.ContractError):
+            sync.public_bytes('https://untrusted.invalid/secret')
+        with self.assertRaises(ValueError):
+            sync.NoRedirect().redirect_request(None, None, None, None, None, None)
+
+    def test_runtime_success_rechecks_both_providers_and_manifest(self):
+        raw = json.dumps(self.manifest).encode()
+        metadata = {name: dict(item, id='synthetic_' + name + '_12345') for name, item in self.sources.items()}
+        env = {'KVL_AUDIT_DRIVE_MAP': json.dumps({name: {'id': v['id']} for name, v in metadata.items()}),
+               'KVL_GOOGLE_ACCESS_TOKEN': 'synthetic-token'}
+        def public(url):
+            return raw if url == sync.MANIFEST_URL else self.public[url.removeprefix(sync.ORIGIN)]
+        def source(file_id, token):
+            self.assertEqual(token, 'synthetic-token')
+            return next(v for v in metadata.values() if v['id'] == file_id)
+        with patch.dict(os.environ, env, clear=True), patch.object(sync, 'public_bytes', side_effect=public) as read, \
+                patch.object(sync, 'file_metadata', side_effect=source) as meta, \
+                patch.object(sync, 'github_build', return_value=self.build) as build:
+            result = sync.sync_timestamp_check(self.root, self.sha, live=True)
+        self.assertEqual(result['outcome'], 'PASS')
+        self.assertEqual((read.call_count, meta.call_count, build.call_count), (6, 4, 2))
+
+    def test_sync_evidence_rejects_private_payload_even_inside_allowed_fields(self):
+        result = check('sync:timestamps', 'NOT VERIFIED')
+        result['evidence'] = dict(reason='PRIVATE_TOKEN', pages_created_at='PRIVATE_DATE', published_commit='PRIVATE_SHA',
+                                  pages_build_id='PRIVATE_ID', source_count=2, provider={'raw': 'PRIVATE_ROW'})
+        safe = safe_check(result)
+        self.assertNotIn('PRIVATE', json.dumps(safe))
+        self.assertEqual(safe['evidence']['source_count'], 2)
+
+    def test_successful_first_observation_cannot_mask_later_provider_changes(self):
+        raw = json.dumps(self.manifest).encode()
+        metadata = {name: dict(item, id='synthetic_' + name + '_12345') for name, item in self.sources.items()}
+        env = {'KVL_AUDIT_DRIVE_MAP': json.dumps({name: {'id': v['id']} for name, v in metadata.items()}),
+               'KVL_GOOGLE_ACCESS_TOKEN': 'synthetic-token'}
+        for changed, code in [('build', 'BUILD_CHANGED_DURING_READ'),
+                              ('manifest', 'MANIFEST_CHANGED_DURING_READ'),
+                              ('source', 'SOURCE_CHANGED_DURING_READ')]:
+            calls = dict(manifest=0, source=0)
+            def public(url):
+                if url != sync.MANIFEST_URL:
+                    return self.public[url.removeprefix(sync.ORIGIN)]
+                calls['manifest'] += 1
+                return raw + (b' ' if changed == 'manifest' and calls['manifest'] > 1 else b'')
+            def source(file_id, token):
+                calls['source'] += 1
+                value = next(v for v in metadata.values() if v['id'] == file_id)
+                return dict(value, version='3') if changed == 'source' and calls['source'] > 2 else value
+            builds = [self.build, dict(self.build, status='building') if changed == 'build' else self.build]
+            with self.subTest(changed=changed), patch.dict(os.environ, env, clear=True), \
+                    patch.object(sync, 'public_bytes', side_effect=public), \
+                    patch.object(sync, 'file_metadata', side_effect=source), \
+                    patch.object(sync, 'github_build', side_effect=builds):
+                result = sync.sync_timestamp_check(self.root, self.sha, live=True)
+            self.assertEqual(result['outcome'], 'NOT VERIFIED')
+            self.assertEqual(result['evidence']['reason'], code)
+
+
+if __name__ == '__main__':
+    unittest.main()

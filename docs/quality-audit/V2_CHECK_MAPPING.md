@@ -18,6 +18,8 @@ Python `regression:python` 결과는 아래 모든 Python 파일 검사 및 통�
 
 선수 통합 검사는 단독 Job에서 실행한다. 당시 전체 객체·바이트 비교는 정확한 역사 commit에서 재현하고 현재 승인된 후속 자료를 별도 대조한다. 실제 현재 신원·DOB·포지션 결함은 실패로 유지한다. 큰 실패 diff 출력만 제한하여 실패 진단의 메모리 급증을 방지한다. UI는 실제 24화면 실행이 각 약11초로 측정되어 viewport별 3개 Job으로 묶으며 모든72개 ID와 개별 체크포인트를 유지한다.
 
+2026-12-04 후속: 기존215개 필수 ID를 모두 보존하고 `regression:python:test_quality_audit_source_contracts_v2.py`를 추가했다. **43단계·212개 원시+4개 파생=216개 필수 ID**. `drive:roster-full`과 `sync:timestamps`는 같은 ID/단계에서 [실제 source·배포 증거 대조](V2_SOURCE_VERIFIERS_20261204.md)를 호출한다. 접근/증거가 부족하면 계속 차단한다.
+
 | v2 검사 ID | 기존 검사/호출 | 독립 단계 |
 |---|---|---|
 | `workflow-safety` | `workflow-safety` | `structure` |
@@ -158,7 +160,8 @@ Python `regression:python` 결과는 아래 모든 Python 파일 검사 및 통�
 | `regression:python:test_quality_audit_release_v2.py` | `regression:python → unittest discover (test_quality_audit_release_v2.py)` | `python-10` |
 | `regression:python:test_quality_audit_retirement_lifecycle_v2.py` | 신규: 정확한 과거 JSON_PARSE finding 보관 전환 회귀 | `python-10` |
 | `regression:python:test_quality_audit_retirement_v2.py` | `신규 안정성·원본 대조 회귀 (전체 Python discover에 추가)` | `python-10` |
-| `regression:python:test_quality_audit_v2.py` | `regression:python → unittest discover (test_quality_audit_v2.py)` | `python-10` |
+| `regression:python:test_quality_audit_v2.py` | `regression:python → unittest discover (test_quality_audit_v2.py)` | `python-11` |
+| `regression:python:test_quality_audit_source_contracts_v2.py` | 신규 원장·배포 증거 실패 수용 검사 | `python-10` |
 | `ui:kovo-cup-men-2026:overview:1180` | `ui:kovo-cup-men-2026:overview:1180` | `ui-1180` |
 | `ui:kovo-cup-men-2026:schedule:1180` | `ui:kovo-cup-men-2026:schedule:1180` | `ui-1180` |
 | `ui:kovo-cup-men-2026:groups:1180` | `ui:kovo-cup-men-2026:groups:1180` | `ui-1180` |

@@ -24,10 +24,12 @@ from .export_gate import validate_changed
 from .runner import CORE_TESTS, inventory, notices
 from .retirement_v2 import committed_retirement_check
 from .sources import deployed_checks, drive_checks, official_checks
+from .roster_source_v2 import roster_source_check
+from .sync_provenance_v2 import sync_timestamp_check
 
 LIMITATIONS = {
-    'drive:roster-full': ('NOT VERIFIED', '선수 MASTER는 검수중. v1의 전수 비교 미구현 상태를 보존'),
-    'sync:timestamps': ('NOT VERIFIED', '배포 manifest 기반 동기화 시각 검증 미설정'),
+    'drive:roster-full': ('NOT VERIFIED', '원장 입력 전체 대조의 실제 읽기/검수 결과로 판정'),
+    'sync:timestamps': ('NOT VERIFIED', '원장 revision 및 실제 배포 증거로 판정'),
     'draft:live-admin-storage': ('NOT RUN', '운영 관리자 저장 검증은 실행하지 않음'),
     'security:release-enforcement': ('NOT VERIFIED', 'required check 및 실제 Pages 배포 차단 연결은 별도 운영 승인·검증 필요'),
 }
@@ -452,7 +454,12 @@ def execute_stage(root, stage, emit, base_sha, live=False, master_input=None):
             emit(_unverified(stage['check_ids'][0], '운영 데이터 읽기 미실행; 배포 검증으로 간주하지 않음'))
     elif kind == 'limitations':
         for scope, (outcome, note) in LIMITATIONS.items():
-            emit(check(scope, outcome, note=note))
+            if scope == 'drive:roster-full':
+                _timed(emit, roster_source_check, root, live=live)
+            elif scope == 'sync:timestamps':
+                _timed(emit, sync_timestamp_check, root, base_sha, live=live)
+            else:
+                emit(check(scope, outcome, note=note))
     elif kind == 'exports':
         if not re.fullmatch(r'[a-f0-9]{40}', base_sha):
             raise ValueError('Exact base SHA required')

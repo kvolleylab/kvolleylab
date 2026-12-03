@@ -1,0 +1,379 @@
+"""Read-only, bounded identity census of every current player-catalog input.
+
+No name-based joining, reviewed overlay, source mutation or raw-row logging.
+The comparison covers ID, Korean name and DOB. Team/competition snapshots and
+historical affiliation checks remain separate required checks, not substitutes.
+"""
+from collections import Counter
+from datetime import date, datetime, timedelta
+from hashlib import sha256
+from io import BytesIO
+import base64
+import gzip
+import json
+import os
+from pathlib import Path, PurePosixPath
+import re
+from urllib.parse import quote
+from urllib.request import Request, build_opener
+from xml.etree import ElementTree as ET
+from zipfile import ZipFile
+
+from .core import check
+from .sources import NoRedirect, get_json
+
+SOURCES = ('common', 'pro-men', 'pro-women', 'international')
+INPUTS = (
+    'data/master/player_master_229_v2.json',
+    'data/master/player_master_school_v1.json',
+    'data/master/player_master_international_v1.json',
+    'data/master/player_master_pro_vleague_2026_27_v1.json',
+    'data/national/player_id_links_v1.json',
+    'data/domestic/university-u-league-women-2026.json',
+    'data/domestic/university-danyang-women-2026.json',
+    'data/master/school_v2/meta.json',
+)
+IDENTITY_HEADER = ['구분', '구단', '등번호', '이름', '생년월일', '포지션', '이전 ID',
+                   '확정 ID', '검수결과', '동명이인 구분', '공시 출처']
+RANGE = "'선수ID_신원검수'!A3:K300"
+MAX_BYTES = 8_000_000
+REASONS = frozenset(('DOB_TYPE DOB_FORMAT DOB_RANGE PLAYER_ID PLAYER_NAME INPUT_SIZE SCHOOL_PARTS '
+    'SCHOOL_PATH SCHOOL_SIZE SCHOOL_EXPANSION SCHOOL_COUNT PRO_GENDER LOCAL_DUPLICATE_OR_EMPTY '
+    'XML_ENTITY XLSX_SIZE XLSX_ARCHIVE XLSX_DATE_SYSTEM XLSX_TAB XLSX_RELATION XLSX_PART '
+    'XLSX_ROW_BOUND XLSX_CELL IDENTITY_FORMULA XLSX_STRING XLSX_BIRTH_SERIAL XLSX_HEADER '
+    'SOURCE_DUPLICATE_OR_EMPTY PRO_RANGE PRO_SCHEMA_OR_BOUND SOURCE_MAPPING ACCESS_TOKEN '
+    'SOURCE_METADATA SOURCE_ID SOURCE_RESPONSE SOURCE_SIZE SOURCE_ALIAS SOURCE_MIME SOURCE_LENGTH '
+    'PRO_TAB_BOUND SOURCE_CHANGED_DURING_READ SOURCE_UNRESOLVED SOURCE_ACCESS_OR_SCHEMA '
+    'LOCAL_OR_SOURCE_CONTRACT CATALOG_INPUT_SCOPE SOURCE_NAMESPACE NOT_CONFIGURED_OR_NOT_READ READ_AND_VERSION_CHECKED').split())
+NS = {'m': 'http://schemas.openxmlformats.org/spreadsheetml/2006/main',
+      'r': 'http://schemas.openxmlformats.org/officeDocument/2006/relationships'}
+
+
+class ContractError(ValueError):
+    """Only fixed reason codes, never untrusted source values."""
+
+
+def require(value, code):
+    if not value:
+        raise ContractError(code)
+
+
+def dob(value):
+    if value in (None, ''):
+        return ''
+    require(isinstance(value, str), 'DOB_TYPE')
+    # The common workbook contains reviewed ISO dates serialized at midnight.
+    value = re.sub(r' 00:00:00$', '', value)
+    require(re.fullmatch(r'\d{4}-\d{2}-\d{2}', value), 'DOB_FORMAT')
+    parsed = date.fromisoformat(value)
+    require(1900 <= parsed.year <= date.today().year, 'DOB_RANGE')
+    return value
+
+
+def identity(pid, name, birth, *, reviewed=True):
+    require(isinstance(pid, str) and re.fullmatch(r'KVL-[PI]-\d{6}', pid), 'PLAYER_ID')
+    require(isinstance(name, str) and bool(name.strip()) and name == name.strip()
+            and len(name) <= 150, 'PLAYER_NAME')
+    return dict(id=pid, name=name, dob=dob(birth), reviewed=reviewed is True)
+
+
+def _json(path):
+    raw = Path(path).read_bytes()
+    require(len(raw) <= MAX_BYTES, 'INPUT_SIZE')
+    return json.loads(raw)
+
+
+def local_census(root):
+    """Keep every occurrence; never conceal raw conflicts by merging a catalog."""
+    root, rows, counts = Path(root), [], {}
+    declared = set()
+    for loader in ('assets/js/player-search-v2.js', 'assets/js/player-school-master-v2.js'):
+        declared.update(re.findall(r'data/[A-Za-z0-9_/.-]+\.json', (root / loader).read_text()))
+    require(declared == set(INPUTS), 'CATALOG_INPUT_SCOPE')
+    for path in INPUTS:
+        value = _json(root / path)
+        if path.endswith('/meta.json'):
+            files = value['files']
+            require(isinstance(files, list) and 0 < len(files) <= 32
+                    and len(files) == len(set(files)), 'SCHOOL_PARTS')
+            parts = []
+            for part in files:
+                require(isinstance(part, str) and part.startswith('data/master/school_v2/')
+                        and '..' not in PurePosixPath(part).parts
+                        and (root / part).resolve().is_relative_to(root.resolve()), 'SCHOOL_PATH')
+                parts.append((root / part).read_bytes())
+            require(sum(map(len, parts)) <= MAX_BYTES, 'SCHOOL_SIZE')
+            with gzip.GzipFile(fileobj=BytesIO(base64.b64decode(b''.join(parts)))) as stream:
+                raw = stream.read(MAX_BYTES + 1)
+            require(len(raw) <= MAX_BYTES, 'SCHOOL_EXPANSION')
+            data = json.loads(raw)
+            require(isinstance(data, list) and len(data) == value['count'], 'SCHOOL_COUNT')
+            data = [identity(r[0], r[1], r[5]) for r in data]
+        elif path.startswith('data/domestic/'):
+            data = [identity(r['id'], r['name'], r.get('dob')) for r in value['players']]
+        elif path.startswith('data/national/'):
+            data = [identity(r['player_id'], r['name_ko'], r.get('birth_date')) for r in value['links']]
+        else:
+            data = []
+            for raw in value:
+                r = identity(raw['system']['player_id'], raw['identity']['name_ko'], raw['identity'].get('birth_date'))
+                if 'international_v1' in path:
+                    # Existing compat loader gives legacy international IDs a
+                    # KVL-I namespace. Never join them to domestic KVL-P rows.
+                    r.update(id='KVL-I-' + r['id'].rsplit('-', 1)[1], source='international')
+                if 'pro_vleague' in path:
+                    gender = raw['identity']['gender']
+                    require(gender in ('M', 'W', 'F'), 'PRO_GENDER')
+                    r['source'] = 'pro-men' if gender == 'M' else 'pro-women'
+                data.append(r)
+        require(data and len({r['id'] for r in data}) == len(data), 'LOCAL_DUPLICATE_OR_EMPTY')
+        counts[path] = len(data)
+        rows.extend(dict(r, source=r.get('source', 'common')) for r in data)
+    return rows, counts
+
+
+def _xml(raw):
+    require(b'<!DOCTYPE' not in raw.upper() and b'<!ENTITY' not in raw.upper(), 'XML_ENTITY')
+    return ET.fromstring(raw)
+
+
+def common_xlsx(raw, *, namespace='P'):
+    """Parse only the known common MASTER's identity columns, without macros."""
+    require(isinstance(raw, bytes) and len(raw) <= MAX_BYTES, 'XLSX_SIZE')
+    with ZipFile(BytesIO(raw)) as archive:
+        info = archive.infolist()
+        require(len(info) <= 200 and len({i.filename for i in info}) == len(info)
+                and sum(i.file_size for i in info) <= 32_000_000
+                and all(i.file_size <= MAX_BYTES and not i.flag_bits & 1 for i in info), 'XLSX_ARCHIVE')
+        workbook = _xml(archive.read('xl/workbook.xml'))
+        props = workbook.find('m:workbookPr', NS)
+        require(props is None or props.get('date1904') in (None, '0', 'false'), 'XLSX_DATE_SYSTEM')
+        tabs = [s for s in workbook.findall('m:sheets/m:sheet', NS) if s.get('name') == '선수마스터']
+        require(len(tabs) == 1, 'XLSX_TAB')
+        rels = _xml(archive.read('xl/_rels/workbook.xml.rels'))
+        links = [r for r in rels if r.get('Id') == tabs[0].get('{' + NS['r'] + '}id')]
+        require(len(links) == 1 and links[0].get('TargetMode') != 'External', 'XLSX_RELATION')
+        target = links[0].get('Target', '')
+        part = target.lstrip('/') if target.startswith('/xl/') else 'xl/' + target
+        require(part.startswith('xl/worksheets/') and '..' not in PurePosixPath(part).parts, 'XLSX_PART')
+        strings = []
+        if 'xl/sharedStrings.xml' in archive.namelist():
+            strings = [''.join(t.text or '' for t in s.iter('{' + NS['m'] + '}t'))
+                       for s in _xml(archive.read('xl/sharedStrings.xml'))]
+        sheet = _xml(archive.read(part))
+        extracted, seen_rows = {}, set()
+        for row in sheet.findall('m:sheetData/m:row', NS):
+            index = int(row.get('r'))
+            require(1 <= index <= 5000 and index not in seen_rows, 'XLSX_ROW_BOUND')
+            seen_rows.add(index)
+            cells, seen_cells = {}, set()
+            for cell in row.findall('m:c', NS):
+                address = cell.get('r', '')
+                match = re.fullmatch(r'([A-Z]+)(\d+)', address)
+                require(match and int(match[2]) == index and address not in seen_cells, 'XLSX_CELL')
+                seen_cells.add(address)
+                column = match[1]
+                if column not in ('A', 'C', 'G', 'P'):
+                    continue
+                require(cell.find('m:f', NS) is None, 'IDENTITY_FORMULA')
+                node = cell.find('m:v', NS)
+                text = node.text if node is not None else ''
+                if cell.get('t') == 's':
+                    require(text and text.isdigit() and int(text) < len(strings), 'XLSX_STRING')
+                    text = strings[int(text)]
+                elif cell.get('t') == 'inlineStr':
+                    text = ''.join(t.text or '' for t in cell.findall('m:is//m:t', NS))
+                elif column == 'G' and index > 4 and text and cell.get('t') in (None, 'n'):
+                    number = float(text)
+                    require(number.is_integer() and 60 < number < 100000, 'XLSX_BIRTH_SERIAL')
+                    text = (date(1899, 12, 30) + timedelta(days=int(number))).isoformat()
+                cells[column] = text or ''
+            extracted[index] = cells
+        require(extracted.get(4) == dict(A='선수ID', C='한글명', G='생년월일', P='검수상태'), 'XLSX_HEADER')
+        rows, missing = [], 0
+        for index, cells in extracted.items():
+            if index <= 4 or not any(cells.values()):
+                continue
+            if not cells.get('A'):
+                missing += 1
+                continue
+            rows.append(identity(cells['A'], cells.get('C'), cells.get('G'), reviewed=cells.get('P') == '확정'))
+        require(namespace in ('P', 'I') and all(r['id'].startswith('KVL-' + namespace + '-') for r in rows), 'SOURCE_NAMESPACE')
+        return source_records(rows, missing=missing)
+
+
+def source_records(rows, *, missing=0):
+    require(rows and len(rows) <= 5000 and len({r['id'] for r in rows}) == len(rows), 'SOURCE_DUPLICATE_OR_EMPTY')
+    return dict(rows=rows, unresolved_rows=missing + sum(not r['reviewed'] or not r['dob'] for r in rows))
+
+
+def pro_sheet(payload):
+    require(isinstance(payload, dict) and payload.get('range') in (RANGE, RANGE.replace("'", ''))
+            and payload.get('majorDimension') == 'ROWS', 'PRO_RANGE')
+    values = payload.get('values')
+    require(isinstance(values, list) and 1 < len(values) < 298
+            and values[0] == IDENTITY_HEADER
+            and all(isinstance(r, list) and len(r) <= 11 for r in values), 'PRO_SCHEMA_OR_BOUND')
+    rows, missing = [], 0
+    for value in values[1:]:
+        if not any(value):
+            continue
+        r = value + [''] * (11 - len(value))
+        if not isinstance(r[7], str) or not re.fullmatch(r'KVL-P-\d{6}', r[7]):
+            missing += 1
+            continue
+        reviewed = bool(r[8]) and not re.search(r'미연결|잘못|제거|필요|재확인', str(r[8]))
+        birth = r[4]
+        # Observed FORMATTED_VALUE contract of this exact native worksheet.
+        # YYYY.MM.DD has no locale/day-month ambiguity; other forms still fail.
+        if isinstance(birth, str) and re.fullmatch(r'\d{4}\.\d{2}\.\d{2}', birth):
+            birth = birth.replace('.', '-')
+        rows.append(identity(r[7], r[3], birth, reviewed=reviewed))
+    return source_records(rows, missing=missing)
+
+
+def mapping_from_env(name, allowed):
+    mapping = json.loads(os.environ.get(name, '{}'))
+    require(isinstance(mapping, dict) and set(mapping) <= set(allowed)
+            and all(isinstance(v, dict) and set(v) == {'id'} and isinstance(v['id'], str)
+                    and re.fullmatch(r'[A-Za-z0-9_-]{10,200}', v['id']) for v in mapping.values())
+            and len({v['id'] for v in mapping.values()}) == len(mapping), 'SOURCE_MAPPING')
+    return mapping
+
+
+def access_token():
+    token = os.environ.get('KVL_GOOGLE_ACCESS_TOKEN')
+    if token is None and os.environ.get('GOOGLE_APPLICATION_CREDENTIALS'):
+        import google.auth
+        from google.auth.transport.requests import Request as AuthRequest
+        credentials, _ = google.auth.default(scopes=['https://www.googleapis.com/auth/drive.readonly',
+                                                    'https://www.googleapis.com/auth/spreadsheets.readonly'])
+        credentials.refresh(AuthRequest())
+        token = credentials.token
+    if token is not None:
+        require(isinstance(token, str) and 0 < len(token) <= 8192
+                and all(33 <= ord(c) <= 126 for c in token), 'ACCESS_TOKEN')
+    return token
+
+
+def file_metadata(file_id, token, fetch=get_json):
+    fields = quote('id,mimeType,size,version,modifiedTime,md5Checksum', safe='')
+    result = fetch('https://www.googleapis.com/drive/v3/files/' + file_id + '?fields=' + fields, token=token)
+    require(isinstance(result, dict) and result.get('id') == file_id
+            and isinstance(result.get('version'), str) and result['version'].isdigit()
+            and isinstance(result.get('modifiedTime'), str), 'SOURCE_METADATA')
+    return result
+
+
+def get_xlsx(file_id, token):
+    require(re.fullmatch(r'[A-Za-z0-9_-]{10,200}', file_id), 'SOURCE_ID')
+    url = 'https://www.googleapis.com/drive/v3/files/' + file_id + '?alt=media'
+    request = Request(url, method='GET', headers={'Authorization': 'Bearer ' + token,
+                                                'User-Agent': 'KVL-Quality-Audit/2'})
+    with build_opener(NoRedirect).open(request, timeout=20) as response:
+        require(response.status == 200 and response.geturl() == url, 'SOURCE_RESPONSE')
+        body = response.read(MAX_BYTES + 1)
+    require(len(body) <= MAX_BYTES, 'SOURCE_SIZE')
+    return body
+
+
+def read_source(alias, entry, token, *, fetch=get_json, binary=get_xlsx):
+    require(alias in SOURCES, 'SOURCE_ALIAS')
+    file_id = entry['id']
+    before = file_metadata(file_id, token, fetch)
+    if alias in ('common', 'international'):
+        require(before.get('mimeType') == 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'SOURCE_MIME')
+        raw = binary(file_id, token)
+        require(str(len(raw)) == before.get('size'), 'SOURCE_LENGTH')
+        result = common_xlsx(raw, namespace='I' if alias == 'international' else 'P')
+    else:
+        require(before.get('mimeType') == 'application/vnd.google-apps.spreadsheet', 'SOURCE_MIME')
+        base = 'https://sheets.googleapis.com/v4/spreadsheets/' + file_id
+        meta = fetch(base + '?fields=' + quote('spreadsheetId,sheets(properties(title,gridProperties(rowCount)))', safe=''), token=token)
+        tabs = [s['properties'] for s in meta['sheets'] if s['properties'].get('title') == '선수ID_신원검수']
+        require(meta['spreadsheetId'] == file_id and len(tabs) == 1
+                and 3 < tabs[0]['gridProperties']['rowCount'] <= 300, 'PRO_TAB_BOUND')
+        result = pro_sheet(fetch(base + '/values/' + quote(RANGE, safe='') + '?valueRenderOption=FORMATTED_VALUE', token=token))
+    require(before == file_metadata(file_id, token, fetch), 'SOURCE_CHANGED_DURING_READ')
+    # Hash whole normalized evidence, never single private identifiers or rows.
+    result['sha256'] = sha256(json.dumps(result, sort_keys=True, ensure_ascii=False).encode()).hexdigest()
+    return result
+
+
+def compare_identities(local, sources):
+    """Exact ID join only; a known mismatch fails even with incomplete sources."""
+    counts = Counter(total=len(local), matched=0, missing=0, conflicts=0, unknown_dob=0,
+                     unreviewed=0, source_rows=0, source_unresolved=0)
+    indices = {}
+    for alias, source in sources.items():
+        require(alias in SOURCES, 'SOURCE_ALIAS')
+        validated = source_records(source['rows'], missing=0)
+        require(type(source['unresolved_rows']) is int and source['unresolved_rows'] >= validated['unresolved_rows'], 'SOURCE_UNRESOLVED')
+        counts['source_rows'] += len(source['rows'])
+        counts['source_unresolved'] += source['unresolved_rows']
+        indices[alias] = {r['id']: r for r in source['rows']}
+    for local_row in local:
+        source = indices.get(local_row['source'], {}).get(local_row['id'])
+        if source is None:
+            counts['missing'] += 1
+            continue
+        if source['name'] != local_row['name'] or (source['dob'] and local_row['dob'] and source['dob'] != local_row['dob']):
+            counts['conflicts'] += 1
+        elif not source['dob'] or not local_row['dob']:
+            counts['unknown_dob'] += 1
+        elif not source['reviewed']:
+            counts['unreviewed'] += 1
+        else:
+            counts['matched'] += 1
+    outcome = ('FAIL' if counts['conflicts'] else 'NOT VERIFIED'
+               if any(counts[k] for k in ('missing', 'unknown_dob', 'unreviewed', 'source_unresolved'))
+               or set(sources) != set(SOURCES) else 'PASS')
+    return outcome, dict(counts)
+
+
+def roster_source_check(root, *, live=False):
+    evidence = {'contract': 'CURRENT_PLAYER_IDENTITIES_V1', 'fields': ['player_id', 'name_ko', 'birth_date'],
+                'source_status': {}, 'authenticated_read': False}
+    try:
+        local, counts = local_census(root)
+        evidence['input_counts'] = counts
+        mapping = mapping_from_env('KVL_AUDIT_ROSTER_MAP', SOURCES)
+        token = access_token() if live and mapping else None
+        sources = {}
+        for alias in SOURCES:
+            if not live or not token or alias not in mapping:
+                evidence['source_status'][alias] = 'NOT_CONFIGURED_OR_NOT_READ'
+                continue
+            try:
+                sources[alias] = read_source(alias, mapping[alias], token)
+                evidence['source_status'][alias] = 'READ_AND_VERSION_CHECKED'
+            except Exception as error:
+                evidence['source_status'][alias] = str(error) if isinstance(error, ContractError) else 'SOURCE_ACCESS_OR_SCHEMA'
+        outcome, evidence['comparison'] = compare_identities(local, sources)
+        evidence['authenticated_read'] = len(sources) == len(SOURCES)
+    except Exception as error:
+        outcome = 'NOT VERIFIED'
+        evidence['reason'] = str(error) if isinstance(error, ContractError) else 'LOCAL_OR_SOURCE_CONTRACT'
+    result = check('drive:roster-full', outcome, count=evidence.get('comparison', {}).get('total', 0),
+                   note='현재 catalog 입력 전체의 원시 ID·이름·DOB 대조. 원본 미접근·검수 보류·누락은 통과 불가. 대회 소속 이력 검사를 대체하지 않음.',
+                   operational=outcome == 'NOT VERIFIED')
+    result['evidence'] = evidence
+    return result
+
+
+def public_evidence(value):
+    """An explicit output schema: neither filenames from Drive nor row values."""
+    safe = {'contract': 'CURRENT_PLAYER_IDENTITIES_V1', 'fields': ['player_id', 'name_ko', 'birth_date']}
+    if type(value.get('authenticated_read')) is bool:
+        safe['authenticated_read'] = value['authenticated_read']
+    if isinstance(value.get('reason'), str) and value['reason'] in REASONS:
+        safe['reason'] = value['reason']
+    statuses = value.get('source_status', {})
+    if isinstance(statuses, dict):
+        safe['source_status'] = {k: v for k, v in statuses.items() if k in SOURCES and isinstance(v, str) and v in REASONS}
+    for key, fields in [('input_counts', INPUTS), ('comparison', (
+            'total', 'matched', 'missing', 'conflicts', 'unknown_dob', 'unreviewed', 'source_rows', 'source_unresolved'))]:
+        obj = value.get(key, {})
+        if isinstance(obj, dict):
+            safe[key] = {k: v for k, v in obj.items() if k in fields and type(v) is int and 0 <= v <= 1_000_000}
+    return safe

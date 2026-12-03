@@ -239,6 +239,12 @@ def safe_check(row):
                            'failed_test_identifiers', 'failed_test_identifiers_status', 'failed_test_identifiers_truncated',
                            'profile_total', 'profile_selected', 'profile_catalog_sha256',
                            'profile_selected_ids_sha256', 'profile_shard_index', 'profile_shard_count') if k in evidence}
+    if row['id'] == 'drive:roster-full':
+        from .roster_source_v2 import public_evidence
+        result['evidence'] = public_evidence(evidence)
+    elif row['id'] == 'sync:timestamps':
+        from .sync_provenance_v2 import public_evidence
+        result['evidence'] = public_evidence(evidence)
     return result
 
 

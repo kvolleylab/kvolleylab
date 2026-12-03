@@ -1304,3 +1304,16 @@ Status: REVIEW REQUIRED / NOT APPLIED / NOT DEPLOYED. 사용자 후속 진행 �
 ## 2026-12-03 — Audit source-preserving player corrections (IMPLEMENTED, NOT DEPLOYED)
 
 User authorized continuing remaining corrections. Candidate branch `fix/audit-player-corrections-20261203` projects 32 reused pro IDs and three names without editing MASTER/history/member storage. Existing validated notice processing restores Kim Young-tae MB/157686 in the current derived roster. Original raw-source global-ID gate remains mandatory and failing until a separately reviewed canonical-source reconciliation; new projection checks do not waive it. Legacy IDs remain quarantined; new candidate IDs are not reserved in Drive or production. See `docs/quality-audit/V2_PLAYER_CORRECTIONS_20261203.md` for the 1:1 mapping, verification, limitations and rollback. No deployment, automation change or protected PR merge is authorized by this entry.
+
+
+## 2026-12-04 — Audit v2 원장 신원·배포 시각 증거 소비기
+
+Status: USER REQUESTED CONTINUATION / IMPLEMENTED / LOCAL VERIFIED / ACTIONS PENDING / NOT DEPLOYED.
+사용자의 후속 진행 지시에 따라 PR #455 검증 head e2ff0b8e7e8782002d56d6dda8e7b20b0e6020cd에서
+격리 작업 후 기존 복구 PR #455 브랜치에 후속 변경을 추가한다. base main7613fd6ccd60c3d5df56a281de56b5eec57ca758.
+기존 두 필수 ID의 고정 미검증 출력을 실제 read-only 원장 신원 전수 대조 및 Pages 배포 증거
+소비기로 교체했다. 모든 기존 필수 ID 보존,새 Python 회귀1개 추가,총216개. 원장 미접근·
+미검수·범위 누락·manifest 부재는 여전히 차단한다. 사용자 확인35건의 기존 승인을 보존하고
+원본·데이터·운영 자동화·회원·다른 PR은 수정하지 않았다. 실제 수동 source 비교3이름차이,
+CI 인증 및 운영 manifest 미설정은 해결되지 않았다. 운영 병합·배포 승인이 아니다.
+[구현·실제 읽기·검증 경계·복구](quality-audit/V2_SOURCE_VERIFIERS_20261204.md).

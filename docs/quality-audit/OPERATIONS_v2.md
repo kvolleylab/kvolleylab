@@ -212,3 +212,12 @@ GitHub의 [job 재실행 API](https://docs.github.com/en/rest/actions/workflow-r
 - [공개 근거 복원](V2_EVIDENCE_RECOVERY_20261201.md)은 기존 승인 바이트와 연결된 범위에만 적용했다. 나머지 역사 데이터의 공개 등급을 일괄 승격하지 않는다.
 - 실제 `46633416875` 실행은 40단계·204개 ID의 증거를 모두 보존했다. 191 PASS / 4 FAIL / 8 NOT VERIFIED / 1 NOT RUN으로 gate는 BLOCKED다. wall 206초, 전체 job 실행초 합 1,094초였으며 성공 배포 비용이나 미래 실행의 상한은 아니다.
 - 이후 구현 변경은 새 commit의 전체 실행으로 검증한다. 과거 완료 보고서는 반복 안정성의 근거이며 새 head/base의 운영 배포 증거로 재사용하지 않는다.
+
+
+## 2026-12-04 원장·배포 시각 검사 후속
+
+`drive:roster-full`과 `sync:timestamps`는 [실제 source 계약 소비기](V2_SOURCE_VERIFIERS_20261204.md)를
+호출한다. source 변경·검수 보류·missing manifest·실제 provider 접근 실패를 구분해 checkpoint에
+남긴다. 새 source용 readonly 인증이나 deployment manifest producer는 아직 활성화하지 않았다.
+수동 connector 진단을 CI 인증으로 대체하지 않으며 운영 source ID나 credential을 PR에 넣지 않는다.
+기존75개 workflow 및 배포 경로를 이 후속 변경에서 수정하지 않았다.
