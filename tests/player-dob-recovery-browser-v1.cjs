@@ -49,7 +49,7 @@ function expectations(){
  const target=one(national,p=>p.player_id===TARGET);
  const linked=one(registration,p=>p.player_id===TARGET);
  const collisionNational=one(national,p=>p.player_id===COLLISION);
- const collisionPro=one(pro,p=>p.system?.player_id===COLLISION).identity;
+ const collisionPro=one(pro,p=>p.system?.player_id===corrections.proId(COLLISION)&&p.system?.legacy_player_id===COLLISION).identity;
  requireTrue(validDate(target.birth_date)&&validDate(collisionNational.birth_date)&&validDate(collisionPro.birth_date),102);
  requireTrue(target.name_ko===linked.name&&linked.team_code==='OKF'&&linked.gender==='M',103);
  requireTrue(collisionNational.name_ko!==collisionPro.name_ko||collisionNational.birth_date!==collisionPro.birth_date,104);

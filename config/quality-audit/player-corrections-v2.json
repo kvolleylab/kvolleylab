@@ -2,8 +2,8 @@
   "schema_version": 2,
   "correction_date": "2026-12-03",
   "source_commit": "d7aa7c7152b5f1e8b7f107e79837a61f9dd38af6",
-  "status": "review_candidate_not_deployed",
-  "policy": "Original sources and private records are immutable. Source-qualified public projection only; no ID-only aliases or member-data migration.",
+  "status": "branch_source_corrected_not_deployed",
+  "policy": "Owner-approved isolated Git branch correction of 32 professional IDs and 3 names; preserve national/common ownership, historical data and private records. No Drive write or production authorization.",
   "external_reservation_observation": {
     "file_sha256": "fd8ffa4b75369041a148ae8aa3834b436f08d27f09e8d281ed56dac76546150a",
     "modified_at": "2026-10-24T08:10:21.005Z",
@@ -28,7 +28,8 @@
       "team": "KAL",
       "number": 1,
       "registration_source": "https://kovo.co.kr/news/official-notices/155577",
-      "row_sha256": "3d7535146d0deadf6e07303397ab10a6729f2446b6b18350a4a2655c3c6dbd4b"
+      "row_sha256": "3d7535146d0deadf6e07303397ab10a6729f2446b6b18350a4a2655c3c6dbd4b",
+      "corrected_row_sha256": "6ee44963863efb43404829d2efb7e12adfe9ecf67116b165b0e1f62de816cc45"
     },
     {
       "old_id": "KVL-P-001621",
@@ -40,7 +41,8 @@
       "team": "KAL",
       "number": 2,
       "registration_source": "https://kovo.co.kr/news/official-notices/155577",
-      "row_sha256": "636446c6b547d1158a653fbb63dce395e75d15c8badb3e844ecd69f1becf36b9"
+      "row_sha256": "636446c6b547d1158a653fbb63dce395e75d15c8badb3e844ecd69f1becf36b9",
+      "corrected_row_sha256": "eb2de09b7c140ba673e1fe71cde2bdc6731f1dfba01d4eeeb4d49bc7e9c0352d"
     },
     {
       "old_id": "KVL-P-001622",
@@ -52,7 +54,8 @@
       "team": "KAL",
       "number": 5,
       "registration_source": "https://kovo.co.kr/news/official-notices/157539",
-      "row_sha256": "ec8b2206203a7c01c0103e466c276ce2e1e5ad1210c0d90712771ed37083bb19"
+      "row_sha256": "ec8b2206203a7c01c0103e466c276ce2e1e5ad1210c0d90712771ed37083bb19",
+      "corrected_row_sha256": "968a7a31351500ae760e3cba2a551e9749cf16a8fce54dae9c3475e4daec8b55"
     },
     {
       "old_id": "KVL-P-001623",
@@ -64,7 +67,8 @@
       "team": "KAL",
       "number": 8,
       "registration_source": "https://kovo.co.kr/news/official-notices/157538",
-      "row_sha256": "bae0b18f0637a52adcf168665e3bc4c39bec94ceea88a111061ad443db42cdb8"
+      "row_sha256": "bae0b18f0637a52adcf168665e3bc4c39bec94ceea88a111061ad443db42cdb8",
+      "corrected_row_sha256": "c2d1a0e7fb79d0b067e255b9db993a5ff3fae3343f129d316fb44a96b364d29c"
     },
     {
       "old_id": "KVL-P-001624",
@@ -76,7 +80,8 @@
       "team": "KAL",
       "number": 12,
       "registration_source": "https://kovo.co.kr/news/official-notices/155577",
-      "row_sha256": "ec02d463c265f48583840f0e68fda06a3dbbd09ea327edb64d2008977e9e6590"
+      "row_sha256": "ec02d463c265f48583840f0e68fda06a3dbbd09ea327edb64d2008977e9e6590",
+      "corrected_row_sha256": "87a10842b7b1587d4c936402b2e6f1c594dc139b10d25b9f06f574b085f7f7dc"
     },
     {
       "old_id": "KVL-P-001625",
@@ -88,7 +93,8 @@
       "team": "KAL",
       "number": 14,
       "registration_source": "https://kovo.co.kr/news/official-notices/155577",
-      "row_sha256": "9e38df22c308aa9450a8d2a48b30f8eea8c030d978db0cd568c0efca21b801ee"
+      "row_sha256": "9e38df22c308aa9450a8d2a48b30f8eea8c030d978db0cd568c0efca21b801ee",
+      "corrected_row_sha256": "5d67704d6273c33e7f3cc74f8d9780df09a7c28db7d1f2daa39b877b2a8eee57"
     },
     {
       "old_id": "KVL-P-001626",
@@ -100,7 +106,8 @@
       "team": "KAL",
       "number": 18,
       "registration_source": "https://kovo.co.kr/news/official-notices/155577",
-      "row_sha256": "95728f475455eb2d07491de24dd52e289f5b8c5790132c49dc58ff73800a4a33"
+      "row_sha256": "95728f475455eb2d07491de24dd52e289f5b8c5790132c49dc58ff73800a4a33",
+      "corrected_row_sha256": "3b47a19b36a11cb18f56d83c0adf1a574cda2845e44d1518a80b9b8fb0ea8102"
     },
     {
       "old_id": "KVL-P-001627",
@@ -112,7 +119,8 @@
       "team": "KAL",
       "number": 20,
       "registration_source": "https://kovo.co.kr/news/official-notices/155577",
-      "row_sha256": "cd2707b3a99f507fec04a5c9f67b8b6d3b5e69193be83b4fdf03730be8e19b11"
+      "row_sha256": "cd2707b3a99f507fec04a5c9f67b8b6d3b5e69193be83b4fdf03730be8e19b11",
+      "corrected_row_sha256": "a04b9c41e448917d0bf747ba28fbf54719d10be39678dfb7792eda05c9321dfe"
     },
     {
       "old_id": "KVL-P-001628",
@@ -124,7 +132,8 @@
       "team": "KAL",
       "number": 23,
       "registration_source": "https://kovo.co.kr/news/official-notices/155577",
-      "row_sha256": "ee604c517250fa0da6cc08471a63543c38510c2bebd652ddacf484d4c2f31b24"
+      "row_sha256": "ee604c517250fa0da6cc08471a63543c38510c2bebd652ddacf484d4c2f31b24",
+      "corrected_row_sha256": "20166a438a64882e970e5092c205dc956d755ea16d113f33992fa60725cd9ca5"
     },
     {
       "old_id": "KVL-P-001629",
@@ -136,7 +145,8 @@
       "team": "KAL",
       "number": 27,
       "registration_source": "https://kovo.co.kr/news/official-notices/155577",
-      "row_sha256": "f0a33e084a4102b15629e4591221998e0af5e520ff33e8180693f7c9585e39c1"
+      "row_sha256": "f0a33e084a4102b15629e4591221998e0af5e520ff33e8180693f7c9585e39c1",
+      "corrected_row_sha256": "28d6f8a9606c77910227c3eeebfae9e3b7141d025d33b5a38110d4bbe3cc32be"
     },
     {
       "old_id": "KVL-P-001630",
@@ -148,7 +158,8 @@
       "team": "KAL",
       "number": 71,
       "registration_source": "https://kovo.co.kr/news/official-notices/155577",
-      "row_sha256": "46be662c22b2fc8ed82fde804fba95179fa1b98931b0d7ed4e8710e7e83e2f86"
+      "row_sha256": "46be662c22b2fc8ed82fde804fba95179fa1b98931b0d7ed4e8710e7e83e2f86",
+      "corrected_row_sha256": "2ff1195787d78ac6ce38134d53dee024581c3638f15c552e2d43f13ce9145744"
     },
     {
       "old_id": "KVL-P-001631",
@@ -160,7 +171,8 @@
       "team": "KAL",
       "number": 88,
       "registration_source": "https://kovo.co.kr/news/official-notices/155577",
-      "row_sha256": "b7815660638aa27f1cb28bf2c9776337b288a616fefb3bb9c06732e6ede3981c"
+      "row_sha256": "b7815660638aa27f1cb28bf2c9776337b288a616fefb3bb9c06732e6ede3981c",
+      "corrected_row_sha256": "d61c2ebade37ee96fffef9d5f3991783a72813b570d339a2673890db064f2ba7"
     },
     {
       "old_id": "KVL-P-001632",
@@ -172,7 +184,8 @@
       "team": "HDC",
       "number": 2,
       "registration_source": "https://kovo.co.kr/news/official-notices/157527",
-      "row_sha256": "69349b04587c0224503bbccf9a2a88814b62f8016e9ad86fcd157173e00b593f"
+      "row_sha256": "69349b04587c0224503bbccf9a2a88814b62f8016e9ad86fcd157173e00b593f",
+      "corrected_row_sha256": "13d5dad25caa0c685b86386b0df0bbd3092d79e2acf3956c26bb534bd3d900b8"
     },
     {
       "old_id": "KVL-P-001633",
@@ -184,7 +197,8 @@
       "team": "HDC",
       "number": 3,
       "registration_source": "https://kovo.co.kr/news/official-notices/155578",
-      "row_sha256": "997ff43a2443a1fa3d9aeb3775fc1b1f45274daea2878d7d0233124b25a6cc9c"
+      "row_sha256": "997ff43a2443a1fa3d9aeb3775fc1b1f45274daea2878d7d0233124b25a6cc9c",
+      "corrected_row_sha256": "6c1b955d9eb45090ac6901e4c9921ae291e3a7501dd8a790e02637da4f3846f3"
     },
     {
       "old_id": "KVL-P-001634",
@@ -196,7 +210,8 @@
       "team": "HDC",
       "number": 10,
       "registration_source": "https://kovo.co.kr/news/official-notices/155578",
-      "row_sha256": "9ff30af7d4fddd211505460a1c9ff2163c9fbdb75045818346d45d9722cd55f7"
+      "row_sha256": "9ff30af7d4fddd211505460a1c9ff2163c9fbdb75045818346d45d9722cd55f7",
+      "corrected_row_sha256": "da0570e6da06088e1a8187341b86734722a93f65f05ae0c2d74bb32ca1a3c874"
     },
     {
       "old_id": "KVL-P-001635",
@@ -208,7 +223,8 @@
       "team": "HDC",
       "number": 11,
       "registration_source": "https://kovo.co.kr/news/official-notices/155578",
-      "row_sha256": "04b240da10c5fc726594785cdfb3392ce193f8d2f07c31a3521121293f63a685"
+      "row_sha256": "04b240da10c5fc726594785cdfb3392ce193f8d2f07c31a3521121293f63a685",
+      "corrected_row_sha256": "726cd34b9b267555433f19c4a63cb029b139c01fc0b2e4dc03455946bb150c23"
     },
     {
       "old_id": "KVL-P-001636",
@@ -220,7 +236,8 @@
       "team": "HDC",
       "number": 16,
       "registration_source": "https://kovo.co.kr/news/official-notices/157526",
-      "row_sha256": "e4db83a850d856246452885d8322a1738b387b349a3f2e084bfd3b8be1b29b09"
+      "row_sha256": "e4db83a850d856246452885d8322a1738b387b349a3f2e084bfd3b8be1b29b09",
+      "corrected_row_sha256": "5489cc2b91560b9b954db0d8bdfb8b038d379121551980477323855767baabde"
     },
     {
       "old_id": "KVL-P-001637",
@@ -232,7 +249,8 @@
       "team": "HDC",
       "number": 17,
       "registration_source": "https://kovo.co.kr/news/official-notices/155578",
-      "row_sha256": "fce7ec8ba33a1d807a4b077e7ef7077741b9291283413d6f283eefc25d7539da"
+      "row_sha256": "fce7ec8ba33a1d807a4b077e7ef7077741b9291283413d6f283eefc25d7539da",
+      "corrected_row_sha256": "8a2b641f6e79018e0530ab27a6528c8be3fd362e1a192d27f1a3033f29602154"
     },
     {
       "old_id": "KVL-P-001638",
@@ -244,7 +262,8 @@
       "team": "HDC",
       "number": 20,
       "registration_source": "https://kovo.co.kr/news/official-notices/155578",
-      "row_sha256": "70218018c01d7066d3bd5167986a04639d060c21422934826cb9468853d4a1ef"
+      "row_sha256": "70218018c01d7066d3bd5167986a04639d060c21422934826cb9468853d4a1ef",
+      "corrected_row_sha256": "47d7c922927fb0a5f02c5813d79f91aa11883555e143aa7ab86b53ab71def214"
     },
     {
       "old_id": "KVL-P-001639",
@@ -256,7 +275,8 @@
       "team": "HDC",
       "number": 23,
       "registration_source": "https://kovo.co.kr/news/official-notices/155578",
-      "row_sha256": "06f0c3534fe2b70f5ccfed22f2634ecd6eaf9a40cdeb53209df857660e3d887e"
+      "row_sha256": "06f0c3534fe2b70f5ccfed22f2634ecd6eaf9a40cdeb53209df857660e3d887e",
+      "corrected_row_sha256": "4ce09802bc4070497eda73093516792de3cecd58a1ab38e06b22a830caf85c76"
     },
     {
       "old_id": "KVL-P-001640",
@@ -268,7 +288,8 @@
       "team": "HDC",
       "number": 33,
       "registration_source": "https://kovo.co.kr/news/official-notices/155578",
-      "row_sha256": "d3312df020d860e2e7f8bf41a4966220fa0ec31792730e4e9596ff2302f4980b"
+      "row_sha256": "d3312df020d860e2e7f8bf41a4966220fa0ec31792730e4e9596ff2302f4980b",
+      "corrected_row_sha256": "5db606f812b05d98ccf78c144d0bbaabdf3a61e38dd6f0ccaf02787209448c3a"
     },
     {
       "old_id": "KVL-P-001641",
@@ -280,7 +301,8 @@
       "team": "HDC",
       "number": 56,
       "registration_source": "https://kovo.co.kr/news/official-notices/155578",
-      "row_sha256": "d490af3e893a67419772d1f4a3b17ee5eb4703687e0ae36a40b9c23219497a49"
+      "row_sha256": "d490af3e893a67419772d1f4a3b17ee5eb4703687e0ae36a40b9c23219497a49",
+      "corrected_row_sha256": "39c2a91f2b9f323cc29fdc9053cb6888e94d3f2e0b5355bab5470950e3b79e1c"
     },
     {
       "old_id": "KVL-P-001642",
@@ -292,7 +314,8 @@
       "team": "HDC",
       "number": 67,
       "registration_source": "https://kovo.co.kr/news/official-notices/155578",
-      "row_sha256": "ab259d21c384a4c47df2bddd19931c8f599ffaa0f4ba75c5670725db0196a0d4"
+      "row_sha256": "ab259d21c384a4c47df2bddd19931c8f599ffaa0f4ba75c5670725db0196a0d4",
+      "corrected_row_sha256": "8a999aa8ef0bc2fcee38e04925e03c428e41eee89e5a0ebed2140cc3f3a979e8"
     },
     {
       "old_id": "KVL-P-001643",
@@ -304,7 +327,8 @@
       "team": "HDC",
       "number": 71,
       "registration_source": "https://kovo.co.kr/news/official-notices/155578",
-      "row_sha256": "0d3e90f2df67cea114a86de8c2efde2a97fa6684c5ac80f86b6202d13130eeba"
+      "row_sha256": "0d3e90f2df67cea114a86de8c2efde2a97fa6684c5ac80f86b6202d13130eeba",
+      "corrected_row_sha256": "ebc0ddb5e23f6bf23b565dddeef58d77d9dca3b641e7a043733229e3bfd579c8"
     },
     {
       "old_id": "KVL-P-001644",
@@ -316,7 +340,8 @@
       "team": "WRC",
       "number": 1,
       "registration_source": "https://kovo.co.kr/news/official-notices/155579",
-      "row_sha256": "0f809219604426fc5a742a32f84e0cd838a6fa7a2107ab63ccccc41bdc70ee0e"
+      "row_sha256": "0f809219604426fc5a742a32f84e0cd838a6fa7a2107ab63ccccc41bdc70ee0e",
+      "corrected_row_sha256": "a644d8ece4e0a8e80af73707d5a1cf49ebbc3e6e6c3a5a8c51085693ca29344d"
     },
     {
       "old_id": "KVL-P-001645",
@@ -328,7 +353,8 @@
       "team": "WRC",
       "number": 2,
       "registration_source": "https://kovo.co.kr/news/official-notices/155579",
-      "row_sha256": "2bd287a638584cae797ea2bc6d0816e75d8fc7727da84dcebac5bac881abbd4f"
+      "row_sha256": "2bd287a638584cae797ea2bc6d0816e75d8fc7727da84dcebac5bac881abbd4f",
+      "corrected_row_sha256": "faba9097d8a9d573e227bc79388aebc165a964f873ba78646f98ae4c13d70a59"
     },
     {
       "old_id": "KVL-P-001646",
@@ -340,7 +366,8 @@
       "team": "WRC",
       "number": 3,
       "registration_source": "https://kovo.co.kr/news/official-notices/155579",
-      "row_sha256": "dd06fab18004328f2d61d42c51c0e0d7867064c3518452f48e5c91b0cb9a5a18"
+      "row_sha256": "dd06fab18004328f2d61d42c51c0e0d7867064c3518452f48e5c91b0cb9a5a18",
+      "corrected_row_sha256": "6265143d44f6ebb94059511e26ad65285295929f1981c6b2c279fa38816ea3bf"
     },
     {
       "old_id": "KVL-P-001647",
@@ -352,7 +379,8 @@
       "team": "WRC",
       "number": 9,
       "registration_source": "https://kovo.co.kr/news/official-notices/155579",
-      "row_sha256": "da9250c3c63f7dc5df9cea74e4759d81a2c23a7aae4028916e2e7ce47e0a04fa"
+      "row_sha256": "da9250c3c63f7dc5df9cea74e4759d81a2c23a7aae4028916e2e7ce47e0a04fa",
+      "corrected_row_sha256": "159e6d190bedaa044a7734b8482a2eb8c44682d4d0a9559c08c20ee065eb276f"
     },
     {
       "old_id": "KVL-P-001648",
@@ -364,7 +392,8 @@
       "team": "WRC",
       "number": 10,
       "registration_source": "https://kovo.co.kr/news/official-notices/155579",
-      "row_sha256": "33c0c5e16439d1aebc6f8d4585ba64fb40bdd8e22b7468f24c16d64c17c58ea4"
+      "row_sha256": "33c0c5e16439d1aebc6f8d4585ba64fb40bdd8e22b7468f24c16d64c17c58ea4",
+      "corrected_row_sha256": "3bcaa8027673a00895b49ac6b9f4a6c9069ab74778620bfc294c3b3f3c3437d2"
     },
     {
       "old_id": "KVL-P-001649",
@@ -376,7 +405,8 @@
       "team": "WRC",
       "number": 12,
       "registration_source": "https://kovo.co.kr/news/official-notices/155579",
-      "row_sha256": "efecdcd85991058d34932a364d45828a30babedad1df0be8cde0db732b7e95ad"
+      "row_sha256": "efecdcd85991058d34932a364d45828a30babedad1df0be8cde0db732b7e95ad",
+      "corrected_row_sha256": "d0af2b51cd81055da20d865d5c541891a8acaf9e8622d018eec57266e5596caa"
     },
     {
       "old_id": "KVL-P-001650",
@@ -388,7 +418,8 @@
       "team": "WRC",
       "number": 14,
       "registration_source": "https://kovo.co.kr/news/official-notices/155579",
-      "row_sha256": "27b23d5943ae253a7145de775f721997e97cb6d8517be0c4a0feaa8a4470ee69"
+      "row_sha256": "27b23d5943ae253a7145de775f721997e97cb6d8517be0c4a0feaa8a4470ee69",
+      "corrected_row_sha256": "edead9e4b0aceb2028c3d0a1def356b6c2935946a48d9f9c8f4892487ad59924"
     },
     {
       "old_id": "KVL-P-001651",
@@ -400,7 +431,8 @@
       "team": "WRC",
       "number": 16,
       "registration_source": "https://kovo.co.kr/news/official-notices/155579",
-      "row_sha256": "e6a1831e65f6bdc1d50be653c552f475be612f34ffde364ca713f5c9e18fd01e"
+      "row_sha256": "e6a1831e65f6bdc1d50be653c552f475be612f34ffde364ca713f5c9e18fd01e",
+      "corrected_row_sha256": "4e8ccb9d419543c3e7b06495eff7f64f1031a2080256d113c04492d45f5fca3e"
     }
   ],
   "name_corrections": [
@@ -411,7 +443,8 @@
       "after": "여광우",
       "dob": "2006-03-11",
       "source_url": "https://kusf.or.kr/league/league_player_detail.html?l_code=M&l_year=2026&p_code=46786",
-      "row_sha256": "146eae63005f3d7a9b5e42000bac627423e00e330fd815d4860236fab9819cca"
+      "row_sha256": "146eae63005f3d7a9b5e42000bac627423e00e330fd815d4860236fab9819cca",
+      "corrected_row_sha256": "aa3fa6888d70f7e5e54ef53a6b73bedbd8ebe523608b7b713ecea371e41bfc59"
     },
     {
       "id": "KVL-P-000010",
@@ -420,7 +453,8 @@
       "after": "박경빈",
       "dob": "2005-01-05",
       "source_url": "https://kusf.or.kr/league/league_player_detail.html?l_code=M&l_year=2026&p_code=46787",
-      "row_sha256": "2138c56bc0f788c70914f209a43a88672720cc8a61d0c5d676984791ed99d39d"
+      "row_sha256": "2138c56bc0f788c70914f209a43a88672720cc8a61d0c5d676984791ed99d39d",
+      "corrected_row_sha256": "ab97b85618173b26077d51212bbc24c2a081724c012e8de745726232eaa5c807"
     },
     {
       "id": "KVL-P-000165",
@@ -429,7 +463,28 @@
       "after": "신준우",
       "dob": "2004-04-15",
       "source_url": "https://kuvf.co.kr/104",
-      "row_sha256": "d63e2f9431d778a2ebef4b24ef970cc16aa72fa6b3b64d51355a43d53cfa5089"
+      "row_sha256": "d63e2f9431d778a2ebef4b24ef970cc16aa72fa6b3b64d51355a43d53cfa5089",
+      "corrected_row_sha256": "01610d670e34b076325102ed242613300f504adaa9d22bd26abecc0373e4b21b"
     }
-  ]
+  ],
+  "branch_source_approval": {
+    "confirmed_at": "2026-12-03",
+    "baseline_commit": "22cc3df84997b619eebfa062bf6ebbf4df968a60",
+    "id_pairs_confirmed_different": 32,
+    "name_corrections_confirmed": 3,
+    "scope": "isolated_git_branch_only",
+    "drive_write_authorized": false,
+    "member_write_authorized": false,
+    "production_authorized": false
+  },
+  "corrected_files": {
+    "data/master/player_master_pro_vleague_2026_27_v1.json": "e981d08a21d8872878cf369f50cce8c54431899184f2df6501843ba9b0864377",
+    "data/master/player_master_229_v2.json": "9475d8c02e22b8a7988629a480d5d125f1506082801d5ac0fd40bef671284ac2",
+    "data/competitions/v-league-men-2026-27/rosters.json": "35fcdb3de10a7f5a73a6356d62d0309c41d955af480eb6a54a9e0efba5d8c7b3",
+    "data/master/player_link_index_v1.json": "2750199a5849b1f9b8756721a894b082b49a7371f0bc84e607fe19a50f449213"
+  },
+  "reference_original_files": {
+    "data/competitions/v-league-men-2026-27/rosters.json": "96a2abc54a6fd53dea6111bac2946a061780353ceb357d0358b25e566bc83e3a",
+    "data/master/player_link_index_v1.json": "2a0885ce492d249db010a45f2d657d1f1e5a7a90ebd84776a2e28304b78884e7"
+  }
 }

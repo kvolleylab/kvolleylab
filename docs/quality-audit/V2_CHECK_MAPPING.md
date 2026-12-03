@@ -14,6 +14,8 @@ Python `regression:python` 결과는 아래 모든 Python 파일 검사 및 통�
 
 2026-12-03 PR #455 검증 생성 시점: 42개 독립 단계, 210개 원시 검사 ID, 파생 4개를 포함한 214개 필수 ID. #454의 209개 원시 ID를 모두 보존하고 선수 정정 projection Node 검사1개를 추가했다. 실제 run `47043383140`의 고정 manifest와 전체 ID를 대조했다. 실행별 고정 manifest가 최종 권위 있는 목록이다.
 
+2026-12-03 사용자 원장 사본 정정 허용 후: 기존210개 원시 ID를 모두 보존하고 `regression:python:test_player_source_corrections_v2.py`를 추가하여 **42단계·211개 원시+4개 파생=215개 필수 ID**로 확장했다. 현재 기준 main은 `7613fd6ccd60c3d5df56a281de56b5eec57ca758`이다. 아래 표는 확장된 manifest와 일치하며 이전 run은 위 역사 기록으로 유지한다.
+
 선수 통합 검사는 단독 Job에서 실행한다. 당시 전체 객체·바이트 비교는 정확한 역사 commit에서 재현하고 현재 승인된 후속 자료를 별도 대조한다. 실제 현재 신원·DOB·포지션 결함은 실패로 유지한다. 큰 실패 diff 출력만 제한하여 실패 진단의 메모리 급증을 방지한다. UI는 실제 24화면 실행이 각 약11초로 측정되어 viewport별 3개 Job으로 묶으며 모든72개 ID와 개별 체크포인트를 유지한다.
 
 | v2 검사 ID | 기존 검사/호출 | 독립 단계 |
@@ -84,8 +86,8 @@ Python `regression:python` 결과는 아래 모든 Python 파일 검사 및 통�
 | `regression:draft-women.test.mjs` | `regression:draft-women.test.mjs` | `node-06` |
 | `regression:player-integration.test.mjs` | `regression:player-integration.test.mjs` | `node-integration` |
 | `regression:draft-audit-isolated-v2.test.mjs` | `신규 격리 Chromium 저장·차단 회귀; 운영 저장 대체 아님` | `node-audit-safety` |
-| `regression:player-dob-recovery.test.cjs` | `신규 필수 회귀 (player-dob-recovery.test.cjs)` | `node-player-recovery` |
 | `regression:player-source-corrections-v2.test.cjs` | 신규: 원본 해시·32개 ID/3개 이름 projection·HTTP 경계·잘못된 정정 거부 | `node-player-recovery` |
+| `regression:player-dob-recovery.test.cjs` | `신규 필수 회귀 (player-dob-recovery.test.cjs)` | `node-player-recovery` |
 | `regression:player-national-pro-identity-collision.test.mjs` | `신규 필수 회귀 (player-national-pro-identity-collision.test.mjs)` | `node-player-recovery` |
 | `regression:vleague-roster-profile-integration.test.cjs` | `신규 필수 회귀 (vleague-roster-profile-integration.test.cjs)` | `node-player-recovery` |
 | `regression:player-dob-recovery-browser-v1.cjs` | `신규 필수 회귀 (player-dob-recovery-browser-v1.cjs)` | `node-player-recovery-browser` |
@@ -143,14 +145,15 @@ Python `regression:python` 결과는 아래 모든 Python 파일 검사 및 통�
 | `regression:python:test_kvl_season_workflows.py` | `regression:python → unittest discover (test_kvl_season_workflows.py)` | `python-08` |
 | `regression:python:test_kvl_vleague_job_isolation.py` | `regression:python → unittest discover (test_kvl_vleague_job_isolation.py)` | `python-08` |
 | `regression:python:test_kvl_vleague_runtime.py` | `regression:python → unittest discover (test_kvl_vleague_runtime.py)` | `python-08` |
+| `regression:python:test_player_source_corrections_v2.py` | 신규: 승인35건의 정확한 적용·중단·변조·ID 충돌 차단 | `python-08` |
 | `regression:python:test_quality_audit.py` | `regression:python → unittest discover (test_quality_audit.py)` | `python-08` |
-| `regression:python:test_quality_audit_drive_token_v2.py` | `신규 필수 회귀; unittest discover (test_quality_audit_drive_token_v2.py)` | `python-08` |
+| `regression:python:test_quality_audit_drive_token_v2.py` | `신규 필수 회귀; unittest discover (test_quality_audit_drive_token_v2.py)` | `python-09` |
 | `regression:python:test_quality_audit_fullseason_v2.py` | `신규 안정성·원본 대조 회귀 (전체 Python discover에 추가)` | `python-09` |
 | `regression:python:test_quality_audit_legacy_v2.py` | `신규 안정성·원본 대조 회귀 (전체 Python discover에 추가)` | `python-09` |
 | `regression:python:test_quality_audit_live_v2.py` | `신규 필수 회귀; unittest discover (test_quality_audit_live_v2.py)` | `python-09` |
 | `regression:python:test_quality_audit_missing_v2.py` | `regression:python → test_quality_audit_missing_v2.py` | `python-09` |
 | `regression:python:test_quality_audit_notices_v2.py` | `신규 안정성·원본 대조 회귀 (전체 Python discover에 추가)` | `python-09` |
-| `regression:python:test_quality_audit_provenance_v2.py` | `신규 필수 회귀; unittest discover (test_quality_audit_provenance_v2.py)` | `python-09` |
+| `regression:python:test_quality_audit_provenance_v2.py` | `신규 필수 회귀; unittest discover (test_quality_audit_provenance_v2.py)` | `python-10` |
 | `regression:python:test_quality_audit_reconciliation_v2.py` | 읽기 전용 후보·불완전 증거·개인정보 보호 추가 회귀 | `python-10` |
 | `regression:python:test_quality_audit_release_v2.py` | `regression:python → unittest discover (test_quality_audit_release_v2.py)` | `python-10` |
 | `regression:python:test_quality_audit_retirement_lifecycle_v2.py` | 신규: 정확한 과거 JSON_PARSE finding 보관 전환 회귀 | `python-10` |

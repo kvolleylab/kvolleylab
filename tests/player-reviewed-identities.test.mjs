@@ -29,9 +29,14 @@ test('six owner-reviewed names use the exact existing IDs and affiliations',()=>
  assert.deepEqual(current.slice(0,old.length),old);assert.equal(current.length-old.length,6);
  for(const c of approved){const entry=current.find(x=>x.player_id===c.player_id&&x.changed_at==='2026-10-24');assert.equal(entry.before,c.before);assert.equal(entry.after,c.after);assert.equal(entry.review_status,'approved_by_project_owner');assert.equal(entry.source_urls.length,2)}
 });
-test('all active source records retain every field except six names and explicit review timestamps',()=>{
+test('all source fields retain the six historical corrections plus exactly three newly approved names',()=>{
  for(const f of ['data/master/player_master.json','data/master/player_master_229_v2.json']){
   const before=JSON.parse(original(f)),after=json(f);assert.equal(after.length,before.length);
+  if(f==='data/master/player_master_229_v2.json'){
+   const changes=json('config/quality-audit/player-corrections-v2.json').name_corrections;assert.equal(changes.length,3);
+   for(const c of changes){const found=after.filter(p=>p.system.player_id===c.id);assert.equal(found.length,1);const p=found[0];assert.equal(p.identity.name_ko,c.after);assert.equal(p.identity.birth_date,c.dob);p.identity.name_ko=c.before;
+    const old=before.find(p=>p.system.player_id===c.id);if(old.identity.name_native===c.before){assert.equal(p.identity.name_native,c.after);p.identity.name_native=c.before;}}
+  }
   for(let i=0;i<before.length;i++){const b=before[i],a=structuredClone(after[i]),c=byId.get(b.system.player_id);if(c){assert.equal(a.identity.name_ko,c.after);assert.equal(a.system.updated_at,'2026-10-24');a.identity.name_ko=b.identity.name_ko;if('name_native'in b.identity){assert.equal(a.identity.name_native,c.after);a.identity.name_native=b.identity.name_native}a.system.updated_at=b.system.updated_at}assert.deepEqual(a,b,`${f} ${i}`)}
  }
  for(const f of ['data/domestic/university-u-league-women-2026.json','data/domestic/university-danyang-women-2026.json']){

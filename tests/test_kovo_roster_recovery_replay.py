@@ -18,7 +18,7 @@ AS_OF = date(2026, 12, 1)
 NOTICE_DIR = Path("data/kovo/official-notices/2026-27")
 MEN = Path("data/competitions/v-league-men-2026-27")
 WOMEN = Path("data/competitions/v-league-women-2026-27")
-TARGET_ID = "KVL-P-001629"
+TARGET_ID = "KVL-P-001826"
 TARGET_SOURCE = "https://kovo.co.kr/news/official-notices/157686"
 
 
@@ -176,11 +176,11 @@ class RosterRecoveryReplayTests(unittest.TestCase):
         self.assertEqual(corrected, 1, "One and only one reviewed player may change")
         self.assert_immutable_copies_unchanged()
 
-    def test_unmodified_node_regression_with_candidate_reads_keeps_the_identity_failure(self):
+    def test_node_regression_passes_corrected_sources_and_rejects_reintroduced_identity_conflict(self):
         self.regenerate()
         publisher.publish(self.root, write=True, today=AS_OF)
         node = shutil.which("node")
-        self.assertIsNotNone(node, "Node is required to verify the unchanged roster regression")
+        self.assertIsNotNone(node, "Node is required to verify the mandatory roster regression")
         # Redirect only generated candidate reads. Tests, modules, historical git objects,
         # MASTER and all other source bytes remain the actual checkout's originals.
         paths = [NOTICE_DIR / "roster_projection.json", NOTICE_DIR / "roster_review_queue.json",
@@ -196,14 +196,31 @@ class RosterRecoveryReplayTests(unittest.TestCase):
         result = subprocess.run([node,"--require",str(preload),"--test","--test-reporter=tap",
                                  str(ROOT / "tests/vleague-rosters.test.cjs")], cwd=ROOT,
                                 capture_output=True,text=True,timeout=120)
-        failed = re.findall(r"^not ok \d+ - (.+)$",result.stdout,re.MULTILINE)
-        expected = ["canonical Player IDs never identify different people across MASTER sources"]
-        self.assertEqual(failed, expected, "Candidate must fix only the position regression; source identities remain blocked")
         totals = {key:int(value) for key,value in re.findall(r"^# (tests|pass|fail|cancelled|skipped) (\d+)$",result.stdout,re.MULTILINE)}
-        self.assertEqual(totals,{"tests":8,"pass":7,"fail":1,"cancelled":0,"skipped":0})
-        self.assertEqual(result.returncode,1,"The unresolved identity regression must retain a failing exit code")
-        print("ROSTER_CANDIDATE_NODE " + json.dumps({**totals,"exit_code":result.returncode,
-                                                   "original_test_file_unchanged":True}))
+        self.assertEqual(totals,{"tests":8,"pass":8,"fail":0,"cancelled":0,"skipped":0})
+        self.assertEqual(result.returncode,0,"The reviewed source correction must pass the original identity assertion")
+        # Negative control: restore one confirmed name conflict only in the
+        # isolated read fixture. The raw global-ID assertion must still fail.
+        rel = Path("data/master/player_master_229_v2.json")
+        malformed = json.loads((ROOT / rel).read_text())
+        target = next(p for p in malformed if p["system"]["player_id"] == "KVL-P-000009")
+        self.assertEqual(target["identity"]["name_ko"], "여광우")
+        target["identity"]["name_ko"] = "이관우"
+        destination = self.root / rel
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        destination.write_text(json.dumps(malformed,ensure_ascii=False),encoding="utf-8")
+        updated = {**mapping,str(ROOT / rel):str(destination)}
+        preload.write_text(preload.read_text().replace(json.dumps(mapping),json.dumps(updated)),encoding="utf-8")
+        negative = subprocess.run([node,"--require",str(preload),"--test","--test-reporter=tap",
+                                   str(ROOT / "tests/vleague-rosters.test.cjs")],cwd=ROOT,
+                                  capture_output=True,text=True,timeout=120)
+        failed = re.findall(r"^not ok \d+ - (.+)$",negative.stdout,re.MULTILINE)
+        self.assertEqual(failed,["canonical Player IDs never identify different people across MASTER sources"])
+        negative_totals = {key:int(value) for key,value in re.findall(r"^# (tests|pass|fail|cancelled|skipped) (\d+)$",negative.stdout,re.MULTILINE)}
+        self.assertEqual(negative_totals,{"tests":8,"pass":7,"fail":1,"cancelled":0,"skipped":0})
+        self.assertEqual(negative.returncode,1,"Reintroduced identity conflict must retain a failing exit code")
+        print("ROSTER_CANDIDATE_NODE " + json.dumps({"positive":totals,"negative":negative_totals,
+                                                    "raw_global_identity_assertion_retained":True}))
         self.assert_immutable_copies_unchanged()
 
     def test_regeneration_order_and_second_publish_are_byte_idempotent(self):

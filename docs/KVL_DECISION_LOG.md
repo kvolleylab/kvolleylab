@@ -1,5 +1,12 @@
 # K-Volley Lab — Decision Log & Session Handoff
 
+## 2026-12-03 · 감사 원장 충돌32건 및 이름3건의 개발 사본 정정 허용
+
+Status: USER IDENTITY CONFIRMED / ISOLATED BRANCH CORRECTION AUTHORIZED / IMPLEMENTED / QA PENDING / NOT DEPLOYED.
+사용자는 여광우(2006-03-11·인하대5·L), 박경빈(2005-01-05·인하대6·S), 신준우(2004-04-15·조선대15·OH)를 확인했고 I01–I32의 충돌 쌍도 모두 다른 사람으로 확인했다. 이어 이35건에 한한 독립 개발 브랜치 원장 사본 정정·검증을 허용했다. 최초 MASTER 수정 금지 중 이 제한된 개발 범위만 대체한다. Drive 원본, 회원자료, 운영 배포는 승인에 포함되지 않는다.
+
+main `7613fd6ccd60c3d5df56a281de56b5eec57ca758`, 정정 전 `22cc3df84997b619eebfa062bf6ebbf4df968a60`, 브랜치 `fix/audit-player-corrections-20261203`, PR #455. 프로32개 ID를001817–001848로 분리하고 기존 국가대표/공통 소유권은 보존한다. 이름3건 외의 DOB·소속·이력은 그대로다. 현재 명단32행과 이름 조회64개의 공개 참조를 연결한다. 기존32개 ID의 개인 기능 제한은 유지하고 메모/관심선수를 이관하지 않는다. 원래 global identity assertion, 역사 전수 비교와 UI72개를 유지하며 정확한 변경 범위·실패·중단 재개 검사10개를 추가한다. 실제 전체 감사 및 운영 승인은 별도다. #445·#446·#449와 운영 자동화 정책은 불변. [범위·근거·롤백](quality-audit/V2_APPROVED_SOURCE_CORRECTIONS_20261203.md).
+
 
 ## 2026-11-29 · 공식 새 시즌 준비 및 소유자 승인 전환 v1
 

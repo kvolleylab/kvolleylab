@@ -10,7 +10,7 @@ import unittest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from scripts.quality_audit.identity_review_v2 import (
-    ReviewError, SOURCES, build_plan, digest, external_records, repository_plan, strict_json,
+    ReviewError, SOURCES, build_plan, digest, external_records, repository_plan, strict_json, records,
 )
 from scripts.quality_audit.roster_review_v2 import free_agent_candidate, preview_roster
 
@@ -21,10 +21,25 @@ def identity(ident, name, dob, source=SOURCES[0], external=False):
 
 
 class IdentityReviewTests(unittest.TestCase):
-    def test_repository_discrepancies_remain_blocked(self):
+    def test_corrected_repository_has_no_raw_conflicts_but_external_review_still_blocks(self):
         plan = repository_plan(ROOT)
-        self.assertEqual(plan["counts"], {"NAME_REVIEW": 1, "DIFFERENT_IDENTITY": 26})
+        self.assertEqual(plan["counts"], {"NAME_REVIEW": 0, "DIFFERENT_IDENTITY": 0})
         self.assertEqual(plan["external_observation"], "NOT VERIFIED")
+        self.assertEqual(plan["release_gate"], "BLOCKED")
+        self.assertFalse(plan["applied"])
+        self.assertEqual(plan["cases"], [])
+
+    def test_actual_pre_correction_snapshot_retains_all_original_conflict_detection(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            for source in SOURCES:
+                path = root / source
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_bytes(subprocess.check_output(['git', 'show',
+                    '22cc3df84997b619eebfa062bf6ebbf4df968a60:' + source], cwd=ROOT))
+            rows, _ = records(root)
+            plan = build_plan(rows, [], {row['id'] for row in rows})
+        self.assertEqual(plan["counts"], {"NAME_REVIEW": 1, "DIFFERENT_IDENTITY": 26})
         self.assertEqual(plan["release_gate"], "BLOCKED")
         self.assertFalse(plan["applied"])
         self.assertEqual({c["old_id"] for c in plan["cases"]},

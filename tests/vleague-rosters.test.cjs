@@ -53,6 +53,15 @@ const positionCodes={'세터':'S','아웃사이드히터':'OH','아포짓':'OP',
 const normalizeName=value=>String(value||'').replace(/\((?:수련선수|수련|수런선수|외국국적동포\s*선수)\)/g,'').replace(/\s+/g,'').toLowerCase();
 const sourceSet=player=>new Set([player.registrationSource,player.lastChangeSource].filter(Boolean));
 const currentRows=()=>['men','women'].flatMap(g=>Object.entries(json(`data/competitions/v-league-${g}-2026-27/rosters.json`)).flatMap(([code,team])=>team.players.map(player=>({gender:g==='men'?'남':'여',code,team:teams[code],sourceId:team.sourceId,player}))));
+// The reviewed history keeps its original IDs. A current alias is accepted only
+// for the exact owner-reviewed professional identity, never by legacy ID alone.
+function historicalId(p){
+ if(!p.legacyPlayerId)return p.playerId;
+ const rows=json('config/quality-audit/player-corrections-v2.json').id_corrections.filter(r=>r.old_id===p.legacyPlayerId&&r.new_id===p.playerId);
+ assert.equal(rows.length,1,'Unreviewed identity transition');const r=rows[0];
+ assert.equal(p.name,r.name);assert.equal(p.dob||null,r.dob);assert.equal(p.registrationSource,r.registration_source);
+ return r.old_id;
+}
 
 test('current roster membership and mutable fields match the independent official projection plus reviewed holds',()=>{
  const projection=json('data/kovo/official-notices/2026-27/roster_projection.json');
@@ -74,9 +83,9 @@ test('current roster membership and mutable fields match the independent officia
  for(const [i,row] of rows.entries())if(!used.has(i)){
   const p=row.player;assert.equal(p.recordStatus,'review-hold');
   assert.ok([...sourceSet(p)].some(source=>blockedSources.has(source)),'Unprojected membership needs a blocked official source');
-  const prior=historicalRows.find(old=>old.playerId&&old.playerId===p.playerId);
+  const prior=historicalRows.find(old=>old.playerId&&old.playerId===historicalId(p));
   assert.ok(prior,'A hold must retain an existing reviewed identity');
-  for(const field of ['name','number','position','dob','playerId','registrationSource','lastChangeSource'])assert.equal(p[field],prior[field],`Review hold field ${field}`);
+  for(const field of ['name','number','position','dob','playerId','registrationSource','lastChangeSource'])assert.equal(field==='playerId'?historicalId(p):p[field],prior[field],`Review hold field ${field}`);
  }
  for(const gender of ['men','women']){
   const d=load(gender),published=json(`data/competitions/v-league-${gender}-2026-27/rosters.json`);
@@ -121,7 +130,7 @@ test('reviewed baseline membership removals require applied high-confidence offi
  const termination=events.find(e=>e.event_id==='158328-01');
  assert.ok(termination);assert.equal(termination.kind,'registration_termination');assert.equal(termination.confidence,'high');
  assert.equal(termination.registered_name,'타루샤');assert.ok(applied.has(termination.event_id));
- const rows=currentRows(),present=new Set(rows.map(r=>r.player.playerId).filter(Boolean));
+ const rows=currentRows(),present=new Set(rows.map(r=>historicalId(r.player)).filter(Boolean));
  const baseline=['men','women'].flatMap(g=>Object.values(historicalJSON(`data/competitions/v-league-${g}-2026-27/rosters.json`)).flatMap(t=>t.players));
  const missing=baseline.filter(p=>!present.has(p.playerId));
  for(const player of missing){
@@ -136,7 +145,8 @@ test('reviewed baseline membership removals require applied high-confidence offi
 // 157686 reviewed MB was overwritten by the older 155577 projection in 4e708823.
 // Keep the current-data failure until the separate notice/data repair is approved.
 test('current roster preserves the reviewed 157686 position correction',()=>{
- const p=load('men').rosters.KAL.players.find(p=>p.playerId==='KVL-P-001629');
+ const p=load('men').rosters.KAL.players.find(p=>p.playerId==='KVL-P-001826');
+ assert.equal(historicalId(p),'KVL-P-001629');
  assert.ok(p);assert.equal(p.position,'MB');assert.ok(p.lastChangeSource.endsWith('/157686'));
 });
 

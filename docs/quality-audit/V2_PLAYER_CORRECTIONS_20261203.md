@@ -1,5 +1,11 @@
 # Audit v2: source-preserving player correction candidate — 2026-12-03
 
+Historical snapshot of the pre-approval candidate. The owner subsequently confirmed
+all 32 pairs as different people and approved only the isolated-branch source correction.
+[Approved source correction and verification](V2_APPROVED_SOURCE_CORRECTIONS_20261203.md)
+supersedes the source-immutability restriction for those exact 35 entries. The prior
+run results below and their original source hashes remain historical evidence.
+
 Status: IMPLEMENTED, NOT DEPLOYED. Independent branch: `fix/audit-player-corrections-20261203`.
 Parent: `d7aa7c7152b5f1e8b7f107e79837a61f9dd38af6` (#454). Base main: `07c24ea273cf6a2d42b268d3e166e27b918cad57`.
 

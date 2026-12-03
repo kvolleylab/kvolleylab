@@ -1,11 +1,26 @@
 import {createHash} from 'node:crypto';import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';import path from 'node:path';import vm from 'node:vm';import {execFileSync} from 'node:child_process';import {createRequire} from 'node:module';
 import {mergeResults,validateAgainstCatalog} from '../assets/js/draft-history-v1.mjs';
 import {joinApplicants} from '../assets/js/draft-applicants-core.mjs';
+import {isDeepStrictEqual} from 'node:util';
 const require=createRequire(import.meta.url),{JSDOM,VirtualConsole}=require(process.env.KVL_JSDOM_PATH||'jsdom'),root=path.resolve(new URL('..',import.meta.url).pathname),read=p=>fs.readFileSync(path.join(root,p),'utf8'),base='7f5b90109c912ee1cdaa93c463a5d667a1a95bdb';
 const {deepStrictEqualBounded}=require('../scripts/quality_audit/bounded_assert.cjs');
 const {IDENTITY_RELEASE,PRO_RELEASE,snapshotReader,moduleLoader}=require('./player-audit-fixtures.cjs');
 const reviewed=snapshotReader(root,IDENTITY_RELEASE),professional=snapshotReader(root,PRO_RELEASE);
 const original=p=>execFileSync('git',['show',`${base}:${p}`],{cwd:root,encoding:'utf8'}),data=JSON.parse(read('data/draft-applicants/2026-27/applicants.json')),mapping=JSON.parse(read('data/draft-applicants/2026-27/player-links.json')),rows=joinApplicants(data,mapping);
+function assertApprovedSourceDelta(file,previous){
+ const current=JSON.parse(read(file)),before=JSON.parse(previous(file));
+ const plan=JSON.parse(read('config/quality-audit/player-corrections-v2.json'));
+ const restored=structuredClone(current);let ids=0,names=0;
+ for(const p of restored){
+  const id=plan.id_corrections.find(r=>r.source===file&&r.new_id===p.system.player_id);
+  if(id){assert.equal(p.system.legacy_player_id,id.old_id);assert.equal(p.identity.name_ko,id.name);p.system.player_id=id.old_id;delete p.system.legacy_player_id;ids++;}
+  const name=plan.name_corrections.find(r=>r.source===file&&r.id===p.system.player_id);
+  if(name){assert.equal(p.identity.name_ko,name.after);assert.equal(p.identity.birth_date,name.dob);p.identity.name_ko=name.before;
+   const old=before.find(x=>x.system.player_id===name.id);if(old.identity.name_native===name.before){assert.equal(p.identity.name_native,name.after);p.identity.name_native=name.before;}names++;}
+ }
+ assert.equal(ids,file.includes('_pro_')?32:0);assert.equal(names,file.includes('_229_')?3:0);
+ assert.ok(isDeepStrictEqual(restored,before),'Only the 32 reviewed IDs / 3 names and legacy identity metadata may differ; every other historical field must match');
+}
 function setup(html,url='players.html',overrides={},source=read){const errors=[],requestAudit=[],vc=new VirtualConsole();vc.on('jsdomError',e=>{if(!e.message.includes('navigation'))errors.push(e.message)});vc.on('error',(...e)=>errors.push(e.map(String).join(' ')));const dom=new JSDOM(html,{url:'https://kvolleylab.com/'+url,runScripts:'outside-only',pretendToBeVisual:true,virtualConsole:vc}),w=dom.window;Object.defineProperty(w,'crypto',{value:require('node:crypto').webcrypto});w.Blob=Blob;w.Response=Response;w.Headers=Headers;w.Request=Request;w.TextEncoder=TextEncoder;w.TextDecoder=TextDecoder;w.DecompressionStream=DecompressionStream;w.scrollTo=()=>{};w.HTMLElement.prototype.scrollIntoView=function(){};w.HTMLDialogElement.prototype.showModal=function(){this.open=true};w.HTMLDialogElement.prototype.close=function(){this.open=false;this.dispatchEvent(new w.Event('close'))};w.fetch=async (input,init={})=>{const u=new URL(typeof input==='string'?input:input.url,w.location.href),file=u.pathname.replace(/^\//,'');if(u.origin!==w.location.origin){let action='other';try{const value=JSON.parse(init.body||'{}').action;if(['list_bookmarks','list_notes','toggle_bookmark','save_note','delete_note'].includes(value))action=value}catch{}requestAudit.push({origin:u.origin,method:init.method||'GET',action});return new Response('{"message":"Offline unauthenticated test"}',{status:401,headers:{'Content-Type':'application/json'}})}if(file in overrides)return overrides[file]();try{return new Response(source(file),{status:200})}catch{return new Response('',{status:404})}};
  const run=moduleLoader(source,dom.getInternalVMContext());
  return {dom,w,d:w.document,errors,requestAudit,run,eval(file){w.eval(source(file))},close(){w.close()},change(selector,value){const el=w.document.querySelector(selector);el.value=value;el.dispatchEvent(new w.Event('change',{bubbles:true}))},click(selector){w.document.querySelector(selector).click()}};
@@ -70,7 +85,7 @@ test('current catalog extends the immutable reviewed catalog only through approv
  const old=await catalogApp('players.html',{},reviewed),current=await catalogApp();
  try{
   const proPath='data/master/player_master_pro_vleague_2026_27_v1.json';
-  assert.equal(read(proPath),professional(proPath),'the released pro source must not be rewritten by audit work');
+  assertApprovedSourceDelta(proPath,professional);
   const pro=await require('../assets/js/player-source-corrections-v2.js').project(proPath,JSON.parse(read(proPath))),proIds=new Set(pro.map(p=>p.system.player_id));
   assert.equal(proIds.size,pro.length);
   const expectedIds=new Set([...old.catalog.map(p=>p.playerId),...proIds]);
@@ -88,7 +103,8 @@ test('current catalog extends the immutable reviewed catalog only through approv
   for(const file of ['data/master/player_master_229_v2.json','data/master/player_master_school_v1.json',
    'data/master/player_master_international_v1.json','data/domestic/university-u-league-women-2026.json',
    'data/domestic/university-danyang-women-2026.json','data/national/player_id_links_v1.json']){
-   assert.ok(read(file)===reviewed(file),`${file}: approved historical source is immutable`);
+   if(file==='data/master/player_master_229_v2.json')assertApprovedSourceDelta(file,reviewed);
+   else assert.ok(read(file)===reviewed(file),`${file}: approved historical source is immutable`);
   }
   const identityChanges=[],names=require('../assets/js/player-source-corrections-v2.js').registry.name_corrections;
   for(const row of old.catalog){
