@@ -18,7 +18,7 @@ export function mountContinentalSelector(root, cycle) {
   panel.setAttribute('aria-labelledby', 'oq-continental-title');
   root.querySelector('.oq-quota-grid').after(panel);
   const requestedGender = new URLSearchParams(location.search).get('continental');
-  let data = null, loading = false, gender = ['men', 'women'].includes(requestedGender) ? requestedGender : 'men';
+  let data = null, loading = false, gender = ['men', 'women'].includes(requestedGender) ? requestedGender : (new URLSearchParams(location.search).get('gender')==='women'?'women':'men');
   const fallback = safeURL(config.fallbackUrl);
   function header() {
     return `<div class="oq-continental-heading"><div><p class="oq-continental-eyebrow">${esc(config.year)} 대륙선수권</p><h3 id="oq-continental-title">대륙별 우승국과 ${olympic} 출전국</h3></div><div class="oq-genders" role="group" aria-label="대륙선수권 성별"><button type="button" data-continental-gender="men" aria-pressed="${gender === 'men'}">남자</button><button type="button" data-continental-gender="women" aria-pressed="${gender === 'women'}">여자</button></div></div>`;
