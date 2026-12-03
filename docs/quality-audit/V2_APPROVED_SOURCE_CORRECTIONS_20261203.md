@@ -78,6 +78,20 @@ python scripts/build_player_corrections_v2.py --check
   압축 학교 원장의 숨은 ID 충돌, 국가대표 원본 변경, 잘못된 legacy 연결 차단.
 - 새 Python 파일을 필수 목록에 추가한다. 이전214개 ID를 모두 유지하여
   42단계, 원시211개+파생4개=필수215개가 된다. 실행별 plan의 digest가 최종 기준이다.
+- V-League UI의 기존 충돌 회귀는 정정 전 ID를 넣은 독립 fixture에서 그대로 검사한다.
+  별도 검사로 현재32명 전원의 명단·상세 링크가 새 ID를 사용함을 검증한다.
+  현재 원장의 충돌이 해소됐다는 이유로 과거 `scope=pro` 보호 검사를 삭제하지 않는다.
+
+### 첫 실제 정정본 실행 (후속 보완 전 기록)
+
+2026-12-04 KST 완료된 run [47133138211](https://github.com/kvolleylab/kvolleylab/actions/runs/47133138211)은
+head `0a01e8853c13f39dafb3e0f90317ad87f012f210`, tree
+`74559edd3c822ba09fcb37cada8d5d9ca211b4ae`, 위 main을 기준으로42단계를 마쳤다.
+필수215개는 **206 PASS / 8 NOT VERIFIED / 1 NOT RUN**, 누락0, FAIL0, 최종BLOCKED다.
+원본 global identity 실패는 해소됐지만 미검증을 PASS로 바꾸지 않았으며 최종 보고서가 생성됐다.
+첫 정정본의 별도 V-League UI/선수 통합 workflow는 현재 ID에서 옛 충돌 URL을 요구하여 실패했다.
+위 과거 fixture와 현재32명 링크 검사를 함께 추가해 수정하며, 후속 head의 실행은 별도 검증한다.
+이 기록을 후속 head의 감사 결과로 재사용하지 않는다.
 
 로컬 및 실제 Actions 결과는 PR의 정확한 head·base·run과 최종 보고서에서 확인한다.
 새 head의 전체 보고서가 생성되기 전에는 이전 head의 결과를 재사용하지 않는다.
