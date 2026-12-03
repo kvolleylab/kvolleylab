@@ -1317,3 +1317,12 @@ Status: USER REQUESTED CONTINUATION / IMPLEMENTED / LOCAL VERIFIED / ACTIONS PEN
 원본·데이터·운영 자동화·회원·다른 PR은 수정하지 않았다. 실제 수동 source 비교3이름차이,
 CI 인증 및 운영 manifest 미설정은 해결되지 않았다. 운영 병합·배포 승인이 아니다.
 [구현·실제 읽기·검증 경계·복구](quality-audit/V2_SOURCE_VERIFIERS_20261204.md).
+
+
+### 2026-12-04 — 원장 읽기 증거 해시와 검수 상태의 엄격한 보존
+
+Status: IMPLEMENTED / LOCAL VERIFIED / ACTIONS PENDING / NOT DEPLOYED.
+두 source 소비기 후속 검토에서 원장 revision·수정/관측시각·정규화 전체 hash도 checkpoint에
+보존하도록 보강했다. raw ID/이름/DOB/credential은 저장하지 않는다. 알려지지 않은 프로
+검수 상태는 완료로 추정하지 않는다. 원장의 기존 사용자 이름 정정 기록3건은 학교/DOB를
+사용자에게 제공하고 확인 대기한다. 추가 데이터 정정·운영 배포 승인으로 해석하지 않는다.

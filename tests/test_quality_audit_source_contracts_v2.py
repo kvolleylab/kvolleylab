@@ -117,6 +117,10 @@ class RosterSourceContracts(unittest.TestCase):
         for edit in ({'range': "'개인메모'!A1:Z300"}, {'majorDimension': 'COLUMNS'}, {'values': values * 100}):
             with self.assertRaises(roster.ContractError):
                 roster.pro_sheet({**payload, **edit})
+        for status in ('검수중', '알 수 없는 상태', '기존 Player_ID 재확인', ''):
+            changed = deepcopy(payload)
+            changed['values'][1][8] = status
+            self.assertEqual(roster.pro_sheet(changed)['unresolved_rows'], 2)
 
     def test_all_existing_loader_inputs_are_inventoried_without_deduplication(self):
         local, counts = roster.local_census(ROOT)
@@ -165,6 +169,27 @@ class RosterSourceContracts(unittest.TestCase):
             return {**meta, 'version': str(len(calls))}
         with self.assertRaisesRegex(roster.ContractError, 'SOURCE_CHANGED_DURING_READ'):
             roster.read_source('common', {'id': file_id}, 'synthetic-token', fetch=fetch, binary=lambda *_: raw)
+
+    def test_source_hash_revision_and_times_survive_without_private_file_ids(self):
+        raw, file_id = xlsx(), 'PRIVATE_FILE_ID_123'
+        meta = dict(id=file_id, mimeType='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+                    size=str(len(raw)), version='1', modifiedTime='2026-01-01T00:00:00Z')
+        source = roster.read_source('common', {'id': file_id}, 'PRIVATE_TOKEN',
+                                    fetch=lambda *a, **kw: meta, binary=lambda *_: raw)
+        result = check('drive:roster-full', 'NOT VERIFIED')
+        result['evidence'] = {'source_proofs': {'common': dict(source['proof'], id=file_id, token='PRIVATE_TOKEN')}}
+        safe = safe_check(result)['evidence']['source_proofs']['common']
+        self.assertEqual(safe['version'], '1')
+        self.assertEqual(len(safe['normalized_sha256']), 64)
+        self.assertEqual(set(safe), {'normalized_sha256', 'version', 'modified_at', 'observed_at'})
+        self.assertNotIn('PRIVATE', json.dumps(safe))
+        for key, invalid in [('normalized_sha256', 'PRIVATE_DIGEST'), ('version', 'PRIVATE_VERSION'),
+                             ('modified_at', 'PRIVATE_TIMESTAMP'), ('observed_at', '2026-99-01T00:00:00Z')]:
+            result['evidence']['source_proofs']['common'] = {**source['proof'], key: invalid}
+            self.assertEqual(safe_check(result)['evidence']['source_proofs'], {})
+        for invalid in ('PRIVATE_TIMESTAMP', '2026-99-01T00:00:00Z', '2099-01-01T00:00:00Z'):
+            with self.assertRaisesRegex(roster.ContractError, 'SOURCE_METADATA'):
+                roster.file_metadata(file_id, 'PRIVATE_TOKEN', fetch=lambda *a, **kw: dict(meta, modifiedTime=invalid))
 
     def test_absent_ci_auth_never_reuses_manual_exports(self):
         with patch.dict(os.environ, {}, clear=True), patch.object(roster, 'read_source') as read:

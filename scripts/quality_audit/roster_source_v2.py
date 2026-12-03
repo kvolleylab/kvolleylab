@@ -5,7 +5,7 @@ The comparison covers ID, Korean name and DOB. Team/competition snapshots and
 historical affiliation checks remain separate required checks, not substitutes.
 """
 from collections import Counter
-from datetime import date, datetime, timedelta
+from datetime import date, datetime, timedelta, timezone
 from hashlib import sha256
 from io import BytesIO
 import base64
@@ -19,7 +19,7 @@ from urllib.request import Request, build_opener
 from xml.etree import ElementTree as ET
 from zipfile import ZipFile
 
-from .core import check
+from .core import check, now_kst
 from .sources import NoRedirect, get_json
 
 SOURCES = ('common', 'pro-men', 'pro-women', 'international')
@@ -35,6 +35,9 @@ INPUTS = (
 )
 IDENTITY_HEADER = ['구분', '구단', '등번호', '이름', '생년월일', '포지션', '이전 ID',
                    '확정 ID', '검수결과', '동명이인 구분', '공시 출처']
+PRO_REVIEWED = frozenset(('확정', '추가 출처로 생년월일 확정 → 기존 KVL ID 정확 매칭',
+                          '생년월일 일치 · ID 확정 반영',
+                          '기존 Player_ID DB 성명·생년월일 일치 · 공시 구단 대조'))
 RANGE = "'선수ID_신원검수'!A3:K300"
 MAX_BYTES = 8_000_000
 REASONS = frozenset(('DOB_TYPE DOB_FORMAT DOB_RANGE PLAYER_ID PLAYER_NAME INPUT_SIZE SCHOOL_PARTS '
@@ -222,7 +225,9 @@ def pro_sheet(payload):
         if not isinstance(r[7], str) or not re.fullmatch(r'KVL-P-\d{6}', r[7]):
             missing += 1
             continue
-        reviewed = bool(r[8]) and not re.search(r'미연결|잘못|제거|필요|재확인', str(r[8]))
+        reviewed = isinstance(r[8], str) and (r[8] in PRO_REVIEWED or r[8] == (
+            '대한배구협회 2022 AVC컵 / VolleyballWorld 2026 동일 DOB ' + str(r[4])
+            + ' · 내부 Player_ID 성명+DOB 일치 복구'))
         birth = r[4]
         # Observed FORMATTED_VALUE contract of this exact native worksheet.
         # YYYY.MM.DD has no locale/day-month ambiguity; other forms still fail.
@@ -260,8 +265,14 @@ def file_metadata(file_id, token, fetch=get_json):
     fields = quote('id,mimeType,size,version,modifiedTime,md5Checksum', safe='')
     result = fetch('https://www.googleapis.com/drive/v3/files/' + file_id + '?fields=' + fields, token=token)
     require(isinstance(result, dict) and result.get('id') == file_id
-            and isinstance(result.get('version'), str) and result['version'].isdigit()
-            and isinstance(result.get('modifiedTime'), str), 'SOURCE_METADATA')
+            and isinstance(result.get('version'), str) and re.fullmatch(r'[1-9][0-9]{0,29}', result['version'])
+            and isinstance(result.get('modifiedTime'), str)
+            and re.fullmatch(r'\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,6})?(?:Z|[+-]\d{2}:\d{2})', result['modifiedTime']), 'SOURCE_METADATA')
+    try:
+        stamp = datetime.fromisoformat(result['modifiedTime'].replace('Z', '+00:00'))
+    except ValueError as exc:
+        raise ContractError('SOURCE_METADATA') from exc
+    require(stamp <= datetime.now(timezone.utc) + timedelta(seconds=60), 'SOURCE_METADATA')
     return result
 
 
@@ -296,7 +307,8 @@ def read_source(alias, entry, token, *, fetch=get_json, binary=get_xlsx):
         result = pro_sheet(fetch(base + '/values/' + quote(RANGE, safe='') + '?valueRenderOption=FORMATTED_VALUE', token=token))
     require(before == file_metadata(file_id, token, fetch), 'SOURCE_CHANGED_DURING_READ')
     # Hash whole normalized evidence, never single private identifiers or rows.
-    result['sha256'] = sha256(json.dumps(result, sort_keys=True, ensure_ascii=False).encode()).hexdigest()
+    result['proof'] = dict(normalized_sha256=sha256(json.dumps(result, sort_keys=True, ensure_ascii=False).encode()).hexdigest(),
+                           version=before['version'], modified_at=before['modifiedTime'], observed_at=now_kst())
     return result
 
 
@@ -333,7 +345,7 @@ def compare_identities(local, sources):
 
 def roster_source_check(root, *, live=False):
     evidence = {'contract': 'CURRENT_PLAYER_IDENTITIES_V1', 'fields': ['player_id', 'name_ko', 'birth_date'],
-                'source_status': {}, 'authenticated_read': False}
+                'source_status': {}, 'source_proofs': {}, 'authenticated_read': False}
     try:
         local, counts = local_census(root)
         evidence['input_counts'] = counts
@@ -347,6 +359,7 @@ def roster_source_check(root, *, live=False):
             try:
                 sources[alias] = read_source(alias, mapping[alias], token)
                 evidence['source_status'][alias] = 'READ_AND_VERSION_CHECKED'
+                evidence['source_proofs'][alias] = sources[alias]['proof']
             except Exception as error:
                 evidence['source_status'][alias] = str(error) if isinstance(error, ContractError) else 'SOURCE_ACCESS_OR_SCHEMA'
         outcome, evidence['comparison'] = compare_identities(local, sources)
@@ -371,6 +384,27 @@ def public_evidence(value):
     statuses = value.get('source_status', {})
     if isinstance(statuses, dict):
         safe['source_status'] = {k: v for k, v in statuses.items() if k in SOURCES and isinstance(v, str) and v in REASONS}
+    proofs = value.get('source_proofs', {})
+    if isinstance(proofs, dict):
+        safe['source_proofs'] = {}
+        for alias, proof in proofs.items():
+            if alias not in SOURCES or not isinstance(proof, dict):
+                continue
+            digest, version = proof.get('normalized_sha256'), proof.get('version')
+            if (not isinstance(digest, str) or not re.fullmatch(r'[a-f0-9]{64}', digest)
+                    or not isinstance(version, str) or not re.fullmatch(r'[0-9]{1,30}', version)):
+                continue
+            times = {}
+            for field in ('modified_at', 'observed_at'):
+                stamp = proof.get(field)
+                if not isinstance(stamp, str) or not re.fullmatch(r'\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,6})?(?:Z|[+-]\d{2}:\d{2})', stamp):
+                    break
+                try:
+                    times[field] = datetime.fromisoformat(stamp.replace('Z', '+00:00')).isoformat()
+                except ValueError:
+                    break
+            if len(times) == 2:
+                safe['source_proofs'][alias] = dict(normalized_sha256=digest, version=version, **times)
     for key, fields in [('input_counts', INPUTS), ('comparison', (
             'total', 'matched', 'missing', 'conflicts', 'unknown_dob', 'unreviewed', 'source_rows', 'source_unresolved'))]:
         obj = value.get(key, {})

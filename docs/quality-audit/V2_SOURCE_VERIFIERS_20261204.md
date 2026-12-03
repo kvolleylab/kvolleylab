@@ -90,17 +90,26 @@ adapter 검증이 별도로 필요하다. manifest 생산·게시와 신뢰된 �
 
 ## 검증·보안·운영 영향
 
-신규 합성27개 PASS. source/ID/DOB 누락,검수 보류,중복,이름/DOB충돌,국내외 namespace,
+신규 합성28개 PASS. source/ID/DOB 누락,검수 보류,중복,이름/DOB충돌,국내외 namespace,
 읽기 중 source 변경,범위·수식/XML·token 계약 위반,manifest404/손상,commit/tree/base혼합,
 산출물 누락·중복·hash차이,미래/역전 시각,실패 build,비공개 증거 제거를 포함한다.
-전체 Python **1,103/1,103 PASS**,32.880초 이후 provider 변경 경계1건을 추가하여 신규27/27 PASS. 최종1,104개 전체 결과는 실제 Actions 고정 head/run에 기록한다.
+전체 Python **1,103/1,103 PASS**,32.880초 이후 provider 변경과 원장 증거 보존2건을 추가하여 신규28/28 PASS. 최종1,105개 전체 결과는 실제 Actions 고정 head/run에 기록한다.
 합성 PASS를 실제 source 접근이나 운영 배포 완료로 해석하지 않는다.
 
 `safe_check`의 별도 출력 schema는 알려진 공개 경로·개수·고정 오류 코드·build SHA/시각만
-보존한다. raw응답,credential,Drive ID,선수 행은 제거한다. 각 검사 시작/종료 시각 및 완료
+보존한다. 실제 읽은 각 원장의 version·수정/관측 시각·정규화 전체 SHA256도 보존한다.
+raw응답,credential,Drive ID,선수 행은 제거한다. 각 검사 시작/종료 시각 및 완료
 결과를 기존 checkpoint에 즉시 보존한다.
 
 새 코드는 Python 표준 라이브러리만 사용한다.6파일 단위 Python 분할에 회귀를 추가하여
 43단계가 됐다. browser 설치 증가는 없다. 실제 실행 시간/사용량은 Actions에서 측정한다.
 기존 운영 자동화,회원/Supabase,Drive 원본,#445·#446·#449 변경 없음. 롤백은 후속 commit
 revert이며 운영 미반영 상태이므로 운영 복원 작업은 없다.
+
+
+### 증거 보존 보강
+
+읽은 원장의 version·modified_at·observed_at·normalized_sha256만 고정 출력 schema로 남긴다.
+알 수 없는 프로 검수 문구는 미검증이며,확인된 명시적 완료 문구만 인정한다. 형식 오류·미래
+수정 시각·비공개 값이 provenance 필드에 들어간 경우도 차단/제거하는 추가 회귀를 검증했다.
+원장3건 이름 차이에 대한 추가 수정은 사용자 확인 대기이며 이번 commit에 포함하지 않는다.
