@@ -178,6 +178,80 @@
         "overlayPc": "linear-gradient(105deg,rgba(3,27,51,.42) 0%,rgba(3,27,51,.22) 48%,rgba(3,27,51,.04) 76%)",
         "overlayMobile": "linear-gradient(90deg,rgba(3,27,51,.20) 0%,rgba(3,27,51,.10) 42%,rgba(3,27,51,.02) 68%,rgba(3,27,51,0) 82%)"
       }
+    },
+    {
+      "id": "vnl-men-2027",
+      "title": "2027 VNL 남자부",
+      "brand": "VNL · MEN",
+      "family": "vnl",
+      "gender": "men",
+      "startDate": "2027-06-09",
+      "endDate": "2027-08-01",
+      "location": "예선 9개 개최지 · 파이널 · 중국(보도)",
+      "href": "competition-engine.html?competition=vnl-men-2027",
+      "showInRecent": false,
+      "hero": {
+        "mode": "competition-config",
+        "config": "data/competitions/vnl-men-2027/config.json",
+        "data": "data/competitions/vnl-men-2027/data.json",
+        "themeA": "#041d3a",
+        "themeB": "#176baa",
+        "accent": "#f6e7b5",
+        "eyebrow": "#e6c46c",
+        "border": "rgba(4,46,83,.34)"
+      },
+      "card": {
+        "eyebrow": "INTERNATIONAL COMPETITION · MEN",
+        "title": "2027 VNL 남자부",
+        "subtitle": "Volleyball Nations League 2027 · Men",
+        "dateLabel": "2027-06-09 ~ 2027-08-01",
+        "locationLabel": "예선 9개 개최지 · 파이널 · 중국(보도)",
+        "status": "대회 예정",
+        "teamCount": "19개국",
+        "accentStatus": "대회 예정",
+        "themeA": "#041d3a",
+        "themeB": "#176baa",
+        "eyebrowColor": "#e6c46c",
+        "overlayPc": "linear-gradient(105deg,rgba(3,27,51,.42) 0%,rgba(3,27,51,.22) 48%,rgba(3,27,51,.04) 76%)",
+        "overlayMobile": "linear-gradient(90deg,rgba(3,27,51,.20) 0%,rgba(3,27,51,.10) 42%,rgba(3,27,51,.02) 68%,rgba(3,27,51,0) 82%)"
+      }
+    },
+    {
+      "id": "vnl-women-2027",
+      "title": "2027 VNL 여자부",
+      "brand": "VNL · WOMEN",
+      "family": "vnl",
+      "gender": "women",
+      "startDate": "2027-06-02",
+      "endDate": "2027-07-25",
+      "location": "예선 9개 개최지 · 파이널 · 태국(보도)",
+      "href": "competition-engine.html?competition=vnl-women-2027",
+      "showInRecent": false,
+      "hero": {
+        "mode": "competition-config",
+        "config": "data/competitions/vnl-women-2027/config.json",
+        "data": "data/competitions/vnl-women-2027/data.json",
+        "themeA": "#59233c",
+        "themeB": "#a64c70",
+        "accent": "#f6e7b5",
+        "eyebrow": "#e6c46c",
+        "border": "rgba(89,35,60,.34)"
+      },
+      "card": {
+        "eyebrow": "INTERNATIONAL COMPETITION · WOMEN",
+        "title": "2027 VNL 여자부",
+        "subtitle": "Volleyball Nations League 2027 · Women",
+        "dateLabel": "2027-06-02 ~ 2027-07-25",
+        "locationLabel": "예선 9개 개최지 · 파이널 · 태국(보도)",
+        "status": "대회 예정",
+        "teamCount": "19개국",
+        "accentStatus": "대회 예정",
+        "themeA": "#59233c",
+        "themeB": "#a64c70",
+        "eyebrowColor": "#e6c46c",
+        "overlayPc": "linear-gradient(105deg,rgba(89,35,60,.42) 0%,rgba(89,35,60,.22) 48%,rgba(89,35,60,.04) 76%)",
+        "overlayMobile": "linear-gradient(90deg,rgba(89,35,60,.20) 0%,rgba(89,35,60,.10) 42%,rgba(89,35,60,.02) 68%,rgba(89,35,60,0) 82%)"
+      }
     }
   ]
 }
