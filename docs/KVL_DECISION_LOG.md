@@ -1218,3 +1218,9 @@ Status: IMPLEMENTED IN DRAFT / PARTIAL QA / NOT DEPLOYED. 최신 main c5455085ed
 ## 2026-11-28 · 공통 선수 프로필 v1 — 팀 팝업 디자인 우선 및 실제 브라우저 QA 보완
 
 Status: IMPLEMENTED IN DRAFT / QA PENDING / NOT DEPLOYED. 사용자 요청에 따라 팀 찾기의 네이비 헤더/520px PC 팝업/정보 행 디자인을 선수 찾기에 적용하고 iframe 제거. 확인된 기본정보, 등번호·시즌, 학교, 드래프트, 소속·대표팀·수상 이력, 공식 링크를 직접 표시. 팀 모바일의 기존 인라인 상세 유지, 선수 모바일의 동일 콘텐츠 팝업 유지. 공통 신원 연결 및 메모 권한·기존 보호 ID 정책 유지. 실제 Chromium 실행 46018947108에서 닫기 버튼 15/16px 불일치 검출, 국제 46018947073에서 VB 접근성 라벨 누락, 팀 46018947061에서 공통 카탈로그 초기 요청과 팀 메타데이터 재시도 경쟁 확인. 16px 공통 적용, 기존 VB 링크 접근성 라벨 보존, 팀 카탈로그 지연 로드 및 검수 데이터 요청 공유로 수정. 기존 V리그 연동/선수 드래프트/관리자 인증 QA는 해당 이전 head에서 통과했으나 최신 head로 재검증 필요. 최신 main의 국가대표 메뉴 변경은 병합하되 운영 main에는 쓰지 않음. 실제 브라우저 최종 성공, 실계정 검수 및 별도 운영 승인 전 병합 금지. PR #442 Draft 유지.
+
+## 2026-11-29 · VNL 연도별 남녀 최종순위 카드
+
+Status: USER REQUESTED / IMPLEMENTED IN ISOLATED BRANCH / MODEL CHECKS PASSED / BROWSER QA PENDING / NOT DEPLOYED. 사용자는 국제대회 VNL 필터의 PC 목록에서 대학대회와 같은 좌측 대회 정보·남자부 최종순위·여자부 최종순위의 한 줄 구성을 요청했다. 기존 대학 CSS/트로피 규격 재사용, 남자 FIVB 보라/여자 로즈 유지, 기존 모바일 개별 카드 유지. 누락된 2026 여자부 registry 항목을 기존 검수 완료 detail에서 연결하되 최근 홈 제외. 각 시즌 finalRanking을 읽고 종료 및 고유 1~4위 검증 후 표시; 미래는 종료 후 표시 안내, 이전 결과 복제 금지. 2027 이후에도 동일 구조이며 #445는 별도 운영 준비 상태로 유지. 대회 원본·대학 화면·MASTER·자동화 불변. Base a3d58d25e8e34d1cf7cffa9ce95cd7540cae7221. [검증·복구](validation/vnl-hub-paired-rankings-20261129.md).
+
+2026-11-29 후속: 사용자 명시적 운영 반영 승인(위 2026 VNL 허브 변경 범위). 공개 검수 manifest 누락을 기존 여자부 공개 검수 원본 해시 재대조 및 registry 검증으로 보완. 배포 성공과 실제 화면 검증은 별도 증거 필요. 2027 PR #445는 MASTER 미확인으로 별도 보류.

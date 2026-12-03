@@ -1149,6 +1149,25 @@
       "sha256": "2a4e3bb309fc24e521376d88a202d909f0d3b8e7e4950bdfca0c411fc95e15b6",
       "evidence": "docs/validation/vleague-player-profile-enrichment-v1-20261126.json",
       "review_note": "188명 공개 선수 정보 보완 파일. 기존 KOVO 공식 등록 자료 및 신인 브리지, 기존 원문확인/두 시즌 일치 미디어가이드 추출, 구단 공식 선수 프로필 29명 재대조. 71개 단일 미검수 추출 및 불일치 항목 보류. 원본 PDF 재전사 또는 신규 시즌 전체 원문 검증으로 승격하지 않음. 기존 ID/등록·확정값 보호 검증 통과. 공개 스포츠 기본 사실·학교·드래프트·출처만 포함. 비공개 메모·인증정보 없음. 파일 해시 검증이며 운영 배포 승인/CI와 별개."
+    },
+    "data/international/senior-competitions.json": {
+      "access_level": "PUBLIC",
+      "record_status": "VERIFIED",
+      "source_ids": [
+        "USER-APPROVAL-VNL-PRESENTATION-20261101",
+        "VBW-VNL-2026-W-SCHEDULE",
+        "VBW-VNL-2026-W-STANDINGS",
+        "VBW-VNL-2026-W-ROSTERS",
+        "KVL-COMP-000001",
+        "fivb-avc-men-2026-champion",
+        "fivb-avc-women-2026-champion",
+        "KVL-ASIAN-GAMES-M-2026",
+        "USER-APPROVAL-VNL-HUB-20261129"
+      ],
+      "verified_at": "2026-11-29",
+      "sha256": "e47588b61018826b58e0a6c322e8bb3039129ca2ab82ee91f54ae0633ae97507",
+      "evidence": "validation/vnl-hub-paired-rankings-20261129.md",
+      "review_note": "기존 운영 registry의 5개 항목 및 설정은 기준 main과 값 단위 동일. 신규 여자부는 기존 PUBLIC/VERIFIED config 및 data의 SHA-256 일치와 2026 성별/대회명/일정/개최지/참가국 수/우승/경로를 검증해 링크만 연결. 공개 대회 카드 정보만 포함하며 신규 선수·경기·개인 데이터 또는 미확정 2027 데이터 없음."
     }
   }
 }
