@@ -227,6 +227,16 @@ class SourceAndSecurity(unittest.TestCase):
         self.assertEqual(master_rows([header, r])[0]['score']['home'], 3)
         with self.assertRaises(ValueError): master_rows([['Wrong']])
 
+    def test_master_comma_separated_sets_preserve_exact_score(self):
+        row = ['M1', 'v-league-2026-27', '남자', '1', '정규리그', '2026-10-31', '', '14:00',
+               'Home', 'Away', '', '', '종료', '3', '0', '25-22, 25-23, 25-22']
+        self.assertEqual(master_rows([MASTER_COLUMNS, row])[0]['score'],
+                         {'home': 3, 'away': 0, 'sets': [
+                             {'home': 25, 'away': 22}, {'home': 25, 'away': 23}, {'home': 25, 'away': 22}]})
+        for invalid in ['25-22,,25-23', '25-22,', ',25-22', '25-22 / 25-23', '25-x', '25-22 unverified']:
+            with self.subTest(invalid=invalid), self.assertRaises(ValueError):
+                master_rows([MASTER_COLUMNS, row[:15] + [invalid]])
+
     def test_reordered_master_columns_are_not_a_confirmed_match_error(self):
         header = list(MASTER_COLUMNS); header[5], header[6] = header[6], header[5]
         with tempfile.TemporaryDirectory() as tmp:
@@ -313,7 +323,10 @@ class ExportAndWorkflow(unittest.TestCase):
         self.assertEqual(events['schedule'], [{'cron': '0 0 * * *'}])
         self.assertEqual(events['push']['branches'], ['main'])
         self.assertEqual(events['push']['paths'], ['.github/workflows/kvl-quality-audit-v1.yml',
-                                                'scripts/quality_audit/**', 'tests/test_quality_audit.py'])
+                                                'scripts/quality_audit/**', 'tests/test_quality_audit*.py',
+                                                'tests/quality-audit-profile-shards.test.cjs', 'tests/quality-audit-bounded-assert.test.cjs',
+                                                'tests/player-profile-coverage.test.mjs', 'tests/player-integration.test.mjs',
+                                                'tests/quality-audit-ui-shards.test.cjs'])
         self.assertEqual(wf['permissions'], {'contents': 'read'})
         self.assertEqual(wf['jobs']['audit']['permissions']['contents'], 'read')
         self.assertNotIn('write', wf['jobs']['audit']['permissions'].values())

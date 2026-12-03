@@ -1,14 +1,17 @@
-name: KVL Quality Audit v1
+name: KVL Quality Audit v2
 
 on:
-  # Owner approved operational activation on 2026-10-30 KST.
-  # Validate an audit release on main without a browser login or extra token.
   push:
     branches: [main]
     paths:
       - '.github/workflows/kvl-quality-audit-v1.yml'
       - 'scripts/quality_audit/**'
-      - 'tests/test_quality_audit.py'
+      - 'tests/test_quality_audit*.py'
+      - 'tests/quality-audit-profile-shards.test.cjs'
+      - 'tests/quality-audit-bounded-assert.test.cjs'
+      - 'tests/player-profile-coverage.test.mjs'
+      - 'tests/player-integration.test.mjs'
+      - 'tests/quality-audit-ui-shards.test.cjs'
   workflow_dispatch:
     inputs:
       live:
@@ -16,7 +19,7 @@ on:
         type: boolean
         default: true
       browser:
-        description: Run Chromium at 1180 / 390 / 360 px
+        description: Compatibility input (all 72 UI checks remain mandatory)
         type: boolean
         default: true
       notify:
@@ -35,7 +38,7 @@ on:
       - 'tests/**'
       - '.github/workflows/kvl-quality-audit-v1.yml'
   schedule:
-    - cron: '0 0 * * *'  # 09:00 Asia/Seoul (KST)
+    - cron: '0 0 * * *'  # Existing 09:00 KST schedule, activation unchanged.
 
 permissions:
   contents: read
@@ -45,14 +48,120 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  audit:
-    # The activation commit records owner approval. An unset override is enabled.
-    # Set KVL_QUALITY_AUDIT_APPROVED=false to stop schedule/release runs and alerts.
-    # Unexpected non-empty override values also disable them; PR/manual checks remain.
+  plan:
     if: (github.event_name != 'schedule' && github.event_name != 'push') || vars.KVL_QUALITY_AUDIT_APPROVED == '' || vars.KVL_QUALITY_AUDIT_APPROVED == 'true'
-    # Playwright 1.56.1 supports this image; ubuntu-latest can move ahead of it.
     runs-on: ubuntu-24.04
-    timeout-minutes: 18
+    timeout-minutes: 5
+    outputs:
+      matrix: ${{ steps.plan.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: python -m pip install -r scripts/quality_audit/requirements.txt
+      - name: Synthetic acceptance (legacy and v2 failure gates)
+        run: |
+          python -B -m unittest discover -s tests -p 'test_quality_audit*.py' -v
+          node --test tests/quality-audit-ui-shards.test.cjs tests/quality-audit-profile-shards.test.cjs tests/quality-audit-bounded-assert.test.cjs
+      - name: Freeze target, base, implementation and all required IDs
+        id: plan
+        env:
+          EVENT_BASE: ${{ github.event.pull_request.base.sha }}
+          EVENT_HEAD: ${{ github.event.pull_request.head.sha }}
+          # Public GET-only sources use no secrets and are required on PRs too.
+          LIVE: ${{ github.event_name == 'pull_request' || inputs.live || github.event_name == 'schedule' || github.event_name == 'push' }}
+        shell: bash
+        run: |
+          base="$(git ls-remote origin refs/heads/main | cut -f1)"
+          if [ -n "$EVENT_BASE" ] && [ "$EVENT_BASE" != "$base" ]; then
+            echo 'Base changed since event; synchronize and obtain fresh evidence.'
+            exit 1
+          fi
+          args=(plan --root . --output "$RUNNER_TEMP/kvl-audit-plan" --base "$base" --run-id "$GITHUB_RUN_ID")
+          if [ -n "$EVENT_HEAD" ]; then args+=(--head "$EVENT_HEAD"); fi
+          if [ "$LIVE" = true ]; then args+=(--live); fi
+          python -B -m scripts.quality_audit.pipeline_v2 "${args[@]}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: kvl-audit-plan-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/kvl-audit-plan/plan.json
+          if-no-files-found: error
+          retention-days: 14
+
+  checks:
+    needs: plan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    strategy:
+      fail-fast: false
+      max-parallel: 8
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    name: Audit / ${{ matrix.stage }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: actions/download-artifact@v4
+        with:
+          name: kvl-audit-plan-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/kvl-audit-plan
+      - name: Python audit dependency
+        if: matrix.kind == 'structure' || matrix.kind == 'python'
+        run: python -m pip install -r scripts/quality_audit/requirements.txt
+      - name: Cache pinned browser and DOM dependencies
+        if: matrix.kind == 'ui' || matrix.kind == 'node-browser' || matrix.kind == 'node' || matrix.kind == 'node-profile' || matrix.kind == 'data'
+        uses: actions/cache@v4
+        with:
+          path: |
+            ${{ runner.temp }}/kvl-audit-deps
+            ~/.cache/ms-playwright
+          key: kvl-audit-v2-ubuntu24-node24-jsdom26.1.0-playwright1.56.1-${{ matrix.kind }}
+      - name: Install isolated DOM dependency
+        if: matrix.kind == 'node' || matrix.kind == 'node-profile' || matrix.kind == 'data'
+        run: npm install --prefix "$RUNNER_TEMP/kvl-audit-deps" --no-audit --no-fund jsdom@26.1.0
+      - name: Install isolated Chromium dependency
+        if: matrix.kind == 'ui' || matrix.kind == 'node-browser'
+        run: |
+          npm install --prefix "$RUNNER_TEMP/kvl-audit-deps" --no-audit --no-fund playwright@1.56.1
+          node "$RUNNER_TEMP/kvl-audit-deps/node_modules/playwright/cli.js" install --with-deps chromium
+      - name: Execute required shard and checkpoint each completed check
+        env:
+          KVL_JSDOM_PATH: ${{ runner.temp }}/kvl-audit-deps/node_modules/jsdom
+          KVL_PLAYWRIGHT_PATH: ${{ runner.temp }}/kvl-audit-deps/node_modules/playwright
+          STAGE: ${{ matrix.stage }}
+        run: python -B -m scripts.quality_audit.pipeline_v2 stage --root . --plan "$RUNNER_TEMP/kvl-audit-plan/plan.json" --stage "$STAGE" --output "$RUNNER_TEMP/kvl-audit-stage"
+      - name: Preserve this job's sanitized evidence independently
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: kvl-audit-stage-${{ github.run_id }}-${{ github.run_attempt }}-${{ matrix.stage }}
+          path: |
+            ${{ runner.temp }}/kvl-audit-stage/checkpoint.json
+            ${{ runner.temp }}/kvl-audit-stage/result.json
+            ${{ runner.temp }}/kvl-audit-stage/seal.json
+          if-no-files-found: error
+          retention-days: 14
+
+  audit:
+    name: KVL Quality Audit / Final gate
+    needs: [plan, checks]
+    if: always() && needs.plan.result != 'skipped'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
     permissions:
       contents: read
       issues: read
@@ -67,17 +176,6 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
-      - name: Install isolated audit dependencies
-        run: |
-          python -m pip install -r scripts/quality_audit/requirements.txt
-          npm install --prefix "$RUNNER_TEMP/kvl-audit-deps" --no-audit --no-fund jsdom@26.1.0 playwright@1.56.1
-      - name: Synthetic acceptance tests
-        run: python -B -m unittest discover -s tests -p test_quality_audit.py -v
-      - name: Gate changed public exports
-        if: github.event_name == 'pull_request'
-        env:
-          BASE_SHA: ${{ github.event.pull_request.base.sha }}
-        run: python -B -m scripts.quality_audit.export_gate --base "$BASE_SHA"
       - name: Restore operational counters (trusted main only)
         if: github.ref == 'refs/heads/main' && (vars.KVL_QUALITY_AUDIT_APPROVED == '' || vars.KVL_QUALITY_AUDIT_APPROVED == 'true')
         uses: actions/cache@v4
@@ -95,22 +193,30 @@ jobs:
             cp docs/quality-audit/pilot-state.json "$RUNNER_TEMP/kvl-audit-state/state.json"
           fi
           python -B -m scripts.quality_audit.issues --hydrate "$RUNNER_TEMP/kvl-audit-state/state.json"
-      - name: Install Chromium
-        if: github.event_name == 'pull_request' || inputs.browser || github.event_name == 'schedule' || github.event_name == 'push'
-        run: node "$RUNNER_TEMP/kvl-audit-deps/node_modules/playwright/cli.js" install --with-deps chromium
-      - name: Run read-only audit
+      - name: Download immutable run plan
+        if: always()
+        uses: actions/download-artifact@v4
+        with:
+          name: kvl-audit-plan-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/kvl-audit-plan
+      - name: Download this attempt's independent evidence
+        if: always()
+        uses: actions/download-artifact@v4
+        with:
+          pattern: kvl-audit-stage-${{ github.run_id }}-${{ github.run_attempt }}-*
+          path: ${{ runner.temp }}/kvl-audit-stages
+      - name: Verify every ID, identity, artifact and current main
         if: always()
         env:
-          KVL_JSDOM_PATH: ${{ runner.temp }}/kvl-audit-deps/node_modules/jsdom
-          KVL_PLAYWRIGHT_PATH: ${{ runner.temp }}/kvl-audit-deps/node_modules/playwright
-          LIVE: ${{ github.event_name != 'pull_request' && (inputs.live || github.event_name == 'schedule' || github.event_name == 'push') }}
-          BROWSER: ${{ github.event_name == 'pull_request' || inputs.browser || github.event_name == 'schedule' || github.event_name == 'push' }}
+          JOB_RESULTS: '{"plan":"${{ needs.plan.result }}","checks":"${{ needs.checks.result }}"}'
         shell: bash
         run: |
-          args=(--root . --output "$RUNNER_TEMP/kvl-audit-output" --core-tests --gate --state "$RUNNER_TEMP/kvl-audit-state/state.json" --run-id "$GITHUB_RUN_ID")
-          if [ "$LIVE" = true ]; then args+=(--live); fi
-          if [ "$BROWSER" = true ]; then args+=(--ui); fi
-          python -B -m scripts.quality_audit.runner "${args[@]}"
+          if base="$(git ls-remote origin refs/heads/main | cut -f1)"; then
+            :
+          else
+            base=UNAVAILABLE
+          fi
+          python -B -m scripts.quality_audit.pipeline_v2 aggregate --root . --plan "$RUNNER_TEMP/kvl-audit-plan/plan.json" --artifacts "$RUNNER_TEMP/kvl-audit-stages" --current-base "$base" --job-results "$JOB_RESULTS" --state "$RUNNER_TEMP/kvl-audit-state/state.json" --output "$RUNNER_TEMP/kvl-audit-output"
       - name: Save only sanitized operational state
         if: always() && github.ref == 'refs/heads/main' && (vars.KVL_QUALITY_AUDIT_APPROVED == '' || vars.KVL_QUALITY_AUDIT_APPROVED == 'true')
         run: |
@@ -118,23 +224,61 @@ jobs:
           if [ -f "$RUNNER_TEMP/kvl-audit-output/state.json" ]; then
             cp "$RUNNER_TEMP/kvl-audit-output/state.json" "$RUNNER_TEMP/kvl-audit-state/state.json"
           fi
-      - name: Publish sanitized report artifact
+      - name: Publish final report (blocked reports are retained too)
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: kvl-quality-audit-${{ github.run_id }}
+          name: kvl-quality-audit-${{ github.run_id }}-${{ github.run_attempt }}
           path: |
             ${{ runner.temp }}/kvl-audit-output/report.json
             ${{ runner.temp }}/kvl-audit-output/report.md
             ${{ runner.temp }}/kvl-audit-output/state.json
-          retention-days: 14
+            ${{ runner.temp }}/kvl-audit-output/report-seal.json
+            ${{ runner.temp }}/kvl-audit-output/release-gate.json
           if-no-files-found: error
+          retention-days: 14
       - name: Write check summary
         if: always()
         run: |
           if [ -f "$RUNNER_TEMP/kvl-audit-output/report.md" ]; then
             cat "$RUNNER_TEMP/kvl-audit-output/report.md" >> "$GITHUB_STEP_SUMMARY"
           fi
+
+  draft-public-readonly:
+    name: Supplemental draft public UI (no administrator writes)
+    needs: plan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ${{ runner.temp }}/kvl-audit-deps
+            ~/.cache/ms-playwright
+          key: kvl-audit-v2-ubuntu24-node24-jsdom26.1.0-playwright1.56.1-draft-public
+      - run: |
+          npm install --prefix "$RUNNER_TEMP/kvl-audit-deps" --no-audit --no-fund playwright@1.56.1
+          node "$RUNNER_TEMP/kvl-audit-deps/node_modules/playwright/cli.js" install --with-deps chromium
+      - name: Read deployed public UI with all network writes blocked
+        env:
+          KVL_PLAYWRIGHT_PATH: ${{ runner.temp }}/kvl-audit-deps/node_modules/playwright
+        run: node scripts/quality_audit/draft_live_readonly_v2.mjs --root . --output "$RUNNER_TEMP/kvl-draft-public"
+      - name: Preserve supplemental evidence (does not certify live administrator storage)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: kvl-draft-public-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/kvl-draft-public
+          if-no-files-found: error
+          retention-days: 14
 
   notify:
     needs: audit
@@ -152,9 +296,8 @@ jobs:
         with:
           python-version: '3.12'
       - uses: actions/download-artifact@v4
-        continue-on-error: true
         with:
-          name: kvl-quality-audit-${{ github.run_id }}
+          name: kvl-quality-audit-${{ github.run_id }}-${{ github.run_attempt }}
           path: ${{ runner.temp }}/kvl-audit-notify
       - name: Deduplicated public Issue ledger
         if: always()
