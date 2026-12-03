@@ -6,13 +6,13 @@ const {deepStrictEqualBounded}=require('../scripts/quality_audit/bounded_assert.
 const {IDENTITY_RELEASE,PRO_RELEASE,snapshotReader,moduleLoader}=require('./player-audit-fixtures.cjs');
 const reviewed=snapshotReader(root,IDENTITY_RELEASE),professional=snapshotReader(root,PRO_RELEASE);
 const original=p=>execFileSync('git',['show',`${base}:${p}`],{cwd:root,encoding:'utf8'}),data=JSON.parse(read('data/draft-applicants/2026-27/applicants.json')),mapping=JSON.parse(read('data/draft-applicants/2026-27/player-links.json')),rows=joinApplicants(data,mapping);
-function setup(html,url='players.html',overrides={},source=read){const errors=[],requestAudit=[],vc=new VirtualConsole();vc.on('jsdomError',e=>{if(!e.message.includes('navigation'))errors.push(e.message)});vc.on('error',(...e)=>errors.push(e.map(String).join(' ')));const dom=new JSDOM(html,{url:'https://kvolleylab.com/'+url,runScripts:'outside-only',pretendToBeVisual:true,virtualConsole:vc}),w=dom.window;w.Blob=Blob;w.Response=Response;w.Headers=Headers;w.Request=Request;w.TextEncoder=TextEncoder;w.TextDecoder=TextDecoder;w.DecompressionStream=DecompressionStream;w.scrollTo=()=>{};w.HTMLElement.prototype.scrollIntoView=function(){};w.HTMLDialogElement.prototype.showModal=function(){this.open=true};w.HTMLDialogElement.prototype.close=function(){this.open=false;this.dispatchEvent(new w.Event('close'))};w.fetch=async (input,init={})=>{const u=new URL(typeof input==='string'?input:input.url,w.location.href),file=u.pathname.replace(/^\//,'');if(u.origin!==w.location.origin){let action='other';try{const value=JSON.parse(init.body||'{}').action;if(['list_bookmarks','list_notes','toggle_bookmark','save_note','delete_note'].includes(value))action=value}catch{}requestAudit.push({origin:u.origin,method:init.method||'GET',action});return new Response('{"message":"Offline unauthenticated test"}',{status:401,headers:{'Content-Type':'application/json'}})}if(file in overrides)return overrides[file]();try{return new Response(source(file),{status:200})}catch{return new Response('',{status:404})}};
+function setup(html,url='players.html',overrides={},source=read){const errors=[],requestAudit=[],vc=new VirtualConsole();vc.on('jsdomError',e=>{if(!e.message.includes('navigation'))errors.push(e.message)});vc.on('error',(...e)=>errors.push(e.map(String).join(' ')));const dom=new JSDOM(html,{url:'https://kvolleylab.com/'+url,runScripts:'outside-only',pretendToBeVisual:true,virtualConsole:vc}),w=dom.window;Object.defineProperty(w,'crypto',{value:require('node:crypto').webcrypto});w.Blob=Blob;w.Response=Response;w.Headers=Headers;w.Request=Request;w.TextEncoder=TextEncoder;w.TextDecoder=TextDecoder;w.DecompressionStream=DecompressionStream;w.scrollTo=()=>{};w.HTMLElement.prototype.scrollIntoView=function(){};w.HTMLDialogElement.prototype.showModal=function(){this.open=true};w.HTMLDialogElement.prototype.close=function(){this.open=false;this.dispatchEvent(new w.Event('close'))};w.fetch=async (input,init={})=>{const u=new URL(typeof input==='string'?input:input.url,w.location.href),file=u.pathname.replace(/^\//,'');if(u.origin!==w.location.origin){let action='other';try{const value=JSON.parse(init.body||'{}').action;if(['list_bookmarks','list_notes','toggle_bookmark','save_note','delete_note'].includes(value))action=value}catch{}requestAudit.push({origin:u.origin,method:init.method||'GET',action});return new Response('{"message":"Offline unauthenticated test"}',{status:401,headers:{'Content-Type':'application/json'}})}if(file in overrides)return overrides[file]();try{return new Response(source(file),{status:200})}catch{return new Response('',{status:404})}};
  const run=moduleLoader(source,dom.getInternalVMContext());
  return {dom,w,d:w.document,errors,requestAudit,run,eval(file){w.eval(source(file))},close(){w.close()},change(selector,value){const el=w.document.querySelector(selector);el.value=value;el.dispatchEvent(new w.Event('change',{bubbles:true}))},click(selector){w.document.querySelector(selector).click()}};
 }
 async function catalogApp(url='players.html',overrides={},source=read){
  const a=setup(source(url.split('?')[0]),url,overrides,source);
- for(const file of ['player-school-master-v2.js','player-school-master-compat-v2.js',
+ for(const file of [...(source===read?['player-source-corrections-v2.js']:[]),'player-school-master-v2.js','player-school-master-compat-v2.js',
    ...(source===read?['player-id-collision-quarantine-v1.js','kvl-vleague-draft-bridge-v1.js','kvl-common-player-profile-v1.js','kvl-vleague-profile-enrichment-v1.js']:[]),
    'player-search-v2.js'])a.eval('assets/js/'+file);
  a.catalog=await a.w.KVLPlayerCatalogReady;return a;
@@ -45,7 +45,7 @@ test('actual detail loader preserves reviewed DOB and falls back safely when app
   const overrides=available?{}:{'data/draft-applicants/2026-27/applicants.json':()=>new Response('',{status:404})};
   const a=setup(read('player.html'),'player.html?id='+id,overrides);
   try{
-   for(const file of ['player-school-master-v2.js','player-school-master-compat-v2.js','player-id-collision-quarantine-v1.js','kvl-vleague-draft-bridge-v1.js','player-detail-v2.js'])a.eval('assets/js/'+file);
+   for(const file of ['player-source-corrections-v2.js','player-school-master-v2.js','player-school-master-compat-v2.js','player-id-collision-quarantine-v1.js','kvl-vleague-draft-bridge-v1.js','player-detail-v2.js'])a.eval('assets/js/'+file);
    for(let n=0;n<200&&!a.d.querySelector('.pd-title');n++)await new Promise(resolve=>setTimeout(resolve,5));
    assert.equal(a.w.KVL_PROFILE_CONTEXT?.level,available?'professional':'national');
    const dob=[...a.d.querySelectorAll('.pd-info-item')].find(item=>item.querySelector('span')?.textContent==='생년월일')?.querySelector('strong')?.textContent;
@@ -71,7 +71,7 @@ test('current catalog extends the immutable reviewed catalog only through approv
  try{
   const proPath='data/master/player_master_pro_vleague_2026_27_v1.json';
   assert.equal(read(proPath),professional(proPath),'the released pro source must not be rewritten by audit work');
-  const pro=JSON.parse(read(proPath)),proIds=new Set(pro.map(p=>p.system.player_id));
+  const pro=await require('../assets/js/player-source-corrections-v2.js').project(proPath,JSON.parse(read(proPath))),proIds=new Set(pro.map(p=>p.system.player_id));
   assert.equal(proIds.size,pro.length);
   const expectedIds=new Set([...old.catalog.map(p=>p.playerId),...proIds]);
   const actualIds=current.catalog.map(p=>p.playerId);
@@ -90,10 +90,11 @@ test('current catalog extends the immutable reviewed catalog only through approv
    'data/domestic/university-danyang-women-2026.json','data/national/player_id_links_v1.json']){
    assert.ok(read(file)===reviewed(file),`${file}: approved historical source is immutable`);
   }
-  const identityChanges=[];
+  const identityChanges=[],names=require('../assets/js/player-source-corrections-v2.js').registry.name_corrections;
   for(const row of old.catalog){
-   if(proIds.has(row.playerId))continue; // Existing national/pro collisions stay a separate strict FAIL.
-   const now=byId.get(row.playerId);
+   if(proIds.has(row.playerId))continue; // Professional overlays are independently checked above.
+   const now={...byId.get(row.playerId)},correction=names.find(r=>r.id===row.playerId);
+   if(correction){assert.equal(now.nameKo,correction.after);assert.equal(now.birthDate,correction.dob);now.nameKo=row.nameKo;}
    for(const field of ['nameKo','birthDate','gender'])if(now[field]!==row[field])identityChanges.push(`${row.playerId}:${field}`);
   }
   assert.equal(identityChanges.length,0,'Legacy identity fields lost: '+identityChanges.join(', '));
@@ -193,6 +194,6 @@ test('historical identity release changed no files outside the six reviewed iden
 
 test('draft source failure preserves general search with a visible warning',async()=>{const a=await catalogApp('players.html',{'data/draft-applicants/index.json':()=>new Response('',{status:503})});try{await a.run('assets/js/player-workspace-v1.mjs');assert.equal(Number(a.d.querySelector('#resultCount b').textContent.replaceAll(',','')),a.catalog.length);assert.equal(a.d.querySelector('#draftFilterStatus').hidden,false);assert.equal(a.d.querySelector('#draftSeason').disabled,true)}finally{a.close()}});
 
-test('the original eligibility board retains all target players and its independent filters',async()=>{const a=await catalogApp('draft-hub.html');try{a.eval('assets/js/draft-hub-v1.js');await a.run('assets/js/draft-hub-v2.mjs');const master=JSON.parse(read('data/master/player_master_229_v2.json')),expected=master.filter(p=>Number(p.current_roster?.grade||p.volleyball?.grade||0)===4||p.current_roster?.draft_eligible||p.volleyball?.draft_eligible);assert.equal(a.d.querySelectorAll('#dhGrid .dh-card').length,expected.length);a.click('#daReferenceOpen');assert.equal(a.d.querySelector('#eligibilityReference').open,true);assert.match(a.d.querySelector('#dhGrid').textContent,/참고 대상/);a.change('#dhHeight','195');assert.ok([...a.d.querySelectorAll('#dhGrid .dh-meta')].every(x=>Number(x.textContent.match(/키 ([\d.]+)/)[1])>=195));assert.equal(a.d.querySelectorAll('#daResultBody tbody tr').length,59)}finally{a.close()}});
+test('the original eligibility board retains all target players and its independent filters',async()=>{const a=await catalogApp('draft-hub.html');try{a.eval('assets/js/draft-hub-v1.js');await a.run('assets/js/draft-hub-v2.mjs');await a.w.KVLDraftEligibilityReady;const master=JSON.parse(read('data/master/player_master_229_v2.json')),expected=master.filter(p=>Number(p.current_roster?.grade||p.volleyball?.grade||0)===4||p.current_roster?.draft_eligible||p.volleyball?.draft_eligible);assert.equal(a.d.querySelectorAll('#dhGrid .dh-card').length,expected.length);a.click('#daReferenceOpen');assert.equal(a.d.querySelector('#eligibilityReference').open,true);assert.match(a.d.querySelector('#dhGrid').textContent,/참고 대상/);a.change('#dhHeight','195');assert.ok([...a.d.querySelectorAll('#dhGrid .dh-meta')].every(x=>Number(x.textContent.match(/키 ([\d.]+)/)[1])>=195));assert.equal(a.d.querySelectorAll('#daResultBody tbody tr').length,59)}finally{a.close()}});
 
 test('closing a deep-linked application removes stale applicant state before changing gender',async()=>{const r=rows.find(r=>r.gender==='M'),a=await catalogApp('draft-hub.html?gender=M&applicant='+r.applicant_id);try{await a.run('assets/js/draft-hub-v2.mjs');assert.ok(a.d.querySelector('#daDetailDialog').open);a.click('[data-close="daDetailDialog"]');assert.equal(new URL(a.w.location.href).searchParams.has('applicant'),false);a.click('[data-gender="W"]');assert.equal(a.d.querySelector('#daDetailDialog').open,false);assert.equal(new URL(a.w.location.href).searchParams.get('gender'),'W')}finally{a.close()}});

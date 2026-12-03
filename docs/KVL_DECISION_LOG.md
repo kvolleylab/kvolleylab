@@ -1292,3 +1292,8 @@ Status: REVIEW REQUIRED / NOT APPLIED / NOT DEPLOYED. 사용자 후속 진행 �
 신규 ID 후보는 예약/발급하지 않았으며 원본·회원자료·기존 자동화를 변경하지 않았다.
 원본 보존형 정정 레지스트리와 참조 이동, 운영 반영은 미승인 준비안이다.
 근거·현재→후보·영향·차단 조건: `docs/quality-audit/V2_SOURCE_RECONCILIATION_20261203.md`.
+
+
+## 2026-12-03 — Audit source-preserving player corrections (IMPLEMENTED, NOT DEPLOYED)
+
+User authorized continuing remaining corrections. Candidate branch `fix/audit-player-corrections-20261203` projects 32 reused pro IDs and three names without editing MASTER/history/member storage. Existing validated notice processing restores Kim Young-tae MB/157686 in the current derived roster. Original raw-source global-ID gate remains mandatory and failing until a separately reviewed canonical-source reconciliation; new projection checks do not waive it. Legacy IDs remain quarantined; new candidate IDs are not reserved in Drive or production. See `docs/quality-audit/V2_PLAYER_CORRECTIONS_20261203.md` for the 1:1 mapping, verification, limitations and rollback. No deployment, automation change or protected PR merge is authorized by this entry.

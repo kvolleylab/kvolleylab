@@ -11,6 +11,7 @@ const {gunzipSync}=require('node:zlib');
 const {chromium}=require(process.env.KVL_PLAYWRIGHT_PATH||'playwright');
 
 const ROOT=path.resolve(__dirname,'..');
+const corrections=require('../assets/js/player-source-corrections-v2.js');
 const BASE='https://kvolleylab.com';
 const TARGET='KVL-P-001527',COLLISION='KVL-P-001620';
 const REPORT=path.join(process.env.RUNNER_TEMP||'/tmp','kvl-player-dob-recovery-browser-report.json');
@@ -19,7 +20,7 @@ const MIME={'.html':'text/html','.css':'text/css','.js':'application/javascript'
  '.png':'image/png','.webp':'image/webp','.jpg':'image/jpeg','.jpeg':'image/jpeg',
  '.ico':'image/x-icon','.woff':'font/woff','.woff2':'font/woff2','.b64':'text/plain'};
 const record={schema_version:1,passed:false,local_fixture:true,read_only:true,
- target_id:TARGET,collision_id:COLLISION,expected_view_count:18,completed_view_count:0,
+ target_id:TARGET,collision_id:COLLISION,expected_view_count:45,completed_view_count:0,
  widths:[1440,390,360],views:[],network:{local_gets:0,external_aborted:0,
  non_get_aborted:0,beacon_aborted:0,websocket_aborted:0,path_aborted:0,local_missing:0,route_errors:0},
  private_read_calls:0,private_writes_blocked:0,page_error_count:0,failure_count:0};
@@ -54,7 +55,7 @@ function expectations(){
  requireTrue(collisionNational.name_ko!==collisionPro.name_ko||collisionNational.birth_date!==collisionPro.birth_date,104);
  const ids=new Set(),add=id=>{requireTrue(typeof id==='string'&&!!id,105);ids.add(id)};
  for(const file of ['data/master/player_master_229_v2.json','data/master/player_master_pro_vleague_2026_27_v1.json']){
-  for(const player of json(file))add(player.system.player_id);
+  for(const player of json(file))add(file.includes('_pro_')?corrections.proId(player.system.player_id):player.system.player_id);
  }
  const school=json('data/master/school_v2/meta.json');
  requireTrue(Array.isArray(school.files)&&school.files.length>0,105);
@@ -75,7 +76,7 @@ function expectations(){
  for(const player of national)add(player.player_id);
  return {catalogIds:[...ids].sort(),schoolFileCount:school.files.length,
   target:{id:TARGET,name:target.name_ko,dob:target.birth_date},
-  professional:{id:COLLISION,name:collisionPro.name_ko,dob:collisionPro.birth_date},
+  professional:{id:corrections.proId(COLLISION),name:collisionPro.name_ko,dob:collisionPro.birth_date},
   national:{id:COLLISION,name:collisionNational.name_ko,dob:collisionNational.birth_date}};
 }
 
@@ -297,6 +298,37 @@ async function main(){
       const result=await detailEvidence(page,wanted,scope);verifyIdentity(result);
       requireTrue(result.private_or_compare_controls===0,209);
       return result;
+     });
+    }
+    await view(context,7,expected.professional.id,async page=>{
+     await page.goto(BASE+'/player.html?id='+expected.professional.id,{waitUntil:'domcontentloaded'});
+     const result=await detailEvidence(page,expected.professional);verifyIdentity(result);return result;
+    });
+    await view(context,8,expected.professional.id,async page=>{
+     await page.goto(BASE+'/teams.html?category=pro&gender=men&league=vleague&season=2026-27&team=KAL',{waitUntil:'domcontentloaded'});
+     const link=page.locator('.kvlrv2-row .kvlrv2-name-link[href*="id='+expected.professional.id+'"]');
+     await link.waitFor({state:'visible',timeout:20000});requireTrue(await link.count()===1,207);await link.click();
+     const result=await commonProfileEvidence(page,'.kvlrv2-detail',expected.professional);verifyIdentity(result);return result;
+    });
+    await view(context,9,'name-corrections',async page=>{
+     const changes=corrections.registry.name_corrections;
+     await page.goto(BASE+'/players.html?id='+changes[0].id,{waitUntil:'domcontentloaded'});
+     const first={id:changes[0].id,name:changes[0].after,dob:changes[0].dob};
+     verifyIdentity(await commonProfileEvidence(page,'#profileDialog[open]',first));
+     const result=await page.evaluate(async expected=>{
+      const catalog=await window.KVLPlayerCatalogReady;
+      return {correct_names:expected.every(r=>catalog.filter(p=>p.playerId===r.id&&p.nameKo===r.after&&p.birthDate===r.dob).length===1),correction_count:expected.length};
+     },changes);requireTrue(result.correct_names&&result.correction_count===3,211);return result;
+    });
+    for(const legacy of corrections.registry.id_corrections.filter(r=>r.old_id>='KVL-P-001646')){
+     await view(context,10,legacy.old_id,async page=>{
+      await page.goto(BASE+'/player.html?id='+legacy.old_id,{waitUntil:'domcontentloaded'});
+      const choice=page.locator('.pd-identity-choice');await choice.waitFor({state:'visible',timeout:20000});
+      requireTrue(await choice.locator('a').count()===1,212);
+      await choice.locator('a[href*="scope=pro"]').click();
+      const expected={id:legacy.new_id,name:legacy.name,dob:legacy.dob||'-'};
+      const result=await detailEvidence(page,expected,'pro');verifyIdentity(result);
+      requireTrue(result.private_or_compare_controls===0,209);return {...result,private_owner_not_exposed:true};
      });
     }
    }finally{await context.close()}

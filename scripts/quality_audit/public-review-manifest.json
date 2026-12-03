@@ -1185,6 +1185,42 @@
           "commit": "9e91dade1efa8086627c345e76c7151a2ee7f087"
         }
       ]
+    },
+    "data/competitions/v-league-men-2026-27/rosters.json": {
+      "access_level": "PUBLIC",
+      "record_status": "VERIFIED",
+      "source_ids": [
+        "KOVO-NOTICE-157686",
+        "KVL-SOURCE-PRESERVING-IDENTITY-20261203"
+      ],
+      "verified_at": "2026-12-03",
+      "sha256": "96a2abc54a6fd53dea6111bac2946a061780353ceb357d0358b25e566bc83e3a",
+      "evidence": "docs/quality-audit/V2_PLAYER_CORRECTIONS_20261203.md",
+      "review_note": "기존 원본 공시와 MASTER는 변경하지 않음. 공식 157686 본문 해시를 재조회·대조하고 기존 검증된 projector로 김영태 MB와 157686 출처를 복원했다. 공개 근거 구조만 추가. 자유신분·병역 공시 등 남은 REVIEW를 VERIFIED로 승격하지 않는다. 이 표시는 공개 파일 내용 검토이며 전체 감사 PASS나 운영 배포 승인이 아니다."
+    },
+    "data/kovo/official-notices/2026-27/roster_projection.json": {
+      "access_level": "PUBLIC",
+      "record_status": "VERIFIED",
+      "source_ids": [
+        "KOVO-NOTICE-157686",
+        "KVL-SOURCE-PRESERVING-IDENTITY-20261203"
+      ],
+      "verified_at": "2026-12-03",
+      "sha256": "148a6e3cdaf854f94b2deb6d82f1954c3802955487516f887eafc8e72234da36",
+      "evidence": "docs/quality-audit/V2_PLAYER_CORRECTIONS_20261203.md",
+      "review_note": "기존 원본 공시와 MASTER는 변경하지 않음. 공식 157686 본문 해시를 재조회·대조하고 기존 검증된 projector로 김영태 MB와 157686 출처를 복원했다. 공개 근거 구조만 추가. 자유신분·병역 공시 등 남은 REVIEW를 VERIFIED로 승격하지 않는다. 이 표시는 공개 파일 내용 검토이며 전체 감사 PASS나 운영 배포 승인이 아니다."
+    },
+    "data/kovo/official-notices/2026-27/roster_review_queue.json": {
+      "access_level": "PUBLIC",
+      "record_status": "VERIFIED",
+      "source_ids": [
+        "KOVO-NOTICE-157686",
+        "KVL-SOURCE-PRESERVING-IDENTITY-20261203"
+      ],
+      "verified_at": "2026-12-03",
+      "sha256": "0ae7c1e59a54f6f9363a6ed6b8e1a21a9d574897d90497f5f30d926c6396544b",
+      "evidence": "docs/quality-audit/V2_PLAYER_CORRECTIONS_20261203.md",
+      "review_note": "기존 원본 공시와 MASTER는 변경하지 않음. 공식 157686 본문 해시를 재조회·대조하고 기존 검증된 projector로 김영태 MB와 157686 출처를 복원했다. 공개 근거 구조만 추가. 자유신분·병역 공시 등 남은 REVIEW를 VERIFIED로 승격하지 않는다. 이 표시는 공개 파일 내용 검토이며 전체 감사 PASS나 운영 배포 승인이 아니다."
     }
   }
 }

@@ -185,7 +185,13 @@ class NoticeApplicationEvidence(unittest.TestCase):
             '157686-01', '158242-01', '158318-01', '158323-01', '158486-01',
             '158551-01', '159303-01', '159395-01', '159741-01', '159851-01',
         }
-        self.assertLessEqual(original_ids, expected_ids)
+        projection = json.loads((root / 'data/kovo/official-notices/2026-27/roster_projection.json').read_text())
+        applied = set(projection['audit']['applied_event_ids'])
+        self.assertLessEqual(original_ids, expected_ids | applied)
+        self.assertIn('157686-01', applied)
+        correction = next(p for p in projection['active_players'] if p['name'] == '김영태')
+        self.assertEqual(correction['position'], '미들블로커')
+        self.assertEqual(correction['position_change_evidence']['event_id'], '157686-01')
         self.assertEqual(len(expected_ids), len(events))
         result = notices(root)
         self.assertEqual(result['outcome'], 'NOT VERIFIED')
@@ -196,7 +202,7 @@ class NoticeApplicationEvidence(unittest.TestCase):
         # is separately reviewed; queue growth is never an automatic PASS.
         self.assertEqual(unresolved, expected_ids - {'158242-01'})
         self.assertEqual(len(result['findings']), len(unresolved))
-        self.assertIn('157686-01', unresolved)
+        self.assertNotIn('157686-01', unresolved)
         self.assertNotIn('158242-01', unresolved)
         self.assertEqual(result['covered_entities'], sorted(expected_ids))
 

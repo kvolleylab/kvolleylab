@@ -14,10 +14,10 @@ const approved=json('docs/validation/player-identity-20261024/approved.json').co
 const expected={'KVL-P-000083':'옹민혁','KVL-P-000050':'염시원','KVL-P-000107':'전유석','KVL-P-000192':'장승호','KVL-P-000034':'송건환','KVL-P-001462':'이소민'};
 async function app(source=read){
  const dom=new JSDOM(source('players.html'),{url:'https://kvolleylab.com/players.html',runScripts:'outside-only',virtualConsole:new VirtualConsole()}),w=dom.window;
- w.Blob=Blob;w.Response=Response;w.Headers=Headers;w.Request=Request;w.TextEncoder=TextEncoder;w.TextDecoder=TextDecoder;w.DecompressionStream=DecompressionStream;w.scrollTo=()=>{};w.HTMLElement.prototype.scrollIntoView=()=>{};
+ Object.defineProperty(w,'crypto',{value:require('node:crypto').webcrypto});w.Blob=Blob;w.Response=Response;w.Headers=Headers;w.Request=Request;w.TextEncoder=TextEncoder;w.TextDecoder=TextDecoder;w.DecompressionStream=DecompressionStream;w.scrollTo=()=>{};w.HTMLElement.prototype.scrollIntoView=()=>{};
  w.HTMLDialogElement.prototype.showModal=function(){this.open=true};w.HTMLDialogElement.prototype.close=function(){this.open=false};
  w.fetch=async input=>{const url=new URL(typeof input==='string'?input:input.url,w.location.href);if(url.origin!==w.location.origin)return new Response('{"message":"Offline unauthenticated test"}',{status:401,headers:{'Content-Type':'application/json'}});const f=url.pathname.slice(1);try{return new Response(source(f),{status:200})}catch{return new Response('',{status:404})}};
- for(const f of ['player-school-master-v2.js','player-school-master-compat-v2.js',...(source===read?['player-id-collision-quarantine-v1.js','kvl-vleague-draft-bridge-v1.js','kvl-common-player-profile-v1.js','kvl-vleague-profile-enrichment-v1.js']:[]),'player-search-v2.js'])w.eval(source('assets/js/'+f));
+ for(const f of [...(source===read?['player-source-corrections-v2.js']:[]),'player-school-master-v2.js','player-school-master-compat-v2.js',...(source===read?['player-id-collision-quarantine-v1.js','kvl-vleague-draft-bridge-v1.js','kvl-common-player-profile-v1.js','kvl-vleague-profile-enrichment-v1.js']:[]),'player-search-v2.js'])w.eval(source('assets/js/'+f));
  const catalog=JSON.parse(JSON.stringify(await w.KVLPlayerCatalogReady));
  const run=moduleLoader(source,dom.getInternalVMContext());
  return {w,d:w.document,catalog,run,close(){w.close()}};

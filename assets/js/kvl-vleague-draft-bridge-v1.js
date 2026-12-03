@@ -18,7 +18,7 @@ const norm=x=>String(x||'').replace(/\s+/g,'').replace(/\((?:수련선수|수련
 const copy=x=>JSON.parse(JSON.stringify(x));
 let fetchPromise=null;
 let identityPromise=null;
-const legacyConflict=id=>/^KVL-P-0016(?:2[0-9]|3[0-9]|4[0-5])$/.test(id||'');
+const legacyConflict=id=>/^KVL-P-0016(?:2[0-9]|3[0-9]|4[0-9]|5[01])$/.test(id||'');
 
 // These are reviewed public inputs, not a new identity assignment. A failed
 // read may be retried and must never authorize an unverified DOB overlay.
