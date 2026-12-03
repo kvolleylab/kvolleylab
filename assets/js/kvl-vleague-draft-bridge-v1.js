@@ -8,12 +8,67 @@
 
 const SOURCE='data/kovo/official-notices/2026-27/draft_registration_bridge.json';
 const EDUCATION_SOURCE='data/draft-applicants/2026-27/education-v1.json';
+const NATIONAL_SOURCE='data/national/player_id_links_v1.json';
+const APPLICANT_SOURCE='data/draft-applicants/2026-27/applicants.json';
+const IDENTITY_LINK_SOURCE='data/draft-applicants/2026-27/player-links.json';
 const idPattern=/^KVL-P-[0-9]{6}$/;
 const urlPattern=/^https:\/\/kovo\.co\.kr\/news\/official-notices\/[0-9]+$/;
 const validHash=x=>/^[0-9a-f]{64}$/.test(x||'');
 const norm=x=>String(x||'').replace(/\s+/g,'').replace(/\((?:수련선수|수련)\)$/,'');
 const copy=x=>JSON.parse(JSON.stringify(x));
 let fetchPromise=null;
+let identityPromise=null;
+const legacyConflict=id=>/^KVL-P-0016(?:2[0-9]|3[0-9]|4[0-5])$/.test(id||'');
+
+// These are reviewed public inputs, not a new identity assignment. A failed
+// read may be retried and must never authorize an unverified DOB overlay.
+function loadIdentityEvidence(){
+ if(!identityPromise){
+  const pending=Promise.all([
+   readReviewed(APPLICANT_SOURCE,x=>x?.schema_version===1&&x.season==='2026-27'&&Array.isArray(x.applicants)),
+   readReviewed(IDENTITY_LINK_SOURCE,x=>x?.schema_version===1&&x.season==='2026-27'&&Array.isArray(x.links))
+  ]).then(([applicants,links])=>({applicants,links}));
+  identityPromise=pending;
+  pending.catch(()=>{if(identityPromise===pending)identityPromise=null});
+ }
+ return identityPromise;
+}
+
+function preservedNationalIdentity(profile,registration,current,evidence){
+ const {nationalLinks,applicants,links}=evidence||{},id=profile.system.player_id;
+ if(legacyConflict(id)||registration.gender!=='M'||!Array.isArray(nationalLinks?.links)
+    ||applicants?.schema_version!==1||applicants.season!=='2026-27'
+    ||links?.schema_version!==1||links.season!=='2026-27'||!links.verified_at
+    ||!Array.isArray(applicants.applicants)||!Array.isArray(links.links))return null;
+ const nationals=nationalLinks.links.filter(x=>x?.player_id===id);
+ const candidates=applicants.applicants.filter(x=>x?.applicant_id===registration.applicant_id);
+ const matches=links.links.filter(x=>x?.applicant_id===registration.applicant_id||x?.player_id===id);
+ if(nationals.length!==1||candidates.length!==1||matches.length!==1)return null;
+ const national=nationals[0],applicant=candidates[0],link=matches[0],dob=national.birth_date;
+ if(typeof dob!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(dob)
+    ||!Number.isFinite(Date.parse(dob))||new Date(dob).toISOString().slice(0,10)!==dob)return null;
+ const year=Number(dob.slice(0,4)),source='https://kovo.co.kr/news/kovo/press/157978';
+ if(national.name_ko!==registration.name||applicant.name!==registration.name
+    ||applicant.gender!==registration.gender||applicant.season!=='2026-27'
+    ||applicant.birth_year!==year||registration.birth_year!==year||profile.identity.birth_year!==year
+    ||applicant.application_status!=='confirmed'||applicant.access_level!=='PUBLIC'
+    ||applicant.record_status!=='VERIFIED'||!applicant.verified_at
+    ||applicant.source_id!=='KOVO-2026-27-M-157978'||applicant.source_url!==source
+    ||link.applicant_id!==registration.applicant_id||link.player_id!==id
+    ||link.status!=='matched'||link.profile_verified!==true
+    ||!Array.isArray(link.evidence)||!link.evidence.some(x=>x?.rule==='name_birth_date'&&x.official_source===source)
+    ||(profile.identity.birth_date&&profile.identity.birth_date!==dob)
+    ||(current.dob&&current.dob!==dob)
+    ||profile.current_roster?.team_name!==registration.team
+    ||Number(profile.current_roster?.jersey_number)!==registration.number
+    ||profile.source_ref?.file!==SOURCE
+    ||profile.source_ref?.registration_source!==registration.registration_source_url
+    ||registration.registration_source_url!==`https://kovo.co.kr/news/official-notices/${registration.registration_notice_id}`
+    ||!new RegExp('^'+registration.registration_notice_id+'-[0-9]{2}$').test(registration.registration_event_id))return null;
+ return {dob,sourceId:'KVL-NATIONAL-PLAYER-ID-LINK',evidence:{file:NATIONAL_SOURCE,
+  applicant_id:registration.applicant_id,applicant_source:APPLICANT_SOURCE,link_source:IDENTITY_LINK_SOURCE,
+  rule:'preserve-existing-reviewed-national-dob'}};
+}
 
 function validBridge(b){
  if(!b||b.schema_version!==1||b.season!=='2026-27'||!Array.isArray(b.registered)
@@ -213,7 +268,7 @@ function profilesFrom(existing,bridge){
  const safe=[];
  for(const p of bridge.profiles){
   const id=p.system.player_id,r=registered.get(id);
-  if(!r||p.identity.name_ko!==r.name||p.identity.gender!==r.gender
+  if(legacyConflict(id)||!r||p.identity.name_ko!==r.name||p.identity.gender!==r.gender
       ||p.current_roster?.team_code!==r.team_code)continue;
   const old=known.get(id)||[];
   const mismatch=old.some(x=>{
@@ -276,21 +331,32 @@ function reconcileCurrent(input,bridge){
 /* Return current-professional overlays only while the original KOVO
    registration remains present in the newest live roster. Private notes,
    permanent Player IDs and original school enrollment remain unchanged. */
-function activeProfiles(existing,bridge,men,women){
+function activeProfiles(existing,bridge,men,women,identityEvidence={}){
  if(!validBridge(bridge))return[];
  const source=profilesFrom(existing,bridge);
  const byRoster={M:men,W:women};
  const byId=new Map(bridge.registered.filter(r=>r.player_id).map(r=>[r.player_id,r]));
+ const activeRows=new Map();
  const current=source.filter(p=>{
   const r=byId.get(p.system.player_id),roster=byRoster[r?.gender]?.[r?.team_code]?.players||[];
-  return r&&roster.filter(q=>norm(q.name)===norm(r.name)&&Number(q.number)===r.number
-     &&q.registrationSource===r.registration_source_url
-     &&(!q.playerId||q.playerId===r.player_id)).length===1;
+  if(!r)return false;
+  const candidates=roster.filter(q=>norm(q.name)===norm(r.name)&&Number(q.number)===r.number);
+  if(candidates.length!==1)return false;
+  const row=candidates[0];
+  if(row.registrationSource!==r.registration_source_url||(row.playerId&&row.playerId!==r.player_id))return false;
+  activeRows.set(r.player_id,row);return true;
  });
  const known=new Map((existing||[]).filter(p=>p?.system?.player_id)
     .map(p=>[p.system.player_id,p]));
- return current.map(p=>{
+ return current.flatMap(p=>{
   const x=copy(p),r=byId.get(x.system.player_id),old=known.get(x.system.player_id);
+  let preserved=null;
+  if(!old&&(identityEvidence?.nationalLinks?.links||[]).some(n=>n?.player_id===x.system.player_id)){
+   preserved=preservedNationalIdentity(x,r,activeRows.get(r.player_id),identityEvidence);
+   // Keep the prior national fallback when new professional identity proof
+   // is incomplete; do not replace it with a DOB-less professional record.
+   if(!preserved)return[];
+  }
   const prior=old?.current_roster||{},er=r.education||{};
   x.current_roster={
    ...x.current_roster,
@@ -307,10 +373,14 @@ function activeProfiles(existing,bridge,men,women){
   }
   // Leave verified original full DOB/height/profile history unchanged.
   if(old?.identity?.birth_date&&!x.identity.birth_date)x.identity.birth_date=old.identity.birth_date;
-  x.source_ids=[...new Set([...(old?.source_ids||[]),...(x.source_ids||[])])];
-  return x;
+  if(preserved){
+   if(!x.identity.birth_date)x.identity.birth_date=preserved.dob;
+   x.source_ref={...x.source_ref,identity_preservation:preserved.evidence};
+  }
+  x.source_ids=[...new Set([...(old?.source_ids||[]),...(x.source_ids||[]),...(preserved?[preserved.sourceId]:[])])];
+  return [x];
  });
 }
 
-return {SOURCE,EDUCATION_SOURCE,validBridge,validEducation,withEducation,load,loadForTeamFinder,applyCompetition,reconcileCurrent,profilesFrom,activeProfiles,genderOf};
+return {SOURCE,EDUCATION_SOURCE,APPLICANT_SOURCE,IDENTITY_LINK_SOURCE,validBridge,validEducation,withEducation,load,loadIdentityEvidence,loadForTeamFinder,applyCompetition,reconcileCurrent,profilesFrom,activeProfiles,genderOf};
 });

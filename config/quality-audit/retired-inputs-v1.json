@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "retirement_id": "KVL-VNL-2026-MEN-PLACEHOLDER-V1",
+  "original": {
+    "path": "data/master/vnl-2026-men-matches-v2.json",
+    "introduced_commit": "3a63e7c10821c011b4367d9274afa12e2fbcd990",
+    "blob": "311c8dd0658759f372c9be9a2065c327fdb1a203",
+    "sha256": "83acce8cff053ecb1dd5f36bf2fad7bc51ee4720e1d17b0c43afa1b029264ec3",
+    "bytes": 11
+  },
+  "prior_valid": {
+    "commit": "33a0d11281fe41b77f79898bdd00693548fcced3",
+    "blob": "32cfe19a00bca345748c4274b185f9321a9f13cb",
+    "sha256": "ea235c6a58dbcfc4a757280f19fea938f78f0a42a2e57e01656d79df75562ab7",
+    "bytes": 876,
+    "match_count": 1,
+    "competition_id": "KVL-COMP-000001",
+    "timezone": "Asia/Seoul"
+  },
+  "archive": {
+    "path": "archive/retired-inputs/vnl-2026-men-matches-v2.placeholder.txt"
+  },
+  "replacements": {
+    "legacy": {
+      "path": "data/matches/vnl-2026-men.json",
+      "sha256": "cfc9952cf3973e09273f9ab46271160bfec1dc36ce25009aa325ddd40d753a63",
+      "match_count": 78
+    },
+    "engine": {
+      "path": "data/competitions/vnl-men-2026/data.json",
+      "sha256": "0327a9d855344bf1f47fb3a021326369cdd4b42d6af19e679197cdbe9a912934",
+      "match_count": 116
+    }
+  },
+  "status": "APPLIED"
+}
