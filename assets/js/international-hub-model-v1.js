@@ -25,7 +25,7 @@ export function temporalStatus(item,today) {
   if(!item.startDate||!item.endDate)return 'unknown';
   return item.startDate>today?'upcoming':item.endDate<today?'completed':'active';
 }
-export function selectItems(data,{year=2026,category='',all=false,today=todayKST()}={}) {
+export function selectItems(data,{year=Number(todayKST().slice(0,4)),category='',all=false,today=todayKST()}={}) {
   const list=(data.competitions||[]).filter(x=>yearOf(x)===Number(year)&&(!category||categoryOf(x)===category));
   if(all||category)return list.sort(dateSort);
   // recentPolicy remains the source for the cap; future-only events are always excluded.
@@ -34,10 +34,18 @@ export function selectItems(data,{year=2026,category='',all=false,today=todayKST
     .sort((a,b)=>(temporalStatus(b,today)==='active')-(temporalStatus(a,today)==='active')||dateSort(a,b)).slice(0,limit);
 }
 // Categories are global; each year's records are filtered independently.
-export function groupByYear(data,{category='',selectedYear=2026,today=todayKST()}={}) {
-  const years=[...new Set([2026,2025,2024,2023,2022,selectedYear,...(data.competitions||[]).map(yearOf).filter(y=>Number.isInteger(y)&&y>0)])].sort((a,b)=>b-a);
-  return years.map(year=>({year,count:(data.competitions||[]).filter(x=>yearOf(x)===year).length,
-    items:selectItems(data,{year,category,all:year!==2026,today})}));
+export function groupByYear(data,{category='',today=todayKST()}={}) {
+  const matching=(data.competitions||[]).filter(x=>!category||categoryOf(x)===category);
+  const years=[...new Set(matching.map(yearOf).filter(y=>Number.isInteger(y)&&y>0))].sort((a,b)=>b-a);
+  return years.map(year=>({year,count:matching.filter(x=>yearOf(x)===year).length,
+    items:selectItems(data,{year,category,all:year!==Number(today.slice(0,4)),today})}));
+}
+// Prefer the requested registered edition, then this year, the next edition, or the latest archive.
+export function selectYear(data,{category='',requestedYear,today=todayKST()}={}) {
+  const years=groupByYear(data,{category,today}).map(x=>x.year),current=Number(today.slice(0,4));
+  if(years.includes(Number(requestedYear)))return Number(requestedYear);
+  if(years.includes(current))return current;
+  return years.filter(y=>y>current).sort((a,b)=>a-b)[0]??years[0];
 }
 export function hubUrl(path,{year,category='',all=false}={}) {
   const params=new URLSearchParams();
