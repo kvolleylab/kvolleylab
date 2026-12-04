@@ -1194,12 +1194,13 @@
       "record_status": "VERIFIED",
       "source_ids": [
         "KVL-OWNER-CONFIRMED-IDENTITY-20261203",
-        "KVL-BRANCH-SOURCE-CORRECTION-35-20261203"
+        "KVL-BRANCH-SOURCE-CORRECTION-35-20261203",
+        "KVL-MAIN-ROSTER-NOTE-SYNC-20261204"
       ],
-      "verified_at": "2026-12-03",
-      "sha256": "35fcdb3de10a7f5a73a6356d62d0309c41d955af480eb6a54a9e0efba5d8c7b3",
-      "evidence": "docs/quality-audit/V2_APPROVED_SOURCE_CORRECTIONS_20261203.md",
-      "review_note": "승인된 독립 Git 사본의 프로32개 ID·이름3개와 공개 참조만 변경. 고정 Git 사전사본과 모든 필드의 차이를 검증하고 비공개/인증정보 검사를 수행했다. 기존 데이터는 이미 공개된 동일 사본이며 나머지 값은 불변. 기존 레거시 객체의 공개등급·스포츠 사실 전수 검증, Drive 쓰기 또는 운영 배포 승인으로 승격하지 않는다."
+      "verified_at": "2026-12-04",
+      "sha256": "1a275e81dd202e549c91f1f54c938d8a7a6f4926ac236b64bb8962397d4b7e9a",
+      "evidence": "docs/quality-audit/V2_CONFIRMED_SCHOOL_CORRECTIONS_20261204.md",
+      "review_note": "승인된 독립 Git 사본의 프로32개 ID·이름3개와 공개 참조만 변경. 고정 Git 사전사본과 모든 필드의 차이를 검증하고 비공개/인증정보 검사를 수행했다. 기존 데이터는 이미 공개된 동일 사본이며 나머지 값은 불변. 기존 레거시 객체의 공개등급·스포츠 사실 전수 검증, Drive 쓰기 또는 운영 배포 승인으로 승격하지 않는다. 2026-12-04: main7613fd6→94ca037의 이준 sourceNote 한 필드 변화만 전체 사본 비교로 확인해 동기화. 기존 김영태 MB/157686 및 승인된32개 ID 정정 보존. 이 합성 파일의 해시를 다시 검증했으며 공개 범위나 검증 기준을 확대하지 않는다."
     },
     "data/kovo/official-notices/2026-27/roster_projection.json": {
       "access_level": "PUBLIC",

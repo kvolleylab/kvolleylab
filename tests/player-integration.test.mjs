@@ -81,7 +81,7 @@ test('offline module loader preserves cache-key URLs without treating queries as
  await assert.rejects(run('/%2e%2e%2foutside.mjs'),/Unsafe module path/);
 });
 
-test('current catalog extends the immutable reviewed catalog only through approved professional sources',async()=>{
+test('current catalog extends the reviewed catalog only through approved professional sources and confirmed names',async()=>{
  const old=await catalogApp('players.html',{},reviewed),current=await catalogApp();
  try{
   const proPath='data/master/player_master_pro_vleague_2026_27_v1.json';
@@ -106,11 +106,21 @@ test('current catalog extends the immutable reviewed catalog only through approv
    if(file==='data/master/player_master_229_v2.json')assertApprovedSourceDelta(file,reviewed);
    else assert.ok(read(file)===reviewed(file),`${file}: approved historical source is immutable`);
   }
-  const identityChanges=[],names=require('../assets/js/player-source-corrections-v2.js').registry.name_corrections;
+  // Preserve the complete raw school comparison; accept only the owner's
+  // three identified names and the explicitly confirmed Han OH correction.
+  assert.equal(JSON.parse(execFileSync('python3',['-B','scripts/apply_school_corrections_v1.py','--check'],{cwd:root,encoding:'utf8'})).status,'PASS');
+  const schoolNames=[
+   {id:'KVL-P-000415',before:'왕한울',after:'왕한율',dob:'2010-01-04',position:'MB'},
+   {id:'KVL-P-001305',before:'응승현',after:'옹승현',dob:'2010-04-10',position:'OH'},
+   {id:'KVL-P-001317',before:'한승헌',after:'한송현',dob:'2010-01-15',position:'OH'},
+  ];
+  const identityChanges=[],names=[...require('../assets/js/player-source-corrections-v2.js').registry.name_corrections,...schoolNames];
   for(const row of old.catalog){
    if(proIds.has(row.playerId))continue; // Professional overlays are independently checked above.
    const now={...byId.get(row.playerId)},correction=names.find(r=>r.id===row.playerId);
-   if(correction){assert.equal(now.nameKo,correction.after);assert.equal(now.birthDate,correction.dob);now.nameKo=row.nameKo;}
+   if(correction){assert.equal(now.nameKo,correction.after);assert.equal(now.birthDate,correction.dob);
+    if(correction.position){assert.equal(row.nameKo,correction.before);assert.equal(now.position,correction.position);}
+    now.nameKo=row.nameKo;}
    for(const field of ['nameKo','birthDate','gender'])if(now[field]!==row[field])identityChanges.push(`${row.playerId}:${field}`);
   }
   assert.equal(identityChanges.length,0,'Legacy identity fields lost: '+identityChanges.join(', '));
