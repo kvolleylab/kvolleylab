@@ -1,0 +1,106 @@
+{
+  "schemaVersion": 2,
+  "slug": "fivb-world-cup-2027-men",
+  "competition": {
+    "competitionId": "fivb-world-cup-2027-men",
+    "displayName": "2027 FIVB 남자 월드컵",
+    "officialName": "2027 FIVB Men’s Volleyball World Cup",
+    "season": "2027",
+    "gender": "men",
+    "competitionFamily": "fivb"
+  },
+  "structure": {
+    "presentation": "international-home-v2",
+    "heroPresentation": "preserve",
+    "meaningPlacement": "before-calendar",
+    "divisionLabel": "남자부",
+    "hubUrl": "olympic-roadmap.html?cycle=la2028&worldcup=men",
+    "hubCategoryLabel": "국가대표팀",
+    "hubLabel": "올림픽·대표팀 로드맵",
+    "returnLink": {
+      "url": "olympic-roadmap.html?cycle=la2028&worldcup=men",
+      "label": "대표팀 로드맵"
+    },
+    "calendar": true,
+    "labels": {
+      "groupsTab": "조 편성·순위",
+      "groupsKpi": "조 편성",
+      "groupsKpiUnit": "개 조",
+      "standingsTitle": "조 편성·순위",
+      "standingsEyebrow": "POOL PLAY",
+      "participantsTitle": "참가국",
+      "rostersTab": "참가국·선수명단",
+      "knockoutTab": "대진·최종순위",
+      "knockoutTitle": "대진·최종순위"
+    },
+    "schedule": {
+      "pendingLabel": "경기별 일정 확인 전",
+      "stages": [
+        "전체",
+        "조별리그",
+        "16강",
+        "8강",
+        "준결승",
+        "3위결정전",
+        "결승"
+      ]
+    },
+    "standings": {
+      "mode": "pools-combined",
+      "combined": false,
+      "overall": false
+    },
+    "knockout": {
+      "mode": "none",
+      "showFinalRanking": false,
+      "statusLabel": "대회 시작 전 · 결과 미확정",
+      "note": "공식 대진 확인 전",
+      "emptyMessage": "16강 → 8강 → 준결승 → 결승·3위 결정전. 결선 대진과 경기별 일정은 공식 발표 확인 후 표시합니다."
+    },
+    "participants": {
+      "mode": "flat",
+      "groupLabel": "2027 남자 월드컵 참가국",
+      "linkMode": "team-roster",
+      "sort": "name-ko",
+      "searchLabels": {
+        "label": "참가국 검색",
+        "placeholder": "국가명 검색",
+        "sortNote": "국가명 가나다순",
+        "emptyMessage": "검색한 국가가 없습니다."
+      }
+    },
+    "roster": {
+      "mode": "full"
+    },
+    "overviewMetrics": {
+      "scheduleLabel": "전체 일정",
+      "schedulePendingLabel": "확인 전",
+      "teamUnit": "개국",
+      "iconStyle": "solid"
+    },
+    "teamResults": {
+      "summary": "record",
+      "preliminaryStages": [
+        "조별리그"
+      ]
+    },
+    "genderLinks": {
+      "men": "/competition-engine.html?competition=fivb-world-cup-2027-men",
+      "women": "/competition-engine.html?competition=fivb-world-cup-2027-women"
+    }
+  },
+  "hero": {
+    "pcImage": "/assets/img/competition-hero/kvl-hero-international-hub-pc-v1.webp",
+    "mobileImage": "/assets/img/competition-hero/kvl-hero-international-hub-mobile-v1.webp",
+    "alt": "K-Volley Lab 국제 배구 경기장",
+    "showImage": true,
+    "mode": "photo",
+    "position": "center 75%",
+    "mobilePosition": "72% center"
+  },
+  "seo": {
+    "title": "2027 FIVB 남자 월드컵 | K-Volley Lab",
+    "description": "2027 FIVB 남자 월드컵 조 편성, 참가국, 개최지와 LA28 출전권 안내."
+  },
+  "data": "data.json"
+}

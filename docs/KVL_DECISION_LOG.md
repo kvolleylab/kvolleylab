@@ -1223,3 +1223,8 @@ Status: IMPLEMENTED IN DRAFT / QA PENDING / NOT DEPLOYED. 사용자 요청에 �
 ## 2026-12-04 · 2027 남자 월드컵 공식 조추첨 반영
 
 Status: USER REQUESTED / RELEASE AUTHORIZED / IMPLEMENTED / LOCAL QA VERIFIED. 사용자 운영 반영 요청에 따라 FIVB 2026-12-03 공식 조추첨 결과 A–H 32개국과 조별 개최 도시·경기장, 변경된 기간 2027.09.09–09.26을 기존 월드컵 상세·로드맵 공통 데이터에 반영한다. 대한민국 G조는 프랑스·독일·대한민국·이집트, 올슈틴 Urania Hall. 남자 로드맵의 해당 대회 1건·요약만 맞추고 64개 다른 역사·여자 월드컵·참가국·경기결과·선수·자동화 및 기존 UI는 보존한다. 경기별 일정·결과·LA28 획득국은 미확정 유지. Node 60/60 및 PC/390/360 브라우저 검증 통과. Drive 출전권 MASTER는 오래된 상태로 읽기 대조, 전용 월드컵 MASTER는 미확인. Base b2dde8668eaf7a275f07339b66e58db420c22b98. 별도 브랜치·PR에서 공개 JSON gate/CI 및 Pages·운영 화면 검증 후 완료 처리. 복구는 본 PR revert. [검증 기록](validation/world-cup-men-draw-20261204.md).
+
+
+## 2026-12-04 · 월드컵 대회 페이지를 기존 공통 양식으로 통일
+
+Status: USER CORRECTION / RELEASE AUTHORIZED / IMPLEMENTED / LOCAL QA VERIFIED. 사용자가 월드컵도 기존 대회 페이지 양식을 사용하도록 정정했다. 남녀 모두 Competition Engine V2 + international-home-v2에 연결하며 독립 월드컵 안내 화면의 표시 방식을 대체한다. 기존 조추첨·참가국·LA28 규정·역사 원본은 보존하고, 검수된 원본에서 재생성 가능한 config/data와 DRAFT/자동화OFF 운영 계약을 둔다. 기존 URL·성별·조편성 바로가기 및 로드맵 왕복은 유지한다. 공통 Hero/6개 메뉴/한눈에/달력/조별표/참가국 검색/공식자료를 재사용한다. 미확인 일정은 확인 전, 경기 전 순위·결과는 미정으로 표시한다. 별도 MASTER/수집 자동화 활성화는 포함하지 않는다. Base 94ca037e73c5e360dcdadb8261fc7fc8d4f0fcc0. 검증·범위·복구는 [기록](validation/world-cup-common-template-20261204.md), 실제 배포 증거는 release PR에 남긴다.

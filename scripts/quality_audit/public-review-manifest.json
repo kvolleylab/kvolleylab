@@ -1152,6 +1152,108 @@
       "sha256": "2a4e3bb309fc24e521376d88a202d909f0d3b8e7e4950bdfca0c411fc95e15b6",
       "evidence": "docs/validation/vleague-player-profile-enrichment-v1-20261126.json",
       "review_note": "188명 공개 선수 정보 보완 파일. 기존 KOVO 공식 등록 자료 및 신인 브리지, 기존 원문확인/두 시즌 일치 미디어가이드 추출, 구단 공식 선수 프로필 29명 재대조. 71개 단일 미검수 추출 및 불일치 항목 보류. 원본 PDF 재전사 또는 신규 시즌 전체 원문 검증으로 승격하지 않음. 기존 ID/등록·확정값 보호 검증 통과. 공개 스포츠 기본 사실·학교·드래프트·출처만 포함. 비공개 메모·인증정보 없음. 파일 해시 검증이며 운영 배포 승인/CI와 별개."
+    },
+    "data/competitions/fivb-world-cup-2027-men/data.json": {
+      "access_level": "PUBLIC",
+      "record_status": "VERIFIED",
+      "source_ids": [
+        "men-field",
+        "men-draw-results-20261203",
+        "qualification-system",
+        "qualification-pdf",
+        "la28-men",
+        "rename",
+        "KVL-USER-TEMPLATE-CORRECTION-20261204"
+      ],
+      "verified_at": "2026-12-04",
+      "sha256": "b8d4aa7515de44e2ce8855639c4b686c7027477a37b7dc19de60c5f74051a778",
+      "evidence": "docs/validation/world-cup-common-template-20261204.md",
+      "review_note": "기존 검수 공식 원본의 공통 대회 표시용 투영 및 비활성 운영 계약. 새 결과/명단/순위/MASTER 연결을 추정하지 않음. VERIFIED는 공개 내용·표시 검수이며 자동 운영 활성화를 뜻하지 않음."
+    },
+    "data/competitions/fivb-world-cup-2027-men/operations.json": {
+      "access_level": "PUBLIC",
+      "record_status": "VERIFIED",
+      "source_ids": [
+        "men-field",
+        "men-draw-results-20261203",
+        "qualification-system",
+        "qualification-pdf",
+        "la28-men",
+        "rename",
+        "KVL-USER-TEMPLATE-CORRECTION-20261204"
+      ],
+      "verified_at": "2026-12-04",
+      "sha256": "105be57cfd6db5c1c0a67aada0842db2b2045f781821b0dab0aec98b2c84c7c0",
+      "evidence": "docs/validation/world-cup-common-template-20261204.md",
+      "review_note": "기존 검수 공식 원본의 공통 대회 표시용 투영 및 비활성 운영 계약. 새 결과/명단/순위/MASTER 연결을 추정하지 않음. VERIFIED는 공개 내용·표시 검수이며 자동 운영 활성화를 뜻하지 않음."
+    },
+    "data/competitions/fivb-world-cup-2027-men/config.json": {
+      "access_level": "PUBLIC",
+      "record_status": "VERIFIED",
+      "source_ids": [
+        "men-field",
+        "men-draw-results-20261203",
+        "qualification-system",
+        "qualification-pdf",
+        "la28-men",
+        "rename",
+        "KVL-USER-TEMPLATE-CORRECTION-20261204"
+      ],
+      "verified_at": "2026-12-04",
+      "sha256": "7081387441d94650e876cd69eed50e7b35a606501b26e82be6164fd93ff922ea",
+      "evidence": "docs/validation/world-cup-common-template-20261204.md",
+      "review_note": "기존 검수 공식 원본의 공통 대회 표시용 투영 및 비활성 운영 계약. 새 결과/명단/순위/MASTER 연결을 추정하지 않음. VERIFIED는 공개 내용·표시 검수이며 자동 운영 활성화를 뜻하지 않음."
+    },
+    "data/competitions/fivb-world-cup-2027-women/data.json": {
+      "access_level": "PUBLIC",
+      "record_status": "VERIFIED",
+      "source_ids": [
+        "women-field",
+        "women-draw",
+        "qualification-system",
+        "qualification-pdf",
+        "la28-women",
+        "rename",
+        "KVL-USER-TEMPLATE-CORRECTION-20261204"
+      ],
+      "verified_at": "2026-12-04",
+      "sha256": "20ddcfc93adcff31b43bee4084ffee80a8d9ed4c2ed039047c8f64978f496d85",
+      "evidence": "docs/validation/world-cup-common-template-20261204.md",
+      "review_note": "기존 검수 공식 원본의 공통 대회 표시용 투영 및 비활성 운영 계약. 새 결과/명단/순위/MASTER 연결을 추정하지 않음. VERIFIED는 공개 내용·표시 검수이며 자동 운영 활성화를 뜻하지 않음."
+    },
+    "data/competitions/fivb-world-cup-2027-women/operations.json": {
+      "access_level": "PUBLIC",
+      "record_status": "VERIFIED",
+      "source_ids": [
+        "women-field",
+        "women-draw",
+        "qualification-system",
+        "qualification-pdf",
+        "la28-women",
+        "rename",
+        "KVL-USER-TEMPLATE-CORRECTION-20261204"
+      ],
+      "verified_at": "2026-12-04",
+      "sha256": "571f27209014f94ec6b29920905f0d1d679b1132307a05242626f4d644a4f09c",
+      "evidence": "docs/validation/world-cup-common-template-20261204.md",
+      "review_note": "기존 검수 공식 원본의 공통 대회 표시용 투영 및 비활성 운영 계약. 새 결과/명단/순위/MASTER 연결을 추정하지 않음. VERIFIED는 공개 내용·표시 검수이며 자동 운영 활성화를 뜻하지 않음."
+    },
+    "data/competitions/fivb-world-cup-2027-women/config.json": {
+      "access_level": "PUBLIC",
+      "record_status": "VERIFIED",
+      "source_ids": [
+        "women-field",
+        "women-draw",
+        "qualification-system",
+        "qualification-pdf",
+        "la28-women",
+        "rename",
+        "KVL-USER-TEMPLATE-CORRECTION-20261204"
+      ],
+      "verified_at": "2026-12-04",
+      "sha256": "8ee9c2c072e9bc7e5d0360a29ba63e2116b3cf3ed4ee278c7fe032f1e526ebee",
+      "evidence": "docs/validation/world-cup-common-template-20261204.md",
+      "review_note": "기존 검수 공식 원본의 공통 대회 표시용 투영 및 비활성 운영 계약. 새 결과/명단/순위/MASTER 연결을 추정하지 않음. VERIFIED는 공개 내용·표시 검수이며 자동 운영 활성화를 뜻하지 않음."
     }
   }
 }
