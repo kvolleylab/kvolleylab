@@ -40,7 +40,7 @@
 | `sync:timestamps` | 배포 출처 manifest 미게시, 실제 생성·배포 경로 미연결 | 원장 revision→export hash→배포 SHA/tree/시각을 증명하는 실제 manifest |
 | `security:release-enforcement` | 실제 main/Pages 배포 차단 미활성화 | 보호 설정과 모든 배포 경로의 독립 전체 감사 강제 증거 |
 | `security:legacy-classification` | 기존 JSON 객체 5,701개 중 4,970개 분류/검수 미확정 | 각 파일의 원출처·허용 필드·PUBLIC/VERIFIED 근거. 단순 hash 등록은 승인 아님 |
-| `workflow-safety` | 기존 writer 및 상속 권한 검수 미완료 | 최신 main 동기화 후 전체 76개 workflow의 권한·트리거·부작용 검수 및 필요한 수정 승인 |
+| `workflow-safety` | 기존 writer 및 상속 권한 검수 미완료 | 최신 main 동기화 후 전체 77개 workflow의 권한·트리거·부작용 검수 및 필요한 수정 승인 |
 | `draft:live-admin-storage` | 운영 저장·재조회 미실행 | 실제 관리자 GitHub Contents 저장 경로 검증. 기존 격리 시험을 운영 시험으로 대체하지 않음 |
 
 `draft:live-admin-storage`는 Supabase 관심선수/메모 검사가 아니다. 실제 쓰기 대상은 `data/draft-board` 브랜치의 남녀 draft JSON이며 공개 화면이 이 값을 읽는다. 운영 시험은 사용자 승인 없이 실행하지 않는다.
