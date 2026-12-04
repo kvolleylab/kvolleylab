@@ -292,6 +292,10 @@ function apply(d){
   const hero=q('.kvl1180-hero',main),hub=d.structure.hubUrl||'university-competitions.html';
   hero.classList.add('dv2-hero-with-list');
   hero.insertAdjacentHTML('beforeend',`<a class="dv2-hero-list" href="${esc(hub)}" aria-label="대학배구 대회 목록">대회 목록 <span aria-hidden="true">↗</span></a>`);
+ }else if(d.structure.returnLink?.url){
+  const hero=q('.kvl1180-hero',main),link=d.structure.returnLink,label=link.label||'대회 목록';
+  hero.classList.add('dv2-hero-with-list');
+  hero.insertAdjacentHTML('beforeend',`<a class="dv2-hero-list" href="${esc(link.url)}" aria-label="${esc(label)}">${esc(label)} <span aria-hidden="true">↗</span></a>`);
  }
  if(d.structure.heroPresentation!=='preserve'){
  const title=d.structure.heroTitle||d.displayName.replace(/\s+(남대부|여대부|남고부|여고부|남중부|여중부)$/,''),split=title.lastIndexOf(' ');
@@ -311,10 +315,11 @@ function apply(d){
  const venueTitle=singleVenue?(d.venueSecondary||arenas[0]):(d.venuePrimary||d.locationLabel||'경기장');
  const venueSupplement=singleVenue?(d.venuePrimary||d.locationLabel||''):(d.venueSecondary||d.venueLabel||'');
  const metrics=d.structure.overviewMetrics||{},teamUnit=metrics.teamUnit||'팀';
+ const pendingSchedule=d.status==='upcoming'&&!d.matches.length&&metrics.schedulePendingLabel;
  const thirdMetric=overviewStandingMetric(d)||(metrics.third==='qualifiers'
   ?metric(d.structure.labels?.knockoutKpi||'결선 진출',d.knockoutTeamCount??'미정',teamUnit,'knockout')
   :metric(singleLeague?(d.structure.labels?.groupsTab||'리그순위'):pools?'예선 조 편성':'최종순위',singleLeague?d.participants.length:pools||d.finalRanking.length,pools?'개 조':'팀',singleLeague||pools?'groups':'knockout'));
- overview.innerHTML=`${heading('대회 한눈에 보기')}<p class="dv2-subtitle">${esc(division)} · ${d.status==='completed'?'대회 종료':'대회 기록'}</p><div class="dv2-metrics">${metric(label(d),d.participants.length,teamUnit,'rosters')}${metric(metrics.scheduleLabel||'등록 경기',d.matches.length,'경기','schedule')}${thirdMetric}<div class="dv2-metric dv2-venue"><span class="dv2-metric-icon">${metricIcon('venue')}</span><span><small>대회 장소</small><strong>${esc(venueTitle)}</strong><small>${esc(venueSupplement)}</small></span></div></div>`;
+ overview.innerHTML=`${heading('대회 한눈에 보기')}<p class="dv2-subtitle">${esc(division)} · ${d.status==='completed'?'대회 종료':'대회 기록'}</p><div class="dv2-metrics">${metric(label(d),d.participants.length,teamUnit,'rosters')}${metric(metrics.scheduleLabel||'등록 경기',pendingSchedule||d.matches.length,pendingSchedule?'':'경기','schedule')}${thirdMetric}<div class="dv2-metric dv2-venue"><span class="dv2-metric-icon">${metricIcon('venue')}</span><span><small>대회 장소</small><strong>${esc(venueTitle)}</strong><small>${esc(venueSupplement)}</small></span></div></div>`;
  if(d.recordNote)overview.insertAdjacentHTML('beforeend',`<p class="dv2-record-note">${esc(d.recordNote)}</p>`);
  const calendarSection=q('[data-kvl-section="calendar"]');calendarSection.classList.add('dv2-calendar-section');calendarSection.innerHTML=heading('대회 일정','schedule','전체 일정·결과')+'<div class="dv2-calendar" data-dv2-calendar></div>';
  const overviewGrid=document.createElement('div');overviewGrid.className='dv2-overview-grid kvl1180-view';overviewGrid.dataset.view='overview';overview.after(overviewGrid);overviewGrid.append(calendarSection);overviewGrid.insertAdjacentHTML('beforeend',`<section class="dv2-ranking-section">${overviewSummary(d)}</section>`);
