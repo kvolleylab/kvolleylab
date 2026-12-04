@@ -1254,6 +1254,23 @@
       "sha256": "8ee9c2c072e9bc7e5d0360a29ba63e2116b3cf3ed4ee278c7fe032f1e526ebee",
       "evidence": "docs/validation/world-cup-common-template-20261204.md",
       "review_note": "기존 검수 공식 원본의 공통 대회 표시용 투영 및 비활성 운영 계약. 새 결과/명단/순위/MASTER 연결을 추정하지 않음. VERIFIED는 공개 내용·표시 검수이며 자동 운영 활성화를 뜻하지 않음."
+    },
+    "data/international/senior-competitions.json": {
+      "access_level": "PUBLIC",
+      "record_status": "VERIFIED",
+      "source_ids": [
+        "KVL-SENIOR-HUB-EXISTING-2026",
+        "men-field",
+        "men-draw-results-20261203",
+        "women-field",
+        "women-draw",
+        "IOC-NEXT-SUMMER-GAMES-20261205",
+        "KVL-USER-EDITION-NAVIGATION-20261205"
+      ],
+      "verified_at": "2026-12-05",
+      "sha256": "ea2357b0571dc136c6a68ce48c5a49dd6840f5d82012cb3ae6b10a167f5d4bd5",
+      "evidence": "docs/validation/international-hub-editions-20261205.md",
+      "review_note": "기존 2026 대회 5건 보존. 검수된 남녀 2027 월드컵 및 기존 Olympic cycle 2건의 공개 탐색 링크 추가. 미확인 배구 일정/결과/명단/출전 규정 생성 없음."
     }
   }
 }

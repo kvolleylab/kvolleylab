@@ -1228,3 +1228,7 @@ Status: USER REQUESTED / RELEASE AUTHORIZED / IMPLEMENTED / LOCAL QA VERIFIED. �
 ## 2026-12-04 · 월드컵 대회 페이지를 기존 공통 양식으로 통일
 
 Status: USER CORRECTION / RELEASE AUTHORIZED / IMPLEMENTED / LOCAL QA VERIFIED. 사용자가 월드컵도 기존 대회 페이지 양식을 사용하도록 정정했다. 남녀 모두 Competition Engine V2 + international-home-v2에 연결하며 독립 월드컵 안내 화면의 표시 방식을 대체한다. 기존 조추첨·참가국·LA28 규정·역사 원본은 보존하고, 검수된 원본에서 재생성 가능한 config/data와 DRAFT/자동화OFF 운영 계약을 둔다. 기존 URL·성별·조편성 바로가기 및 로드맵 왕복은 유지한다. 공통 Hero/6개 메뉴/한눈에/달력/조별표/참가국 검색/공식자료를 재사용한다. 미확인 일정은 확인 전, 경기 전 순위·결과는 미정으로 표시한다. 별도 MASTER/수집 자동화 활성화는 포함하지 않는다. Base 94ca037e73c5e360dcdadb8261fc7fc8d4f0fcc0. 검증·범위·복구는 [기록](validation/world-cup-common-template-20261204.md), 실제 배포 증거는 release PR에 남긴다.
+
+## 2026-12-05 · 시니어 국제대회 월드컵 연결 및 실제 개최 연도 표시
+
+Status: USER CORRECTION / RELEASE AUTHORIZED / IMPLEMENTED / LOCAL QA VERIFIED. 시니어 국가대표 → 세계선수권에서 2027 남녀 월드컵 공통 대회 페이지로 연결한다. 모든 분류에서 빈 연도를 고정 생성하던 기존 동작을 대체하고, 해당 분류에 등록된 개최 연도만 표시한다. 현재/다음/최근 과거 순서로 기본 연도를 선택하며 유효한 명시적 연도는 보존한다. 올림픽은 기존 2028 LA·2032 브리즈번 cycle과 로드맵을 연결하며 새 경기/출전 규정은 추정하지 않는다. 기존 2026 대회 5건·최근 3개·6개 분류·Hero·카드 양식·전체대회보기·선택 해제를 유지한다. 원본/MASTER/자동화/선수/엔진 불변. Node 32/32와 PC·390/360px 실제 이동/연도 펼침 검증 통과. Base f84520a4da5a03aa35fc8ed97be714d5f9067831. [검증과 복구](validation/international-hub-editions-20261205.md), CI·Pages·운영 확인은 release PR에 기록한다.
