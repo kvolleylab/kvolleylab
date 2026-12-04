@@ -24,7 +24,7 @@ PR #456에서 검증한 FIVB 2026-12-03 남자 조추첨을 그대로 투영한�
 - 개인정보·회원 메모·선수명단·다른 대회 데이터·기존 workflow 권한/예약은 변경하지 않는다. 추가 CI는 contents:read 및 PR 검사만 수행한다.
 
 ## 검증
-- 최종 통합 Node 검사 113/113 PASS (World Cup data/model + new common template + domestic presentation + config/starter/operations + roadmap/history/data-contract). 앞선 중복 실행 결과는 합산하지 않는다.
+- 통합 Node 검사 113/113 PASS (World Cup data/model + new common template + domestic presentation + config/starter/operations + roadmap/history/data-contract). PR #457에서 기존 대학 Hero 코드 형태를 검사하는 KOVO Cup 정적 검사가 실패해 대학 경로를 원래대로 보존하고 명시적 returnLink만 별도로 적용했다. 이 수정 후 월드컵·대학·KOVO Cup 실제 DOM 및 국내/컵 회귀 79/79 PASS. 중복 실행 결과는 합산하지 않는다.
 - 양쪽 `scaffold-competition-v2.cjs --check` 및 production:true 계약 검증 PASS, projection --check, git diff --check.
 - 실제 Chromium PC 1348px: 공통 Hero·6메뉴·8조32행·8개 경기장·국기 로딩·G조·기간·한눈에 일정 확인 전·참가국 검색·결선 미정 상태 검증.
 - Chromium 390/360px iframe: 문서 client/scroll 375/375, 345/345. 실제 viewport의 scrollbar 차이 포함. 공통 6개 메뉴, 남녀 전환(Enter 포함)/현재 탭 보존, 여자 B조, 공식자료, 로드맵 복귀 확인. 표의 내부 스크롤은 기존 공통 템플릿 동작이다. 실물 휴대전화/인쇄 PDF는 검증하지 않았다. 공식 대회 명단이 없으므로 인쇄 결과를 주장하지 않는다.

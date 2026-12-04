@@ -288,10 +288,14 @@ function apply(d){
  document.body.dataset.domesticHero=d.structure.heroPresentation==='preserve'?'preserve':'domestic';
  const school=d.structure.audience==='school',division=d.structure.divisionLabel||(d.gender==='women'?'여대부':'남대부');
  const main=q('[data-kvl-shell]');if(main.dataset.domesticHomeReady)return true;main.dataset.domesticHomeReady='true';
- if((d.competitionFamily==='domestic'&&/^KVL-COMP-UNIV-/.test(d.competitionId||''))||d.structure.returnLink?.url){
-  const hero=q('.kvl1180-hero',main),hub=d.structure.returnLink?.url||d.structure.hubUrl||'university-competitions.html',returnLabel=d.structure.returnLink?.label||'대회 목록';
+ if(d.competitionFamily==='domestic'&&/^KVL-COMP-UNIV-/.test(d.competitionId||'')){
+  const hero=q('.kvl1180-hero',main),hub=d.structure.hubUrl||'university-competitions.html';
   hero.classList.add('dv2-hero-with-list');
-  hero.insertAdjacentHTML('beforeend',`<a class="dv2-hero-list" href="${esc(hub)}" aria-label="${esc(d.structure.returnLink?.label||'대학배구 대회 목록')}">${esc(returnLabel)} <span aria-hidden="true">↗</span></a>`);
+  hero.insertAdjacentHTML('beforeend',`<a class="dv2-hero-list" href="${esc(hub)}" aria-label="대학배구 대회 목록">대회 목록 <span aria-hidden="true">↗</span></a>`);
+ }else if(d.structure.returnLink?.url){
+  const hero=q('.kvl1180-hero',main),link=d.structure.returnLink,label=link.label||'대회 목록';
+  hero.classList.add('dv2-hero-with-list');
+  hero.insertAdjacentHTML('beforeend',`<a class="dv2-hero-list" href="${esc(link.url)}" aria-label="${esc(label)}">${esc(label)} <span aria-hidden="true">↗</span></a>`);
  }
  if(d.structure.heroPresentation!=='preserve'){
  const title=d.structure.heroTitle||d.displayName.replace(/\s+(남대부|여대부|남고부|여고부|남중부|여중부)$/,''),split=title.lastIndexOf(' ');

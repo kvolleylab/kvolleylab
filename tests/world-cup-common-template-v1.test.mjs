@@ -53,3 +53,12 @@ test('existing VNL keeps its match metric, standings and return-link behavior',(
   assert.equal(w.document.querySelector('.dv2-hero-list'),null);assert.equal(w.document.querySelectorAll('.kvl1180-pool-venue').length,0);assert.match(w.document.querySelector('.dv2-metrics').textContent,/116/);assert.equal(w.document.querySelectorAll('.kvl1180-tabs a').length,6);
  }finally{w.close();}
 });
+test('existing university and KOVO Cup preserve their Hero navigation',()=>{
+ for(const slug of ['university-goseong-women-2026','kovo-cup-men-2026']){
+  const config=json('data/competitions/'+slug+'/config.json'),data=json('data/competitions/'+slug+'/data.json'),w=render(config,data);try{
+   const link=w.document.querySelector('.dv2-hero-list');
+   if(slug.startsWith('university-')){assert(link);assert.equal(link.getAttribute('href'),config.structure.hubUrl||'university-competitions.html');assert.equal(link.getAttribute('aria-label'),'대학배구 대회 목록');}
+   else assert.equal(link,null);
+  }finally{w.close();}
+ }
+});
