@@ -13,6 +13,7 @@ on:
       - 'competition-engine.html'
       - 'scripts/build-world-cup-competition-v1.mjs'
       - 'tests/world-cup-*.test.mjs'
+      - 'tests/competition-calendar-standard.test.cjs'
       - '.github/workflows/world-cup-common-template-v1.yml'
 permissions:
   contents: read
@@ -36,4 +37,5 @@ jobs:
           node scripts/build-world-cup-competition-v1.mjs --check
           node scripts/scaffold-competition-v2.cjs --check data/competitions/fivb-world-cup-2027-men
           node scripts/scaffold-competition-v2.cjs --check data/competitions/fivb-world-cup-2027-women
+          node --test tests/competition-calendar-standard.test.cjs
           node --test tests/world-cup-common-template-v1.test.mjs tests/world-cup-v1.test.mjs tests/domestic-home-v2.test.cjs tests/competition-v2-config.test.cjs tests/competition-v2-production-starter.test.cjs tests/competition-operations-v1.test.cjs tests/competition-v2-data-contract.test.cjs tests/olympic-cycle-v1.test.mjs tests/national-history-detail-v1.test.mjs
