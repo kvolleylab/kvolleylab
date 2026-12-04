@@ -414,7 +414,7 @@ def execute_stage(root, stage, emit, base_sha, live=False, master_input=None):
             rows, result = inventory(root)
             safe = []
             for row in rows:
-                public = {key: row[key] for key in ('path', 'name', 'events', 'schedule', 'permissions', 'syntax', 'line')
+                public = {key: row[key] for key in ('path', 'name', 'events', 'schedule', 'permissions', 'job_permissions', 'syntax', 'line')
                           if key in row}
                 public['command_count'] = len(row.get('commands', []))
                 public['commands_sha256'] = hashlib.sha256(json.dumps(row.get('commands', []),

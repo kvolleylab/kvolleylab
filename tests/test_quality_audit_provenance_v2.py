@@ -174,6 +174,44 @@ class Provenance(unittest.TestCase):
         for field in ['base', 'pr', 'run']:
             self.assertEqual(self.client.calls.count(self.paths[field]), 2)
 
+    def manual_source_run(self):
+        self.policy['run']['event'] = 'workflow_dispatch'
+        self.policy['run']['actor']['login'] = 'example'
+        self.policy['run']['triggering_actor']['login'] = 'example'
+        self.policy['source_approval'] = dict(reviewed_sha=self.policy['identity']['head_sha'],
+                                             owner=deepcopy(self.policy['run']['actor']), private_sources=True)
+        self.client.responses[self.paths['run']].update(event='workflow_dispatch', pull_requests=[])
+        head_path = '/repos/example/project/git/commits/' + self.policy['identity']['head_sha']
+        self.client.responses[head_path] = dict(sha=self.policy['identity']['head_sha'],
+                                                tree=dict(sha=self.policy['identity']['tree_sha']))
+        return head_path
+
+    def test_explicit_owner_approved_manual_source_run_keeps_full_provenance(self):
+        self.manual_source_run()
+        result = self.result()
+        self.assertEqual(result['outcome'], 'PASS', result)
+        self.assertFalse(result['release_authorized'])
+        self.assertEqual(self.client.calls.count(self.paths['pr']), 2)
+        self.assertEqual(self.client.calls.count(self.paths['base']), 2)
+
+    def test_manual_source_without_independent_approval_or_reviewed_tree_blocks(self):
+        for change in ('approval-missing', 'approval-sha', 'owner', 'private-disabled', 'head-tree', 'merge-parent', 'pr-head', 'base'):
+            self.reset()
+            head_path = self.manual_source_run()
+            if change == 'approval-missing': del self.policy['source_approval']
+            if change == 'approval-sha': self.policy['source_approval']['reviewed_sha'] = '0' * 40
+            if change == 'owner': self.policy['source_approval']['owner']['login'] = 'other'
+            if change == 'private-disabled': self.policy['source_approval']['private_sources'] = False
+            if change == 'head-tree': self.client.responses[head_path]['tree']['sha'] = '0' * 40
+            if change == 'merge-parent': self.client.responses[self.paths['commit']]['parents'][1]['sha'] = '0' * 40
+            if change == 'pr-head': self.client.responses[self.paths['pr']]['head']['sha'] = '0' * 40
+            if change == 'base': self.client.responses[self.paths['base']]['object']['sha'] = '0' * 40
+            with self.subTest(change=change): self.blocked()
+
+    def test_source_approval_cannot_be_attached_to_an_ordinary_pr_run(self):
+        self.policy['source_approval'] = dict(reviewed_sha=self.policy['identity']['head_sha'])
+        self.blocked('SOURCE_APPROVAL_EVENT_MISMATCH')
+
     def test_same_name_other_workflow_repository_actor_or_attempt_blocks(self):
         mutations = [lambda r: r.update(workflow_id=999), lambda r: r.update(path='.github/workflows/forged.yml'),
                      lambda r: r.update(run_attempt=2), lambda r: r.update(repository=dict(id=999, full_name='example/project')),

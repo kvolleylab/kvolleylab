@@ -1,0 +1,31 @@
+name: International hub edition navigation
+on:
+  pull_request:
+    paths:
+      - 'international-competition-senior-national-team.html'
+      - 'assets/js/international-hub-*.js'
+      - 'data/international/senior-competitions.json'
+      - 'data/national/fivb-world-cup-2027-v1.json'
+      - 'data/olympics/cycles_v1.json'
+      - 'data/competitions/fivb-world-cup-2027-*/**'
+      - 'tests/international-hub-editions-v1.test.mjs'
+      - '.github/workflows/international-hub-editions-v1.yml'
+permissions:
+  contents: read
+jobs:
+  edition-navigation:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Install isolated DOM test dependency
+        run: npm install --prefix "$RUNNER_TEMP/kvl-hub-deps" --no-audit --no-fund jsdom@26.1.0
+      - name: Validate registered editions, navigation and source parity
+        env:
+          KVL_JSDOM_PATH: ${{ runner.temp }}/kvl-hub-deps/node_modules/jsdom
+        run: node --test tests/international-hub-editions-v1.test.mjs tests/world-cup-v1.test.mjs tests/olympic-cycle-v1.test.mjs

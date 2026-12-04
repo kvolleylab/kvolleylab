@@ -97,11 +97,22 @@ def validate_policy(policy):
             HEX.fullmatch(policy['workflow']['sha256']), 'POLICY_INVALID')
     run = policy['run']
     require(integer(run['id']) and integer(run['attempt']) and
-            str(run['id']) == expected['run_id'] and run['event'] == 'pull_request' and
+            str(run['id']) == expected['run_id'] and run['event'] in ('pull_request', 'workflow_dispatch') and
             isinstance(run['head_branch'], str) and bool(run['head_branch']), 'POLICY_INVALID')
     for actor in ('actor', 'triggering_actor'):
         require(integer(run[actor]['id']) and isinstance(run[actor]['login'], str) and
                 bool(run[actor]['login']), 'POLICY_INVALID')
+    if run['event'] == 'workflow_dispatch':
+        # Supplied only by the independently trusted controller, never by a
+        # candidate report. The approved workflow itself enforces this pin.
+        approval = policy.get('source_approval')
+        require(exact(approval, dict(reviewed_sha=expected['head_sha'],
+                                     owner=run['actor'], private_sources=True)) and
+                exact(run['actor'], run['triggering_actor']) and
+                run['actor']['login'] == policy['repository']['full_name'].split('/')[0],
+                'MANUAL_SOURCE_APPROVAL_REQUIRED')
+    else:
+        require('source_approval' not in policy, 'SOURCE_APPROVAL_EVENT_MISMATCH')
     require(integer(policy['pull_request_number']) and integer(policy['artifact_id']) and
             integer(policy['check_app_id']) and policy['base_ref'] == 'main', 'POLICY_INVALID')
     optional = policy['optional_jobs']
@@ -285,10 +296,15 @@ def check_run(run, policy):
         require(integer(actual.get('id')) and actual['id'] == expected[actor]['id'] and
                 actual.get('login') == expected[actor]['login'], 'RUN_ACTOR_MISMATCH')
     prs = run.get('pull_requests')
-    require(isinstance(prs, list) and len(prs) == 1 and
-            prs[0].get('number') == policy['pull_request_number'], 'RUN_PULL_REQUEST_MISMATCH')
-    for key, sha, ref in [('head', policy['identity']['head_sha'], expected['head_branch']),
-                          ('base', policy['identity']['base_sha'], policy['base_ref'])]:
+    if expected['event'] == 'workflow_dispatch':
+        # Manual runs have no PR association. check_pr and the two-parent merge
+        # object below independently bind the open PR, head, base and merge tree.
+        require(prs == [], 'MANUAL_RUN_PULL_REQUEST_MISMATCH')
+    else:
+        require(isinstance(prs, list) and len(prs) == 1 and
+                prs[0].get('number') == policy['pull_request_number'], 'RUN_PULL_REQUEST_MISMATCH')
+    for key, sha, ref in ([] if expected['event'] == 'workflow_dispatch' else [('head', policy['identity']['head_sha'], expected['head_branch']),
+                          ('base', policy['identity']['base_sha'], policy['base_ref'])]):
         row = prs[0].get(key, {})
         require(row.get('sha') == sha and row.get('ref') == ref and
                 integer(row.get('repo', {}).get('id')) and
@@ -415,6 +431,10 @@ def _verify(client, policy, source, now):
             commit.get('tree', {}).get('sha') == expected['tree_sha'] and
             [p.get('sha') for p in commit.get('parents', [])] == [expected['base_sha'], expected['head_sha']],
             'MERGE_COMMIT_MISMATCH')
+    if policy['run']['event'] == 'workflow_dispatch':
+        head = client.json(f'{prefix}/git/commits/{expected["head_sha"]}')
+        require(head.get('sha') == expected['head_sha'] and
+                head.get('tree', {}).get('sha') == expected['tree_sha'], 'MANUAL_UNREVIEWED_MERGE_TREE')
     # GitHub's authenticated tree identity and local immutable object hashes bind
     # the approved source digest without importing/executing candidate Python.
     source.verify(policy)

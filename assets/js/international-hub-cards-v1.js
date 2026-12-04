@@ -1,5 +1,5 @@
 // Reuses the approved senior-hub-v1 HERO renderer and source resolver.
-import {CATEGORIES,categoryOf} from './international-hub-model-v1.js';
+import {CATEGORIES,categoryOf} from './international-hub-model-v1.js?v=20261205-editions-v1';
   const resolveHeroSource=async item=>{
     const hero=item.hero||{};
     if(hero.mode==='source-page'&&hero.sourcePage){
@@ -44,7 +44,7 @@ import {CATEGORIES,categoryOf} from './international-hub-model-v1.js';
     const card=document.createElement('a');
     card.className='senior-recent-card';
     card.href=item.href;
-    card.setAttribute('aria-label',(item.title||item.card?.title)+' · 대회 보기');
+    card.setAttribute('aria-label',(item.title||item.card?.title)+' · '+(item.linkLabel||'대회 보기'));
     card.dataset.competition=item.id;
     card.style.setProperty('--recent-a',c.themeA||'#074827');
     card.style.setProperty('--recent-b',c.themeB||'#0e7b43');
@@ -69,7 +69,7 @@ import {CATEGORIES,categoryOf} from './international-hub-model-v1.js';
 
     const eyebrow=document.createElement('p');
     eyebrow.className='senior-recent-eyebrow';
-    eyebrow.textContent=(CATEGORIES.find(([key])=>key===categoryOf(item))?.[1]||item.brand||'국제대회')+' · '+(item.gender==='women'?'여자':'남자');
+    eyebrow.textContent=(CATEGORIES.find(([key])=>key===categoryOf(item))?.[1]||item.brand||'국제대회')+' · '+(item.gender==='all'?'남녀':item.gender==='women'?'여자':'남자');
 
     const title=document.createElement('h3');
     title.textContent=c.title||item.title||'국제대회';

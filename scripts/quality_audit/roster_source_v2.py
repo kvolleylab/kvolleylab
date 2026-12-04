@@ -206,7 +206,10 @@ def common_xlsx(raw, *, namespace='P'):
 
 
 def source_records(rows, *, missing=0):
-    require(rows and len(rows) <= 5000 and len({r['id'] for r in rows}) == len(rows), 'SOURCE_DUPLICATE_OR_EMPTY')
+    require(type(missing) is int and 0 <= missing <= 5000, 'SOURCE_UNRESOLVED')
+    # An authenticated sheet with all IDs pending is evidence of unresolved
+    # rows, not an empty input and never a PASS. Preserve the diagnostic count.
+    require((rows or missing) and len(rows) <= 5000 and len({r['id'] for r in rows}) == len(rows), 'SOURCE_DUPLICATE_OR_EMPTY')
     return dict(rows=rows, unresolved_rows=missing + sum(not r['reviewed'] or not r['dob'] for r in rows))
 
 
@@ -319,7 +322,8 @@ def compare_identities(local, sources):
     indices = {}
     for alias, source in sources.items():
         require(alias in SOURCES, 'SOURCE_ALIAS')
-        validated = source_records(source['rows'], missing=0)
+        require(type(source['unresolved_rows']) is int and source['unresolved_rows'] >= 0, 'SOURCE_UNRESOLVED')
+        validated = source_records(source['rows'], missing=1 if not source['rows'] and source['unresolved_rows'] else 0)
         require(type(source['unresolved_rows']) is int and source['unresolved_rows'] >= validated['unresolved_rows'], 'SOURCE_UNRESOLVED')
         counts['source_rows'] += len(source['rows'])
         counts['source_unresolved'] += source['unresolved_rows']

@@ -61,6 +61,19 @@ class RosterSourceContracts(unittest.TestCase):
         self.assertEqual(outcome, 'PASS')
         self.assertEqual(counts['matched'], len(roster.SOURCES))
 
+    def test_all_source_ids_pending_preserves_count_and_blocks(self):
+        payload = dict(range=roster.RANGE, majorDimension='ROWS', values=[roster.IDENTITY_HEADER,
+            ['선수', '합성구단', '1', '합성선수', '2000-01-02', 'OH', '', '', '미연결', '', '합성출처']])
+        pending = roster.pro_sheet(payload)
+        self.assertEqual(pending, dict(rows=[], unresolved_rows=1))
+        self.sources['pro-women'] = pending
+        outcome, counts = roster.compare_identities(self.local, self.sources)
+        self.assertEqual(outcome, 'NOT VERIFIED')
+        self.assertEqual(counts['source_unresolved'], 1)
+        self.assertEqual(counts['missing'], 1)
+        with self.assertRaises(ValueError): roster.source_records([])
+        with self.assertRaises(ValueError): roster.source_records([], missing=-1)
+
     def test_missing_source_missing_id_unknown_dob_and_review_hold_block(self):
         for change in ('source', 'id', 'dob', 'review', 'source_unresolved'):
             sources = deepcopy(self.sources)

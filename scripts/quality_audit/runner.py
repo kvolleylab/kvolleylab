@@ -59,16 +59,30 @@ def inventory(root):
             data = yaml.safe_load(p.read_text())
             triggers = data.get('on', data.get(True, {})) or {}
             perms = data.get('permissions', {})
+            job_permissions = []
+            for job_id, job in data.get('jobs', {}).items():
+                effective = job.get('permissions', data.get('permissions', 'repository-default'))
+                job_permissions.append(dict(job=job_id, permissions=effective,
+                                            condition=job.get('if', 'always eligible by event')))
             row = dict(path=rel, name=data.get('name', p.name), events=list(triggers),
                        schedule=triggers.get('schedule', []), permissions=perms,
+                       job_permissions=job_permissions,
                        commands=[s['run'].splitlines()[0][:150] for j in data.get('jobs', {}).values()
                                  for s in j.get('steps', []) if 'run' in s])
             rows.append(row)
-            if perms == 'write-all' or isinstance(perms, dict) and perms.get('contents') == 'write':
+            def writes(permission):
+                return permission == 'write-all' or isinstance(permission, dict) and 'write' in permission.values()
+            privileged = [row['job'] for row in job_permissions if writes(row['permissions'])]
+            inherited = [row['job'] for row in job_permissions if row['permissions'] == 'repository-default']
+            if writes(perms) or privileged:
                 # A writer may be intentional. Do not label it a confirmed security breach.
                 findings.append(finding('WORKFLOW_WRITE_REVIEW', scope, rel, path=rel,
-                                        severity='P3', status='SUSPECTED', actual='contents write',
+                                        severity='P3', status='SUSPECTED', actual='workflow/job write permissions',
                                         expected='review necessity and branch restrictions'))
+            if inherited:
+                findings.append(finding('WORKFLOW_DEFAULT_PERMISSIONS_REVIEW', scope, rel, path=rel,
+                                        severity='P3', status='SUSPECTED', actual='repository-default permissions',
+                                        expected='independently verify inherited permissions'))
         except yaml.YAMLError as exc:
             line = getattr(getattr(exc, 'problem_mark', None), 'line', -1) + 1
             rows.append(dict(path=rel, syntax='FAIL', line=line))

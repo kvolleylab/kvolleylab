@@ -20,6 +20,8 @@ Python `regression:python` 결과는 아래 모든 Python 파일 검사 및 통�
 
 2026-12-04 후속: 기존215개 필수 ID를 모두 보존하고 `regression:python:test_quality_audit_source_contracts_v2.py`를 추가했다. **43단계·212개 원시+4개 파생=216개 필수 ID**. `drive:roster-full`과 `sync:timestamps`는 같은 ID/단계에서 [실제 source·배포 증거 대조](V2_SOURCE_VERIFIERS_20261204.md)를 호출한다. 접근/증거가 부족하면 계속 차단한다.
 
+2026-12-05 후속: 기존216개 필수 ID 전부 보존, 원장 실행 경계 Python 검사1개 추가. **43단계·213개 원시+4개 파생=217개 필수 ID**. 인증 모드에서도 `drive`와 `limitations`의 동일 ID를 다른 Job에서 실행하며 다른 run 결과를 재사용하지 않는다.
+
 | v2 검사 ID | 기존 검사/호출 | 독립 단계 |
 |---|---|---|
 | `workflow-safety` | `workflow-safety` | `structure` |
@@ -162,6 +164,7 @@ Python `regression:python` 결과는 아래 모든 Python 파일 검사 및 통�
 | `regression:python:test_quality_audit_retirement_v2.py` | `신규 안정성·원본 대조 회귀 (전체 Python discover에 추가)` | `python-10` |
 | `regression:python:test_quality_audit_v2.py` | `regression:python → unittest discover (test_quality_audit_v2.py)` | `python-11` |
 | `regression:python:test_quality_audit_source_contracts_v2.py` | 신규 원장·배포 증거 실패 수용 검사 | `python-10` |
+| `regression:python:test_quality_audit_source_execution_v2.py` | 신규: 인증 실행 경계·완전성 | `python-11` |
 | `ui:kovo-cup-men-2026:overview:1180` | `ui:kovo-cup-men-2026:overview:1180` | `ui-1180` |
 | `ui:kovo-cup-men-2026:schedule:1180` | `ui:kovo-cup-men-2026:schedule:1180` | `ui-1180` |
 | `ui:kovo-cup-men-2026:groups:1180` | `ui:kovo-cup-men-2026:groups:1180` | `ui-1180` |

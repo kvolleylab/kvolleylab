@@ -16,6 +16,7 @@ test('all production config calendars count the visible day, retain every game i
   const {w,doc,cal}=setup();try{
    const d=w.KVLCompetitionDataV2.normalize(contract.assemble(c,source,{slug,canonical:'https://kvolleylab.com/competition-engine.html?competition='+slug})),before=JSON.stringify(d);
    w.KVLMatchCalendarV1.mount(cal,d,{scheduleUrl:date=>'?view=schedule&date='+date});competitions++;
+   if(slug.startsWith('fivb-world-cup-2027-')){assert.equal(d.matches.length,0);assert.equal(cal.querySelectorAll('[data-dv2-date]').length,0,'unpublished World Cup fixtures stay absent');}
    for(let i=0;i<24;i++){
     for(const day of cal.querySelectorAll('[data-dv2-date]')){
      const games=d.matches.filter(m=>m.date===day.dataset.dv2Date&&!m.notRequired&&m.status!=='not_required');
@@ -28,7 +29,7 @@ test('all production config calendars count the visible day, retain every game i
    assert.equal(JSON.stringify(d),before,slug);
   }finally{w.close();}
  }
- assert.equal(competitions,47);assert(singles>100);assert(multiples>100);
+ assert.equal(competitions,49);assert(singles>100);assert(multiples>100);
 });
 test('shared calendar handles scheduled, final, multi-game, non-required, special event and holiday-only days separately',()=>{
  const {w,doc,cal}=setup();try{
