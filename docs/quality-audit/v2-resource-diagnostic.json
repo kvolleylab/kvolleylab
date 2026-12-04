@@ -1,0 +1,268 @@
+{
+  "metadata": {
+    "created_at": "2026-11-30T02:42:53.685755+00:00",
+    "source_commit": "c5df30a12beab0ae6958edb89265a1ee612eafe0",
+    "source_tree": "6366f6cd74585a82f3aa48699597f192ec87400f",
+    "original_file": "tests/player-integration.test.mjs",
+    "original_sha256": "56def315892fb4f9a41bac0e3c418e8fc3c4c4ee813c9636ea8e83db0a414846",
+    "original_git_blob": "3405844617584c2e2a1a584d37b98bdc2aa05e7e",
+    "original_bytes": 14873,
+    "node_version": "v24.22.3",
+    "node_path": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+    "jsdom_version": "26.1.0",
+    "jsdom_path": "/workspace/scratch/b9a8953ccacb/audit-deps/node_modules/jsdom",
+    "repository_edits_by_diagnostic": false,
+    "isolated_checkout": "tracked file copy + read-only shared git object clone; origin removed",
+    "limits": {
+      "wall_seconds": 30,
+      "group_rss_mib": 1500
+    },
+    "sampling": "Linux /proc process group RSS and user+system ticks every approximately 40ms; sampled peak is a lower bound, not kernel ru_maxrss; CPU max can undercount exited descendants",
+    "command_template": "KVL_JSDOM_PATH=<jsdom> node --experimental-vm-modules [--import data:text/javascript,<URL-encoded-wrapper>] --test --test-reporter=tap --test-name-pattern='^<regex-escaped-exact-test-name>$' tests/player-integration.test.mjs"
+  },
+  "original_first": {
+    "index": 1,
+    "name": "production data bridge preserves all 1842 IDs and the original renderer after reviewed name corrections",
+    "mode": "original deepEqual with start/end instrumentation only",
+    "wall_seconds": 7.854,
+    "sampled_peak_group_rss_mib": 1508.68,
+    "sampled_cpu_seconds": 13.08,
+    "output_bytes": 113,
+    "exit_code": -9,
+    "outcome": "NOT VERIFIED",
+    "stopped_by": "diagnostic harness SIGKILL at 1500MiB group RSS cap",
+    "actual_length": 2013,
+    "expected_length": 1842,
+    "deep_equal_start_rss_bytes": 436113408,
+    "output_sha256": "62f98ab631d8c2fbb695e220e94c1ed363f285824098aa152ac5563e3c88340d"
+  },
+  "bounded_first": {
+    "index": 1,
+    "name": "production data bridge preserves all 1842 IDs and the original renderer after reviewed name corrections",
+    "mode": "util.isDeepStrictEqual + bounded assert.ok diagnostic",
+    "wall_seconds": 1.899,
+    "sampled_peak_group_rss_mib": 451.83,
+    "sampled_cpu_seconds": 2.86,
+    "output_bytes": 1812,
+    "exit_code": 1,
+    "outcome": "FAIL",
+    "actual_length": 2013,
+    "expected_length": 1842,
+    "equality": false,
+    "comparison_milliseconds": 0.5596329999998488,
+    "comparison_rss_bytes": 439005184,
+    "output_sha256": "16c07139f15a134f10972c6b7eaa1ebc7a9114e8d199b4d39750fb1a4a9c4cea"
+  },
+  "remaining_exact_name_cases": [
+    {
+      "index": 2,
+      "name": "school and multiple grades combine; card/grid preserve filters; original compare attributes retained",
+      "mode": "unmodified exact-name test",
+      "wall_seconds": 0.827,
+      "sampled_peak_group_rss_mib": 149.25,
+      "sampled_cpu_seconds": 0.94,
+      "output_bytes": 1704,
+      "exit_code": 1,
+      "outcome": "FAIL"
+    },
+    {
+      "index": 3,
+      "name": "draft filter is exact verified link intersection; non-applicants survive general search",
+      "mode": "unmodified exact-name test",
+      "wall_seconds": 0.583,
+      "sampled_peak_group_rss_mib": 148.48,
+      "sampled_cpu_seconds": 0.69,
+      "output_bytes": 1678,
+      "exit_code": 1,
+      "outcome": "FAIL"
+    },
+    {
+      "index": 4,
+      "name": "URL restores school, multiple grades, gender and compact view; modal uses canonical profile URL",
+      "mode": "unmodified exact-name test",
+      "wall_seconds": 0.558,
+      "sampled_peak_group_rss_mib": 149.57,
+      "sampled_cpu_seconds": 0.68,
+      "output_bytes": 1692,
+      "exit_code": 1,
+      "outcome": "FAIL"
+    },
+    {
+      "index": 5,
+      "name": "production denies simulated accounts and all note writes without reading or modifying demo data",
+      "mode": "unmodified exact-name test",
+      "wall_seconds": 0.744,
+      "sampled_peak_group_rss_mib": 153.88,
+      "sampled_cpu_seconds": 0.91,
+      "output_bytes": 1695,
+      "exit_code": 1,
+      "outcome": "FAIL"
+    },
+    {
+      "index": 6,
+      "name": "unified hub has 59 men and 58 women, three modes and no links for all 12 pending records",
+      "mode": "unmodified exact-name test",
+      "wall_seconds": 0.703,
+      "sampled_peak_group_rss_mib": 175.4,
+      "sampled_cpu_seconds": 0.9,
+      "output_bytes": 1196,
+      "exit_code": 1,
+      "outcome": "FAIL"
+    },
+    {
+      "index": 7,
+      "name": "hub filters include university underclassmen, high-school and industrial entries",
+      "mode": "unmodified exact-name test",
+      "wall_seconds": 0.69,
+      "sampled_peak_group_rss_mib": 193.5,
+      "sampled_cpu_seconds": 0.91,
+      "output_bytes": 526,
+      "exit_code": 0,
+      "outcome": "PASS"
+    },
+    {
+      "index": 8,
+      "name": "profile adds independent history and safe return without deleting timeline sections",
+      "mode": "unmodified exact-name test",
+      "wall_seconds": 0.686,
+      "sampled_peak_group_rss_mib": 150.36,
+      "sampled_cpu_seconds": 0.81,
+      "output_bytes": 533,
+      "exit_code": 0,
+      "outcome": "PASS"
+    },
+    {
+      "index": 9,
+      "name": "external return URLs are rejected",
+      "mode": "unmodified exact-name test",
+      "wall_seconds": 0.447,
+      "sampled_peak_group_rss_mib": 123.42,
+      "sampled_cpu_seconds": 0.52,
+      "output_bytes": 432,
+      "exit_code": 0,
+      "outcome": "PASS"
+    },
+    {
+      "index": 10,
+      "name": "selection facts are separate; future result joins preserve application and affiliation",
+      "mode": "unmodified exact-name test",
+      "wall_seconds": 0.353,
+      "sampled_peak_group_rss_mib": 113.54,
+      "sampled_cpu_seconds": 0.42,
+      "output_bytes": 362,
+      "exit_code": 0,
+      "outcome": "PASS"
+    },
+    {
+      "index": 11,
+      "name": "changed catalog identity fails closed without changing permanent IDs",
+      "mode": "unmodified exact-name test",
+      "wall_seconds": 0.355,
+      "sampled_peak_group_rss_mib": 113.56,
+      "sampled_cpu_seconds": 0.4,
+      "output_bytes": 326,
+      "exit_code": 0,
+      "outcome": "PASS"
+    },
+    {
+      "index": 12,
+      "name": "all files outside the six reviewed identities and explicit link changes are byte-identical",
+      "mode": "unmodified exact-name test",
+      "wall_seconds": 0.32,
+      "sampled_peak_group_rss_mib": 114.88,
+      "sampled_cpu_seconds": 0.36,
+      "output_bytes": 1342,
+      "exit_code": 1,
+      "outcome": "FAIL"
+    },
+    {
+      "index": 13,
+      "name": "draft source failure preserves general search with a visible warning",
+      "mode": "unmodified exact-name test",
+      "wall_seconds": 0.595,
+      "sampled_peak_group_rss_mib": 149.89,
+      "sampled_cpu_seconds": 0.7,
+      "output_bytes": 1641,
+      "exit_code": 1,
+      "outcome": "FAIL"
+    },
+    {
+      "index": 14,
+      "name": "the original eligibility board retains all target players and its independent filters",
+      "mode": "unmodified exact-name test",
+      "wall_seconds": 0.736,
+      "sampled_peak_group_rss_mib": 199.27,
+      "sampled_cpu_seconds": 0.99,
+      "output_bytes": 1190,
+      "exit_code": 1,
+      "outcome": "FAIL"
+    },
+    {
+      "index": 15,
+      "name": "closing a deep-linked application removes stale applicant state before changing gender",
+      "mode": "unmodified exact-name test",
+      "wall_seconds": 0.717,
+      "sampled_peak_group_rss_mib": 193.02,
+      "sampled_cpu_seconds": 0.92,
+      "output_bytes": 539,
+      "exit_code": 0,
+      "outcome": "PASS"
+    }
+  ],
+  "full_suite_diagnostic": {
+    "first_deep_equal_only_replaced_in_memory": true,
+    "wall_seconds": 4.375,
+    "tests": 15,
+    "pass": 6,
+    "fail": 9,
+    "skip": 0,
+    "output_bytes": 13392,
+    "exit_code": 1,
+    "equality": false,
+    "comparison_milliseconds": 0.731804000000011
+  },
+  "comparator_equivalence": {
+    "small_adversarial_cases": 18,
+    "matched_original_outcomes": 18,
+    "strict_alias": true,
+    "shared_builtin_comparator": "internal/util/comparisons.isDeepStrictEqual",
+    "caveat": "Equivalent for this two-argument node:assert/strict.deepEqual call with default prototype checking; error diagnostic operator/actual/expected differ."
+  },
+  "reviewed_identities": {
+    "original_sha256": "4339c8625fe3264895733f4aa9a6ebc70d13a912b30e87640af31f11c385ea1b",
+    "original_git_blob": "3f79a3fde470aa97162c4dd533273773041c45cd",
+    "wall_seconds": 0.914,
+    "tests": 6,
+    "pass": 4,
+    "fail": 2,
+    "skip": 0,
+    "exit_code": 1,
+    "historical_commit_exists": true,
+    "historical_commit": "8c4327c9669f2c251be16c8d0fe596168159bf6b",
+    "missing_historical_paths": [
+      "data/master/player_master_pro_vleague_2026_27_v1.json",
+      "data/competitions/v-league-men-2026-27/rosters.json",
+      "data/competitions/v-league-women-2026-27/rosters.json"
+    ],
+    "failure_causes": [
+      "historical catalog construction returns 404 because later-added source files are absent from historical commit",
+      "test VM loader opens a module URL query string as part of filesystem filename; ENOENT"
+    ],
+    "classification_recommendation": "NOT VERIFIED may remain fail-closed, but use dependency/historical-file/test-harness wording; do not claim commit object missing"
+  },
+  "limitations": [
+    "The original first case was intentionally killed by the local diagnostic cap; no original terminal assertion verdict was captured.",
+    "The bounded comparison preserves full equality verdict and still fails on 2013 vs 1842; it does not authorize relaxing fixed historical expectations.",
+    "GitHub runner external shutdown cause remains unconfirmed; local RSS growth is a reproduced plausible mechanism, not proof of GitHub OOM.",
+    "Raw arrays, catalog contents, member data, credentials and test stdout were not persisted."
+  ],
+  "reproduction": {
+    "script": "/workspace/scratch/b9a8953ccacb/integration-diagnostics-20261130/reproduce.py",
+    "commands": [
+      "python -B /workspace/scratch/b9a8953ccacb/integration-diagnostics-20261130/reproduce.py --case 1 --mode original",
+      "python -B /workspace/scratch/b9a8953ccacb/integration-diagnostics-20261130/reproduce.py --case 1 --mode bounded",
+      "python -B /workspace/scratch/b9a8953ccacb/integration-diagnostics-20261130/reproduce.py --case <2..15> --mode plain"
+    ],
+    "note": "Original measurement used tracked working-tree copy of unchanged test/product bytes at source commit; reproducibility harness checks out that exact commit. Current audit implementation files are irrelevant to this standalone test."
+  }
+}

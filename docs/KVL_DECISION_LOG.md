@@ -1218,3 +1218,77 @@ Status: IMPLEMENTED IN DRAFT / PARTIAL QA / NOT DEPLOYED. 최신 main c5455085ed
 ## 2026-11-28 · 공통 선수 프로필 v1 — 팀 팝업 디자인 우선 및 실제 브라우저 QA 보완
 
 Status: IMPLEMENTED IN DRAFT / QA PENDING / NOT DEPLOYED. 사용자 요청에 따라 팀 찾기의 네이비 헤더/520px PC 팝업/정보 행 디자인을 선수 찾기에 적용하고 iframe 제거. 확인된 기본정보, 등번호·시즌, 학교, 드래프트, 소속·대표팀·수상 이력, 공식 링크를 직접 표시. 팀 모바일의 기존 인라인 상세 유지, 선수 모바일의 동일 콘텐츠 팝업 유지. 공통 신원 연결 및 메모 권한·기존 보호 ID 정책 유지. 실제 Chromium 실행 46018947108에서 닫기 버튼 15/16px 불일치 검출, 국제 46018947073에서 VB 접근성 라벨 누락, 팀 46018947061에서 공통 카탈로그 초기 요청과 팀 메타데이터 재시도 경쟁 확인. 16px 공통 적용, 기존 VB 링크 접근성 라벨 보존, 팀 카탈로그 지연 로드 및 검수 데이터 요청 공유로 수정. 기존 V리그 연동/선수 드래프트/관리자 인증 QA는 해당 이전 head에서 통과했으나 최신 head로 재검증 필요. 최신 main의 국가대표 메뉴 변경은 병합하되 운영 main에는 쓰지 않음. 실제 브라우저 최종 성공, 실계정 검수 및 별도 운영 승인 전 병합 금지. PR #442 Draft 유지.
+
+
+## 2026-11-30 · 공통 품질 감사 v2 독립 복구 (#450)
+
+Status: USER AUTHORIZED DEVELOPMENT / INDEPENDENT BRANCH / NOT DEPLOYED.
+기준 main `b0f42c06c6911174d9833ed8c3ca9a1d088786b5`, 브랜치
+`fix/quality-audit-v2-450`. 사용자가 반복 Runner shutdown 조사, 기존 검사
+전부 유지, 단계별 증거 보존, 동일 commit/tree/base/구현 digest 검증 및
+실패·미실행·미검증 차단을 지시했다. 실제 전체 품질 PASS와 운영 승인은
+별도이며, 기능 PR #445/#446/#449 및 운영 원본·MASTER·Supabase·수집기·
+ChatGPT 후속 확인 자동화를 변경하지 않는다. #445 병합은 금지한다.
+
+기존 v1의 P0/P1 중심 gate는 P2 실패·미검증을 전체 PASS로 표현할 수 있었다.
+v2는 모든 필수 검사 완료/PASS 및 증거 무결성을 요구한다. 기존 YAML/JSON
+오류와 인증·공개등급·배포 연결 미검증을 제거하거나 PASS로 승격하지 않는다.
+검사 분할/정제된 체크포인트/최종 보고서 및 배포 후보 소비기를 독립 개발한다.
+일정·기존 Issue 이력 정책은 보존하며 운영 적용은 사용자 별도 승인 전 금지한다.
+최신 실행 증거와 제한은 `docs/quality-audit/V2_VALIDATION.md`, 검사 대응표는
+`docs/quality-audit/V2_CHECK_MAPPING.md`, 운영 절차는
+`docs/quality-audit/OPERATIONS_v2.md`에 기록한다.
+
+### 2026-11-30 · #450 후속 검사 복구 및 실제 데이터 결함 분리
+
+사용자 후속 조치 지시에 따라 독립 PR #451에서 오래된 역사 고정 검사를 당시
+commit으로 재현하고 현행 승인 자료의 독립 회귀를 추가했다. 실제 DOB/포지션/ID
+결함은 실패로 유지한다. 공개 공식 276경기 전수 대조를 구현하고 PR에서 인증정보
+없는 읽기를 실행한다. Drive 경기 24+252개 수동 대조 PASS는 CI 인증서와 구분한다.
+기존 공개 승인 exact hash·근거가 있는 614객체만 재사용하며 5,086객체는 미검증이다.
+공시 검수 ID만으로 해결 처리하던 문제를 고쳐 실제 현재 반영 상태를 확인한다.
+과거 workflow YAML 2개 들여쓰기를 복구했으나 main writer 재활성화 가능성은 운영
+승인 전 검토 대상으로 명시한다. MASTER placeholder 퇴역 및 데이터 복구·배포
+ruleset은 미적용 준비안이다. 운영 병합·배포, 원본/MASTER·자동화 변경 승인은
+추정하지 않는다. 상세 기록: `docs/quality-audit/V2_CONTINUATION_20261130.md`.
+
+### 2026-12-01 · #450 근거 복구 및 신뢰된 결과 소비기 보강
+
+사용자 계속 진행 지시에 따라 최신 main `aa190583c73d721e2a9ea89dafa49c45d078b0e4`의
+자동 경기 갱신을 보존해 독립 감사 브랜치에 동기화했다. 기존 #152/#157 승인과
+정확한 bytes가 확인된 드래프트 공개 연결 상태표 117객체만 기존 증거를 복구했다.
+105개 검증 연결/12개 보류는 그대로며 다른 legacy 4,970객체는 미검증으로 유지한다.
+독립 정책·Git 객체·실제 Actions 출처·모든 필수 ZIP/체크포인트/seal을 검증하는
+읽기 전용 소비기를 추가했다. 다운로드·해제·Git 읽기에 누적 자원 상한을 적용한다.
+실제 실패 run, 변경된 base, 변조 ZIP 거부를 확인했으나 실제 운영 차단은 미연결이다.
+기존 Google 단기 token으로 고정 경기 MASTER 범위만 읽는 어댑터를 보강했으며
+PR에 운영 인증을 제공하거나 기존 자동화/권한/MASTER를 변경하지 않았다.
+DOB 및 공시 포지션 복구 코드는 독립 검증용 변경으로 다루고 운영 반영하지 않는다.
+검사 실패·미검증·실제 관리자 저장 미실행은 계속 배포 차단이며,
+공통 시스템의 운영 병합·배포는 전체 검증과 별도 사용자 승인 전 금지한다.
+상세 근거: `V2_EVIDENCE_RECOVERY_20261201.md`, `V2_RELEASE_PROVENANCE_CONSUMER.md`,
+`V2_DRIVE_READONLY_ADAPTER.md` (모두 `docs/quality-audit/`). 실제 Actions 결과는 PR의
+정확한 head/run/artifact 링크로 기록하며 로컬 합성 통과를 전체 감사 PASS로 쓰지 않는다.
+
+### 2026-12-02 · #450 VNL PLACEHOLDER 원문 보관 전환
+
+Status: USER AUTHORIZED DEVELOPMENT / ISOLATED BRANCH / QA PENDING / NOT DEPLOYED.
+사용자는 기존 VNL MASTER 경로의 정확한 11 bytes PLACEHOLDER를 원문 그대로
+보관하는 별도 PR 개발을 승인했다. 공통 감사 #451의 125cd21a 및 최신 main
+d4022cf7 기준 `fix/audit-placeholder-archive-450`에서만 적용한다. 기존 경기
+1건 전체 보존·고정 대체 데이터 hash·Git 역사·archive bytes·참조 부재와 필수
+retirement 검사를 추가하며 정확한 기존 JSON_PARSE finding 하나만 증거 기반으로
+해결할 수 있다. 다른 MASTER·선수·경기·역사 원본·운영 자동화·Supabase 및 기능
+PR #445/#446/#449는 변경하지 않는다. manifest APPLIED는 브랜치 상태이며 운영
+승인이 아니다. 전체 감사 및 별도 운영 승인 전 병합·배포 금지.
+근거/복구: `docs/quality-audit/V2_PLACEHOLDER_RETIREMENT_20261202.md`.
+
+### 2026-12-03 · #450 최신 공시·원장 정정 후보 준비
+
+Status: REVIEW REQUIRED / NOT APPLIED / NOT DEPLOYED. 사용자 후속 진행 지시에 따라
+최신 main 07c24ea2 및 #452 검증 head를 결합한 독립 브랜치에서 읽기 전용 검토 코드를
+추가했다. 공식 전체 공시와 현재 구단 명단, Drive 공통/대표팀/프로 원장을 재확인하여
+김영태·정의영 자유신분, 박상우 병역 공시, ID 충돌32건과 이름 차이3건을 구분했다.
+신규 ID 후보는 예약/발급하지 않았으며 원본·회원자료·기존 자동화를 변경하지 않았다.
+원본 보존형 정정 레지스트리와 참조 이동, 운영 반영은 미승인 준비안이다.
+근거·현재→후보·영향·차단 조건: `docs/quality-audit/V2_SOURCE_RECONCILIATION_20261203.md`.
