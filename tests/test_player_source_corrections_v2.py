@@ -13,6 +13,7 @@ from unittest.mock import patch
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'scripts'))
 import apply_player_corrections_v2 as migration
+import apply_school_corrections_v1 as school
 
 
 class ApprovedPlayerSourceCorrectionTests(unittest.TestCase):
@@ -142,6 +143,77 @@ class ApprovedPlayerSourceCorrectionTests(unittest.TestCase):
         path.write_bytes(migration.encoded(rows))
         with self.assertRaisesRegex(ValueError, 'CORRECTED_SOURCE_CHANGED'):
             migration.verify_sources(root)
+
+
+class ConfirmedSchoolSourceCorrectionTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.original, cls.expected = school.expected_files(ROOT)
+
+    def fixture(self):
+        temporary = tempfile.TemporaryDirectory(prefix='kvl-school-confirmed-')
+        self.addCleanup(temporary.cleanup)
+        root = Path(temporary.name)
+        for name, raw in self.original.items():
+            path = root / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(raw)
+        replacement = patch.object(school, 'git_read', side_effect=lambda _root, name: self.original[name])
+        replacement.start()
+        self.addCleanup(replacement.stop)
+        return root
+
+    def test_all_1164_rows_differ_only_in_owner_confirmed_names_and_one_position(self):
+        original = school.decode(self.original)
+        actual = school.decode({p: (ROOT / p).read_bytes() for p in school.FILES})
+        self.assertEqual(len(actual), 1164)
+        by_id = {p[0]: p for p in actual}
+        for player_id, before, after, dob, name, number, position, _, _ in school.CONFIRMED:
+            row = by_id[player_id]
+            self.assertEqual((row[1], row[5], row[7], row[8], row[10]),
+                             (after, dob, name, number, position))
+            row[1] = before
+            if player_id == 'KVL-P-001317':
+                self.assertEqual(row[15][0][5], 'OH')
+                row[10] = row[15][0][5] = 'OP'
+        self.assertEqual(actual, original)
+        self.assertFalse(school.verify(ROOT)['production_deployed'])
+
+    def test_same_approved_correction_is_idempotent(self):
+        root = self.fixture()
+        self.assertEqual(school.apply(root), list(school.FILES))
+        self.assertEqual(school.apply(root), [])
+        self.assertEqual({p: (root / p).read_bytes() for p in self.expected}, self.expected)
+
+    def test_any_unreviewed_source_or_metadata_change_blocks_before_writes(self):
+        for path in (school.META, school.FILES[2]):
+            with self.subTest(path=path):
+                root = self.fixture()
+                target = root / path
+                target.write_bytes(target.read_bytes() + b' ')
+                before = {p: (root / p).read_bytes() for p in self.original}
+                with self.assertRaisesRegex(ValueError, 'SOURCE_DRIFT'):
+                    school.apply(root)
+                self.assertEqual(before, {p: (root / p).read_bytes() for p in before})
+
+    def test_interrupted_chunk_application_cannot_pass_and_can_resume_exactly(self):
+        root = self.fixture()
+        path = school.FILES[0]
+        (root / path).write_bytes(self.expected[path])
+        with self.assertRaisesRegex(ValueError, 'POSTIMAGE'):
+            school.verify(root)
+        self.assertEqual(school.apply(root), list(school.FILES[1:]))
+        school.verify(root)
+
+    def test_main_sync_preserves_only_observed_note_and_prior_position_review(self):
+        path = migration.ROSTER
+        old = json.loads(subprocess.check_output(['git', 'show', migration.BASELINE + ':' + path], cwd=ROOT))
+        reference = json.loads(migration.baseline_bytes(ROOT, path))
+        old['KAL']['players'][9]['sourceNote'] = reference['KAL']['players'][9]['sourceNote']
+        self.assertEqual(old, reference)
+        kim = next(p for p in reference['KAL']['players'] if p['name'] == '김영태')
+        self.assertEqual((kim['position'], kim['lastChangeSource']),
+                         ('MB', 'https://kovo.co.kr/news/official-notices/157686'))
 
 
 if __name__ == '__main__':

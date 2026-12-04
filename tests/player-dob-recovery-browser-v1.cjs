@@ -20,12 +20,17 @@ const MIME={'.html':'text/html','.css':'text/css','.js':'application/javascript'
  '.png':'image/png','.webp':'image/webp','.jpg':'image/jpeg','.jpeg':'image/jpeg',
  '.ico':'image/x-icon','.woff':'font/woff','.woff2':'font/woff2','.b64':'text/plain'};
 const record={schema_version:1,passed:false,local_fixture:true,read_only:true,
- target_id:TARGET,collision_id:COLLISION,expected_view_count:45,completed_view_count:0,
+ target_id:TARGET,collision_id:COLLISION,expected_view_count:63,completed_view_count:0,
  widths:[1440,390,360],views:[],network:{local_gets:0,external_aborted:0,
  non_get_aborted:0,beacon_aborted:0,websocket_aborted:0,path_aborted:0,local_missing:0,route_errors:0},
  private_read_calls:0,private_writes_blocked:0,page_error_count:0,failure_count:0};
 let phase=0,width=0;
 const schoolFilesByPage=new WeakMap();
+const CONFIRMED_SCHOOL=[
+ {id:'KVL-P-000415',name:'왕한율',dob:'2010-01-04',position:'MB',level:'middle_school'},
+ {id:'KVL-P-001305',name:'옹승현',dob:'2010-04-10',position:'OH',level:'high_school'},
+ {id:'KVL-P-001317',name:'한송현',dob:'2010-01-15',position:'OH',level:'high_school'},
+];
 
 class Failure extends Error{constructor(code){super('Browser acceptance failed');this.code=code}}
 function requireTrue(value,code){if(!value)throw new Failure(code)}
@@ -191,6 +196,8 @@ async function commonProfileEvidence(page,selector,expected){
   return {profile_id_matches:idMatches,
    name_matches:summary.querySelector('.kvl-cpp-name h3')?.textContent.trim()===wanted.name,
    dob_preserved:field?.querySelector('dd')?.textContent.trim()===wanted.dob,
+   position_preserved:!wanted.position||[...summary.querySelectorAll('.kvl-cpp-facts>div')]
+    .find(row=>row.querySelector('dt')?.textContent.trim()==='포지션')?.querySelector('dd')?.textContent.trim()===wanted.position,
    nested_frame_count:panel.querySelectorAll('iframe').length};
  },expected);
 }
@@ -203,13 +210,15 @@ async function detailEvidence(page,expected,scope=''){
   return {profile_id_matches:context?.id===wanted.id,
    name_matches:area.querySelector('.pd-title')?.textContent.trim()===wanted.name,
    dob_preserved:field?.querySelector('strong')?.textContent.trim()===wanted.dob,
-   scope_matches:scope?context?.scope===scope:context?.level==='professional',
+   scope_matches:scope?context?.scope===scope:context?.level===(wanted.level||'professional'),
+   position_preserved:!wanted.position||area.querySelector('.pd-position-item strong')?.textContent.trim()===wanted.position,
    ambiguous_choice_absent:!area.querySelector('.pd-identity-choice'),
    private_or_compare_controls:area.querySelectorAll('[data-compare-id],[data-save-player],[data-cpp-bookmark],[data-cpp-note-editor]').length};
  },{wanted:expected,scope});
 }
 function verifyIdentity(result){
  requireTrue(result.profile_id_matches&&result.name_matches&&result.dob_preserved,202);
+ if('position_preserved'in result)requireTrue(result.position_preserved,213);
  if('scope_matches'in result)requireTrue(result.scope_matches&&result.ambiguous_choice_absent,203);
  if('nested_frame_count'in result)requireTrue(result.nested_frame_count===0,204);
 }
@@ -320,6 +329,17 @@ async function main(){
       return {correct_names:expected.every(r=>catalog.filter(p=>p.playerId===r.id&&p.nameKo===r.after&&p.birthDate===r.dob).length===1),correction_count:expected.length};
      },changes);requireTrue(result.correct_names&&result.correction_count===3,211);return result;
     });
+    for(const wanted of CONFIRMED_SCHOOL){
+     await view(context,11,wanted.id,async page=>{
+      await page.goto(BASE+'/players.html?id='+wanted.id,{waitUntil:'domcontentloaded'});
+      const result=await commonProfileEvidence(page,'#profileDialog[open]',wanted);
+      verifyIdentity(result);return result;
+     });
+     await view(context,12,wanted.id,async page=>{
+      await page.goto(BASE+'/player.html?id='+wanted.id,{waitUntil:'domcontentloaded'});
+      const result=await detailEvidence(page,wanted);verifyIdentity(result);return result;
+     });
+    }
     for(const legacy of corrections.registry.id_corrections.filter(r=>r.old_id>='KVL-P-001646')){
      await view(context,10,legacy.old_id,async page=>{
       await page.goto(BASE+'/player.html?id='+legacy.old_id,{waitUntil:'domcontentloaded'});

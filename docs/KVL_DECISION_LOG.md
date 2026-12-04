@@ -1334,3 +1334,8 @@ Status: USER REQUESTED / RELEASE AUTHORIZED / IMPLEMENTED / LOCAL QA VERIFIED. �
 ### 2026-12-04 — 감사 후보 최신 main 동기화
 
 Status: DEVELOPMENT SYNC / NOT DEPLOYED. main 94ca037e73c5e360dcdadb8261fc7fc8d4f0fcc0의 월드컵 조추첨, 회귀 fixture, 경기 자동 갱신을 #455 개발 후보에 보존했다. 결정로그 양쪽 기록을 유지했다. V-리그 원장 정정 검사는 기존 32개 ID/3개 이름과 김영태의 검수된 MB/157686 근거를 보존하면서, 새 main의 이준 sourceNote 한 필드만 고정 두 main commit 전체 비교로 동기화한다. 미검증 공시·MASTER·회원·기존 자동화 정책·#445/#446/#449 변경 및 운영 병합은 포함하지 않는다. 다음 sourceNote 변경도 새 pinned reference 검증 없이 조용히 허용하지 않는다.
+
+
+### 2026-12-04 — 학교 명단3명 사용자 확인 및 한송현 OH 정정
+
+Status: USER CONFIRMED / IMPLEMENTED IN DEVELOPMENT / ACTIONS PENDING / NOT DEPLOYED. 사용자가 설악중 2010-01-04 1번 MB 왕한율, 경북사대부고 2010-04-10 56번 OH 옹승현, 2010-01-15 13번 OH 한송현을 확인했다. 고정 f663ebe9 학교 사본의 이름3개와 한송현 현행/동일 대통령배행 포지션 OP→OH를 개발 브랜치에서 정정한다. 앞서 읽은 원본 PDF의 OP와 최신 사용자 OH 확인 차이는 문서에 명시하고 원본 PDF/Drive를 바꾸지 않는다. 1,164행에서5개 저장값 외 모든 값을 보존한다. 기존35건 승인과 ID/DOB/출처, 회원/운영/보호 PR 범위를 유지한다. 전체 감사/별도 운영 승인 전 병합·배포 금지. 근거와 검증: [학교 명단 정정](quality-audit/V2_CONFIRMED_SCHOOL_CORRECTIONS_20261204.md).
