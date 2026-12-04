@@ -6,7 +6,7 @@
     "roadmap.css": "e4f7924eaa61eb3b62b8e16a90b39fc7068cbdbd95b065c1d5be058331afca70",
     "roadmap.js": "4ffe073a8c236d1140ebf6c18172c25cf025c1aa085ffe2e67f092f7b973835d",
     "model.mjs": "da193df0a7e9f26eb123d8fb8345f6e068595e66b145a254ef9ec793af113157",
-    "data/roadmap_v1.json": "1b447a24915445b9bae8867c518aa575a94ec2054311c0b4cea77a9887e2985b"
+    "data/roadmap_v1.json": "d29335aa485593f63e69df3f87ca8133797be7cfec103b147e8e8276a818d8c1"
   },
   "reviewedAmendments": [
     {
@@ -63,6 +63,15 @@
         "roadmap.js": "fb25aadb641b7b531faad9622cae8e1f1a373b9a126b8b5b09b26bfe9619093e"
       },
       "evidence": "docs/validation/roadmap-worldleague-history-v1.md"
+    },
+    {
+      "date": "2026-12-04",
+      "eventId": "kor-m-2027-world-cup",
+      "reason": "User requested the officially completed World Cup draw. Only the 2027 World Cup event changes; 64 other events, CSS, renderer and model preserved.",
+      "previousHashes": {
+        "data/roadmap_v1.json": "1b447a24915445b9bae8867c518aa575a94ec2054311c0b4cea77a9887e2985b"
+      },
+      "evidence": "docs/validation/world-cup-men-draw-20261204.md"
     }
   ]
 }
