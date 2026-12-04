@@ -23,6 +23,8 @@ ROSTER = 'data/competitions/v-league-men-2026-27/rosters.json'
 LINKS = 'data/master/player_link_index_v1.json'
 EDITABLE = (PRO, UNIVERSITY, ROSTER, LINKS)
 STATUS = 'branch_source_corrected_not_deployed'
+ROSTER_REFERENCE_COMMIT = '94ca037e73c5e360dcdadb8261fc7fc8d4f0fcc0'
+ROSTER_PREVIOUS_MAIN = '7613fd6ccd60c3d5df56a281de56b5eec57ca758'
 
 
 def sha256(raw):
@@ -39,7 +41,22 @@ def encoded(value):
 
 
 def baseline_bytes(root, path):
-    return subprocess.check_output(['git', 'show', f'{BASELINE}:{path}'], cwd=root)
+    raw = subprocess.check_output(['git', 'show', f'{BASELINE}:{path}'], cwd=root)
+    if path != ROSTER:
+        return raw
+    # Copy only the independently observed main note change. The earlier
+    # reviewed Kim Young-tae position/notice correction must not be reverted.
+    previous = json.loads(subprocess.check_output(['git', 'show', f'{ROSTER_PREVIOUS_MAIN}:{path}'], cwd=root))
+    current = json.loads(subprocess.check_output(['git', 'show', f'{ROSTER_REFERENCE_COMMIT}:{path}'], cwd=root))
+    expected = deepcopy(previous)
+    row = current['KAL']['players'][9]
+    require((row['name'], row['number']) == ('이준', 13), 'REFERENCE_NOTE_IDENTITY')
+    expected['KAL']['players'][9]['sourceNote'] = row['sourceNote']
+    require(expected == current, 'REFERENCE_OTHER_MAIN_CHANGE')
+    original = json.loads(raw)
+    require(original['KAL']['players'][9] == previous['KAL']['players'][9], 'REFERENCE_NOTE_PREIMAGE')
+    original['KAL']['players'][9]['sourceNote'] = row['sourceNote']
+    return encoded(original)
 
 
 def require(condition, code):
@@ -69,6 +86,11 @@ def expected_sources(root=ROOT, registry=None):
     require(registry.get('schema_version') == approved['schema_version'] == 2, 'SCHEMA_VERSION')
     require(registry.get('source_commit') == approved['source_commit'], 'SOURCE_COMMIT')
     require(registry.get('status') == STATUS, 'APPROVAL_STATUS')
+    require(registry.get('reference_note_sync') == {
+        'commit': ROSTER_REFERENCE_COMMIT, 'previous_main': ROSTER_PREVIOUS_MAIN,
+        'path': ROSTER, 'field': 'KAL.players[9].sourceNote',
+    },
+            'REFERENCE_BASE_COMMIT')
     require(registry.get('branch_source_approval') == {
         'confirmed_at': '2026-12-03', 'baseline_commit': BASELINE,
         'id_pairs_confirmed_different': 32, 'name_corrections_confirmed': 3,

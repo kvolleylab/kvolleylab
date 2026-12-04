@@ -644,12 +644,13 @@
         "hist-wl17-fivb-match2",
         "hist-wl17-fin-yearbook",
         "hist-wl17-tvf-june10",
-        "hist-wl17-fivb-match52"
+        "hist-wl17-fivb-match52",
+        "now-worldcup27-draw-20261203"
       ],
-      "verified_at": "2026-11-24",
-      "sha256": "5739a920260ede7cdca23ea50b1d05585866260a449364b92ea35ca3af813137",
-      "evidence": "docs/validation/roadmap-worldleague-history-v1.md",
-      "review_note": "2015·2016·2017 남자 성인 월드리그 3개 대회·26경기를 공식 협회 결과/P-2로 검증해 추가. 기존 62개 기록·25개 요약·올림픽 필터 보존. 2015 체코전 2경기 세트별 점수와 2017 나머지 4경기는 미확인 상태를 명시. 공개 경기 사실만 수록하며 PDF 원본·선수 개인정보 없음."
+      "verified_at": "2026-12-04",
+      "sha256": "d5b9934ebffa74e7e721717f1295fb80649b37910174b925b4331446ccdb2ce7",
+      "evidence": "docs/validation/world-cup-men-draw-20261204.md",
+      "review_note": "FIVB 2026-12-03 공식 조추첨·도시·경기장·기간 대조. 남자 월드컵 및 해당 역사/요약만 수정. 다른 역사 64건·여자 event·참가국·미래 결과는 원본 유지."
     },
     "data/olympics/la2028_v1.json": {
       "access_level": "PUBLIC",
@@ -801,12 +802,13 @@
         "la28-men",
         "la28-women",
         "rename",
-        "qualification-pdf"
+        "qualification-pdf",
+        "men-draw-results-20261203"
       ],
-      "verified_at": "2026-11-22",
-      "sha256": "7ab92cf215a1341295a83e527c371b676dc4fcbb867c534af4551b29fe5872d3",
-      "evidence": "docs/validation/olympic-world-cup-host-release-v1.md",
-      "review_note": "공식 출처로 확인한 월드컵 개요·참가국·출전권 규칙과 LA28 개최국 간편 안내의 공개 표시 범위를 검수했다. 미래 결과·경기 일정·최종 명단의 미확정 상태는 보존한다. 기존 역사·대륙선수권 데이터는 변경하지 않는다."
+      "verified_at": "2026-12-04",
+      "sha256": "51cb0760fe5dc83c031a36cd158d7e70e2cd834cb2b6e35684919a2efbca0932",
+      "evidence": "docs/validation/world-cup-men-draw-20261204.md",
+      "review_note": "FIVB 2026-12-03 공식 조추첨·도시·경기장·기간 대조. 남자 월드컵 및 해당 역사/요약만 수정. 다른 역사 64건·여자 event·참가국·미래 결과는 원본 유지."
     },
     "data/olympics/la2028-ranking-v1.json": {
       "access_level": "PUBLIC",
@@ -946,12 +948,13 @@
         "hist-wl17-fivb-match2",
         "hist-wl17-fin-yearbook",
         "hist-wl17-tvf-june10",
-        "hist-wl17-fivb-match52"
+        "hist-wl17-fivb-match52",
+        "now-worldcup27-draw-20261203"
       ],
-      "verified_at": "2026-11-24",
-      "sha256": "cdb7ee97eb6a83b0fd77cb59e53205a658b2b9d70c6fe31c2105e1cdfdec3df3",
-      "evidence": "docs/validation/roadmap-worldleague-history-v1.md",
-      "review_note": "2015·2016·2017 남자 성인 월드리그 3개 대회·26경기를 공식 협회 결과/P-2로 검증해 추가. 기존 62개 기록·25개 요약·올림픽 필터 보존. 2015 체코전 2경기 세트별 점수와 2017 나머지 4경기는 미확인 상태를 명시. 공개 경기 사실만 수록하며 PDF 원본·선수 개인정보 없음."
+      "verified_at": "2026-12-04",
+      "sha256": "c2aab0c65f3bd24481064164745061356e317fbaf46252ee6f84e7131bc254b4",
+      "evidence": "docs/validation/world-cup-men-draw-20261204.md",
+      "review_note": "FIVB 2026-12-03 공식 조추첨·도시·경기장·기간 대조. 남자 월드컵 및 해당 역사/요약만 수정. 다른 역사 64건·여자 event·참가국·미래 결과는 원본 유지."
     },
     "data/competitions/vnl-men-2026/data.json": {
       "access_level": "PUBLIC",

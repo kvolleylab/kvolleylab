@@ -1326,3 +1326,11 @@ Status: IMPLEMENTED / LOCAL VERIFIED / ACTIONS PENDING / NOT DEPLOYED.
 보존하도록 보강했다. raw ID/이름/DOB/credential은 저장하지 않는다. 알려지지 않은 프로
 검수 상태는 완료로 추정하지 않는다. 원장의 기존 사용자 이름 정정 기록3건은 학교/DOB를
 사용자에게 제공하고 확인 대기한다. 추가 데이터 정정·운영 배포 승인으로 해석하지 않는다.
+## 2026-12-04 · 2027 남자 월드컵 공식 조추첨 반영
+
+Status: USER REQUESTED / RELEASE AUTHORIZED / IMPLEMENTED / LOCAL QA VERIFIED. 사용자 운영 반영 요청에 따라 FIVB 2026-12-03 공식 조추첨 결과 A–H 32개국과 조별 개최 도시·경기장, 변경된 기간 2027.09.09–09.26을 기존 월드컵 상세·로드맵 공통 데이터에 반영한다. 대한민국 G조는 프랑스·독일·대한민국·이집트, 올슈틴 Urania Hall. 남자 로드맵의 해당 대회 1건·요약만 맞추고 64개 다른 역사·여자 월드컵·참가국·경기결과·선수·자동화 및 기존 UI는 보존한다. 경기별 일정·결과·LA28 획득국은 미확정 유지. Node 60/60 및 PC/390/360 브라우저 검증 통과. Drive 출전권 MASTER는 오래된 상태로 읽기 대조, 전용 월드컵 MASTER는 미확인. Base b2dde8668eaf7a275f07339b66e58db420c22b98. 별도 브랜치·PR에서 공개 JSON gate/CI 및 Pages·운영 화면 검증 후 완료 처리. 복구는 본 PR revert. [검증 기록](validation/world-cup-men-draw-20261204.md).
+
+
+### 2026-12-04 — 감사 후보 최신 main 동기화
+
+Status: DEVELOPMENT SYNC / NOT DEPLOYED. main 94ca037e73c5e360dcdadb8261fc7fc8d4f0fcc0의 월드컵 조추첨, 회귀 fixture, 경기 자동 갱신을 #455 개발 후보에 보존했다. 결정로그 양쪽 기록을 유지했다. V-리그 원장 정정 검사는 기존 32개 ID/3개 이름과 김영태의 검수된 MB/157686 근거를 보존하면서, 새 main의 이준 sourceNote 한 필드만 고정 두 main commit 전체 비교로 동기화한다. 미검증 공시·MASTER·회원·기존 자동화 정책·#445/#446/#449 변경 및 운영 병합은 포함하지 않는다. 다음 sourceNote 변경도 새 pinned reference 검증 없이 조용히 허용하지 않는다.
