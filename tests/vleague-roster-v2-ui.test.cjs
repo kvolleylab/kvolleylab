@@ -129,13 +129,44 @@ test('filters and roster selection keep current list; non-V-League is untouched'
  }finally{dom.window.close();delete global.window}
 });
 test('existing linked veteran uses explicit pro scope to avoid national-ID collision',()=>{
- const {dom,host}=mount(men,'KAL');
+ const legacy=structuredClone(men);
+ const veteran=legacy.rosters.KAL.players.find(p=>p.name==='김규민');
+ assert.equal(veteran.playerId,'KVL-P-001817');
+ assert.equal(veteran.legacyPlayerId,'KVL-P-001620');
+ // Retain the original collision regression against the approved prior ID.
+ veteran.playerId=veteran.legacyPlayerId;
+ delete veteran.legacyPlayerId;
+ const {dom,host}=mount(legacy,'KAL');
  try{
   const player=[...host.querySelectorAll('[data-choice]')].find(x=>x.textContent.includes('김규민'));
   assert.ok(player);player.click();
-  assert.match(host.querySelector('.kvlrv2-profile-link').href,/scope=pro/);
+  const href=host.querySelector('.kvlrv2-profile-link').href;
+  assert.equal(new URL(href).searchParams.get('id'),'KVL-P-001620');
+  assert.match(href,/scope=pro/);
   assert.equal(host.querySelector('.kvlrv2-schools'),null);
  }finally{dom.window.close();delete global.window}
+});
+test('all 32 corrected veterans link to distinct canonical IDs without legacy scope',()=>{
+ const corrections=json('config/quality-audit/player-corrections-v2.json').id_corrections;
+ assert.equal(corrections.length,32);
+ for(const correction of corrections){
+  const team=Object.entries(men.rosters).find(([,roster])=>roster.players.some(p=>p.playerId===correction.new_id));
+  assert.ok(team,correction.new_id);
+  const [teamCode,roster]=team;
+  const source=roster.players.find(p=>p.playerId===correction.new_id);
+  assert.equal(source.legacyPlayerId,correction.old_id);
+  const {dom,host}=mount(men,teamCode);
+  try{
+   const row=[...host.querySelectorAll('[data-choice]')].find(el=>el.querySelector('.kvlrv2-name strong')?.textContent===source.name);
+   assert.ok(row,source.name);row.click();
+   for(const link of [row.querySelector('.kvlrv2-name-link'),host.querySelector('.kvlrv2-profile-link')]){
+    assert.ok(link,source.name);
+    const url=new URL(link.href);
+    assert.equal(url.searchParams.get('id'),correction.new_id);
+    assert.equal(url.searchParams.has('scope'),false);
+   }
+  }finally{dom.window.close();delete global.window}
+ }
 });
 test('team page keeps existing match, main navigation and private user-account controls',()=>{
  const engine=read('competition-engine.html'),player=read('player.html'),search=read('players.html');

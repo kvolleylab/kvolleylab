@@ -1,15 +1,14 @@
 /* 2026-27 legacy KVL-P collision quarantine.
-   26 IDs occur in both the national link registry and pro season MASTER,
-   referring to different people. Do not reassign or alias these IDs until
-   a reviewed migration is approved. This list is checked against live
-   source JSON by tests/player-id-collision-quarantine.test.mjs. */
+   32 legacy IDs overlap earlier national/common registries and the pro MASTER,
+   referring to different people. Original IDs remain quarantined even when a source-qualified public projection
+   has a new ID. Private records are never automatically reassigned. */
 (function(root,factory){
  const api=factory();
  if(typeof module==='object'&&module.exports)module.exports=api;
  else root.KVLPlayerIdCollisionV1=api;
 })(typeof window==='object'?window:globalThis,function(){
  'use strict';
- const collisionIds=Object.freeze(Array.from({length:26},(_,i)=>
+ const collisionIds=Object.freeze(Array.from({length:32},(_,i)=>
   'KVL-P-'+String(1620+i).padStart(6,'0')));
  const frozen=new Set(collisionIds);
  const isConflict=id=>frozen.has(String(id||''));

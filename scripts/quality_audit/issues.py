@@ -164,7 +164,7 @@ def add_pipeline_status(report, existing, result, *, run_id=None, commit='UNKNOW
     from .core import assessed, check, finding, reconcile
     # An intentional data/security gate is not a failed collector or execution.
     # Private incidents use the failed Actions notification; never public Issue details.
-    if (result == 'failure' and report.get('gate', {}).get('outcome') == 'FAIL'
+    if (result == 'failure' and report.get('gate', {}).get('outcome') in {'FAIL', 'BLOCKED'}
             and any(c['id'] == 'audit:execution' and c['outcome'] == 'PASS' for c in report.get('checks', []))):
         result = 'success'
     previous = {'findings': {}, 'operations': {}}

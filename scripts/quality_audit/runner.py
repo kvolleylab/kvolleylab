@@ -59,16 +59,30 @@ def inventory(root):
             data = yaml.safe_load(p.read_text())
             triggers = data.get('on', data.get(True, {})) or {}
             perms = data.get('permissions', {})
+            job_permissions = []
+            for job_id, job in data.get('jobs', {}).items():
+                effective = job.get('permissions', data.get('permissions', 'repository-default'))
+                job_permissions.append(dict(job=job_id, permissions=effective,
+                                            condition=job.get('if', 'always eligible by event')))
             row = dict(path=rel, name=data.get('name', p.name), events=list(triggers),
                        schedule=triggers.get('schedule', []), permissions=perms,
+                       job_permissions=job_permissions,
                        commands=[s['run'].splitlines()[0][:150] for j in data.get('jobs', {}).values()
                                  for s in j.get('steps', []) if 'run' in s])
             rows.append(row)
-            if perms == 'write-all' or isinstance(perms, dict) and perms.get('contents') == 'write':
+            def writes(permission):
+                return permission == 'write-all' or isinstance(permission, dict) and 'write' in permission.values()
+            privileged = [row['job'] for row in job_permissions if writes(row['permissions'])]
+            inherited = [row['job'] for row in job_permissions if row['permissions'] == 'repository-default']
+            if writes(perms) or privileged:
                 # A writer may be intentional. Do not label it a confirmed security breach.
                 findings.append(finding('WORKFLOW_WRITE_REVIEW', scope, rel, path=rel,
-                                        severity='P3', status='SUSPECTED', actual='contents write',
+                                        severity='P3', status='SUSPECTED', actual='workflow/job write permissions',
                                         expected='review necessity and branch restrictions'))
+            if inherited:
+                findings.append(finding('WORKFLOW_DEFAULT_PERMISSIONS_REVIEW', scope, rel, path=rel,
+                                        severity='P3', status='SUSPECTED', actual='repository-default permissions',
+                                        expected='independently verify inherited permissions'))
         except yaml.YAMLError as exc:
             line = getattr(getattr(exc, 'problem_mark', None), 'line', -1) + 1
             rows.append(dict(path=rel, syntax='FAIL', line=line))
@@ -119,22 +133,144 @@ def regression(root):
 
 
 def notices(root):
-    """Read the existing projection/review queue; no second collector or name-only merge."""
+    """Verify each reviewed event against its current, source-linked public row.
+
+    A supplemental notice ID alone never proves application. This verifies only
+    the stated event fields; it does not promote a review-hold player record or
+    turn a historical notice snapshot into a live registration register.
+    """
+    from datetime import date
     base = 'data/kovo/official-notices/2026-27/'
-    queue = rules.read(root, base + 'roster_review_queue.json')
-    reviewed = rules.read(root, 'data/sources/v-league-2026-27/roster-audit.json')
-    resolved = {str(x.get('noticeId')) for x in reviewed.get('supplementalChanges', [])}
-    covered, findings = [], []
-    for event in queue.get('blocked_events', []):
-        eid = str(event['event_id']); covered.append(eid)
-        if str(event.get('notice_id')) in resolved:
-            continue  # Already reviewed later; stale queue is not a new player error.
+    positions = {'세터': 'S', '아웃사이드히터': 'OH', '아포짓': 'OP',
+                 '미들블로커': 'MB', '리베로': 'L'}
+    compact = lambda value: re.sub(r'\s+', '', value) if isinstance(value, str) else ''
+    covered, findings, applied, events = [], [], 0, []
+    try:
+        queue = rules.read(root, base + 'roster_review_queue.json')
+        reviewed = rules.read(root, 'data/sources/v-league-2026-27/roster-audit.json')
+        index = rules.read(root, base + 'index.json')
+        events, reviews, originals = queue['blocked_events'], reviewed['supplementalChanges'], index['notices']
+        if not all(isinstance(rows, list) and all(isinstance(row, dict) for row in rows)
+                   for rows in (events, reviews, originals)):
+            raise ValueError('Invalid notice collections')
+        ids = [event.get('event_id') for event in events]
+        if (any(not isinstance(eid, str) or not eid for eid in ids)
+                or len(ids) != len(set(ids))):
+            raise ValueError('Missing or duplicate event IDs')
+    except (OSError, ValueError, KeyError, TypeError, AttributeError):
+        error = finding('NOTICE_INPUT_CONTRACT', 'notices', 'review-evidence', status='NOT VERIFIED',
+                        path=base, actual='missing, malformed or duplicate review evidence',
+                        expected='complete unambiguous queue, original index and reviewed provenance')
+        return check('notices', 'NOT VERIFIED', findings=[error], count=len(events) if isinstance(events, list) else 0,
+                     complete=False, note='공시 입력·근거 미검증; 누락을 해결로 처리하지 않음')
+
+    def applied_event(event):
+        try:
+            nid = str(event['notice_id'])
+            url = 'https://kovo.co.kr/news/official-notices/' + nid
+            if not nid.isdigit() or event.get('source_url') != url:
+                return False
+            matching = [r for r in reviews if str(r.get('noticeId')) == nid]
+            source = [r for r in originals if str(r.get('id')) == nid]
+            if len(matching) != 1 or len(source) != 1:
+                return False
+            review, original = matching[0], source[0]
+            if (review.get('sourceUrl') != url or original.get('source_url') != url
+                    or not review.get('team') or review['team'] != original.get('team')
+                    or not compact(review.get('playerName'))
+                    or compact(review['playerName']) != compact(event.get('name'))
+                    or not review.get('title') or review['title'] != original.get('title')
+                    or not review.get('publishedAt') or review['publishedAt'] != original.get('published_at')
+                    or not re.fullmatch(r'[0-9a-f]{64}', review.get('textSha256', ''))
+                    or not re.fullmatch(r'[0-9a-f]{64}', original.get('html_sha256', ''))):
+                return False
+            effective = review.get('effectiveDate')
+            if not isinstance(effective, str) or date.fromisoformat(effective).isoformat() != effective:
+                return False
+            action = review.get('action')
+            allowed_kind = {'military-return-registration': 'other_player_notice',
+                            'position-change': 'position_change'}.get(action)
+            if allowed_kind is None or event.get('kind') != allowed_kind or original.get('kind') != allowed_kind:
+                return False  # An absent row does not prove a free-agent/transfer event.
+            if action == 'military-return-registration' and (
+                    '병역' not in original['title'] or '만료' not in original['title']
+                    or '자유신분' in original['title']):
+                return False
+            source_events = original['events']
+            if not isinstance(source_events, list) or not all(isinstance(row, dict) for row in source_events):
+                return False
+            exact = [row for row in source_events if row.get('event_id') == event['event_id']]
+            if len(exact) != 1:
+                return False
+            source_event = exact[0]
+            if (str(source_event.get('notice_id')) != nid or source_event.get('source_url') != url
+                    or source_event.get('kind') != allowed_kind
+                    or compact(source_event.get('player_name')) != compact(event.get('name'))
+                    or source_event.get('gender') != original.get('gender')
+                    or source_event.get('season') != '2026-27'
+                    or source_event.get('effective_date') != effective):
+                return False
+            expected_position = review.get('position')
+            parsed_position = source_event.get('new_position') if action == 'position-change' else source_event.get('position')
+            if (expected_position not in positions.values()
+                    or positions.get(parsed_position, parsed_position) != expected_position):
+                return False
+            if action == 'military-return-registration' and (
+                    type(review.get('number')) is not int or review['number'] <= 0
+                    or str(source_event.get('jersey_number')) != str(review['number'])):
+                return False
+            gender = {'남': 'men', '여': 'women'}.get(original.get('gender'))
+            if gender is None:
+                return False
+            folder = 'data/competitions/v-league-' + gender + '-2026-27/'
+            data, rosters = rules.read(root, folder + 'data.json'), rules.read(root, folder + 'rosters.json')
+            teams = data['participants']
+            if not isinstance(teams, list) or not all(isinstance(team, dict) for team in teams):
+                return False
+            codes, names = [team.get('code') for team in teams], [team.get('name') for team in teams]
+            if (any(not isinstance(value, str) or not value for value in codes + names)
+                    or len(set(codes)) != len(codes) or len(set(names)) != len(names)):
+                return False
+            team_codes = [team['code'] for team in teams if team.get('name') == review['team']]
+            if len(team_codes) != 1:
+                return False
+            team = rosters[team_codes[0]]
+            rows = team['players']
+            if not isinstance(rows, list) or not all(isinstance(row, dict) for row in rows):
+                return False
+            matches = [row for row in rows if compact(row.get('name')) == compact(review['playerName'])]
+            if len(matches) != 1:
+                return False
+            row = matches[0]
+            if (not reviewed.get('sourceId') or row.get('sourceId') != reviewed['sourceId']
+                    or team.get('sourceId') != reviewed['sourceId']
+                    or not isinstance(row.get('playerId'), str) or not row['playerId']
+                    or row.get('lastChangeSource') != url
+                    or not re.fullmatch(r'https://kovo\.co\.kr/news/official-notices/[0-9]+', row.get('registrationSource', ''))
+                    or row.get('registrationDate') != effective
+                    or row.get('position') != expected_position):
+                return False
+            if action == 'military-return-registration' and row.get('registrationSource') != url:
+                return False
+            if 'number' in review and (type(row.get('number')) is not int or row['number'] != review['number']):
+                return False
+            return True
+        except (OSError, ValueError, KeyError, TypeError, AttributeError):
+            return False
+
+    for event in events:
+        eid = event['event_id']; covered.append(eid)
+        if applied_event(event):
+            applied += 1
+            continue
         findings.append(finding('NOTICE_REVIEW_CANDIDATE', 'notices', eid, severity='P3',
                                 status='SUSPECTED', path=base + 'roster_review_queue.json',
                                 source_url=event.get('source_url'),
-                                actual='unresolved candidate', expected='explicit identity and effective-date review'))
+                                actual='unresolved candidate or unproven application of reviewed event',
+                                expected='unique original event, reviewed identity and exact source-linked current fields'))
     c = assessed('notices', findings, count=len(covered), covered=covered,
-                 note='기존 공시 검수 큐 재사용; 후속 검수로 해결된 공시 제외. 현재 등록 자동 확정 아님')
+                 note=('공시 큐 전체 ' + str(len(covered)) + '건; 현재 원문 출처·검수 사건 필드 적용 확인 ' +
+                       str(applied) + '건. 선수 전체 검수 상태·현재 등록·공개등급 자동 확정 아님'))
     return c
 
 
