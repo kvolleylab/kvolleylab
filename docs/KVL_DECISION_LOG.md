@@ -1358,3 +1358,7 @@ Status: USER CORRECTION / RELEASE AUTHORIZED / IMPLEMENTED / LOCAL QA VERIFIED. 
 ## 2026-12-05 · 시니어 국제대회 월드컵 연결 및 실제 개최 연도 표시
 
 Status: USER CORRECTION / RELEASE AUTHORIZED / IMPLEMENTED / LOCAL QA VERIFIED. 시니어 국가대표 → 세계선수권에서 2027 남녀 월드컵 공통 대회 페이지로 연결한다. 모든 분류에서 빈 연도를 고정 생성하던 기존 동작을 대체하고, 해당 분류에 등록된 개최 연도만 표시한다. 현재/다음/최근 과거 순서로 기본 연도를 선택하며 유효한 명시적 연도는 보존한다. 올림픽은 기존 2028 LA·2032 브리즈번 cycle과 로드맵을 연결하며 새 경기/출전 규정은 추정하지 않는다. 기존 2026 대회 5건·최근 3개·6개 분류·Hero·카드 양식·전체대회보기·선택 해제를 유지한다. 원본/MASTER/자동화/선수/엔진 불변. Node 32/32와 PC·390/360px 실제 이동/연도 펼침 검증 통과. Base f84520a4da5a03aa35fc8ed97be714d5f9067831. [검증과 복구](validation/international-hub-editions-20261205.md), CI·Pages·운영 확인은 release PR에 기록한다.
+
+## 2026-12-07 — 원장 인증 감사 후보의 최신 main 동기화
+
+Status: DEVELOPMENT SYNC / AUTHENTICATED ACTIONS PENDING / NOT DEPLOYED. PR #455의 bd28fe2 후보에 main f11068b의 남녀 경기 산출물을 그대로 보존한다. 명단은 고정 main7613fd6→f11068b 전체 비교로 이준 sourceNote 한 필드만 바뀐 것을 확인하고 reference 및 사전/사후 해시를 갱신한다. 기존 32개 ID/대학 이름3개/학교5개 저장값, 김영태 MB/157686, 보호 데이터와 모든 자동화 정책은 유지한다. 감사 전용 reader의 경기 원장2개 Viewer 공유와 GitHub 설정은 등록했으며 사용자 Cloud 화면에는 서비스 계정 연결이 보인다. repository 필터와 새 검수 SHA 조건을 확인한 뒤 실제 인증 감사를 실행한다. 기존 9개 미완료 게이트는 증거 없이 해제하지 않는다. 근거/해시/남은 조건: [동기화 기록](quality-audit/V2_SOURCE_SYNC_20261207.md).

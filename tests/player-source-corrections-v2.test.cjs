@@ -6,7 +6,7 @@ const api=require('../assets/js/player-source-corrections-v2.js');
 const pro='data/master/player_master_pro_vleague_2026_27_v1.json',uni='data/master/player_master_229_v2.json',roster='data/competitions/v-league-men-2026-27/rosters.json';
 const baseline=p=>{
  const value=JSON.parse(execFileSync('git',['show','22cc3df84997b619eebfa062bf6ebbf4df968a60:'+p],{cwd:root,encoding:'utf8',maxBuffer:8*1024*1024}));
- if(p===roster){const current=JSON.parse(execFileSync('git',['show','94ca037e73c5e360dcdadb8261fc7fc8d4f0fcc0:'+p],{cwd:root,encoding:'utf8'}));value.KAL.players[9].sourceNote=current.KAL.players[9].sourceNote;}
+ if(p===roster){const current=JSON.parse(execFileSync('git',['show','f11068b02ab02383ba94c9299138b300b1687159:'+p],{cwd:root,encoding:'utf8'}));value.KAL.players[9].sourceNote=current.KAL.players[9].sourceNote;}
  return value;
 };
 
