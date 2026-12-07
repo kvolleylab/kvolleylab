@@ -278,5 +278,57 @@ class RecoveredDraftLinksPublication(unittest.TestCase):
         self.assertEqual(result['count'], 9)
 
 
+class ApprovedFinancialFieldRemoval(unittest.TestCase):
+    BASELINE = '715e27d2f05c893a9d09359855a604ae8314d9cc'
+    TARGETS = {
+        'data/competitions/asian-games-women-2026/rosters.json':
+            ('salaryUsd', 168, 'a1aff47ccbe9bf93cf905293b62007f20b418e89262913cc8e35410a24dc9b52'),
+        'data/vnl/v25_argentina_belgium.json':
+            ('salary', 34, '8ec6d3dd1f4919062b3c1dd2c1f18e75aff74c909714ca7998c79019cb9a9f3c'),
+        'data/vnl/v25_usa_iran_slovenia_germany_serbia_turkiye.json':
+            ('salary', 99, 'a123b863a43263dcfcc9e6c5bbbdf98be68137f668cb875cf48e1dd1646719ac'),
+    }
+
+    @staticmethod
+    def flattened(value, path=(), output=None):
+        output = {} if output is None else output
+        if isinstance(value, dict):
+            output[path] = ('dict', None)
+            for key, child in value.items():
+                ApprovedFinancialFieldRemoval.flattened(child, path + (key,), output)
+        elif isinstance(value, list):
+            output[path] = ('list', len(value))
+            for index, child in enumerate(value):
+                ApprovedFinancialFieldRemoval.flattened(child, path + (index,), output)
+        else:
+            output[path] = (type(value).__name__, value)
+        return output
+
+    def test_only_301_approved_fields_removed_all_other_values_and_order_retained(self):
+        root = Path(__file__).resolve().parents[1]
+        removed_total = 0
+        for path, (field, count, digest) in self.TARGETS.items():
+            with self.subTest(path=path):
+                original = subprocess.check_output(['git', 'show', self.BASELINE + ':' + path], cwd=root)
+                self.assertEqual(hashlib.sha256(original).hexdigest(), digest)
+                before = self.flattened(json.loads(original))
+                after = self.flattened(json.loads((root / path).read_bytes()))
+                removed = {p for p in before if p and p[-1] == field}
+                self.assertEqual(len(removed), count)
+                self.assertTrue(set(after) == set(before) - removed, 'Unapproved field or structural change')
+                self.assertTrue(all(after[p] == before[p] for p in after), 'Unapproved value/order change')
+                removed_total += len(removed)
+        self.assertEqual(removed_total, 301)
+
+    def test_field_removal_approval_does_not_claim_full_publication_review(self):
+        from scripts.quality_audit.export_gate import validate_changed
+        root = Path(__file__).resolve().parents[1]
+        reviews = load_existing_reviews(root)
+        self.assertEqual(set(validate_changed(root, list(self.TARGETS), reviews)), set(self.TARGETS))
+        for path in self.TARGETS:
+            self.assertFalse(has_existing_file_review(root, path, reviews))
+            self.assertEqual(checks.security(root, [path])[1]['outcome'], 'NOT VERIFIED')
+
+
 if __name__ == '__main__':
     unittest.main()

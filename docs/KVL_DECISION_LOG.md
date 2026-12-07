@@ -1372,3 +1372,7 @@ Status: DEVELOPMENT SYNC / AUTHENTICATED ACTIONS PENDING / NOT DEPLOYED. PR #455
 ## 2026-12-07 — 별도 신원 복구 자료의 엄격한 읽기 계약
 
 Status: DEVELOPMENT IMPLEMENTED / ACTIONS PENDING / NOT DEPLOYED. 기존 원장을 수정하지 않는 별도 JSON 신원 검수 자료의 읽기를 여자·국제 alias에 추가한다. 미검수·역법 미확정·누락·중복·무결성 오류는 계속 차단하고 기존 2,184회 전체 census와 217개 필수 ID를 유지한다. 실제 후보 342명은 모두 PENDING이며, 기존 공통·남자 원장의 추가 ID 연결 누락 242건도 기록했다. 원장 소유자만 접근하는 새 후보 두 파일을 저장했으나 감사 reader 권한이나 mapping secret은 변경하지 않았다. main c097071의 이준 sourceNote 한 필드를 보존하고 승인된 기존 정정의 고정 reference와 hash를 동기화했다. 로컬 감사 회귀 353/353, 선수 정정 Node 11/11 PASS. 새 SHA의 실제 Actions 및 미완료 운영 검증은 별도 기록한다. [계약·진단·운영 경계](quality-audit/V2_RECONSTRUCTED_SOURCE_CONTRACT_20261207.md).
+
+## 2026-12-07 — 공개 JSON 연봉 필드 301개 제거 승인
+
+Status: USER APPROVED / DEVELOPMENT ONLY / NOT DEPLOYED. 사용자가 여자 아시안게임 명단의 salaryUsd 168개와 VNL 보관 JSON 두 개의 salary 133개 제거를 승인했다. 고정 715e27d 사전 사본과 비교해 다른 모든 값·배열 순서·구조를 보존한다. 이 좁은 승인을 세 파일 전체 공개등급이나 스포츠 사실 검증으로 승격하지 않는다. 새 PUBLIC/VERIFIED manifest를 임의 등록하지 않으며 해당 export 차단과 기존 레거시 미검증을 유지한다. 금액 원문을 새 근거 자료에 복사하지 않는다. 원본·운영·기존 자동화·보호 PR은 변경하지 않는다. [범위·해시·검증 경계](quality-audit/V2_APPROVED_SALARY_REMOVAL_20261207.md).
