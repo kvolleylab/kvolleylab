@@ -241,7 +241,18 @@ def pro_sheet(payload):
 
 
 def mapping_from_env(name, allowed):
-    mapping = json.loads(os.environ.get(name, '{}'))
+    # GitHub expands an unavailable secret to an empty string. Treat that as
+    # unconfigured, so the full local census and missing-source evidence survive.
+    # Malformed/nonempty configuration must still fail closed without echoing it.
+    raw = os.environ.get(name, '')
+    require(len(raw) <= 8192, 'SOURCE_MAPPING')
+    def unique_object(pairs):
+        require(len({key for key, _ in pairs}) == len(pairs), 'SOURCE_MAPPING')
+        return dict(pairs)
+    try:
+        mapping = json.loads(raw, object_pairs_hook=unique_object) if raw else {}
+    except (ValueError, TypeError):
+        raise ContractError('SOURCE_MAPPING') from None
     require(isinstance(mapping, dict) and set(mapping) <= set(allowed)
             and all(isinstance(v, dict) and set(v) == {'id'} and isinstance(v['id'], str)
                     and re.fullmatch(r'[A-Za-z0-9_-]{10,200}', v['id']) for v in mapping.values())
@@ -349,7 +360,8 @@ def compare_identities(local, sources):
 
 def roster_source_check(root, *, live=False):
     evidence = {'contract': 'CURRENT_PLAYER_IDENTITIES_V1', 'fields': ['player_id', 'name_ko', 'birth_date'],
-                'source_status': {}, 'source_proofs': {}, 'authenticated_read': False}
+                'source_status': {alias: 'NOT_CONFIGURED_OR_NOT_READ' for alias in SOURCES},
+                'source_proofs': {}, 'authenticated_read': False}
     try:
         local, counts = local_census(root)
         evidence['input_counts'] = counts
@@ -371,7 +383,8 @@ def roster_source_check(root, *, live=False):
     except Exception as error:
         outcome = 'NOT VERIFIED'
         evidence['reason'] = str(error) if isinstance(error, ContractError) else 'LOCAL_OR_SOURCE_CONTRACT'
-    result = check('drive:roster-full', outcome, count=evidence.get('comparison', {}).get('total', 0),
+    result = check('drive:roster-full', outcome,
+                   count=evidence.get('comparison', {}).get('total', sum(evidence.get('input_counts', {}).values())),
                    note='현재 catalog 입력 전체의 원시 ID·이름·DOB 대조. 원본 미접근·검수 보류·누락은 통과 불가. 대회 소속 이력 검사를 대체하지 않음.',
                    operational=outcome == 'NOT VERIFIED')
     result['evidence'] = evidence

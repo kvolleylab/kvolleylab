@@ -1,5 +1,11 @@
 # K-Volley Lab — Decision Log & Session Handoff
 
+## 2026-12-07 · 감사 진단의 대상 수 및 워크플로 증거 보존
+
+Status: IMPLEMENTED ON PR #455 / LOCAL QA VERIFIED / NEW ACTIONS PENDING / NOT DEPLOYED.
+후속 main `7811e17026af9c33f043aa17eb903b93ff18c836`의 이준 sourceNote 한 필드 변화를 전체 JSON 비교 후 보존 동기화했다. 이전 승인 정정과 다른 모든 값은 불변이며 기존 원장 사본 검증기의 고정 reference·사전/사후 hash를 함께 갱신했다.
+기준 main `f11068b02ab02383ba94c9299138b300b1687159`, 이전 검수 head `001769339d0c3dd2ad82b1cdf8f0ea3d5eeab652`. 인증 실행 47721538719는 43단계·217검사를 완료해 210 PASS / 6 NOT VERIFIED / 1 NOT RUN, 경기 원장 두 비교 PASS, 최종 BLOCKED였다. 빈 roster secret에서 census 2,184회를 0회로 보고하던 진단 오류를 수정하고, 잘못된 workflow 하나가 전체 inventory와 독립 paths 검사를 중단시키지 않도록 보완했다. 전체 workflow bytes와 모든 run 명령의 hash를 공개 원문 없이 보존한다. 기존 77 workflow·41 쓰기 권한 검수와 필수 ID를 유지하며 감사 회귀 345/345 PASS. 새 head는 이전 인증 PASS를 재사용하지 않고 별도 Actions 검증한다. 운영 설정·자동화·원본 데이터·보호 PR은 변경하지 않는다. [변경과 남은 7개 경계](quality-audit/V2_DIAGNOSTIC_REPAIR_20261207.md).
+
 ## 2026-12-03 · 감사 원장 충돌32건 및 이름3건의 개발 사본 정정 허용
 
 Status: USER IDENTITY CONFIRMED / ISOLATED BRANCH CORRECTION AUTHORIZED / IMPLEMENTED / QA PENDING / NOT DEPLOYED.

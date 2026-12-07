@@ -55,20 +55,55 @@ def inventory(root):
     for p in sorted((root / '.github/workflows').glob('*.y*ml')):
         rel, scope = p.relative_to(root).as_posix(), 'workflow-safety'
         covered.append(rel)
+        source_digest = None
         try:
-            data = yaml.safe_load(p.read_text())
-            triggers = data.get('on', data.get(True, {})) or {}
+            raw = p.read_bytes()
+            source_digest = hashlib.sha256(raw).hexdigest()
+            data = yaml.safe_load(raw.decode('utf-8'))
+            if not isinstance(data, dict):
+                raise ValueError('WORKFLOW_SCHEMA')
+            triggers = data.get('on', data.get(True))
+            # GitHub accepts a single event, a list, or an event configuration.
+            if isinstance(triggers, str):
+                triggers = {triggers: None}
+            elif isinstance(triggers, list):
+                if (not all(isinstance(event, str) and event for event in triggers)
+                        or len(triggers) != len(set(triggers))):
+                    raise ValueError('WORKFLOW_SCHEMA')
+                triggers = dict.fromkeys(triggers)
+            if (not isinstance(triggers, dict) or not triggers
+                    or not all(isinstance(event, str) and event for event in triggers)
+                    or not isinstance(data.get('jobs'), dict) or not data['jobs']):
+                raise ValueError('WORKFLOW_SCHEMA')
             perms = data.get('permissions', {})
-            job_permissions = []
+            job_permissions, run_steps = [], []
+            def valid_permissions(value):
+                return (value in ('read-all', 'write-all') if isinstance(value, str)
+                        else isinstance(value, dict) and all(isinstance(key, str)
+                            and permission in ('read', 'write', 'none') for key, permission in value.items()))
+            if not valid_permissions(perms):
+                raise ValueError('WORKFLOW_SCHEMA')
             for job_id, job in data.get('jobs', {}).items():
+                if not isinstance(job_id, str) or not isinstance(job, dict):
+                    raise ValueError('WORKFLOW_SCHEMA')
                 effective = job.get('permissions', data.get('permissions', 'repository-default'))
+                if effective != 'repository-default' and not valid_permissions(effective):
+                    raise ValueError('WORKFLOW_SCHEMA')
                 job_permissions.append(dict(job=job_id, permissions=effective,
                                             condition=job.get('if', 'always eligible by event')))
+                steps = job.get('steps', [])
+                if (not isinstance(steps, list) or not all(isinstance(step, dict) for step in steps)
+                        or any(not isinstance(step['run'], str) for step in steps if 'run' in step)):
+                    raise ValueError('WORKFLOW_SCHEMA')
+                run_steps += [dict(job=job_id, index=index, run=step['run'])
+                              for index, step in enumerate(steps) if 'run' in step]
             row = dict(path=rel, name=data.get('name', p.name), events=list(triggers),
                        schedule=triggers.get('schedule', []), permissions=perms,
                        job_permissions=job_permissions,
-                       commands=[s['run'].splitlines()[0][:150] for j in data.get('jobs', {}).values()
-                                 for s in j.get('steps', []) if 'run' in s])
+                       source_sha256=source_digest, run_step_count=len(run_steps),
+                       run_steps_sha256=hashlib.sha256(json.dumps(run_steps,
+                           ensure_ascii=False, sort_keys=True, separators=(',', ':')).encode()).hexdigest(),
+                       commands=[s['run'].splitlines()[0][:150] if s['run'].splitlines() else '' for s in run_steps])
             rows.append(row)
             def writes(permission):
                 return permission == 'write-all' or isinstance(permission, dict) and 'write' in permission.values()
@@ -85,9 +120,16 @@ def inventory(root):
                                         expected='independently verify inherited permissions'))
         except yaml.YAMLError as exc:
             line = getattr(getattr(exc, 'problem_mark', None), 'line', -1) + 1
-            rows.append(dict(path=rel, syntax='FAIL', line=line))
+            rows.append(dict(path=rel, source_sha256=source_digest, syntax='FAIL', line=line))
             findings.append(finding('WORKFLOW_YAML', scope, rel, path=rel, severity='P2',
                                     actual=f'YAML parse failure at line {line}', expected='valid YAML'))
+        except (OSError, UnicodeError, ValueError, TypeError):
+            # One unreadable/malformed workflow must not erase the other files'
+            # inventory or prevent the independent path check from running.
+            rows.append(dict(path=rel, source_sha256=source_digest, syntax='FAIL'))
+            findings.append(finding('WORKFLOW_SCHEMA', scope, rel, path=rel, severity='P2',
+                                    actual='unreadable file or invalid inventory structure',
+                                    expected='readable workflow with events, jobs and valid permission/step types'))
     return rows, assessed('workflow-safety', findings, count=len(rows), covered=covered,
                            note='기존 권한/스케줄은 변경하지 않음. 쓰기 권한은 용도 검수 후보')
 

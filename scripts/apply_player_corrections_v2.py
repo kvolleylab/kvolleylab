@@ -23,7 +23,7 @@ ROSTER = 'data/competitions/v-league-men-2026-27/rosters.json'
 LINKS = 'data/master/player_link_index_v1.json'
 EDITABLE = (PRO, UNIVERSITY, ROSTER, LINKS)
 STATUS = 'branch_source_corrected_not_deployed'
-ROSTER_REFERENCE_COMMIT = 'f11068b02ab02383ba94c9299138b300b1687159'
+ROSTER_REFERENCE_COMMIT = '7811e17026af9c33f043aa17eb903b93ff18c836'
 ROSTER_PREVIOUS_MAIN = '7613fd6ccd60c3d5df56a281de56b5eec57ca758'
 
 

@@ -147,6 +147,71 @@ class SourceExecution(unittest.TestCase):
             self.assertEqual(result['outcome'], 'NOT VERIFIED')
             self.assertEqual(rows[0]['job_permissions'][0]['permissions'], 'repository-default')
 
+    def test_workflow_event_shorthands_do_not_abort_inventory(self):
+        from scripts.quality_audit.runner import inventory
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            directory = root / '.github/workflows'
+            directory.mkdir(parents=True)
+            for events in ('push', ['push', 'pull_request'], {'push': None}):
+                with self.subTest(events=events):
+                    (directory / 'valid.yml').write_text(yaml.safe_dump(dict(
+                        on=events, permissions={'contents': 'read'}, jobs={'job': {'steps': []}})))
+                    rows, result = inventory(root)
+                    self.assertEqual(result['outcome'], 'PASS')
+                    self.assertEqual(rows[0]['events'], ['push', 'pull_request'] if isinstance(events, list) else ['push'])
+
+    def test_malformed_workflow_fails_without_losing_other_files_or_paths_check(self):
+        from scripts.quality_audit.stages_v2 import execute_stage
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            directory = root / '.github/workflows'
+            directory.mkdir(parents=True)
+            valid = dict(on='push', permissions={'contents': 'read'}, jobs={'job': {'steps': []}})
+            (directory / 'z-valid.yml').write_text(yaml.safe_dump(valid))
+            malformed = [None, [], {'on': 42}, dict(valid, jobs=[]),
+                         dict(valid, jobs={'job': {'steps': 'PRIVATE_INVALID_STEP'}}),
+                         dict(valid, permissions=['PRIVATE_INVALID_PERMISSION']),
+                         dict(valid, jobs={'job': {'steps': [{'run': 42}]}})]
+            for data in malformed:
+                with self.subTest(data=data):
+                    (directory / 'a-invalid.yml').write_text(yaml.safe_dump(data))
+                    results = []
+                    execute_stage(root, {'kind': 'structure'}, results.append, BASE)
+                    self.assertEqual([row['id'] for row in results], ['workflow-safety', 'paths'])
+                    result = results[0]
+                    self.assertEqual(result['outcome'], 'FAIL')
+                    self.assertEqual(result['count'], 2)
+                    self.assertEqual(len(result['evidence']['workflow_inventory']), 2)
+                    self.assertEqual(result['findings'][0]['rule'], 'WORKFLOW_SCHEMA')
+                    self.assertNotIn('PRIVATE_', json.dumps(result))
+
+    def test_inventory_hashes_all_run_lines_without_publishing_commands(self):
+        from scripts.quality_audit.stages_v2 import execute_stage
+        from scripts.quality_audit.pipeline_v2 import safe_check
+        import hashlib
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            directory = root / '.github/workflows'
+            directory.mkdir(parents=True)
+            path = directory / 'synthetic.yml'
+            proofs = []
+            for suffix in ('ONE', 'TWO'):
+                path.write_text(yaml.safe_dump(dict(on=['push'], permissions={'contents': 'write'},
+                    jobs={'job': {'steps': [{'run': 'echo same first line\necho PRIVATE_' + suffix}]}})))
+                rows = []
+                execute_stage(root, {'kind': 'structure'}, rows.append, BASE)
+                result = safe_check(rows[0])
+                self.assertEqual(result['outcome'], 'NOT VERIFIED')
+                self.assertNotIn('PRIVATE_', json.dumps(result))
+                proof = result['evidence']['workflow_inventory'][0]
+                self.assertEqual(proof['source_sha256'], hashlib.sha256(path.read_bytes()).hexdigest())
+                self.assertEqual(proof['run_step_count'], 1)
+                proofs.append(proof)
+            self.assertEqual(proofs[0]['commands_sha256'], proofs[1]['commands_sha256'])
+            self.assertNotEqual(proofs[0]['run_steps_sha256'], proofs[1]['run_steps_sha256'])
+            self.assertNotEqual(proofs[0]['source_sha256'], proofs[1]['source_sha256'])
+
 
 if __name__ == '__main__':
     unittest.main()

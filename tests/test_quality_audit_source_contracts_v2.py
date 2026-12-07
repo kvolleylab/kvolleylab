@@ -211,6 +211,37 @@ class RosterSourceContracts(unittest.TestCase):
         self.assertEqual(result['outcome'], 'NOT VERIFIED')
         self.assertFalse(result['evidence']['authenticated_read'])
 
+    def test_empty_github_secret_preserves_census_without_token_or_source_reads(self):
+        expected, _ = roster.local_census(ROOT)
+        for env in ({}, {'KVL_AUDIT_ROSTER_MAP': ''}, {'KVL_AUDIT_ROSTER_MAP': '{}'}):
+            with self.subTest(env=env), patch.dict(os.environ, env, clear=True), \
+                    patch.object(roster, 'access_token') as token, patch.object(roster, 'read_source') as read:
+                result = safe_check(roster.roster_source_check(ROOT, live=True))
+            token.assert_not_called()
+            read.assert_not_called()
+            self.assertEqual(result['outcome'], 'NOT VERIFIED')
+            self.assertFalse(result['complete'])
+            self.assertEqual(result['count'], len(expected))
+            self.assertEqual(result['evidence']['comparison']['missing'], len(expected))
+            self.assertEqual(result['evidence']['source_status'],
+                             {alias: 'NOT_CONFIGURED_OR_NOT_READ' for alias in roster.SOURCES})
+
+    def test_invalid_secret_preserves_local_count_and_sanitizes_error(self):
+        expected, _ = roster.local_census(ROOT)
+        for raw in ('PRIVATE_BAD_CONFIG', ' ', 'null', '[]', 'x' * 8193,
+                    '{"common":{"id":"synthetic_id123"},"common":{"id":"synthetic_id456"}}',
+                    '{"common":{"id":"synthetic_id123","id":"synthetic_id456"}}'):
+            with self.subTest(raw=raw[:30]), patch.dict(os.environ, {'KVL_AUDIT_ROSTER_MAP': raw}, clear=True), \
+                    patch.object(roster, 'access_token') as token, patch.object(roster, 'read_source') as read:
+                result = safe_check(roster.roster_source_check(ROOT, live=True))
+            token.assert_not_called()
+            read.assert_not_called()
+            self.assertEqual(result['outcome'], 'NOT VERIFIED')
+            self.assertEqual(result['count'], len(expected))
+            self.assertEqual(result['evidence']['reason'], 'SOURCE_MAPPING')
+            self.assertNotIn('PRIVATE', json.dumps(result))
+            self.assertEqual(set(result['evidence']['source_status']), set(roster.SOURCES))
+
     def test_real_stage_emits_each_old_required_id_once_and_checkpoints_timing(self):
         stage = next(s for s in manifest(ROOT) if s['id'] == 'limitations')
         results = []
