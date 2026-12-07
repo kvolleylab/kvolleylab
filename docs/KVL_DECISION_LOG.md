@@ -1368,3 +1368,7 @@ Status: USER CORRECTION / RELEASE AUTHORIZED / IMPLEMENTED / LOCAL QA VERIFIED. 
 ## 2026-12-07 — 원장 인증 감사 후보의 최신 main 동기화
 
 Status: DEVELOPMENT SYNC / AUTHENTICATED ACTIONS PENDING / NOT DEPLOYED. PR #455의 bd28fe2 후보에 main f11068b의 남녀 경기 산출물을 그대로 보존한다. 명단은 고정 main7613fd6→f11068b 전체 비교로 이준 sourceNote 한 필드만 바뀐 것을 확인하고 reference 및 사전/사후 해시를 갱신한다. 기존 32개 ID/대학 이름3개/학교5개 저장값, 김영태 MB/157686, 보호 데이터와 모든 자동화 정책은 유지한다. 감사 전용 reader의 경기 원장2개 Viewer 공유와 GitHub 설정은 등록했으며 사용자 Cloud 화면에는 서비스 계정 연결이 보인다. repository 필터와 새 검수 SHA 조건을 확인한 뒤 실제 인증 감사를 실행한다. 기존 9개 미완료 게이트는 증거 없이 해제하지 않는다. 근거/해시/남은 조건: [동기화 기록](quality-audit/V2_SOURCE_SYNC_20261207.md).
+
+## 2026-12-07 — 별도 신원 복구 자료의 엄격한 읽기 계약
+
+Status: DEVELOPMENT IMPLEMENTED / ACTIONS PENDING / NOT DEPLOYED. 기존 원장을 수정하지 않는 별도 JSON 신원 검수 자료의 읽기를 여자·국제 alias에 추가한다. 미검수·역법 미확정·누락·중복·무결성 오류는 계속 차단하고 기존 2,184회 전체 census와 217개 필수 ID를 유지한다. 실제 후보 342명은 모두 PENDING이며, 기존 공통·남자 원장의 추가 ID 연결 누락 242건도 기록했다. 원장 소유자만 접근하는 새 후보 두 파일을 저장했으나 감사 reader 권한이나 mapping secret은 변경하지 않았다. main c097071의 이준 sourceNote 한 필드를 보존하고 승인된 기존 정정의 고정 reference와 hash를 동기화했다. 로컬 감사 회귀 353/353, 선수 정정 Node 11/11 PASS. 새 SHA의 실제 Actions 및 미완료 운영 검증은 별도 기록한다. [계약·진단·운영 경계](quality-audit/V2_RECONSTRUCTED_SOURCE_CONTRACT_20261207.md).

@@ -14,7 +14,7 @@ import json
 import os
 from pathlib import Path, PurePosixPath
 import re
-from urllib.parse import quote
+from urllib.parse import quote, urlparse
 from urllib.request import Request, build_opener
 from xml.etree import ElementTree as ET
 from zipfile import ZipFile
@@ -47,7 +47,9 @@ REASONS = frozenset(('DOB_TYPE DOB_FORMAT DOB_RANGE PLAYER_ID PLAYER_NAME INPUT_
     'SOURCE_DUPLICATE_OR_EMPTY PRO_RANGE PRO_SCHEMA_OR_BOUND SOURCE_MAPPING ACCESS_TOKEN '
     'SOURCE_METADATA SOURCE_ID SOURCE_RESPONSE SOURCE_SIZE SOURCE_ALIAS SOURCE_MIME SOURCE_LENGTH '
     'PRO_TAB_BOUND SOURCE_CHANGED_DURING_READ SOURCE_UNRESOLVED SOURCE_ACCESS_OR_SCHEMA '
-    'LOCAL_OR_SOURCE_CONTRACT CATALOG_INPUT_SCOPE SOURCE_NAMESPACE NOT_CONFIGURED_OR_NOT_READ READ_AND_VERSION_CHECKED').split())
+    'LOCAL_OR_SOURCE_CONTRACT CATALOG_INPUT_SCOPE SOURCE_NAMESPACE NOT_CONFIGURED_OR_NOT_READ READ_AND_VERSION_CHECKED '
+    'RECON_SCHEMA RECON_DUPLICATE_KEY RECON_ALIAS RECON_EVIDENCE RECON_ROW RECON_REVIEW '
+    'RECON_CALENDAR RECON_DIGEST RECON_SOURCE_BINDING').split())
 NS = {'m': 'http://schemas.openxmlformats.org/spreadsheetml/2006/main',
       'r': 'http://schemas.openxmlformats.org/officeDocument/2006/relationships'}
 
@@ -213,6 +215,82 @@ def source_records(rows, *, missing=0):
     return dict(rows=rows, unresolved_rows=missing + sum(not r['reviewed'] or not r['dob'] for r in rows))
 
 
+def reconstructed_json(raw, alias):
+    """Read a separate reviewed identity ledger; never promote the candidate XLSX.
+
+    This has the same trust boundary as an owner-controlled reviewed MASTER.
+    Source references and hashes preserve provenance, not source authority by
+    themselves. PENDING rows (including an unspecified birth calendar) remain
+    unresolved, even when their proposed ID and name match the public catalog.
+    This parser performs no fetches to URLs stored in the private ledger.
+    """
+    require(isinstance(raw, bytes) and len(raw) <= MAX_BYTES, 'SOURCE_SIZE')
+    def unique(pairs):
+        require(len({key for key, _ in pairs}) == len(pairs), 'RECON_DUPLICATE_KEY')
+        return dict(pairs)
+    data = json.loads(raw, object_pairs_hook=unique)
+    require(isinstance(data, dict) and set(data) == {
+        'schema', 'source_alias', 'evidence', 'rows'}, 'RECON_SCHEMA')
+    require(data['schema'] == 'KVL_RECONSTRUCTED_IDENTITIES_V1', 'RECON_SCHEMA')
+    require(alias in ('pro-women', 'international') and data['source_alias'] == alias, 'RECON_ALIAS')
+    evidence = data['evidence']
+    require(isinstance(evidence, list) and 0 < len(evidence) <= 1000, 'RECON_EVIDENCE')
+    by_id = {}
+    for item in evidence:
+        require(isinstance(item, dict) and set(item) == {
+            'id', 'kind', 'reference', 'sha256', 'digest_scope', 'observed_at'}, 'RECON_EVIDENCE')
+        eid = item['id']
+        require(isinstance(eid, str) and re.fullmatch(r'[A-Z0-9_-]{1,80}', eid)
+                and eid not in by_id, 'RECON_EVIDENCE')
+        require(item['kind'] in ('ORIGINAL_SHEET', 'SOURCE_ARCHIVE', 'OFFICIAL_PROFILE',
+                                 'OWNER_SCREENSHOT'), 'RECON_EVIDENCE')
+        require(item['digest_scope'] in ('SOURCE_FILE_BYTES', 'EXTRACTED_IDENTITY_FACTS',
+                                        'OWNER_SCREENSHOT_BYTES'), 'RECON_EVIDENCE')
+        ref = item['reference']
+        require(isinstance(ref, str) and 0 < len(ref) <= 500
+                and not any(ord(c) < 32 for c in ref), 'RECON_EVIDENCE')
+        # No public JSON or repository checkout may masquerade as an
+        # independent primary source. Private references are never emitted.
+        parsed = urlparse(ref)
+        require(parsed.scheme == 'https' and parsed.hostname
+                and not parsed.username and not parsed.password and not parsed.fragment
+                and parsed.hostname.lower() not in {'kvolleylab.com', 'www.kvolleylab.com',
+                    'github.com', 'raw.githubusercontent.com', 'api.github.com'}, 'RECON_EVIDENCE')
+        require(isinstance(item['sha256'], str) and re.fullmatch(r'[a-f0-9]{64}', item['sha256']), 'RECON_DIGEST')
+        stamp = item['observed_at']
+        require(isinstance(stamp, str) and re.fullmatch(
+            r'\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,6})?(?:Z|[+-]\d{2}:\d{2})', stamp), 'RECON_EVIDENCE')
+        require(datetime.fromisoformat(stamp.replace('Z', '+00:00')) <=
+                datetime.now(timezone.utc) + timedelta(seconds=60), 'RECON_EVIDENCE')
+        by_id[eid] = item
+    raw_rows, rows, used = data['rows'], [], set()
+    require(isinstance(raw_rows, list) and 0 < len(raw_rows) <= 5000, 'RECON_ROW')
+    for item in raw_rows:
+        require(isinstance(item, dict) and set(item) == {
+            'player_id', 'name_ko', 'birth_date', 'calendar', 'review_status',
+            'evidence_ids', 'identity_sha256'}, 'RECON_ROW')
+        require(item['review_status'] in ('VERIFIED', 'PENDING'), 'RECON_REVIEW')
+        require(item['calendar'] in ('GREGORIAN', 'LUNAR', 'UNSPECIFIED'), 'RECON_CALENDAR')
+        refs = item['evidence_ids']
+        require(isinstance(refs, list) and 0 < len(refs) <= 10
+                and all(isinstance(x, str) and x in by_id for x in refs)
+                and len(set(refs)) == len(refs), 'RECON_SOURCE_BINDING')
+        bound = {key: value for key, value in item.items() if key != 'identity_sha256'}
+        require(item['identity_sha256'] == sha256(json.dumps(bound, ensure_ascii=False,
+                sort_keys=True, separators=(',', ':'), allow_nan=False).encode()).hexdigest(), 'RECON_DIGEST')
+        verified = item['review_status'] == 'VERIFIED'
+        require(not verified or (item['calendar'] == 'GREGORIAN' and item['birth_date']
+                and any(by_id[eid]['kind'] != 'OWNER_SCREENSHOT' for eid in refs)), 'RECON_REVIEW')
+        namespace = 'I' if alias == 'international' else 'P'
+        record = identity(item['player_id'], item['name_ko'], item['birth_date'], reviewed=verified)
+        require(record['id'].startswith('KVL-' + namespace + '-'), 'SOURCE_NAMESPACE')
+        require(item['calendar'] == 'GREGORIAN' or not record['dob'], 'RECON_CALENDAR')
+        used.update(refs)
+        rows.append(record)
+    require(used == set(by_id), 'RECON_SOURCE_BINDING')
+    return source_records(rows)
+
+
 def pro_sheet(payload):
     require(isinstance(payload, dict) and payload.get('range') in (RANGE, RANGE.replace("'", ''))
             and payload.get('majorDimension') == 'ROWS', 'PRO_RANGE')
@@ -306,7 +384,11 @@ def read_source(alias, entry, token, *, fetch=get_json, binary=get_xlsx):
     require(alias in SOURCES, 'SOURCE_ALIAS')
     file_id = entry['id']
     before = file_metadata(file_id, token, fetch)
-    if alias in ('common', 'international'):
+    if before.get('mimeType') == 'application/json':
+        raw = binary(file_id, token)
+        require(str(len(raw)) == before.get('size'), 'SOURCE_LENGTH')
+        result = reconstructed_json(raw, alias)
+    elif alias in ('common', 'international'):
         require(before.get('mimeType') == 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'SOURCE_MIME')
         raw = binary(file_id, token)
         require(str(len(raw)) == before.get('size'), 'SOURCE_LENGTH')
@@ -323,6 +405,10 @@ def read_source(alias, entry, token, *, fetch=get_json, binary=get_xlsx):
     # Hash whole normalized evidence, never single private identifiers or rows.
     result['proof'] = dict(normalized_sha256=sha256(json.dumps(result, sort_keys=True, ensure_ascii=False).encode()).hexdigest(),
                            version=before['version'], modified_at=before['modifiedTime'], observed_at=now_kst())
+    if before.get('mimeType') == 'application/json':
+        # Bind evidence references, review states and their digests as well as
+        # the normalized identity rows. This is not a signature or approval.
+        result['proof']['ledger_sha256'] = sha256(raw).hexdigest()
     return result
 
 
@@ -422,6 +508,9 @@ def public_evidence(value):
                     break
             if len(times) == 2:
                 safe['source_proofs'][alias] = dict(normalized_sha256=digest, version=version, **times)
+                ledger_digest = proof.get('ledger_sha256')
+                if isinstance(ledger_digest, str) and re.fullmatch(r'[a-f0-9]{64}', ledger_digest):
+                    safe['source_proofs'][alias]['ledger_sha256'] = ledger_digest
     for key, fields in [('input_counts', INPUTS), ('comparison', (
             'total', 'matched', 'missing', 'conflicts', 'unknown_dob', 'unreviewed', 'source_rows', 'source_unresolved'))]:
         obj = value.get(key, {})

@@ -415,5 +415,105 @@ class DeploymentProvenanceContracts(unittest.TestCase):
             self.assertEqual(result['evidence']['reason'], code)
 
 
+class ReconstructedIdentityContracts(unittest.TestCase):
+    def setUp(self):
+        self.payload = dict(schema='KVL_RECONSTRUCTED_IDENTITIES_V1', source_alias='pro-women',
+            evidence=[dict(id='SYNTHETIC_SOURCE', kind='ORIGINAL_SHEET',
+                reference='https://docs.google.com/spreadsheets/d/SYNTHETIC_SOURCE_ID/edit',
+                sha256='a'*64, digest_scope='SOURCE_FILE_BYTES', observed_at='2026-01-01T00:00:00Z')],
+            rows=[dict(player_id='KVL-P-000001', name_ko='합성선수1', birth_date='2000-01-02',
+                calendar='GREGORIAN', review_status='VERIFIED', evidence_ids=['SYNTHETIC_SOURCE'])])
+
+    def encode(self, payload=None, reseal=True):
+        value = deepcopy(payload or self.payload)
+        if reseal:
+            for item in value['rows']:
+                item.pop('identity_sha256', None)
+                item['identity_sha256'] = sha256(json.dumps(item, ensure_ascii=False,
+                    sort_keys=True, separators=(',', ':'), allow_nan=False).encode()).hexdigest()
+        return json.dumps(value, ensure_ascii=False).encode()
+
+    def test_reviewed_exact_identity_and_international_namespace(self):
+        result = roster.reconstructed_json(self.encode(), 'pro-women')
+        self.assertEqual(result, roster.source_records([row()]))
+        self.payload['source_alias'] = 'international'
+        self.payload['rows'][0]['player_id'] = 'KVL-I-000001'
+        self.assertEqual(roster.reconstructed_json(self.encode(), 'international')['unresolved_rows'], 0)
+
+    def test_pending_and_unknown_calendar_never_become_pass(self):
+        for calendar, birth in [('GREGORIAN','2000-01-02'),('LUNAR',''),('UNSPECIFIED','')]:
+            self.payload['rows'][0].update(review_status='PENDING', calendar=calendar, birth_date=birth)
+            result = roster.reconstructed_json(self.encode(), 'pro-women')
+            self.assertEqual(result['unresolved_rows'], 1)
+            self.assertIs(result['rows'][0]['reviewed'], False)
+            self.assertEqual(roster.compare_identities([dict(row(),source='pro-women')],
+                {'pro-women':result})[0], 'NOT VERIFIED')
+
+    def test_verified_calendar_ambiguity_blank_or_screenshot_only_blocks(self):
+        for edit in ('lunar','unspecified','blank','screenshot'):
+            p=deepcopy(self.payload)
+            if edit=='blank': p['rows'][0]['birth_date']=''
+            elif edit=='screenshot': p['evidence'][0]['kind']='OWNER_SCREENSHOT'
+            else: p['rows'][0]['calendar']=edit.upper()
+            with self.subTest(edit=edit), self.assertRaises(roster.ContractError):
+                roster.reconstructed_json(self.encode(p),'pro-women')
+
+    def test_mutated_name_or_review_without_new_identity_digest_blocks(self):
+        for field,value in [('name_ko','다른선수'),('review_status','PENDING'),('birth_date','2001-01-02')]:
+            p=json.loads(self.encode());p['rows'][0][field]=value
+            with self.subTest(field=field), self.assertRaisesRegex(roster.ContractError,'RECON_DIGEST'):
+                roster.reconstructed_json(self.encode(p,False),'pro-women')
+
+    def test_missing_duplicate_or_extra_evidence_and_private_fields_block(self):
+        for edit in ('missing','duplicate','unused','private','schema','kind','time'):
+            p=deepcopy(self.payload)
+            if edit=='missing':p['rows'][0]['evidence_ids']=['MISSING']
+            elif edit=='duplicate':p['evidence']*=2
+            elif edit=='unused':p['evidence'].append(dict(p['evidence'][0],id='UNUSED'))
+            elif edit=='private':p['rows'][0]['private_notes']='SYNTHETIC_PRIVATE'
+            elif edit=='schema':p['schema']='UNKNOWN'
+            elif edit=='kind':p['evidence'][0]['kind']='WEBSITE_JSON'
+            else:p['evidence'][0]['observed_at']='2099-01-01T00:00:00Z'
+            with self.subTest(edit=edit), self.assertRaises(roster.ContractError):
+                roster.reconstructed_json(self.encode(p),'pro-women')
+
+    def test_duplicate_rows_json_keys_namespace_and_alias_block(self):
+        p=deepcopy(self.payload);p['rows']*=2
+        with self.assertRaises(roster.ContractError):roster.reconstructed_json(self.encode(p),'pro-women')
+        raw=self.encode().replace(b'"schema":',b'"schema":"DUPLICATE","schema":',1)
+        with self.assertRaisesRegex(roster.ContractError,'RECON_DUPLICATE_KEY'):
+            roster.reconstructed_json(raw,'pro-women')
+        for alias in ('international','common','pro-men'):
+            with self.assertRaises(roster.ContractError):roster.reconstructed_json(self.encode(),alias)
+        self.payload['rows'][0]['player_id']='KVL-I-000001'
+        with self.assertRaisesRegex(roster.ContractError,'SOURCE_NAMESPACE'):
+            roster.reconstructed_json(self.encode(),'pro-women')
+
+    def test_repository_or_service_json_cannot_be_independent_evidence(self):
+        for host in ('kvolleylab.com','www.kvolleylab.com','github.com','raw.githubusercontent.com','api.github.com'):
+            self.payload['evidence'][0]['reference']='https://'+host+'/synthetic.json'
+            with self.subTest(host=host), self.assertRaisesRegex(roster.ContractError,'RECON_EVIDENCE'):
+                roster.reconstructed_json(self.encode(),'pro-women')
+
+    def test_real_read_path_uses_same_version_check_and_sanitized_hash(self):
+        raw=self.encode();file_id='PRIVATE_SYNTHETIC_ID'
+        meta=dict(id=file_id,mimeType='application/json',size=str(len(raw)),
+            version='1',modifiedTime='2026-01-01T00:00:00Z')
+        result=roster.read_source('pro-women',{'id':file_id},'SYNTHETIC_TOKEN',
+            fetch=lambda *a,**kw:meta,binary=lambda *a:raw)
+        self.assertEqual(result['unresolved_rows'],0)
+        public=roster.public_evidence({'source_proofs':{'pro-women':result['proof']}})
+        self.assertNotIn('PRIVATE',json.dumps(public))
+        self.assertNotIn('합성선수',json.dumps(public,ensure_ascii=False))
+        self.assertNotIn('SYNTHETIC_TOKEN',json.dumps(public))
+        self.assertEqual(public['source_proofs']['pro-women']['ledger_sha256'],sha256(raw).hexdigest())
+        counter=[]
+        def moving(*a,**kw):
+            counter.append(1)
+            return dict(meta,version=str(len(counter)))
+        with self.assertRaisesRegex(roster.ContractError,'SOURCE_CHANGED_DURING_READ'):
+            roster.read_source('pro-women',{'id':file_id},'SYNTHETIC_TOKEN',fetch=moving,binary=lambda *a:raw)
+
+
 if __name__ == '__main__':
     unittest.main()
