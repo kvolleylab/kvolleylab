@@ -1,5 +1,9 @@
 # K-Volley Lab — Decision Log & Session Handoff
 
+## 2026-12-08 · VNL 남자 6개국 v25 복원 시 명단과 ID 보존
+
+PR #455 개발 브랜치 적용 승인. 과거 복원본은 99명의 기존 선수 ID 없이 연봉과 메모를 다시 쓰므로 두 워크플로에서 제거했다. 두 진입점은 같은 리비전의 검증기를 읽기 권한으로 실행한다. 저장된 JSON의 선수 99명·고유 ID·6개국과 국가별 페이지의 명단 연결을 검사한다. 기존 메모의 공개등급과 세 파일의 게시 승인은 별도 검수 대상이다. 이번 범위는 두 복원 작업에 한정하며 운영 배포는 별도 승인 대상이다. 기준 main `1a956e54031a473667facbaf56e880df000854a6`, 개발 기준 `62b436efb2896b9e65c11869408f8fded3af02e1`.
+
 ## 2026-12-07 · 감사 진단의 대상 수 및 워크플로 증거 보존
 
 Status: IMPLEMENTED ON PR #455 / LOCAL QA VERIFIED / NEW ACTIONS PENDING / NOT DEPLOYED.
