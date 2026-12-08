@@ -201,6 +201,42 @@ async function verifyKEPMetadata(browser){
   }finally{await page.close()}
  }
 }
+async function verifyLeagueImports(page,width){
+ const grid=page.locator('#ktdGrid'),team=page.locator('#ktdRosterHost');
+ const cases=[['sv','men',49],['cvl','men',11],['vleague','men',16],['vleague','women',14]];
+ for(const [league,gender,count] of cases){
+  await page.goto(BASE+'/teams.html?category=pro&players=foreign&league='+league+'&gender='+gender);
+  const domestic=league==='vleague',row=domestic?'.kvlrv2-row':'.kvl-lr-row';
+  const rows=grid.locator(row);await rows.first().waitFor();
+  assert.equal(await rows.count(),count);
+  const first=rows.first(),name=await first.locator('strong').innerText();
+  const club=await first.locator('[data-import-team]').innerText();
+  const cells=el=>el.evaluate(r=>Array.from(r.children,cell=>{
+   const copy=cell.cloneNode(true);copy.querySelector('[data-import-team]')?.remove();return copy.textContent;
+  }));
+  const expected=await cells(first);
+  await first.locator('strong').click();
+  const detail=grid.locator(domestic?'[data-detail]':'[data-kvl-lr-detail]');
+  await detail.waitFor();assert.ok((await detail.innerText()).includes(club));
+  if(width>820)await grid.locator('dialog[open]').press('Escape');
+  await first.locator('[data-import-team]').click();
+  const same=team.locator(row).filter({has:page.getByText(name,{exact:true})}).first();
+  await same.waitFor();assert.deepEqual(await cells(same),expected);
+  await page.locator('#ktdCloseRoster').click();
+  await grid.locator(domestic?'[data-rs-pos="OH"]':'[data-kvl-lr-pos="OH"]').click();
+  assert.ok(await rows.count()>0&&await rows.count()<count);
+  await page.locator('#ktdSearch').fill('no-matching-player');assert.equal(await rows.count(),0);
+ }
+ await page.goto(BASE+'/teams.html?category=pro&league=cvl&gender=men&team=CVL13');
+ const wang=team.locator('.kvl-lr-row').filter({has:page.getByText('왕빈',{exact:true})});
+ await wang.waitFor();assert.equal(await wang.locator('.kvl-lr-no').innerText(),'#15');
+ assert.ok((await wang.innerText()).includes('삼성화재 #23'));
+ await wang.locator('strong').click();
+ const note=team.locator('[data-kvl-lr-detail] .ktd-club-note');
+ await note.waitFor();assert.ok((await note.innerText()).includes('저장 전더 #15'));
+ assert.equal(await note.locator('a').last().getAttribute('href'),'https://kovo.co.kr/news/official-notices/157636');
+ report.scenarios.push({case:'League imports share team rows and profiles; Wang Bin registration note at '+width+'px',result:'PASS'});
+}
 async function main(){
  const browser=await chromium.launch({headless:true});
  try{
@@ -474,6 +510,10 @@ async function main(){
    await desktop.locator('.kvlrv2-players .kvlrv2-row').first().waitFor();
    report.scenarios.push({case:'Desktop roster scroll containment retained',result:'PASS',evidence:await verifyDesktopRosterContainment(desktop)});
   }finally{await desktop.close();}
+  for(const width of [1440,390]){
+   const page=await browser.newPage({viewport:{width,height:850}});
+   try{await intercept(page);await verifyLeagueImports(page,width)}finally{await page.close()}
+  }
   report.status='PASS';
   fs.writeFileSync(reportPath,JSON.stringify(report,null,2));
   console.log(JSON.stringify(report,null,2));
