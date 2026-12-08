@@ -8,6 +8,7 @@
  const SOURCES={
   index:'data/team-rosters/v-league/index.json',
   coaching:'data/team-rosters/v-league/coaches-2026-27.json',
+  cvl:'data/team-rosters/cvl/men-2026-27.json',
   svIndex:'data/team-rosters/sv-league/index-v1.json',
   school:['school-ibk-2026','school-presidents-2026','school-iksan-2026','school-samcheok-2026','school-spring-2026']
  };
@@ -30,6 +31,7 @@
   try{
    const u=new URL(s);
    if(u.protocol!=='https:')return false;
+   if(u.hostname==='volleyball-tournament.oss-cn-beijing.aliyuncs.com')return /^\/teamLogo\/\d+(?:-\d+)?\.png$/.test(u.pathname);
    if(u.hostname==='www.jtekt-stings.jp')return u.pathname.startsWith('/_next/static/media/')&&/\.(?:svg|png|webp)$/i.test(u.pathname);
    if(u.hostname==='images.microcms-assets.io')return u.pathname.startsWith('/assets/99af67a09e884982ae7d419ecde99396/')&&/\.(?:svg|png|webp)$/i.test(u.pathname);
    if(u.hostname==='tokyo-greatbears.com')return u.pathname.startsWith('/_tgb_content/wp-content/uploads/')&&/\.(?:svg|png|webp)$/i.test(u.pathname);
@@ -146,10 +148,11 @@
    '<p class="ktd-card-meta">'+esc(t.en||t.code)+'</p><p class="ktd-card-meta">'+esc(t.sourceLabel||'선수단 자료 확인 중')+'</p></div></div>'+
    '<button class="ktd-card-action" type="button" data-ktd-country="'+esc(t.code)+'"><span>연도·대회별 명단 보기</span><span aria-hidden="true">›</span></button></article>';
   const g=t.gender==='women'?'WOMEN':t.gender==='men'?'MEN':'';
-  const label=t.type==='pro'?'프로':t.type==='pro-sv'?'SV.LEAGUE':t.type==='university'?'대학':t.type==='high'?'고교':t.type==='middle'?'중학':t.type==='national'?'대표팀':'국제';
+  const label=t.type==='pro'?'프로':t.type==='pro-cvl'?'중국 '+t.division+'급':t.type==='pro-sv'?'SV.LEAGUE':t.type==='university'?'대학':t.type==='high'?'고교':t.type==='middle'?'중학':t.type==='national'?'대표팀':'국제';
   const count=t.count===null||t.count===undefined?'':'<span class="ktd-card-count">'+esc(t.count)+'명</span>';
   const meta=t.type==='pro'?'<p class="ktd-card-meta">'+esc(t.coachRole||'감독')+' : <b>'+esc(t.coach||'정보 확인 중')+'</b></p>'+
      (t.asOf?'<p class="ktd-card-meta">명단 기준 '+esc(t.asOf)+'</p>':''):
+     t.type==='pro-cvl'?'<p class="ktd-card-meta">'+esc(t.en)+'</p><p class="ktd-card-meta">중국 · '+esc(t.season)+'</p>':
      t.type==='pro-sv'?'<p class="ktd-card-meta">'+esc(t.en||'')+'</p><p class="ktd-card-meta">JAPAN · '+esc(t.season||'')+'</p>':
      t.type==='university'?'<p class="ktd-card-meta">'+(t.coach?'감독 : <b>'+esc(t.coach)+'</b>':'2026 대학 U-리그')+'</p>':
      '<p class="ktd-card-meta">'+esc(t.sourceLabel||'연결된 자료 보기')+'</p>';
@@ -180,7 +183,8 @@
    query:'',entries:[],raw:null,season:'2026-27',token:0,teamFromURL:params.get('team')||'',selected:'',
    region:params.get('region')||'all',countryFromURL:params.get('country')||'',selectedCountry:'',
    countryIndex:null,selectionIndex:null,year:params.get('year')||'',
-   proLeague:params.get('league')==='sv'?'sv':'vleague',proSeasons:[],requestedSeason:params.get('season')||''
+   foreignOnly:params.get('players')==='foreign',foreignRows:[],
+   proLeague:['cvl','sv'].includes(params.get('league'))?params.get('league'):'vleague',proSeasons:[],requestedSeason:params.get('season')||''
   };
   const rosterArea=el('ktdRosterArea'),rosterHost=el('ktdRosterHost');
   const countryArea=el('ktdCountryArea'),regionRow=el('ktdRegionFilters'),proLeagueRow=el('ktdProLeagueFilters'),proSeasonSelect=el('ktdProSeasonSelect');
@@ -196,8 +200,9 @@
    p.set('category',state.category);
    if(state.category!=='national')p.set('gender',state.gender);else p.delete('gender');
    if(state.category==='pro'&&state.selected)p.set('team',state.selected);else p.delete('team');
-   if(state.category==='pro'&&state.proLeague==='sv')p.set('league','sv');else p.delete('league');
-   if(state.category==='pro'&&state.proLeague==='sv'&&state.season)p.set('season',state.season);else p.delete('season');
+   if(state.category==='pro'&&state.foreignOnly)p.set('players','foreign');else p.delete('players');
+   if(state.category==='pro'&&state.proLeague!=='vleague')p.set('league',state.proLeague);else p.delete('league');
+   if(state.category==='pro'&&state.proLeague!=='vleague'&&state.proSeasons.length&&state.season)p.set('season',state.season);else p.delete('season');
    if(state.category==='international'&&state.selectedCountry)p.set('country',state.selectedCountry);else p.delete('country');
    if(state.category==='international'&&state.region!=='all')p.set('region',state.region);else p.delete('region');
    if(state.category==='international'&&state.selectedCountry&&state.year)p.set('year',String(state.year));else p.delete('year');
@@ -223,10 +228,22 @@
    regionRow.querySelectorAll('[data-ktd-region]').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.ktdRegion===state.region)));
    genders.dataset.gender=state.gender;
    genders.querySelectorAll('[data-ktd-gender]').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.ktdGender===state.gender)));
-   el('ktdSearch').placeholder=state.category==='international'?'국가명·영문명 검색':state.category==='pro'?'구단명 검색':'팀 이름 검색';
+   el('ktdForeignOnly').checked=state.foreignOnly;
+   el('ktdSearch').placeholder=state.category==='pro'&&state.foreignOnly?'선수·구단·국적·포지션 검색':state.category==='international'?'국가명·영문명 검색':state.category==='pro'?'구단명 검색':'팀 이름 검색';
+   el('ktdSearchLabel').textContent=el('ktdSearch').placeholder;
   }
   function paint(){
    controls();
+   if(state.category==='pro'&&state.foreignOnly){
+    if(!state.raw)return;
+    const rows=state.foreignRows.filter(r=>!state.query||[r.name,r.en,r.team.name,r.nat,r.pos].some(v=>String(v||'').toLowerCase().includes(state.query)));
+    if(state.entries.length)el('ktdSummary').textContent=state.season+' 시즌 · 용병 '+state.foreignRows.length+'명'+(state.query?' · 검색 결과 '+rows.length+'명':'');
+    grid.innerHTML=rows.length?'<table class="ktd-import-table"><caption class="sr-only">리그 전체 용병 명단</caption><thead><tr><th>선수 / 등번호</th><th>소속팀</th><th>POS</th><th>국적</th></tr></thead><tbody>'+
+     rows.map(r=>'<tr><td><strong>'+esc(r.name)+'</strong> <small>#'+esc(r.no??'—')+'</small></td><td><button type="button" data-import-team="'+esc(r.team.code)+'">'+esc(r.team.name)+'</button></td><td>'+esc(r.pos||'—')+'</td><td>'+esc(r.nat||'미확인')+'</td></tr>').join('')+'</tbody></table>':
+     '<p class="ktd-empty">'+(state.entries.length?'조건에 맞는 용병이 없습니다.':'이 성별의 시즌 명단이 없습니다.')+'</p>';
+    grid.setAttribute('aria-busy','false');
+    return;
+   }
    const list=state.category==='international'&&international()
     ?international().filterCountries(state.entries,state.region,state.query)
     :state.entries.filter(t=>!state.query||[t.name,t.en,t.fullName].some(v=>String(v||'').toLowerCase().includes(state.query)));
@@ -241,12 +258,23 @@
   }
   function note(msg){el('ktdSourceNote').textContent=msg}
   async function load(){
-   const token=++state.token;hideRoster();hideCountry();controls();loading();
+   const token=++state.token;state.raw=null;state.entries=[];state.foreignRows=[];hideRoster();hideCountry();controls();loading();
    try{
     let list=[],raw=null,summary='',sourceNote='';
     if(state.category==='pro'){
-     if(state.proLeague==='sv'){
+     if(state.proLeague==='cvl'){
+      const teams=state.gender==='men'?await readJSON(SOURCES.cvl):[];
+      if(token!==state.token)return;
+      if(!Array.isArray(teams)||teams.some(t=>t.league_id!=='cvl'||!window.KVLProLeagueRosterV1.validateTeam(t)))throw Error('CVL roster invalid');
+      state.proSeasons=teams.length?[teams[0].season]:[];
+      state.season=state.proSeasons[0]||'';
+      list=teams.map(t=>({...t.team,type:'pro-cvl',action:'roster',gender:t.gender,season:t.season,division:t.division,fullName:t.team.en}));
+      raw={league:'cvl',rosters:Object.fromEntries(teams.map(t=>[t.team.code,t]))};
+      summary=list.length?state.season+' 시즌 · '+list.length+'개 구단 · 등록 선수 '+totalPlayers(list)+'명':'중국 여자부 시즌 명단은 미등록입니다.';
+      sourceNote=list.length?'중국배구협회 구단 명단 · '+teams[0].as_of+' 기준 · 용병은 공식 외국인 등록 기준':'';
+     }else if(state.proLeague==='sv'){
       const index=await readJSON(SOURCES.svIndex);
+      if(token!==state.token)return;
       const seasons=(index.seasons||[]).filter(x=>x.gender===state.gender).map(x=>x.season);
       state.proSeasons=[...new Set(seasons)].sort().reverse();
       const wanted=validSeason(state.requestedSeason)&&state.proSeasons.includes(state.requestedSeason)?state.requestedSeason:state.proSeasons[0]||'2026-27';
@@ -262,6 +290,7 @@
       }
      }else{
       const index=await readJSON(SOURCES.index);
+      if(token!==state.token)return;
       const season=index.currentSeason;
       if(!validSeason(season)||!index.seasons?.some(x=>x.season===season&&x.status==='active'))throw Error('활성화된 시즌 정보를 확인할 수 없습니다.');
       state.proSeasons=[season];
@@ -271,6 +300,7 @@
        readJSON(sourcePath('rosters',prefix)),
        readJSON(SOURCES.coaching).catch(()=>null)
       ]);
+      if(token!==state.token)return;
       const [competition,rosters,staff]=result;
       list=buildPro(competition.participants,rosters,staff,state.gender,season);
       raw={league:'vleague',participants:competition.participants,rosters,gender:state.gender,season};
@@ -320,6 +350,20 @@
      sourceNote='실제 구축된 KVL 자료로 이동합니다. 국가별 선수단 통합 팀 DB는 후속 확장 대상입니다.';
     }
     if(token!==state.token)return;
+    if(state.category==='pro'&&state.foreignOnly){
+     const renderer=window.KVLProLeagueRosterV1;
+     const groups=await Promise.all(list.map(async team=>{
+      const snapshot=raw.league==='sv'?await readJSON(team.sourcePath):raw.rosters[team.code];
+      if(raw.league==='sv'&&!renderer.validateTeam(snapshot,{code:team.code,season:team.season}))throw Error('Invalid season roster');
+      return snapshot.players.filter(p=>renderer.leagueForeign(raw.league,p)).map(p=>({
+       team,name:p.name||renderer.title(p),en:p.en,no:p.number??p.no,pos:p.position||p.pos,nat:p.nationality
+      }));
+     }));
+     if(token!==state.token)return;
+     state.foreignRows=groups.flat();
+     if(list.length&&raw.league==='sv')sourceNote+=' · 일본 외 국적 기준';
+     if(list.length&&raw.league==='vleague')sourceNote+=' · 외국인·아시아쿼터 등록 기준';
+    }
     state.entries=list;state.raw=raw;
     el('ktdSummary').textContent=summary;
     note(sourceNote);
@@ -366,10 +410,10 @@
    rosterArea.hidden=false;
    el('ktdRosterHeading').textContent=t.name+' · '+season+' 선수명단';
    window.KVLTeamRosterStandardV1?.destroyProfilePopup(rosterHost);
-   rosterHost.innerHTML='<p class="ktd-loading">'+(state.raw.league==='sv'?'시즌 등록 선수와 국적 정보를 불러오고 있습니다.':'검증된 선수 프로필·출신학교 정보를 연결하고 있습니다.')+'</p>';
+   rosterHost.innerHTML='<p class="ktd-loading">'+(state.raw.league!=='vleague'?'시즌 등록 선수와 국적 정보를 불러오고 있습니다.':'검증된 선수 프로필·출신학교 정보를 연결하고 있습니다.')+'</p>';
    try{
-    if(state.raw.league==='sv'){
-     const team=await readJSON(t.sourcePath);
+    if(state.raw.league!=='vleague'){
+     const team=state.raw.league==='cvl'?state.raw.rosters[code]:await readJSON(t.sourcePath);
      if(token!==state.token||state.selected!==code)return;
      const renderer=window.KVLProLeagueRosterV1;
      if(!renderer?.validateTeam?.(team,{code,season})||!renderer.render(rosterHost,team,{logo:t.logo}))throw Error('SV.LEAGUE roster renderer unavailable');
@@ -428,9 +472,13 @@
    state.gender=button.dataset.ktdGender;state.query='';state.teamFromURL='';state.countryFromURL='';state.year='';
    state.requestedSeason='';el('ktdSearch').value='';load();
   });
+  el('ktdForeignOnly').addEventListener('change',event=>{
+   state.foreignOnly=event.target.checked;state.query='';state.teamFromURL='';
+   el('ktdSearch').value='';load();
+  });
   proLeagueRow?.addEventListener('click',event=>{
    const button=event.target.closest('[data-ktd-pro-league]');
-   if(state.category!=='pro'||!button||!['vleague','sv'].includes(button.dataset.ktdProLeague)||state.proLeague===button.dataset.ktdProLeague)return;
+   if(state.category!=='pro'||!button||!['vleague','sv','cvl'].includes(button.dataset.ktdProLeague)||state.proLeague===button.dataset.ktdProLeague)return;
    state.proLeague=button.dataset.ktdProLeague;state.query='';state.selected='';state.teamFromURL='';state.requestedSeason='';
    el('ktdSearch').value='';load();
   });
@@ -456,6 +504,8 @@
   // A click on the logo, name, metadata or card background forwards once to it;
   // a click on the actual button/link keeps its original behavior.
   grid.addEventListener('click',event=>{
+   const club=event.target.closest('[data-import-team]');
+   if(club){openRoster(club.dataset.importTeam);return}
    const card=event.target.closest('[data-ktd-card-click]');
    if(!card||!grid.contains(card)||event.defaultPrevented)return;
    const action=card.querySelector('.ktd-card-action');
