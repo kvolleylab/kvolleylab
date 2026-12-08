@@ -480,15 +480,15 @@
   "corrected_files": {
     "data/master/player_master_pro_vleague_2026_27_v1.json": "e981d08a21d8872878cf369f50cce8c54431899184f2df6501843ba9b0864377",
     "data/master/player_master_229_v2.json": "9475d8c02e22b8a7988629a480d5d125f1506082801d5ac0fd40bef671284ac2",
-    "data/competitions/v-league-men-2026-27/rosters.json": "355d9833c1c1543fc87380a479929e0f5a93a72eaca8d82848bd58ba9c770ede",
+    "data/competitions/v-league-men-2026-27/rosters.json": "ea1d48a72be23c7f19d1dc54f36ea172f90469c055e059452828373184afd5b9",
     "data/master/player_link_index_v1.json": "2750199a5849b1f9b8756721a894b082b49a7371f0bc84e607fe19a50f449213"
   },
   "reference_original_files": {
-    "data/competitions/v-league-men-2026-27/rosters.json": "2a4d4baf86f940c3d67aca1371512d72b184db5d468b24372537f793a8cc8548",
+    "data/competitions/v-league-men-2026-27/rosters.json": "96da7b8bc4cbb18a37baebbb23be16d6ce2dd9180302a0b30fe35dba1fb31213",
     "data/master/player_link_index_v1.json": "2a0885ce492d249db010a45f2d657d1f1e5a7a90ebd84776a2e28304b78884e7"
   },
   "reference_note_sync": {
-    "commit": "c097071c8fddc970d19a37c47110d88766f21071",
+    "commit": "da8fe71395b94a9a73eb99750bf211fffb4807ae",
     "previous_main": "7613fd6ccd60c3d5df56a281de56b5eec57ca758",
     "path": "data/competitions/v-league-men-2026-27/rosters.json",
     "field": "KAL.players[9].sourceNote"
