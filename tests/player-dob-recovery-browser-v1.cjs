@@ -248,6 +248,45 @@ async function view(context,number,id,fn){
  }
 }
 
+async function verifyArchiveLinks(context){
+ const page=await context.newPage();
+ const source='data/vnl/v25_argentina_belgium.json';
+ const fixture=JSON.stringify([
+  {country:'Argentina',name:'Test Player',entryStatus:'Active',player_id:'archive-1'},
+  {country:'Argentina',entryStatus:'Reserve',player_id:'archive-2'},
+  {country:'Argentina',name:'Test Pending',player_id:'archive-3'}
+ ]);
+ const digest=require('node:crypto').createHash('sha256').update(fixture).digest('hex');
+ let requests=0,manifestRequests=0;
+ page.on('pageerror',()=>{record.page_error_count++});
+ try{
+  await page.route(BASE+'/'+source,route=>{requests++;return route.fulfill({contentType:'application/json',body:fixture})});
+  await page.route(BASE+'/data/master/player_link_index_v1.json',route=>route.fulfill({json:{testplayer:{player_id:'different-player'}}}));
+  await page.route(BASE+'/data/entries/vnl-2026-men-v25-status.json',route=>{manifestRequests++;return route.fulfill({json:{teams:{}}})});
+  for(const mode of ['pending','mismatch','reviewed']){
+   const proof={access_level:'PUBLIC',record_status:'VERIFIED',verified_at:'fixture',source_ids:['fixture'],sha256:mode==='reviewed'?digest:'0'.repeat(64)};
+   const manifestURL=BASE+'/scripts/quality_audit/public-review-manifest.json';
+   await page.route(manifestURL,route=>route.fulfill({json:{files:mode==='pending'?{}:{[source]:proof}}}));
+   await page.goto(BASE+'/argentina.html');
+   if(mode==='reviewed'){
+    await page.locator('#ntUnknownBody .nt-status.unknown').waitFor();
+    await page.waitForTimeout(1350); // Include both legacy name-linker retries.
+    const rows=page.locator('tr[data-profile-link="withheld"]');
+    requireTrue(await rows.count()===3&&await rows.locator('a').count()===0,222);
+    for(const group of ['Active','Reserve','Unknown']){
+     requireTrue(await page.locator('#nt'+group+'Count').textContent()==='1명',223);
+    }
+    requireTrue(await page.locator('#ntReserveBody tr td').nth(1).textContent()==='',224);
+   }else{
+    await page.getByText('명단 공개 검수 중',{exact:true}).waitFor();
+    requireTrue(await page.locator('tr[data-profile-link]').count()===0,225);
+   }
+   requireTrue(requests===({pending:0,mismatch:1,reviewed:2})[mode]&&manifestRequests===0,226);
+   await page.unroute(manifestURL);
+  }
+ }finally{await page.close()}
+}
+
 async function main(){
  save();
  const expected=expectations();
@@ -260,6 +299,7 @@ async function main(){
     serviceWorkers:'block',deviceScaleFactor:1});
    try{
     await intercept(context);
+    await verifyArchiveLinks(context);
     await view(context,1,TARGET,async page=>{
      await page.goto(BASE+'/players.html?id='+TARGET,{waitUntil:'domcontentloaded'});
      const result=await commonProfileEvidence(page,'#profileDialog[open]',expected.target);

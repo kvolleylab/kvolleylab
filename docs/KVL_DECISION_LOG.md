@@ -1380,3 +1380,15 @@ Status: DEVELOPMENT IMPLEMENTED / ACTIONS PENDING / NOT DEPLOYED. 기존 원장�
 ## 2026-12-07 — 공개 JSON 연봉 필드 301개 제거 승인
 
 Status: USER APPROVED / DEVELOPMENT ONLY / NOT DEPLOYED. 사용자가 여자 아시안게임 명단의 salaryUsd 168개와 VNL 보관 JSON 두 개의 salary 133개 제거를 승인했다. 고정 715e27d 사전 사본과 비교해 다른 모든 값·배열 순서·구조를 보존한다. 이 좁은 승인을 세 파일 전체 공개등급이나 스포츠 사실 검증으로 승격하지 않는다. 새 PUBLIC/VERIFIED manifest를 임의 등록하지 않으며 해당 export 차단과 기존 레거시 미검증을 유지한다. 금액 원문을 새 근거 자료에 복사하지 않는다. 원본·운영·기존 자동화·보호 PR은 변경하지 않는다. [범위·해시·검증 경계](quality-audit/V2_APPROVED_SALARY_REMOVAL_20261207.md).
+
+## 2026-12-08 · 중국 남자 슈퍼리그 및 리그 전체 용병 조회
+
+개발 브랜치 구현 및 격리 Chromium 1440/390px 검증. 중국배구협회 2026–27 남자 구단 명단과 선수 상세에서 A급 8구단 199명, B급 6구단 142명을 확인했다. 선수별 CVA ID 중복 없음. 등번호, 포지션, 신장, 생년월일, 국적과 외국인 등록 여부는 협회 기준이며 한글명·병음은 검색용 표기다. 11명의 용병은 전원 직접 Volleybox 링크를 제공한다. 일반 등록 선수는 기존 KVL 이름과 생년월일을 대조해 직접 프로필을 연결했다. CVA와 외부 프로필의 생년월일 차이(사다트 등)는 시즌 등록값을 유지했다. Drive의 전용 시즌 MASTER는 확인하지 못했다. 모든 구단에는 협회 원문 링크를 남겼다.
+
+공식 구단 목록은 https://league.volleyballchina.com/2026-2027/teamList 이다. 같은 사이트의 공개 구단 목록 및 선수 상세는 각각 `/lsweb-website/team/queryTeamList?teamSex=man`, `/lsweb-website/team/queryTeamDetails/{teamId}`, `/lsweb-website/team/queryAthleteDetails/{teamId}/{sourceId}`이다. 2026-12-08 확인한 구단 명단 기준이며 경기별 엔트리와 구분한다.
+
+팀 찾기의 리그 전체 용병 조회는 중국은 공식 외국인 표시, 일본은 일본 외 국적, V-리그는 공시 등록 구분(아시아쿼터 포함)을 우선한다. 시즌 구단 명단을 기준으로 조회하며 계약 교체·출전 가능성의 별도 검증은 포함하지 않는다. 기준 main da8fe71395b94a9a73eb99750bf211fffb4807ae. 복구는 해당 PR revert. 운영 승인 대기.
+
+## 2026-12-09 · PR #455 VNL 보관 명단과 선수 상세 링크
+
+운영 반영 승인 접수. 배포 전 기존 공개등급과 전체 감사 조건 적용. 두 보관 JSON의 133개 과거 ID는 현행 선수 상세 링크에 사용하지 않는다. 이름 자동 연결도 제외한다. 기존 공개 검토 목록의 출처·승인 등급·파일 SHA가 확인된 보관본만 명단으로 읽고, 상태 공란은 미확인 그룹에 보존한다. 여자 아시안게임 명단 인원수는 수록 행 수로 표시한다. 검수 후보 3개와 원장 자료는 공개 승인 목록에 추가하지 않았다.
