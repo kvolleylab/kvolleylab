@@ -1240,3 +1240,9 @@ Status: USER CORRECTION / RELEASE AUTHORIZED / IMPLEMENTED / LOCAL QA VERIFIED. 
 공식 구단 목록은 https://league.volleyballchina.com/2026-2027/teamList 이다. 같은 사이트의 공개 구단 목록 및 선수 상세는 각각 `/lsweb-website/team/queryTeamList?teamSex=man`, `/lsweb-website/team/queryTeamDetails/{teamId}`, `/lsweb-website/team/queryAthleteDetails/{teamId}/{sourceId}`이다. 2026-12-08 확인한 구단 명단 기준이며 경기별 엔트리와 구분한다.
 
 팀 찾기의 리그 전체 용병 조회는 중국은 공식 외국인 표시, 일본은 일본 외 국적, V-리그는 공시 등록 구분(아시아쿼터 포함)을 우선한다. 시즌 구단 명단을 기준으로 조회하며 계약 교체·출전 가능성의 별도 검증은 포함하지 않는다. 기준 main da8fe71395b94a9a73eb99750bf211fffb4807ae. 복구는 해당 PR revert. 운영 승인 대기.
+
+## 2026-12-08 · 리그 전체 용병 명단 양식과 왕빈 소속 표기
+
+팀 찾기의 4열 용병 표를 각 리그 팀 명단과 같은 선수 행과 상세 프로필로 교체했다. 소속팀 이름으로 팀 명단을 열 수 있으며 용병 목록의 검색과 포지션 선택은 유지된다. 중국배구협회의 저장 전더 #15 등록 행에는 12월 8일 기준 삼성화재 #23 활동 설명을 별도로 표시한다. 상세에서 중국배구협회 명단과 KOVO 공시 157636으로 연결한다. 원본 시즌 명단 및 용병 판정 기준은 그대로다.
+
+기준 main c32904b565837d178a3cb79eb2e29dde94c02703. 개발 브랜치 구현 및 Chromium 1440/390px 검증. V-리그 남 16명·여 14명, 일본 남 49명, 중국 남 11명을 확인했다. 운영 배포 전이며 복구는 이 변경 PR을 revert한다.

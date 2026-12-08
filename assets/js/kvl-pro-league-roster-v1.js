@@ -82,6 +82,21 @@ const flagMarkup=p=>flagPath(p)?'<img class="kvl-lr-flag-image" src="'+esc(flagP
 
 function render(host,team,display={}){
  if(!host||!validateTeam(team))throw Error('SV.LEAGUE team snapshot invalid');
+ return renderList(host,team,display);
+}
+function renderImports(host,snapshots){
+ const first=snapshots[0];
+ if(!first||!snapshots.every(t=>t.league_id===first.league_id&&t.gender===first.gender&&t.season===first.season))throw Error('Invalid league snapshots');
+ const league=first.league_id==='cvl'?'cvl':'sv';
+ const players=snapshots.flatMap(t=>t.players.filter(p=>leagueForeign(league,p)).map(p=>({...p,rosterTeam:t.team})));
+ return renderList(host,{...first,players},{leagueWide:true});
+}
+function renderList(host,team,display){
+ const leagueWide=!!display.leagueWide;
+ const club=p=>p.rosterTeam||team.team;
+ const key=p=>(leagueWide?club(p).code+'/':'')+playerKey(p);
+ // CVA and KOVO season registrations refer to the same player.
+ const hasWangBinRegistrationNote=p=>team.league_id==='cvl'&&team.season==='2026-27'&&club(p).code==='CVL13'&&p.sourceId===6162;
  let nat='all',pos='all',query='',selected='';
  const china=team.league_id==='cvl',local=china?'cn':'jp',localLabel=china?'일반 등록':'일본 국적';
  const leagueName=china?'CHINA · CVL '+team.division+'급':'JAPAN · SV.LEAGUE';
@@ -90,7 +105,7 @@ function render(host,team,display={}){
   recheck=team.players.filter(p=>p.status==='RECHECK').length;
  const logo=safeLogo(display.logo)?String(display.logo):'';
  host.innerHTML='<section class="kvl-league-roster" data-kvl-pro-league-roster>'+
-  '<div class="kvl-lr-top"><div class="kvl-lr-identity">'+
+  (leagueWide?'':'<div class="kvl-lr-top"><div class="kvl-lr-identity">'+
    (logo?'<div class="kvl-lr-team-logo"><img src="'+esc(logo)+'" alt="'+esc(team.team.name)+' 팀 로고" loading="eager" decoding="async"><span class="kvl-lr-team-logo-fallback" aria-hidden="true" hidden>'+esc(String(team.team.name||'팀').slice(0,2))+'</span></div>':'')+
    '<div><p class="ktd-section-eyebrow">'+esc(leagueName)+'</p>'+
    '<h3>'+esc(team.team.name)+' <small>'+esc(team.team.en)+'</small></h3>'+
@@ -104,14 +119,14 @@ function render(host,team,display={}){
    '<article><span>'+ (china?'용병 등록':'외국 국적')+'</span><strong>'+foreign+'명</strong></article>'+
    '<article><span>'+localLabel+'</span><strong>'+(total-foreign)+'명</strong></article>'+
    (china?'':'<article><span>소속 재확인</span><strong>'+recheck+'명</strong></article>')+
-  '</section>'+
-  '<div class="kvl-lr-controls"><div class="kvl-lr-filters" role="group" aria-label="국적 필터">'+
+  '</section>')+
+  '<div class="kvl-lr-controls">'+(leagueWide?'':'<div class="kvl-lr-filters" role="group" aria-label="국적 필터">'+
    '<button type="button" data-kvl-lr-nat="all" aria-pressed="true">전체</button>'+
    '<button type="button" data-kvl-lr-nat="foreign" aria-pressed="false">외국인만</button>'+
-   '<button type="button" data-kvl-lr-nat="'+local+'" aria-pressed="false">'+(china?localLabel:'일본인')+'</button></div>'+
+   '<button type="button" data-kvl-lr-nat="'+local+'" aria-pressed="false">'+(china?localLabel:'일본인')+'</button></div>')+
    '<div class="kvl-lr-pos" role="group" aria-label="포지션 필터"><button type="button" data-kvl-lr-pos="all" aria-pressed="true">ALL POS</button>'+
     POS.map(x=>'<button type="button" data-kvl-lr-pos="'+x+'" aria-pressed="false">'+x+'</button>').join('')+'</div>'+
-   '<label class="kvl-lr-search"><span class="sr-only">선수명 검색</span><input type="search" placeholder="선수명 검색" data-kvl-lr-search autocomplete="off"></label>'+
+   (leagueWide?'':'<label class="kvl-lr-search"><span class="sr-only">선수명 검색</span><input type="search" placeholder="선수명 검색" data-kvl-lr-search autocomplete="off"></label>')+
   '</div><p class="kvl-lr-count" data-kvl-lr-count></p>'+
   '<div class="kvl-rs-columns"><div class="kvl-lr-table"><div class="kvl-lr-head" aria-hidden="true"><span>NO.</span><span>선수명</span><span>생년월일</span><span>POS</span><span>신장</span><span>국적</span><span>Volleybox</span></div>'+
    '<div data-kvl-lr-rows></div></div><section class="kvl-lr-detail" data-kvl-lr-detail hidden></section></div>'+
@@ -132,13 +147,13 @@ function render(host,team,display={}){
  }
  const visible=()=>team.players.filter(p=>(nat==='all'||nat==='foreign'&&imported(p)||nat===local&&!imported(p))
   &&(pos==='all'||String(p.pos||'').split('/').includes(pos))
-  &&(!query||[title(p),p.en,p.native,nationality(p),p.pos].some(x=>norm(x).includes(query))));
+  &&(!query||[title(p),p.en,p.native,nationality(p),p.pos,club(p).name,club(p).en].some(x=>norm(x).includes(query))));
  const row=p=>{
   const badge=p.status==='RECHECK'?'<span class="kvl-lr-recheck" title="'+esc(p.note||'출처 간 소속 표기 재확인')+'">소속 재확인</span>':'';
   const flag=flagMarkup(p);
   return '<div class="kvl-lr-row" data-player="'+esc(p.en)+'">'+
    '<span class="kvl-lr-no">'+'#'+esc(p.no)+'</span>'+
-   '<span class="kvl-lr-name"><button type="button" class="kvl-lr-name-button" data-kvl-lr-player="'+esc(playerKey(p))+'" aria-expanded="'+String(selected===playerKey(p))+'"><strong>'+esc(title(p))+'</strong></button>'+badge+'</span>'+
+   '<span class="kvl-lr-name"><button type="button" class="kvl-lr-name-button" data-kvl-lr-player="'+esc(key(p))+'" aria-expanded="'+String(selected===key(p))+'"><strong>'+esc(title(p))+'</strong></button>'+(leagueWide?'<button type="button" class="ktd-roster-club" data-import-team="'+esc(club(p).code)+'">'+esc(club(p).name)+'</button>':'')+(hasWangBinRegistrationNote(p)?'<span class="ktd-club-note">한국 V-리그 · 삼성화재 #23</span>':'')+badge+'</span>'+
    '<span class="kvl-lr-dob">'+esc(p.dob||'—')+'</span><span class="kvl-lr-position">'+esc(p.pos)+'</span>'+
    '<span class="kvl-lr-height">'+esc(heightLabel(p))+'</span>'+
    '<span class="kvl-lr-nationality">'+flag+'<span>'+esc(nationality(p))+'</span></span>'+
@@ -147,22 +162,23 @@ function render(host,team,display={}){
  };
  const paint=()=>{
   const list=visible();
-  if(!list.some(p=>playerKey(p)===selected)){selected='';detail.hidden=true;detail.innerHTML='';popup?.sync()}
+  if(!list.some(p=>key(p)===selected)){selected='';detail.hidden=true;detail.innerHTML='';popup?.sync()}
   rows.innerHTML=list.length?list.map(row).join(''):'<p class="ktd-empty">해당 조건의 선수가 없습니다.</p>';
-  count.textContent=list.length+'명 표시 · 시즌 등록 '+total+'명';
+  count.textContent=list.length+'명 표시 · '+(leagueWide?'리그 전체 용병 ':'시즌 등록 ')+total+'명';
   host.querySelectorAll('[data-kvl-lr-nat]').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.kvlLrNat===nat)));
   host.querySelectorAll('[data-kvl-lr-pos]').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.kvlLrPos===pos)));
  };
  function show(p){
-  selected=playerKey(p);
+  selected=key(p);
   detail.innerHTML='<div class="kvl-lr-detail-head"><h4>'+esc(title(p))+' <small>'+esc(p.en)+'</small></h4><button type="button" data-kvl-lr-close>닫기 ×</button></div>'+
    '<p>'+flagMarkup(p)+' '+esc(nationality(p))+' · '+esc(p.pos)+' · '+esc(heightLabel(p))+' · 생년월일 '+esc(p.dob||'미확인')+'</p>'+
-   '<p>'+esc(team.team.name)+' · '+esc(team.season)+' · #'+esc(p.no)+'</p>'+
+   '<p>'+esc(club(p).name)+' · '+esc(team.season)+' · #'+esc(p.no)+'</p>'+
    (!p.ko&&translated(p)?'<p class="kvl-lr-transliteration">한글명: 음역 표기 (검수 전)</p>':'')+
+   (hasWangBinRegistrationNote(p)?'<p class="ktd-club-note">중국배구협회 2026–27시즌 명단에는 저장 전더 #15로 올라 있습니다. 2026년 12월 8일 기준 한국 V-리그 삼성화재에서 #23으로 활동 중입니다. <a href="https://league.volleyballchina.com/2026-2027/teamDetail?teamId=13" target="_blank" rel="noopener noreferrer">중국배구협회 명단</a> · <a href="https://kovo.co.kr/news/official-notices/157636" target="_blank" rel="noopener noreferrer">KOVO 등록 공시</a></p>':'')+
    (p.native?'<p>등록명 '+esc(p.native)+'</p>':'')+(volleybox(p)?vbLink(p):'');
   if(popup&&globalThis.KVLCommonPlayerProfileV1){
    const api=globalThis.KVLCommonPlayerProfileV1;
-   const ref={name:title(p),en:p.en,dob:p.dob||'',gender:'M',vb:volleybox(p),position:p.pos,height:height(p),nationality:nationality(p),number:p.no,affiliation:team.team.name,affiliationLabel:'시즌 소속 · '+team.season,omitDetails:['season']};
+   const ref={name:title(p),en:p.en,dob:p.dob||'',gender:'M',vb:volleybox(p),position:p.pos,height:height(p),nationality:nationality(p),number:p.no,affiliation:club(p).name,affiliationLabel:'시즌 소속 · '+team.season,omitDetails:['season']};
    if(api.mountSummary(detail,ref,'.kvl-lr-detail-head')){
     for(const paragraph of [...detail.querySelectorAll(':scope > p')].slice(0,2))paragraph.remove();
     for(const link of detail.querySelectorAll(':scope > a'))if(link.href===volleybox(p))link.remove();
@@ -173,16 +189,16 @@ function render(host,team,display={}){
  }
  host.onclick=e=>{
   if(e.target.closest('[data-kvl-lr-close]')){dismiss();return}
-  if(e.target.closest('a'))return;
+  if(e.target.closest('a,[data-import-team]'))return;
   const player=e.target.closest('[data-kvl-lr-player]');
-  if(player){const found=visible().find(p=>playerKey(p)===player.dataset.kvlLrPlayer);if(found)show(found);return}
-  const row=e.target.closest('[data-player]');if(row){const id=row.querySelector('[data-kvl-lr-player]')?.dataset.kvlLrPlayer;const found=visible().find(p=>playerKey(p)===id);if(found)show(found);return}
+  if(player){const found=visible().find(p=>key(p)===player.dataset.kvlLrPlayer);if(found)show(found);return}
+  const row=e.target.closest('[data-player]');if(row){const id=row.querySelector('[data-kvl-lr-player]')?.dataset.kvlLrPlayer;const found=visible().find(p=>key(p)===id);if(found)show(found);return}
   const n=e.target.closest('[data-kvl-lr-nat]');if(n){nat=n.dataset.kvlLrNat;paint();return}
   const p=e.target.closest('[data-kvl-lr-pos]');if(p){pos=p.dataset.kvlLrPos;paint()}
  };
- host.querySelector('[data-kvl-lr-search]').addEventListener('input',e=>{query=norm(e.target.value);paint()});
+ host.querySelector('[data-kvl-lr-search]')?.addEventListener('input',e=>{query=norm(e.target.value);paint()});
  paint();popup?.sync();if(!popup&&team.players.length&&matchMedia('(min-width:921px)').matches)show(team.players[0]);
- return {destroy:()=>{popup?.destroy();host.onclick=null;host.replaceChildren()}};
+ return {setSearch(value){query=norm(value);paint()},destroy:()=>{popup?.destroy();host.onclick=null;host.replaceChildren()}};
 }
-return {validateIndex,validateTeam,teamEntries,render,title,flagPath,leagueForeign};
+return {validateIndex,validateTeam,teamEntries,render,renderImports,title,flagPath,leagueForeign};
 });
