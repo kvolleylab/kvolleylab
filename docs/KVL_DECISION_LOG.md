@@ -1232,3 +1232,11 @@ Status: USER CORRECTION / RELEASE AUTHORIZED / IMPLEMENTED / LOCAL QA VERIFIED. 
 ## 2026-12-05 · 시니어 국제대회 월드컵 연결 및 실제 개최 연도 표시
 
 Status: USER CORRECTION / RELEASE AUTHORIZED / IMPLEMENTED / LOCAL QA VERIFIED. 시니어 국가대표 → 세계선수권에서 2027 남녀 월드컵 공통 대회 페이지로 연결한다. 모든 분류에서 빈 연도를 고정 생성하던 기존 동작을 대체하고, 해당 분류에 등록된 개최 연도만 표시한다. 현재/다음/최근 과거 순서로 기본 연도를 선택하며 유효한 명시적 연도는 보존한다. 올림픽은 기존 2028 LA·2032 브리즈번 cycle과 로드맵을 연결하며 새 경기/출전 규정은 추정하지 않는다. 기존 2026 대회 5건·최근 3개·6개 분류·Hero·카드 양식·전체대회보기·선택 해제를 유지한다. 원본/MASTER/자동화/선수/엔진 불변. Node 32/32와 PC·390/360px 실제 이동/연도 펼침 검증 통과. Base f84520a4da5a03aa35fc8ed97be714d5f9067831. [검증과 복구](validation/international-hub-editions-20261205.md), CI·Pages·운영 확인은 release PR에 기록한다.
+
+## 2026-12-08 · 중국 남자 슈퍼리그 및 리그 전체 용병 조회
+
+개발 브랜치 구현 및 격리 Chromium 1440/390px 검증. 중국배구협회 2026–27 남자 구단 명단과 선수 상세에서 A급 8구단 199명, B급 6구단 142명을 확인했다. 선수별 CVA ID 중복 없음. 등번호, 포지션, 신장, 생년월일, 국적과 외국인 등록 여부는 협회 기준이며 한글명·병음은 검색용 표기다. 11명의 용병은 전원 직접 Volleybox 링크를 제공한다. 일반 등록 선수는 기존 KVL 이름과 생년월일을 대조해 직접 프로필을 연결했다. CVA와 외부 프로필의 생년월일 차이(사다트 등)는 시즌 등록값을 유지했다. Drive의 전용 시즌 MASTER는 확인하지 못했다. 모든 구단에는 협회 원문 링크를 남겼다.
+
+공식 구단 목록은 https://league.volleyballchina.com/2026-2027/teamList 이다. 같은 사이트의 공개 구단 목록 및 선수 상세는 각각 `/lsweb-website/team/queryTeamList?teamSex=man`, `/lsweb-website/team/queryTeamDetails/{teamId}`, `/lsweb-website/team/queryAthleteDetails/{teamId}/{sourceId}`이다. 2026-12-08 확인한 구단 명단 기준이며 경기별 엔트리와 구분한다.
+
+팀 찾기의 리그 전체 용병 조회는 중국은 공식 외국인 표시, 일본은 일본 외 국적, V-리그는 공시 등록 구분(아시아쿼터 포함)을 우선한다. 시즌 구단 명단을 기준으로 조회하며 계약 교체·출전 가능성의 별도 검증은 포함하지 않는다. 기준 main da8fe71395b94a9a73eb99750bf211fffb4807ae. 복구는 해당 PR revert. 운영 승인 대기.
