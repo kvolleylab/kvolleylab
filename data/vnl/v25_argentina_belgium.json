@@ -61,13 +61,11 @@
   },
   {
     "country": "Argentina",
-    "number": 8,
     "name": "Agustin Loser",
     "korean": "아구스틴 로세르",
     "position": "MB",
     "height": 198,
     "dob": "1997-10-12",
-    "entryStatus": "Active",
     "vnlProfile": "https://en.volleyballworld.com/volleyball/competitions/volleyball-nations-league/players/152692",
     "player_id": "KVL-P-000248"
   },
@@ -79,7 +77,6 @@
     "position": "OH",
     "height": 190,
     "dob": "2006-04-11",
-    "entryStatus": "Active",
     "vnlProfile": "https://en.volleyballworld.com/volleyball/competitions/volleyball-nations-league/players/193271",
     "player_id": "KVL-P-000249"
   },
@@ -97,13 +94,11 @@
   },
   {
     "country": "Argentina",
-    "number": 15,
     "name": "Luciano De Cecco",
     "korean": "루시아노 데 체코",
     "position": "S",
     "height": 194,
     "dob": "1988-06-02",
-    "entryStatus": "Active",
     "vnlProfile": "https://en.volleyballworld.com/volleyball/competitions/volleyball-nations-league/players/117457",
     "player_id": "KVL-P-000255"
   },
@@ -175,7 +170,6 @@
     "position": "O",
     "height": 203,
     "dob": "1993-03-25",
-    "entryStatus": "Reserve",
     "vnlProfile": "https://en.volleyballworld.com/volleyball/competitions/volleyball-nations-league/players/141282",
     "player_id": "KVL-P-000263"
   },
@@ -187,7 +181,6 @@
     "position": "OH",
     "height": 193,
     "dob": "2004-10-06",
-    "entryStatus": "Reserve",
     "vnlProfile": "https://en.volleyballworld.com/volleyball/competitions/volleyball-nations-league/players/182717",
     "player_id": "KVL-P-000254"
   },
@@ -329,7 +322,6 @@
     "name": "Samuel Fafchamps",
     "korean": "사뮈엘 파프샹",
     "position": "MB",
-    "height": 201,
     "dob": "2001-02-03",
     "entryStatus": "Active",
     "vnlProfile": "https://en.volleyballworld.com/volleyball/competitions/volleyball-nations-league/players/172989",
@@ -337,13 +329,11 @@
   },
   {
     "country": "Belgium",
-    "number": 23,
     "name": "Pierre Perin",
     "korean": "피에르 페랭",
     "position": "OH",
     "height": 191,
     "dob": "2004-02-20",
-    "entryStatus": "Active",
     "vnlProfile": "https://en.volleyballworld.com/volleyball/competitions/volleyball-nations-league/players/181889",
     "player_id": "KVL-P-000272"
   },
@@ -367,20 +357,13 @@
     "position": "MB",
     "height": 203,
     "dob": "1994-04-08",
-    "entryStatus": "Reserve",
     "vnlProfile": "https://en.volleyballworld.com/volleyball/competitions/volleyball-nations-league/players/135890",
     "player_id": "KVL-P-000268"
   },
   {
     "country": "Belgium",
     "number": 4,
-    "name": "Stijn D'Hulst",
-    "korean": "스테인 덜스트",
-    "position": "S",
-    "height": 187,
-    "dob": "1991-04-24",
     "entryStatus": "Reserve",
-    "vnlProfile": "https://en.volleyballworld.com/volleyball/competitions/volleyball-nations-league/players/124286",
     "player_id": "KVL-P-000279"
   },
   {

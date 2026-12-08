@@ -1395,6 +1395,49 @@
       "sha256": "e51674a34f7f095b55b2fddf29903e0d4cdef252d97902c14d25d6764ef13533",
       "evidence": "docs/KVL_DECISION_LOG.md",
       "review_note": "2026–27 CVA public club and athlete profiles (341 distinct athlete IDs). Sports roster fields only. Hangul and romanization are display labels. Optional direct profile links. No contacts, financial or private scouting data."
+    },
+    "data/competitions/asian-games-women-2026/rosters.json": {
+      "access_level": "PUBLIC",
+      "record_status": "VERIFIED",
+      "source_ids": [
+        "AICHI-NAGOYA-2026-VVO-RBK-v1-C33-W",
+        "JVA-2026-ASIAN-GAMES-WOMEN",
+        "KVL-AGW26-ROSTER-MASTER"
+      ],
+      "verified_at": "2026-12-09",
+      "sha256": "d125b4cf01bef6702918bbbef2ff8008d961a2b4df199d2547ce0f7c35430a56",
+      "evidence": "docs/quality-audit/ROSTER_PUBLIC_FIELDS_20261209.md",
+      "review_note": "필드 단위 공개 검수본. 대회 당시 수록 행과 출처가 확인된 기본 정보. 생략된 필드는 미확인 상태이며 보관 식별자는 현행 개인 프로필 링크 근거로 사용하지 않는다."
+    },
+    "data/vnl/v25_argentina_belgium.json": {
+      "access_level": "PUBLIC",
+      "record_status": "VERIFIED",
+      "source_ids": [
+        "KVL-2026-VNL-v25-ARCHIVE",
+        "VOLLEYBALLWORLD-VNL-2026-TEAM-8599",
+        "VOLLEYBALLWORLD-VNL-2026-TEAM-8600"
+      ],
+      "verified_at": "2026-12-09",
+      "sha256": "58648258a6baa3c5340930892f23a718dc39cdaaf165630afa7520a58753418c",
+      "evidence": "docs/quality-audit/ROSTER_PUBLIC_FIELDS_20261209.md",
+      "review_note": "필드 단위 공개 검수본. 대회 당시 수록 행과 출처가 확인된 기본 정보. 생략된 필드는 미확인 상태이며 보관 식별자는 현행 개인 프로필 링크 근거로 사용하지 않는다."
+    },
+    "data/vnl/v25_usa_iran_slovenia_germany_serbia_turkiye.json": {
+      "access_level": "PUBLIC",
+      "record_status": "VERIFIED",
+      "source_ids": [
+        "KVL-2026-VNL-v25-ARCHIVE",
+        "VOLLEYBALLWORLD-VNL-2026-TEAM-8616",
+        "VOLLEYBALLWORLD-VNL-2026-TEAM-8608",
+        "VOLLEYBALLWORLD-VNL-2026-TEAM-8612",
+        "VOLLEYBALLWORLD-VNL-2026-TEAM-8607",
+        "VOLLEYBALLWORLD-VNL-2026-TEAM-8613",
+        "VOLLEYBALLWORLD-VNL-2026-TEAM-8614"
+      ],
+      "verified_at": "2026-12-09",
+      "sha256": "2047dade0c80fca8d55c0c9b2d348c27aec64a6f14677174abe85e59f5f08247",
+      "evidence": "docs/quality-audit/ROSTER_PUBLIC_FIELDS_20261209.md",
+      "review_note": "필드 단위 공개 검수본. 대회 당시 수록 행과 출처가 확인된 기본 정보. 생략된 필드는 미확인 상태이며 보관 식별자는 현행 개인 프로필 링크 근거로 사용하지 않는다."
     }
   }
 }

@@ -280,6 +280,7 @@ class RecoveredDraftLinksPublication(unittest.TestCase):
 
 class ApprovedFinancialFieldRemoval(unittest.TestCase):
     BASELINE = '715e27d2f05c893a9d09359855a604ae8314d9cc'
+    SALARY_REMOVAL = '62b436efb2896b9e65c11869408f8fded3af02e1'
     TARGETS = {
         'data/competitions/asian-games-women-2026/rosters.json':
             ('salaryUsd', 168, 'a1aff47ccbe9bf93cf905293b62007f20b418e89262913cc8e35410a24dc9b52'),
@@ -312,7 +313,8 @@ class ApprovedFinancialFieldRemoval(unittest.TestCase):
                 original = subprocess.check_output(['git', 'show', self.BASELINE + ':' + path], cwd=root)
                 self.assertEqual(hashlib.sha256(original).hexdigest(), digest)
                 before = self.flattened(json.loads(original))
-                after = self.flattened(json.loads((root / path).read_bytes()))
+                archived = subprocess.check_output(['git', 'show', self.SALARY_REMOVAL + ':' + path], cwd=root)
+                after = self.flattened(json.loads(archived))
                 removed = {p for p in before if p and p[-1] == field}
                 self.assertEqual(len(removed), count)
                 self.assertTrue(set(after) == set(before) - removed, 'Unapproved field or structural change')
@@ -320,14 +322,50 @@ class ApprovedFinancialFieldRemoval(unittest.TestCase):
                 removed_total += len(removed)
         self.assertEqual(removed_total, 301)
 
-    def test_field_removal_approval_does_not_claim_full_publication_review(self):
+    def test_salary_only_archives_do_not_inherit_public_export_approval(self):
         from scripts.quality_audit.export_gate import validate_changed
         root = Path(__file__).resolve().parents[1]
         reviews = load_existing_reviews(root)
-        self.assertEqual(set(validate_changed(root, list(self.TARGETS), reviews)), set(self.TARGETS))
+        with tempfile.TemporaryDirectory() as temporary:
+            archive = Path(temporary)
+            for path in self.TARGETS:
+                target = archive / path
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.write_bytes(subprocess.check_output(['git', 'show', self.SALARY_REMOVAL + ':' + path], cwd=root))
+            self.assertEqual(set(validate_changed(archive, self.TARGETS, reviews)), set(self.TARGETS))
         for path in self.TARGETS:
             self.assertFalse(has_existing_file_review(root, path, reviews))
             self.assertEqual(checks.security(root, [path])[1]['outcome'], 'NOT VERIFIED')
+
+    def test_published_projections_keep_order_and_only_reviewed_original_values(self):
+        from scripts.quality_audit.export_gate import validate_changed
+        root = Path(__file__).resolve().parents[1]
+        reviews = load_existing_reviews(root)
+        self.assertEqual(validate_changed(root, self.TARGETS, reviews), [])
+        expected = {
+            'data/competitions/asian-games-women-2026/rosters.json': 'd125b4cf01bef6702918bbbef2ff8008d961a2b4df199d2547ce0f7c35430a56',
+            'data/vnl/v25_argentina_belgium.json': '58648258a6baa3c5340930892f23a718dc39cdaaf165630afa7520a58753418c',
+            'data/vnl/v25_usa_iran_slovenia_germany_serbia_turkiye.json': '2047dade0c80fca8d55c0c9b2d348c27aec64a6f14677174abe85e59f5f08247',
+        }
+        for path, digest in expected.items():
+            with self.subTest(path=path):
+                content = (root / path).read_bytes()
+                self.assertEqual(hashlib.sha256(content).hexdigest(), digest)
+                self.assertTrue((root / reviews[path]['evidence']).is_file())
+                original = json.loads(subprocess.check_output(['git', 'show', self.BASELINE + ':' + path], cwd=root))
+                public = json.loads(content)
+                before, after = self.flattened(original), self.flattened(public)
+                self.assertTrue(all(k in before and v == before[k] for k, v in after.items()))
+                self.assertFalse(any(k and k[-1] in {'note', 'salary', 'salaryUsd'} for k in after))
+                if isinstance(public, list):
+                    self.assertEqual([p['player_id'] for p in original], [p['player_id'] for p in public])
+                else:
+                    self.assertEqual(list(original), list(public))
+                    for team in public:
+                        self.assertEqual([p['playerId'] for p in original[team]['players']],
+                                         [p['playerId'] for p in public[team]['players']])
+                    fixture = root / 'tests/fixtures/competitions/asian-games-women-2026-prototype/rosters.json'
+                    self.assertTrue(content == fixture.read_bytes(), 'Prototype still serves a different roster')
 
 
 if __name__ == '__main__':
