@@ -209,6 +209,10 @@ async function verifyLeagueImports(page,width){
   const domestic=league==='vleague',row=domestic?'.kvlrv2-row':'.kvl-lr-row';
   const rows=grid.locator(row);await rows.first().waitFor();
   assert.equal(await rows.count(),count);
+  const evidence=await verifyRosterScrollChain(page,{
+   selector:'.ktd-import-roster '+(domestic?'.kvlrv2-players':'.kvl-lr-table'),input:width>820?'wheel':'touch'
+  });
+  report.scenarios.push({case:league+' '+gender+' league import scroll at '+width+'px',result:'PASS',evidence});
   const first=rows.first(),name=await first.locator('strong').innerText();
   const club=await first.locator('[data-import-team]').innerText();
   const cells=el=>el.evaluate(r=>Array.from(r.children,cell=>{
@@ -511,7 +515,7 @@ async function main(){
    report.scenarios.push({case:'Desktop roster scroll containment retained',result:'PASS',evidence:await verifyDesktopRosterContainment(desktop)});
   }finally{await desktop.close();}
   for(const width of [1440,390]){
-   const page=await browser.newPage({viewport:{width,height:850}});
+   const page=await browser.newPage({viewport:{width,height:850},isMobile:width<=820,hasTouch:width<=820});
    try{await intercept(page);await verifyLeagueImports(page,width)}finally{await page.close()}
   }
   report.status='PASS';
