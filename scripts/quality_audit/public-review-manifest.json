@@ -962,12 +962,15 @@
         "VOLLEYBOX-DIRECT-PROFILES-BATCH1-20261123",
         "https://volleybox.net/julio-cesar-cardenas-p25001",
         "https://volleybox.net/pablo-kukartsev-p5137",
-        "VOLLEYBOX-PABLO-KUKARTSEV-DIRECT-20261124"
+        "VOLLEYBOX-PABLO-KUKARTSEV-DIRECT-20261124",
+        "VBW-VNL-2026-M-26460",
+        "VBW-VNL-2026-M-26473",
+        "VBW-VNL-2026-OFFICIAL-ARCHIVE-28b78d02"
       ],
-      "verified_at": "2026-11-24",
-      "sha256": "0327a9d855344bf1f47fb3a021326369cdd4b42d6af19e679197cdbe9a912934",
-      "evidence": "docs/validation/international-current-club-vnl-batch6-v1-20261124.md",
-      "review_note": "2026 VNL 남자 284명 원본 선수 수·참가 상태 유지. Pablo Sergio Koukartsev는 direct Volleybox p5137 DOB 1993-03-25가 KVL/VNL과 일치해 search→direct profile로 승격. direct 279, search 5, invalid 0. 나머지 5개 검색 링크는 기존 fail-closed 유지."
+      "verified_at": "2026-12-09",
+      "sha256": "94ae2407656360ed48e7d71f9ea144765b634282f375541b3b9d24877a998f18",
+      "evidence": "docs/validation/vnl-source-replay-20261209.md",
+      "review_note": "2026 VNL 남자 284명 원본 선수 수·참가 상태 유지. Pablo Sergio Koukartsev는 direct Volleybox p5137 DOB 1993-03-25가 KVL/VNL과 일치해 search→direct profile로 승격. direct 279, search 5, invalid 0. 나머지 5개 검색 링크는 기존 fail-closed 유지. 2026-12-09: 공식 2경기와 점수득실률 정정. 이전 선수 명단은 보존했다. 이전 검수 문서: docs/validation/international-current-club-vnl-batch6-v1-20261124.md"
     },
     "data/team-rosters/sv-league/index-v1.json": {
       "access_level": "PUBLIC",
@@ -1284,6 +1287,45 @@
       "sha256": "e51674a34f7f095b55b2fddf29903e0d4cdef252d97902c14d25d6764ef13533",
       "evidence": "docs/KVL_DECISION_LOG.md",
       "review_note": "2026–27 CVA public club and athlete profiles (341 distinct athlete IDs). Sports roster fields only. Hangul and romanization are display labels. Optional direct profile links. No contacts, financial or private scouting data."
+    },
+    "data/results/vnl-2026-men-set-scores.json": {
+      "access_level": "PUBLIC",
+      "record_status": "VERIFIED",
+      "source_ids": [
+        "VBW-VNL-2026-M-26460",
+        "VBW-VNL-2026-M-26473",
+        "VBW-VNL-2026-OFFICIAL-ARCHIVE-28b78d02"
+      ],
+      "review_note": "공식 대회 기록 대조 및 예선 성적 재계산.",
+      "sha256": "d6e64f43bba0a0ecc6cc81909a11445cfab9c11d81aa8342e5af62fe73ba325e",
+      "evidence": "docs/validation/vnl-source-replay-20261209.md",
+      "verified_at": "2026-12-09"
+    },
+    "data/results/vnl-2026-set-scores.json": {
+      "access_level": "PUBLIC",
+      "record_status": "VERIFIED",
+      "source_ids": [
+        "VBW-VNL-2026-M-26460",
+        "VBW-VNL-2026-M-26473",
+        "VBW-VNL-2026-OFFICIAL-ARCHIVE-28b78d02"
+      ],
+      "review_note": "공식 대회 기록 대조 및 예선 성적 재계산.",
+      "sha256": "6bb3aa7a1b4721c34c0c42a5f34f723623d9cd84d92a9970a96e92f573ba49bf",
+      "evidence": "docs/validation/vnl-source-replay-20261209.md",
+      "verified_at": "2026-12-09"
+    },
+    "data/standings/vnl-2026-men.json": {
+      "access_level": "PUBLIC",
+      "record_status": "VERIFIED",
+      "source_ids": [
+        "VBW-VNL-2026-M-26460",
+        "VBW-VNL-2026-M-26473",
+        "VBW-VNL-2026-OFFICIAL-ARCHIVE-28b78d02"
+      ],
+      "review_note": "공식 대회 기록 대조 및 예선 성적 재계산.",
+      "sha256": "09862ffc1bf7aaa31808eb099f6b7a77a57e45a8f12a506dfd2df469dc71351c",
+      "evidence": "docs/validation/vnl-source-replay-20261209.md",
+      "verified_at": "2026-12-09"
     }
   }
 }

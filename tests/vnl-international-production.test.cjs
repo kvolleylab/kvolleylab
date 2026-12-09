@@ -21,7 +21,33 @@ test('men preserve the original competition data and the reviewed roster updates
  const {rosters, ...competition} = json(file);
  const original = snapshot('2791e93f730a13c7f64e209d802b7e1df43b4758');
  delete original.rosters;
+ // Official match 26460 in Ottawa and match 26473 in Gliwice.
+ const ottawa = original.matches.find(match => match.id === 'KVL-M-000027');
+ Object.assign(ottawa, {time:'08:35', time_local:'19:35', localTimeLabel:'캐나다 현지 19:35 EDT'});
+ original.matches.find(match => match.id === 'KVL-M-000040').score.sets[2].away = 15;
+ original.standings.rows.find(row => row.team.code === 'ARG').pointRatio = '0.954';
+ original.standings.rows.find(row => row.team.code === 'GER').pointRatio = '0.975';
  assert.deepEqual(competition, original);
  const reviewed = snapshot('be82c1b7fe262628a89005ca0d864a28b6498380');
  assert.deepEqual(rosters, reviewed.rosters);
+});
+
+test('official match corrections agree across calendar, match detail and standings', () => {
+ const calendar = json('data/matches/vnl-2026-calendar.json').matches;
+ const index = calendar.findIndex(row => row[0] === '2026-06-24' && row[3] === '아르헨티나' && row[4] === '독일');
+ assert.equal(index, 39);
+ const id = 'KVL-M-' + String(index + 1).padStart(6, '0');
+ const compact = json('data/results/vnl-2026-set-scores.json').results.find(row => row[0] === id);
+ const detailed = json('data/results/vnl-2026-men-set-scores.json').matches.find(row => row.match_id === id);
+ assert.deepEqual(compact[3][2], [25, 15]);
+ assert.deepEqual(detailed.sets[2], {home:25, away:15});
+ assert.equal(calendar.find(row => row[0] === '2026-06-14' && row[3] === '튀르키예' && row[4] === '이탈리아')[1], '08:35');
+ const fixture = json('data/matches/vnl-2026-men.json').matches.find(row => row.date_kst === '2026-06-14' && row.home.name_en === 'Türkiye' && row.away.name_en === 'Italy');
+ assert.equal(fixture.time_kst, '08:35');
+ assert.equal(fixture.datetime_kst, '2026-06-14T08:35:00+09:00');
+ const table = json('data/standings/vnl-2026-men.json').rows;
+ for (const [country, won, lost, ratio] of [['Argentina',1081,1133,0.954],['Germany',1133,1162,0.975]]) {
+  const row = table.find(team => team.country === country);
+  assert.deepEqual([row.points_won, row.points_lost, row.point_ratio], [won, lost, ratio]);
+ }
 });
