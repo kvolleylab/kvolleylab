@@ -1,8 +1,8 @@
 """Reuse an existing exact-file publication review without changing source rows.
 
 This is a privacy/publication classification adapter, not a new approval and not
-proof that every underlying sporting fact is verified. Only the frozen ten-file
-legacy review contract is eligible. New approvals require an explicit reviewed
+proof that every underlying sporting fact is verified. Eligibility is limited to the frozen legacy snapshot and
+the separately reviewed historical roster projections. New approvals require an explicit reviewed
 contract revision, even if the public manifest has already been updated.
 Explicit nonpublic or unverified fields still require the full security scan.
 """
@@ -212,6 +212,57 @@ FROZEN_REVIEW_CONTRACT = {
 }
 
 
+# Exact reviewed projections; the historical files with salary or notes are ineligible.
+ROSTER_PROJECTION_REVIEW = {
+    "data/competitions/asian-games-women-2026/rosters.json": {
+        "sha256": "d125b4cf01bef6702918bbbef2ff8008d961a2b4df199d2547ce0f7c35430a56",
+        "access_level": "PUBLIC",
+        "record_status": "VERIFIED",
+        "source_ids": [
+            "AICHI-NAGOYA-2026-VVO-RBK-v1-C33-W",
+            "JVA-2026-ASIAN-GAMES-WOMEN",
+            "KVL-AGW26-ROSTER-MASTER"
+        ],
+        "verified_at": "2026-12-09",
+        "evidence": "docs/quality-audit/ROSTER_PUBLIC_FIELDS_20261209.md",
+        "evidence_sha256": "da2b1c2bc43cbf117652f1fcfa7da797ff98989fd76d2c16ce94de850d08690a",
+        "legacy_object_count": 168
+    },
+    "data/vnl/v25_argentina_belgium.json": {
+        "sha256": "58648258a6baa3c5340930892f23a718dc39cdaaf165630afa7520a58753418c",
+        "access_level": "PUBLIC",
+        "record_status": "VERIFIED",
+        "source_ids": [
+            "KVL-2026-VNL-v25-ARCHIVE",
+            "VOLLEYBALLWORLD-VNL-2026-TEAM-8599",
+            "VOLLEYBALLWORLD-VNL-2026-TEAM-8600"
+        ],
+        "verified_at": "2026-12-09",
+        "evidence": "docs/quality-audit/ROSTER_PUBLIC_FIELDS_20261209.md",
+        "evidence_sha256": "da2b1c2bc43cbf117652f1fcfa7da797ff98989fd76d2c16ce94de850d08690a",
+        "legacy_object_count": 34
+    },
+    "data/vnl/v25_usa_iran_slovenia_germany_serbia_turkiye.json": {
+        "sha256": "2047dade0c80fca8d55c0c9b2d348c27aec64a6f14677174abe85e59f5f08247",
+        "access_level": "PUBLIC",
+        "record_status": "VERIFIED",
+        "source_ids": [
+            "KVL-2026-VNL-v25-ARCHIVE",
+            "VOLLEYBALLWORLD-VNL-2026-TEAM-8616",
+            "VOLLEYBALLWORLD-VNL-2026-TEAM-8608",
+            "VOLLEYBALLWORLD-VNL-2026-TEAM-8612",
+            "VOLLEYBALLWORLD-VNL-2026-TEAM-8607",
+            "VOLLEYBALLWORLD-VNL-2026-TEAM-8613",
+            "VOLLEYBALLWORLD-VNL-2026-TEAM-8614"
+        ],
+        "verified_at": "2026-12-09",
+        "evidence": "docs/quality-audit/ROSTER_PUBLIC_FIELDS_20261209.md",
+        "evidence_sha256": "da2b1c2bc43cbf117652f1fcfa7da797ff98989fd76d2c16ce94de850d08690a",
+        "legacy_object_count": 99
+    }
+}
+
+
 def _file(root, relative):
     if not isinstance(relative, str) or not relative or '\\' in relative:
         raise ValueError('Invalid review path')
@@ -248,7 +299,7 @@ def has_existing_file_review(root, relative, reviews):
     root = Path(root).resolve()
     try:
         entry = reviews.get(relative)
-        approved = FROZEN_REVIEW_CONTRACT.get(relative)
+        approved = FROZEN_REVIEW_CONTRACT.get(relative) or ROSTER_PROJECTION_REVIEW.get(relative)
         if not isinstance(entry, dict) or not isinstance(approved, dict):
             return False
         # Current metadata cannot approve itself. Bind every grant-bearing field

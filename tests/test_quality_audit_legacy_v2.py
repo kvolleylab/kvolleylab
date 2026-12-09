@@ -332,10 +332,22 @@ class ApprovedFinancialFieldRemoval(unittest.TestCase):
                 target = archive / path
                 target.parent.mkdir(parents=True, exist_ok=True)
                 target.write_bytes(subprocess.check_output(['git', 'show', self.SALARY_REMOVAL + ':' + path], cwd=root))
+                self.assertEqual(validate_changed(archive, [path], reviews), [path])
+                evidence = reviews[path]['evidence']
+                (archive / evidence).parent.mkdir(parents=True, exist_ok=True)
+                (archive / evidence).write_bytes((root / evidence).read_bytes())
+                self.assertFalse(has_existing_file_review(archive, path, reviews))
+                target.write_bytes((root / path).read_bytes())
+                self.assertTrue(has_existing_file_review(archive, path, reviews))
+                (archive / evidence).write_bytes(b'changed')
+                self.assertFalse(has_existing_file_review(archive, path, reviews))
+                target.write_bytes(subprocess.check_output(['git', 'show', self.BASELINE + ':' + path], cwd=root))
+                (archive / evidence).write_bytes((root / evidence).read_bytes())
+                self.assertFalse(has_existing_file_review(archive, path, reviews))
             self.assertEqual(set(validate_changed(archive, self.TARGETS, reviews)), set(self.TARGETS))
-        for path in self.TARGETS:
-            self.assertFalse(has_existing_file_review(root, path, reviews))
-            self.assertEqual(checks.security(root, [path])[1]['outcome'], 'NOT VERIFIED')
+        self.assertEqual(set(publication.ROSTER_PROJECTION_REVIEW), set(self.TARGETS))
+        scan, legacy = checks.security(root, list(self.TARGETS))
+        self.assertEqual((scan['outcome'], legacy['outcome'], legacy['count']), ('PASS', 'PASS', 301))
 
     def test_published_projections_keep_order_and_only_reviewed_original_values(self):
         from scripts.quality_audit.export_gate import validate_changed
