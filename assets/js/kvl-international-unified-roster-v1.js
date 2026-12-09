@@ -252,6 +252,7 @@ function render(host,model){
     if(standard&&globalThis.KVLCommonPlayerProfileV1){
       const api=globalThis.KVLCommonPlayerProfileV1;
       const ref={id:api.idFromHref(p.KVLProfile),verified:!!p.KVLProfile,name:title(p),en:p.en,gender:model.gender==='men'?'M':'W',dob:p.dob,position:p.position,height:p.height,vb:p.directBox,nationality:model.country?.name_ko||model.country?.name_en,omitDetails:['national','sources']};
+      ref.scout={club:p.club,country:p.clubCountry,league:p.clubLeague,season:String(model.year),number:p.number||''};
       if(api.mountSummary(detail,ref,'.kvl-unified-detail-head')){
         const evidence=detail.querySelector(':scope > p');if(evidence)evidence.textContent=p.evidence||'';
         for(const link of detail.querySelectorAll('.kvl-unified-detail-links a'))if(p.directBox&&link.getAttribute('href')===p.directBox)link.remove();

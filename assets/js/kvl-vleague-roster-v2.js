@@ -88,6 +88,9 @@ function render(host,d,team,players){
   if(standard&&globalThis.KVLCommonPlayerProfileV1){
    const api=globalThis.KVLCommonPlayerProfileV1;
    const ref={id:p.playerId,verified:p.profileLinkStatus==='verified-official-draft-registration'&&p.kvlDraft?.playerId===p.playerId,name:p.name,en:p.en,gender:d.competitionId.includes('-M-')?'M':'W',dob:p.dob,position:p.position,height:p.heightCm,heightNote:measurement,affiliation:club(p).name,affiliationLabel:'시즌 소속',nationality:p.nationality,number:p.number,vb:p.volleybox,omitDetails:[...(academic.length?['education']:[]),...(draft||career?['draft']:[]),'sources']};
+   if(p.currentProjectionStatus==='foreign_or_asian_quota'||(p.nationalityCode&&p.nationalityCode!=='KOR')){
+    ref.scout={country:'대한민국',league:'V-리그',season:d.competitionId.slice(-7)};
+   }
    if(api.mountSummary(detail,ref,'.kvlrv2-profile-head')){
     detail.querySelector('.kvlrv2-facts')?.remove();
     detail.querySelector('.kvlrv2-profile-content > h4')?.remove();

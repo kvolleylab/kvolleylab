@@ -92,10 +92,21 @@ function attach(detail,ref){
  if(!detail?.isConnected)return;
  const panel=detail.querySelector('.kvl-cpp-summary');if(!panel)return;
  const status=document.createElement('div');status.className='kvl-cpp-connection';status.textContent='공통 선수 정보 연결 확인 중…';panel.after(status);
+ function unlinked(message){
+  if(!status.isConnected)return;
+  status.textContent=message;
+   if(ref.scout){
+    const slot=document.createElement('div');slot.className='kvl-scout-actions';slot.scoutProfile={
+     name:ref.name,en:ref.en,gender:ref.gender,vb:ref.vb,dob:ref.dob,club:ref.affiliation,number:String(ref.number??''),
+     position:ref.position,nationality:ref.nationality,height:ref.height?String(ref.height):'',...ref.scout};
+    slot.scoutRosterKey=ref.scoutRosterKey||'';
+    status.append(slot);root.dispatchEvent(new CustomEvent('kvl:scout-profile-ready'));
+   }
+ }
  Promise.resolve(root.KVLPlayerCatalogReady).then(catalog=>{
   if(!status.isConnected)return;
   const p=resolve(catalog,ref);
-  if(!p){status.textContent='공통 선수 ID 미확인 · 원본 명단 정보 유지';return}
+  if(!p){unlinked('공통 선수 ID 미확인 · 원본 명단 정보 유지');return}
   // Master identity fields fill gaps only. A roster's measured height, registration position and season affiliation are never replaced.
   const merged={...ref,name:p.nameKo||ref.name||p.nameEn,en:p.nameEn||ref.en,dob:p.birthDate||ref.dob,height:ref.height||p.height,position:ref.position||p.rawPosition,nationality:ref.nationality||p.nationality,vb:ref.vb||p.volleybox};
   const close=panel.querySelector('.kvl-cpp-close');const flag=panel.querySelector('.kvl-cpp-nationality-flag');panel.insertAdjacentHTML('beforebegin',summary(merged));const next=panel.previousElementSibling;if(close)next.querySelector('.kvl-cpp-name').append(close);if(flag)next.querySelector('.kvl-cpp-facts dd[data-nationality]')?.prepend(flag);panel.remove();
@@ -105,7 +116,7 @@ function attach(detail,ref){
   const link=document.createElement('a');link.href='players.html?id='+encodeURIComponent(p.playerId);link.textContent='공통 선수 프로필';status.append(link);
   status.dataset.kvlCppId=p.playerId;
   root.dispatchEvent(new CustomEvent('kvl:common-profile-linked',{detail:{id:p.playerId}}));
- }).catch(()=>{if(status.isConnected)status.textContent='공통 선수 정보 조회 실패 · 원본 명단 정보 유지'});
+ }).catch(()=>unlinked('공통 선수 정보 조회 실패 · 원본 명단 정보 유지'));
 }
 root.KVLCommonPlayerProfileV1=Object.freeze({summary,mountSummary,details,resolve,conflictingIds,idFromHref,attach});
 })(globalThis);
