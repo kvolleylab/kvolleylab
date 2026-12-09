@@ -50,7 +50,7 @@ CONTRACT = {
         },
         'engine': {
             'path': 'data/competitions/vnl-men-2026/data.json',
-            'sha256': '0327a9d855344bf1f47fb3a021326369cdd4b42d6af19e679197cdbe9a912934',
+            'sha256': '94ae2407656360ed48e7d71f9ea144765b634282f375541b3b9d24877a998f18',
             'match_count': 116,
         },
     },

@@ -165,7 +165,7 @@ class ExistingBridgeEvidenceCorrection(unittest.TestCase):
             'data/player-updates/current_value_pilot.json': (1, '8937e89ede374c7010b77e4efe0395f367fe18246058886ae863e62d27a3a5cc'),
             'data/player-updates/current_value_verification.json': (3, 'db00e41fa7c3212c3eb8b98f077f406cf643fe6a3f685d5b096bdc68ba74a8e9'),
             'data/kovo/official-notices/2026-27/draft_registration_bridge.json': (60, '00174e9b007701e6aed2a09ec9ba2e63a9b6584551c5911d610a12513a78e84b'),
-            'data/competitions/vnl-men-2026/data.json': (284, '0327a9d855344bf1f47fb3a021326369cdd4b42d6af19e679197cdbe9a912934'),
+            'data/competitions/vnl-men-2026/data.json': (284, '94ae2407656360ed48e7d71f9ea144765b634282f375541b3b9d24877a998f18'),
             'data/team-rosters/v-league/profile-enrichment-2026-27-v1.json': (188, '2a4e3bb309fc24e521376d88a202d909f0d3b8e7e4950bdfca0c411fc95e15b6'),
         }
         root = Path(__file__).resolve().parents[1]

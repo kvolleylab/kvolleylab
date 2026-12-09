@@ -145,7 +145,7 @@ FROZEN_REVIEW_CONTRACT = {
         "legacy_object_count": 60
     },
     "data/competitions/vnl-men-2026/data.json": {
-        "sha256": "0327a9d855344bf1f47fb3a021326369cdd4b42d6af19e679197cdbe9a912934",
+        "sha256": "94ae2407656360ed48e7d71f9ea144765b634282f375541b3b9d24877a998f18",
         "access_level": "PUBLIC",
         "record_status": "VERIFIED",
         "source_ids": [
@@ -160,11 +160,14 @@ FROZEN_REVIEW_CONTRACT = {
             "VOLLEYBOX-DIRECT-PROFILES-BATCH1-20261123",
             "https://volleybox.net/julio-cesar-cardenas-p25001",
             "https://volleybox.net/pablo-kukartsev-p5137",
-            "VOLLEYBOX-PABLO-KUKARTSEV-DIRECT-20261124"
+            "VOLLEYBOX-PABLO-KUKARTSEV-DIRECT-20261124",
+            "VBW-VNL-2026-M-26460",
+            "VBW-VNL-2026-M-26473",
+            "VBW-VNL-2026-OFFICIAL-ARCHIVE-28b78d02"
         ],
-        "verified_at": "2026-11-24",
-        "evidence": "docs/validation/international-current-club-vnl-batch6-v1-20261124.md",
-        "evidence_sha256": "a8686e54caad2698ff3dd2d0f9ee7cfb94cd842643c2cd248e4e864a24f2ad05",
+        "verified_at": "2026-12-09",
+        "evidence": "docs/validation/vnl-source-replay-20261209.md",
+        "evidence_sha256": "8306e690c8ccad0b1e0ee11d67531e344782c850005c786e88eb14c26a917f39",
         "legacy_object_count": 284
     },
     "data/team-rosters/v-league/profile-enrichment-2026-27-v1.json": {
