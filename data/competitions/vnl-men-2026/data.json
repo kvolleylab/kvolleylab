@@ -1386,9 +1386,9 @@
     },
     {
       "id": "KVL-M-000027",
-      "localTimeLabel": "캐나다 현지 19:30 EDT",
+      "localTimeLabel": "캐나다 현지 19:35 EDT",
       "date": "2026-06-14",
-      "time": "08:30",
+      "time": "08:35",
       "stage": "예선",
       "round": "",
       "bracketLabel": "",
@@ -1429,7 +1429,7 @@
       "venueCountryKo": "캐나다",
       "timezoneAbbr": "EDT",
       "date_local": "2026-06-13",
-      "time_local": "19:30"
+      "time_local": "19:35"
     },
     {
       "id": "KVL-M-000028",
@@ -2093,7 +2093,7 @@
           },
           {
             "home": 25,
-            "away": 21
+            "away": 15
           },
           {
             "home": 18,
@@ -6165,7 +6165,7 @@
         "losses": 7,
         "points": 15,
         "setRatio": "0.821",
-        "pointRatio": "0.980",
+        "pointRatio": "0.975",
         "status": "out",
         "statusLabel": "예선 종료"
       },
@@ -6219,7 +6219,7 @@
         "losses": 9,
         "points": 10,
         "setRatio": "0.581",
-        "pointRatio": "0.949",
+        "pointRatio": "0.954",
         "status": "out",
         "statusLabel": "예선 종료"
       },

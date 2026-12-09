@@ -75,22 +75,21 @@
   async function load(){
     setupViews();
     try{
-      const [participants,matches,standings,finals,setScores,finalStandings]=await Promise.all([
+      const [participants,matches,standings,setScores,finalStandings]=await Promise.all([
         fetch('data/competition/vnl-2026-men-participants.json').then(r=>r.json()),
-        fetch('data/matches/vnl-2026-men.json').then(r=>r.json()),
+        window.KVLVnl2026Calendar.load(),
         fetch('data/standings/vnl-2026-men.json').then(r=>r.json()),
-        fetch('data/matches/vnl-2026-finals.json').then(r=>r.json()),
         fetch('data/results/vnl-2026-men-set-scores.json').then(r=>r.json()),
         fetch('data/standings/vnl-2026-men-final.json').then(r=>r.json())
       ]);
       renderTeams(participants);renderPreliminaryStandings(standings);
       scoreMap=new Map((setScores.matches||[]).map(r=>[r.match_id,r]));
-      const prelim=matches.matches||[],finalList=finals.matches||[];
-      allMatches=[...prelim,...finalList];
+      const prelim=matches.filter(m=>m.stage==='preliminary'),finalList=matches.filter(m=>m.stage==='finals');
+      allMatches=matches;
       $('#vnlPrelimMatchCount').textContent=prelim.length;
       $('#vnlFinalMatchCount').textContent=finalList.length;
       $('#vnlCompletedCount').textContent=allMatches.filter(m=>m.status==='completed').length;
-      renderFilters();renderResults();renderFinalStandings(finalStandings);renderFinalRound(finals);
+      renderFilters();renderResults();renderFinalStandings(finalStandings);renderFinalRound({matches:finalList});
     }catch(err){
       console.error(err);
       ['#vnlResults','#vnlPreliminaryStandings','#vnlFinalStandings','#vnlCountries'].forEach(sel=>{const n=$(sel);if(n)n.innerHTML='<div class="cd-empty">데이터를 불러오지 못했습니다.</div>'});
