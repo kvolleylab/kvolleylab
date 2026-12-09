@@ -16,7 +16,7 @@
         "dob": "1990-12-28",
         "nationality": "대한민국",
         "nationalityCode": "KOR",
-        "playerId": "KVL-P-001620",
+        "playerId": "KVL-P-001817",
         "volleybox": null,
         "sourceId": "KVL-SRC-VLEAGUE-2026-27-ROSTER-20261028",
         "registrationSource": "https://kovo.co.kr/news/official-notices/155577",
@@ -26,7 +26,8 @@
         "profileLinkStatus": "canonical-created",
         "profileBasis": "reviewed-season-master",
         "sourceNote": "소속·등번호·포지션은 시즌 등록 공시 기준. 기본 프로필은 기존 검수자료 및 공식 미디어가이드 참고이며 현재 측정값과 다를 수 있습니다.",
-        "currentProjectionStatus": "first_registration"
+        "currentProjectionStatus": "first_registration",
+        "legacyPlayerId": "KVL-P-001620"
       },
       {
         "number": 2,
@@ -37,7 +38,7 @@
         "dob": "1985-12-16",
         "nationality": "대한민국",
         "nationalityCode": "KOR",
-        "playerId": "KVL-P-001621",
+        "playerId": "KVL-P-001818",
         "volleybox": null,
         "sourceId": "KVL-SRC-VLEAGUE-2026-27-ROSTER-20261028",
         "registrationSource": "https://kovo.co.kr/news/official-notices/155577",
@@ -47,7 +48,8 @@
         "profileLinkStatus": "canonical-created",
         "profileBasis": "reviewed-season-master",
         "sourceNote": "소속·등번호·포지션은 시즌 등록 공시 기준. 기본 프로필은 기존 검수자료 및 공식 미디어가이드 참고이며 현재 측정값과 다를 수 있습니다.",
-        "currentProjectionStatus": "first_registration"
+        "currentProjectionStatus": "first_registration",
+        "legacyPlayerId": "KVL-P-001621"
       },
       {
         "number": 3,
@@ -79,7 +81,7 @@
         "dob": "2000-09-23",
         "nationality": "일본",
         "nationalityCode": "JPN",
-        "playerId": "KVL-P-001622",
+        "playerId": "KVL-P-001819",
         "volleybox": "https://volleybox.net/ko/ryu-yamamoto-p80475",
         "sourceId": "KVL-SRC-VLEAGUE-2026-27-ROSTER-20261028",
         "registrationSource": "https://kovo.co.kr/news/official-notices/157539",
@@ -90,7 +92,8 @@
         "profileBasis": "reviewed-season-master",
         "nationalitySource": "https://kovo.co.kr/news/official-notices/157539",
         "sourceNote": "소속·등번호·포지션은 시즌 등록 공시 기준. 기본 프로필은 기존 검수자료 및 공식 미디어가이드 참고이며 현재 측정값과 다를 수 있습니다.",
-        "currentProjectionStatus": "foreign_or_asian_quota"
+        "currentProjectionStatus": "foreign_or_asian_quota",
+        "legacyPlayerId": "KVL-P-001622"
       },
       {
         "number": 7,
@@ -122,7 +125,7 @@
         "dob": "2000-01-27",
         "nationality": "캐나다",
         "nationalityCode": "CAN",
-        "playerId": "KVL-P-001623",
+        "playerId": "KVL-P-001820",
         "volleybox": "https://volleybox.net/xander-ketrzynski-p23662",
         "sourceId": "KVL-SRC-VLEAGUE-2026-27-ROSTER-20261028",
         "registrationSource": "https://kovo.co.kr/news/official-notices/157538",
@@ -133,7 +136,8 @@
         "profileBasis": "reviewed-season-master",
         "nationalitySource": "https://kovo.co.kr/news/official-notices/157538",
         "sourceNote": "소속·등번호·포지션은 시즌 등록 공시 기준. 기본 프로필은 기존 검수자료 및 공식 미디어가이드 참고이며 현재 측정값과 다를 수 있습니다.",
-        "currentProjectionStatus": "foreign_or_asian_quota"
+        "currentProjectionStatus": "foreign_or_asian_quota",
+        "legacyPlayerId": "KVL-P-001623"
       },
       {
         "number": 10,
@@ -186,7 +190,7 @@
         "dob": "1991-08-21",
         "nationality": "대한민국",
         "nationalityCode": "KOR",
-        "playerId": "KVL-P-001624",
+        "playerId": "KVL-P-001821",
         "volleybox": null,
         "sourceId": "KVL-SRC-VLEAGUE-2026-27-ROSTER-20261028",
         "registrationSource": "https://kovo.co.kr/news/official-notices/155577",
@@ -196,7 +200,8 @@
         "profileLinkStatus": "canonical-created",
         "profileBasis": "reviewed-season-master",
         "sourceNote": "소속·등번호·포지션은 시즌 등록 공시 기준. 기본 프로필은 기존 검수자료 및 공식 미디어가이드 참고이며 현재 측정값과 다를 수 있습니다.",
-        "currentProjectionStatus": "first_registration"
+        "currentProjectionStatus": "first_registration",
+        "legacyPlayerId": "KVL-P-001624"
       },
       {
         "number": 13,
@@ -228,7 +233,7 @@
         "dob": "2003-04-02",
         "nationality": "대한민국",
         "nationalityCode": "KOR",
-        "playerId": "KVL-P-001625",
+        "playerId": "KVL-P-001822",
         "volleybox": "https://volleybox.net/ko/hyeo-nil-seo-p93456",
         "sourceId": "KVL-SRC-VLEAGUE-2026-27-ROSTER-20261028",
         "registrationSource": "https://kovo.co.kr/news/official-notices/155577",
@@ -238,7 +243,8 @@
         "profileLinkStatus": "canonical-created",
         "profileBasis": "reviewed-season-master",
         "sourceNote": "소속·등번호·포지션은 시즌 등록 공시 기준. 기본 프로필은 기존 검수자료 및 공식 미디어가이드 참고이며 현재 측정값과 다를 수 있습니다.",
-        "currentProjectionStatus": "first_registration"
+        "currentProjectionStatus": "first_registration",
+        "legacyPlayerId": "KVL-P-001625"
       },
       {
         "number": 15,
@@ -312,7 +318,7 @@
         "dob": "2004-03-25",
         "nationality": "대한민국",
         "nationalityCode": "KOR",
-        "playerId": "KVL-P-001626",
+        "playerId": "KVL-P-001823",
         "volleybox": null,
         "sourceId": "KVL-SRC-VLEAGUE-2026-27-ROSTER-20261028",
         "registrationSource": "https://kovo.co.kr/news/official-notices/155577",
@@ -322,7 +328,8 @@
         "profileLinkStatus": "canonical-created",
         "profileBasis": "reviewed-season-master",
         "sourceNote": "소속·등번호·포지션은 시즌 등록 공시 기준. 기본 프로필은 기존 검수자료 및 공식 미디어가이드 참고이며 현재 측정값과 다를 수 있습니다.",
-        "currentProjectionStatus": "first_registration"
+        "currentProjectionStatus": "first_registration",
+        "legacyPlayerId": "KVL-P-001626"
       },
       {
         "number": 20,
@@ -333,7 +340,7 @@
         "dob": "2007-07-05",
         "nationality": "대한민국",
         "nationalityCode": "KOR",
-        "playerId": "KVL-P-001627",
+        "playerId": "KVL-P-001824",
         "volleybox": "https://volleybox.net/ko/ui-young-jeong-p316187",
         "sourceId": "KVL-SRC-VLEAGUE-2026-27-ROSTER-20261028",
         "registrationSource": "https://kovo.co.kr/news/official-notices/155577",
@@ -343,7 +350,8 @@
         "profileLinkStatus": "canonical-created",
         "profileBasis": "reviewed-season-master",
         "sourceNote": "소속·등번호·포지션은 시즌 등록 공시 기준. 기본 프로필은 기존 검수자료 및 공식 미디어가이드 참고이며 현재 측정값과 다를 수 있습니다.",
-        "currentProjectionStatus": "first_registration"
+        "currentProjectionStatus": "first_registration",
+        "legacyPlayerId": "KVL-P-001627"
       },
       {
         "number": 21,
@@ -375,7 +383,7 @@
         "dob": "2003-04-04",
         "nationality": "대한민국",
         "nationalityCode": "KOR",
-        "playerId": "KVL-P-001628",
+        "playerId": "KVL-P-001825",
         "volleybox": null,
         "sourceId": "KVL-SRC-VLEAGUE-2026-27-ROSTER-20261028",
         "registrationSource": "https://kovo.co.kr/news/official-notices/155577",
@@ -385,7 +393,8 @@
         "profileLinkStatus": "canonical-created",
         "profileBasis": "reviewed-season-master",
         "sourceNote": "소속·등번호·포지션은 시즌 등록 공시 기준. 기본 프로필은 기존 검수자료 및 공식 미디어가이드 참고이며 현재 측정값과 다를 수 있습니다.",
-        "currentProjectionStatus": "first_registration"
+        "currentProjectionStatus": "first_registration",
+        "legacyPlayerId": "KVL-P-001628"
       },
       {
         "number": 25,
@@ -412,22 +421,23 @@
         "number": 27,
         "name": "김영태",
         "en": "Young-Tae Kim",
-        "position": "OH",
+        "position": "MB",
         "heightCm": 194,
         "dob": "2002-06-04",
         "nationality": "대한민국",
         "nationalityCode": "KOR",
-        "playerId": "KVL-P-001629",
+        "playerId": "KVL-P-001826",
         "volleybox": "https://volleybox.net/ko/young-tae-kim-p317391",
         "sourceId": "KVL-SRC-VLEAGUE-2026-27-ROSTER-20261028",
         "registrationSource": "https://kovo.co.kr/news/official-notices/155577",
-        "lastChangeSource": "https://kovo.co.kr/news/official-notices/155577",
+        "lastChangeSource": "https://kovo.co.kr/news/official-notices/157686",
         "registrationDate": "2026-10-17",
         "recordStatus": "reviewed-notice-snapshot",
         "profileLinkStatus": "canonical-created",
         "profileBasis": "reviewed-season-master",
         "sourceNote": "소속·등번호·포지션은 시즌 등록 공시 기준. 기본 프로필은 기존 검수자료 및 공식 미디어가이드 참고이며 현재 측정값과 다를 수 있습니다.",
-        "currentProjectionStatus": "first_registration"
+        "currentProjectionStatus": "position_change",
+        "legacyPlayerId": "KVL-P-001629"
       },
       {
         "number": 71,
@@ -438,7 +448,7 @@
         "dob": "2007-05-22",
         "nationality": "대한민국",
         "nationalityCode": "KOR",
-        "playerId": "KVL-P-001630",
+        "playerId": "KVL-P-001827",
         "volleybox": "https://volleybox.net/ko/jun-ho-lee-p224415",
         "sourceId": "KVL-SRC-VLEAGUE-2026-27-ROSTER-20261028",
         "registrationSource": "https://kovo.co.kr/news/official-notices/155577",
@@ -448,7 +458,8 @@
         "profileLinkStatus": "canonical-created",
         "profileBasis": "reviewed-season-master",
         "sourceNote": "소속·등번호·포지션은 시즌 등록 공시 기준. 기본 프로필은 기존 검수자료 및 공식 미디어가이드 참고이며 현재 측정값과 다를 수 있습니다.",
-        "currentProjectionStatus": "first_registration"
+        "currentProjectionStatus": "first_registration",
+        "legacyPlayerId": "KVL-P-001630"
       },
       {
         "number": 88,
@@ -459,7 +470,7 @@
         "dob": "1998-03-29",
         "nationality": "대한민국",
         "nationalityCode": "KOR",
-        "playerId": "KVL-P-001631",
+        "playerId": "KVL-P-001828",
         "volleybox": null,
         "sourceId": "KVL-SRC-VLEAGUE-2026-27-ROSTER-20261028",
         "registrationSource": "https://kovo.co.kr/news/official-notices/155577",
@@ -469,7 +480,8 @@
         "profileLinkStatus": "canonical-created",
         "profileBasis": "reviewed-season-master",
         "sourceNote": "소속·등번호·포지션은 시즌 등록 공시 기준. 기본 프로필은 기존 검수자료 및 공식 미디어가이드 참고이며 현재 측정값과 다를 수 있습니다.",
-        "currentProjectionStatus": "first_registration"
+        "currentProjectionStatus": "first_registration",
+        "legacyPlayerId": "KVL-P-001631"
       }
     ]
   },
@@ -490,7 +502,7 @@
         "dob": "1994-08-09",
         "nationality": "중국",
         "nationalityCode": "CHN",
-        "playerId": "KVL-P-001632",
+        "playerId": "KVL-P-001829",
         "volleybox": null,
         "sourceId": "KVL-SRC-VLEAGUE-2026-27-ROSTER-20261028",
         "registrationSource": "https://kovo.co.kr/news/official-notices/157527",
@@ -501,7 +513,8 @@
         "profileBasis": "reviewed-season-master",
         "nationalitySource": "https://kovo.co.kr/news/official-notices/157527",
         "sourceNote": "소속·등번호·포지션은 시즌 등록 공시 기준. 기본 프로필은 기존 검수자료 및 공식 미디어가이드 참고이며 현재 측정값과 다를 수 있습니다.",
-        "currentProjectionStatus": "foreign_or_asian_quota"
+        "currentProjectionStatus": "foreign_or_asian_quota",
+        "legacyPlayerId": "KVL-P-001632"
       },
       {
         "number": 3,
@@ -512,7 +525,7 @@
         "dob": "1992-08-26",
         "nationality": "대한민국",
         "nationalityCode": "KOR",
-        "playerId": "KVL-P-001633",
+        "playerId": "KVL-P-001830",
         "volleybox": null,
         "sourceId": "KVL-SRC-VLEAGUE-2026-27-ROSTER-20261028",
         "registrationSource": "https://kovo.co.kr/news/official-notices/155578",
@@ -522,7 +535,8 @@
         "profileLinkStatus": "canonical-created",
         "profileBasis": "reviewed-season-master",
         "sourceNote": "소속·등번호·포지션은 시즌 등록 공시 기준. 기본 프로필은 기존 검수자료 및 공식 미디어가이드 참고이며 현재 측정값과 다를 수 있습니다.",
-        "currentProjectionStatus": "first_registration"
+        "currentProjectionStatus": "first_registration",
+        "legacyPlayerId": "KVL-P-001633"
       },
       {
         "number": 5,
@@ -617,7 +631,7 @@
         "dob": "2002-08-21",
         "nationality": "대한민국",
         "nationalityCode": "KOR",
-        "playerId": "KVL-P-001634",
+        "playerId": "KVL-P-001831",
         "volleybox": null,
         "sourceId": "KVL-SRC-VLEAGUE-2026-27-ROSTER-20261028",
         "registrationSource": "https://kovo.co.kr/news/official-notices/155578",
@@ -627,7 +641,8 @@
         "profileLinkStatus": "canonical-created",
         "profileBasis": "reviewed-season-master",
         "sourceNote": "소속·등번호·포지션은 시즌 등록 공시 기준. 기본 프로필은 기존 검수자료 및 공식 미디어가이드 참고이며 현재 측정값과 다를 수 있습니다.",
-        "currentProjectionStatus": "first_registration"
+        "currentProjectionStatus": "first_registration",
+        "legacyPlayerId": "KVL-P-001634"
       },
       {
         "number": 11,
@@ -638,7 +653,7 @@
         "dob": null,
         "nationality": "대한민국",
         "nationalityCode": "KOR",
-        "playerId": "KVL-P-001635",
+        "playerId": "KVL-P-001832",
         "volleybox": null,
         "sourceId": "KVL-SRC-VLEAGUE-2026-27-ROSTER-20261028",
         "registrationSource": "https://kovo.co.kr/news/official-notices/155578",
@@ -651,7 +666,8 @@
         "sourceDob": "1988-04-19",
         "comparisonDob": "1988-04-28",
         "sourceNote": "기존 명단과 팸플릿 표기 비교: 생년월일: 1988-04-28 → 1988-04-19",
-        "currentProjectionStatus": "first_registration"
+        "currentProjectionStatus": "first_registration",
+        "legacyPlayerId": "KVL-P-001635"
       },
       {
         "number": 12,
@@ -683,7 +699,7 @@
         "dob": "1990-03-23",
         "nationality": "쿠바",
         "nationalityCode": "CUB",
-        "playerId": "KVL-P-001636",
+        "playerId": "KVL-P-001833",
         "volleybox": null,
         "sourceId": "KVL-SRC-VLEAGUE-2026-27-ROSTER-20261028",
         "registrationSource": "https://kovo.co.kr/news/official-notices/157526",
@@ -694,7 +710,8 @@
         "profileBasis": "reviewed-season-master",
         "nationalitySource": "https://kovo.co.kr/news/official-notices/157526",
         "sourceNote": "소속·등번호·포지션은 시즌 등록 공시 기준. 기본 프로필은 기존 검수자료 및 공식 미디어가이드 참고이며 현재 측정값과 다를 수 있습니다.",
-        "currentProjectionStatus": "foreign_or_asian_quota"
+        "currentProjectionStatus": "foreign_or_asian_quota",
+        "legacyPlayerId": "KVL-P-001636"
       },
       {
         "number": 17,
@@ -705,7 +722,7 @@
         "dob": "2002-10-21",
         "nationality": "대한민국",
         "nationalityCode": "KOR",
-        "playerId": "KVL-P-001637",
+        "playerId": "KVL-P-001834",
         "volleybox": null,
         "sourceId": "KVL-SRC-VLEAGUE-2026-27-ROSTER-20261028",
         "registrationSource": "https://kovo.co.kr/news/official-notices/155578",
@@ -715,7 +732,8 @@
         "profileLinkStatus": "canonical-created",
         "profileBasis": "reviewed-season-master",
         "sourceNote": "소속·등번호·포지션은 시즌 등록 공시 기준. 기본 프로필은 기존 검수자료 및 공식 미디어가이드 참고이며 현재 측정값과 다를 수 있습니다.",
-        "currentProjectionStatus": "first_registration"
+        "currentProjectionStatus": "first_registration",
+        "legacyPlayerId": "KVL-P-001637"
       },
       {
         "number": 20,
@@ -726,7 +744,7 @@
         "dob": "2001-04-27",
         "nationality": "대한민국",
         "nationalityCode": "KOR",
-        "playerId": "KVL-P-001638",
+        "playerId": "KVL-P-001835",
         "volleybox": null,
         "sourceId": "KVL-SRC-VLEAGUE-2026-27-ROSTER-20261028",
         "registrationSource": "https://kovo.co.kr/news/official-notices/155578",
@@ -736,7 +754,8 @@
         "profileLinkStatus": "canonical-created",
         "profileBasis": "reviewed-season-master",
         "sourceNote": "소속·등번호·포지션은 시즌 등록 공시 기준. 기본 프로필은 기존 검수자료 및 공식 미디어가이드 참고이며 현재 측정값과 다를 수 있습니다.",
-        "currentProjectionStatus": "first_registration"
+        "currentProjectionStatus": "first_registration",
+        "legacyPlayerId": "KVL-P-001638"
       },
       {
         "number": 23,
@@ -747,7 +766,7 @@
         "dob": "2000-11-30",
         "nationality": "대한민국",
         "nationalityCode": "KOR",
-        "playerId": "KVL-P-001639",
+        "playerId": "KVL-P-001836",
         "volleybox": null,
         "sourceId": "KVL-SRC-VLEAGUE-2026-27-ROSTER-20261028",
         "registrationSource": "https://kovo.co.kr/news/official-notices/155578",
@@ -757,7 +776,8 @@
         "profileLinkStatus": "canonical-created",
         "profileBasis": "reviewed-season-master",
         "sourceNote": "소속·등번호·포지션은 시즌 등록 공시 기준. 기본 프로필은 기존 검수자료 및 공식 미디어가이드 참고이며 현재 측정값과 다를 수 있습니다.",
-        "currentProjectionStatus": "first_registration"
+        "currentProjectionStatus": "first_registration",
+        "legacyPlayerId": "KVL-P-001639"
       },
       {
         "number": 30,
@@ -810,7 +830,7 @@
         "dob": "2006-04-24",
         "nationality": "대한민국",
         "nationalityCode": "KOR",
-        "playerId": "KVL-P-001640",
+        "playerId": "KVL-P-001837",
         "volleybox": null,
         "sourceId": "KVL-SRC-VLEAGUE-2026-27-ROSTER-20261028",
         "registrationSource": "https://kovo.co.kr/news/official-notices/155578",
@@ -820,7 +840,8 @@
         "profileLinkStatus": "canonical-created",
         "profileBasis": "reviewed-season-master",
         "sourceNote": "소속·등번호·포지션은 시즌 등록 공시 기준. 기본 프로필은 기존 검수자료 및 공식 미디어가이드 참고이며 현재 측정값과 다를 수 있습니다.",
-        "currentProjectionStatus": "first_registration"
+        "currentProjectionStatus": "first_registration",
+        "legacyPlayerId": "KVL-P-001640"
       },
       {
         "number": 56,
@@ -831,7 +852,7 @@
         "dob": "1994-04-07",
         "nationality": "대한민국",
         "nationalityCode": "KOR",
-        "playerId": "KVL-P-001641",
+        "playerId": "KVL-P-001838",
         "volleybox": null,
         "sourceId": "KVL-SRC-VLEAGUE-2026-27-ROSTER-20261028",
         "registrationSource": "https://kovo.co.kr/news/official-notices/155578",
@@ -841,7 +862,8 @@
         "profileLinkStatus": "canonical-created",
         "profileBasis": "reviewed-season-master",
         "sourceNote": "소속·등번호·포지션은 시즌 등록 공시 기준. 기본 프로필은 기존 검수자료 및 공식 미디어가이드 참고이며 현재 측정값과 다를 수 있습니다.",
-        "currentProjectionStatus": "first_registration"
+        "currentProjectionStatus": "first_registration",
+        "legacyPlayerId": "KVL-P-001641"
       },
       {
         "number": 67,
@@ -852,7 +874,7 @@
         "dob": "2002-06-07",
         "nationality": "대한민국",
         "nationalityCode": "KOR",
-        "playerId": "KVL-P-001642",
+        "playerId": "KVL-P-001839",
         "volleybox": null,
         "sourceId": "KVL-SRC-VLEAGUE-2026-27-ROSTER-20261028",
         "registrationSource": "https://kovo.co.kr/news/official-notices/155578",
@@ -862,7 +884,8 @@
         "profileLinkStatus": "canonical-created",
         "profileBasis": "reviewed-season-master",
         "sourceNote": "소속·등번호·포지션은 시즌 등록 공시 기준. 기본 프로필은 기존 검수자료 및 공식 미디어가이드 참고이며 현재 측정값과 다를 수 있습니다.",
-        "currentProjectionStatus": "first_registration"
+        "currentProjectionStatus": "first_registration",
+        "legacyPlayerId": "KVL-P-001642"
       },
       {
         "number": 71,
@@ -873,7 +896,7 @@
         "dob": "1997-01-23",
         "nationality": "대한민국",
         "nationalityCode": "KOR",
-        "playerId": "KVL-P-001643",
+        "playerId": "KVL-P-001840",
         "volleybox": null,
         "sourceId": "KVL-SRC-VLEAGUE-2026-27-ROSTER-20261028",
         "registrationSource": "https://kovo.co.kr/news/official-notices/155578",
@@ -883,7 +906,8 @@
         "profileLinkStatus": "canonical-created",
         "profileBasis": "reviewed-season-master",
         "sourceNote": "소속·등번호·포지션은 시즌 등록 공시 기준. 기본 프로필은 기존 검수자료 및 공식 미디어가이드 참고이며 현재 측정값과 다를 수 있습니다.",
-        "currentProjectionStatus": "first_registration"
+        "currentProjectionStatus": "first_registration",
+        "legacyPlayerId": "KVL-P-001643"
       }
     ]
   },
@@ -904,7 +928,7 @@
         "dob": "1992-11-09",
         "nationality": "대한민국",
         "nationalityCode": "KOR",
-        "playerId": "KVL-P-001644",
+        "playerId": "KVL-P-001841",
         "volleybox": null,
         "sourceId": "KVL-SRC-VLEAGUE-2026-27-ROSTER-20261028",
         "registrationSource": "https://kovo.co.kr/news/official-notices/155579",
@@ -914,7 +938,8 @@
         "profileLinkStatus": "canonical-created",
         "profileBasis": "reviewed-season-master",
         "sourceNote": "소속·등번호·포지션은 시즌 등록 공시 기준. 기본 프로필은 기존 검수자료 및 공식 미디어가이드 참고이며 현재 측정값과 다를 수 있습니다.",
-        "currentProjectionStatus": "number_change"
+        "currentProjectionStatus": "number_change",
+        "legacyPlayerId": "KVL-P-001644"
       },
       {
         "number": 2,
@@ -925,7 +950,7 @@
         "dob": "2004-04-05",
         "nationality": "대한민국",
         "nationalityCode": "KOR",
-        "playerId": "KVL-P-001645",
+        "playerId": "KVL-P-001842",
         "volleybox": null,
         "sourceId": "KVL-SRC-VLEAGUE-2026-27-ROSTER-20261028",
         "registrationSource": "https://kovo.co.kr/news/official-notices/155579",
@@ -935,7 +960,8 @@
         "profileLinkStatus": "canonical-created",
         "profileBasis": "reviewed-season-master",
         "sourceNote": "소속·등번호·포지션은 시즌 등록 공시 기준. 기본 프로필은 기존 검수자료 및 공식 미디어가이드 참고이며 현재 측정값과 다를 수 있습니다.",
-        "currentProjectionStatus": "first_registration"
+        "currentProjectionStatus": "first_registration",
+        "legacyPlayerId": "KVL-P-001645"
       },
       {
         "number": 3,
@@ -946,7 +972,7 @@
         "dob": null,
         "nationality": "대한민국",
         "nationalityCode": "KOR",
-        "playerId": "KVL-P-001646",
+        "playerId": "KVL-P-001843",
         "volleybox": "https://volleybox.net/ko/sang-woo-park-p317393",
         "sourceId": "KVL-SRC-VLEAGUE-2026-27-ROSTER-20261028",
         "registrationSource": "https://kovo.co.kr/news/official-notices/155579",
@@ -959,7 +985,8 @@
         "sourceDob": "2003-08-08",
         "comparisonDob": "2003-08-06",
         "sourceNote": "기존 명단과 팸플릿 표기 비교: 생년월일: 2003-08-06 → 2003-08-08",
-        "currentProjectionStatus": "number_change"
+        "currentProjectionStatus": "number_change",
+        "legacyPlayerId": "KVL-P-001646"
       },
       {
         "number": 5,
@@ -1033,7 +1060,7 @@
         "dob": "2000-10-18",
         "nationality": "대한민국",
         "nationalityCode": "KOR",
-        "playerId": "KVL-P-001647",
+        "playerId": "KVL-P-001844",
         "volleybox": null,
         "sourceId": "KVL-SRC-VLEAGUE-2026-27-ROSTER-20261028",
         "registrationSource": "https://kovo.co.kr/news/official-notices/155579",
@@ -1043,7 +1070,8 @@
         "profileLinkStatus": "canonical-created",
         "profileBasis": "reviewed-season-master",
         "sourceNote": "소속·등번호·포지션은 시즌 등록 공시 기준. 기본 프로필은 기존 검수자료 및 공식 미디어가이드 참고이며 현재 측정값과 다를 수 있습니다.",
-        "currentProjectionStatus": "number_change"
+        "currentProjectionStatus": "number_change",
+        "legacyPlayerId": "KVL-P-001647"
       },
       {
         "number": 10,
@@ -1054,7 +1082,7 @@
         "dob": "1997-02-23",
         "nationality": "대한민국",
         "nationalityCode": "KOR",
-        "playerId": "KVL-P-001648",
+        "playerId": "KVL-P-001845",
         "volleybox": null,
         "sourceId": "KVL-SRC-VLEAGUE-2026-27-ROSTER-20261028",
         "registrationSource": "https://kovo.co.kr/news/official-notices/155579",
@@ -1064,7 +1092,8 @@
         "profileLinkStatus": "canonical-created",
         "profileBasis": "reviewed-season-master",
         "sourceNote": "소속·등번호·포지션은 시즌 등록 공시 기준. 기본 프로필은 기존 검수자료 및 공식 미디어가이드 참고이며 현재 측정값과 다를 수 있습니다.",
-        "currentProjectionStatus": "first_registration"
+        "currentProjectionStatus": "first_registration",
+        "legacyPlayerId": "KVL-P-001648"
       },
       {
         "number": 11,
@@ -1096,7 +1125,7 @@
         "dob": "2002-03-26",
         "nationality": "대한민국",
         "nationalityCode": "KOR",
-        "playerId": "KVL-P-001649",
+        "playerId": "KVL-P-001846",
         "volleybox": null,
         "sourceId": "KVL-SRC-VLEAGUE-2026-27-ROSTER-20261028",
         "registrationSource": "https://kovo.co.kr/news/official-notices/155579",
@@ -1106,7 +1135,8 @@
         "profileLinkStatus": "canonical-created",
         "profileBasis": "reviewed-season-master",
         "sourceNote": "소속·등번호·포지션은 시즌 등록 공시 기준. 기본 프로필은 기존 검수자료 및 공식 미디어가이드 참고이며 현재 측정값과 다를 수 있습니다.",
-        "currentProjectionStatus": "first_registration"
+        "currentProjectionStatus": "first_registration",
+        "legacyPlayerId": "KVL-P-001649"
       },
       {
         "number": 13,
@@ -1138,7 +1168,7 @@
         "dob": "1997-12-27",
         "nationality": "대한민국",
         "nationalityCode": "KOR",
-        "playerId": "KVL-P-001650",
+        "playerId": "KVL-P-001847",
         "volleybox": null,
         "sourceId": "KVL-SRC-VLEAGUE-2026-27-ROSTER-20261028",
         "registrationSource": "https://kovo.co.kr/news/official-notices/155579",
@@ -1148,7 +1178,8 @@
         "profileLinkStatus": "canonical-created",
         "profileBasis": "reviewed-season-master",
         "sourceNote": "소속·등번호·포지션은 시즌 등록 공시 기준. 기본 프로필은 기존 검수자료 및 공식 미디어가이드 참고이며 현재 측정값과 다를 수 있습니다.",
-        "currentProjectionStatus": "first_registration"
+        "currentProjectionStatus": "first_registration",
+        "legacyPlayerId": "KVL-P-001650"
       },
       {
         "number": 15,
@@ -1180,7 +1211,7 @@
         "dob": "1996-07-02",
         "nationality": "대한민국",
         "nationalityCode": "KOR",
-        "playerId": "KVL-P-001651",
+        "playerId": "KVL-P-001848",
         "volleybox": null,
         "sourceId": "KVL-SRC-VLEAGUE-2026-27-ROSTER-20261028",
         "registrationSource": "https://kovo.co.kr/news/official-notices/155579",
@@ -1190,7 +1221,8 @@
         "profileLinkStatus": "canonical-created",
         "profileBasis": "reviewed-season-master",
         "sourceNote": "소속·등번호·포지션은 시즌 등록 공시 기준. 기본 프로필은 기존 검수자료 및 공식 미디어가이드 참고이며 현재 측정값과 다를 수 있습니다.",
-        "currentProjectionStatus": "first_registration"
+        "currentProjectionStatus": "first_registration",
+        "legacyPlayerId": "KVL-P-001651"
       },
       {
         "number": 17,

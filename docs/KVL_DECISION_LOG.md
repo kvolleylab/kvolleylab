@@ -1,5 +1,22 @@
 # K-Volley Lab — Decision Log & Session Handoff
 
+## 2026-12-08 · VNL 남자 6개국 v25 복원 시 명단과 ID 보존
+
+PR #455 개발 브랜치 적용 승인. 과거 복원본은 99명의 기존 선수 ID 없이 연봉과 메모를 다시 쓰므로 두 워크플로에서 제거했다. 두 진입점은 같은 리비전의 검증기를 읽기 권한으로 실행한다. 저장된 JSON의 선수 99명·고유 ID·6개국과 국가별 페이지의 명단 연결을 검사한다. 기존 메모의 공개등급과 세 파일의 게시 승인은 별도 검수 대상이다. 이번 범위는 두 복원 작업에 한정하며 운영 배포는 별도 승인 대상이다. 기준 main `1a956e54031a473667facbaf56e880df000854a6`, 개발 기준 `62b436efb2896b9e65c11869408f8fded3af02e1`.
+
+## 2026-12-07 · 감사 진단의 대상 수 및 워크플로 증거 보존
+
+Status: IMPLEMENTED ON PR #455 / LOCAL QA VERIFIED / NEW ACTIONS PENDING / NOT DEPLOYED.
+후속 main `7811e17026af9c33f043aa17eb903b93ff18c836`의 이준 sourceNote 한 필드 변화를 전체 JSON 비교 후 보존 동기화했다. 이전 승인 정정과 다른 모든 값은 불변이며 기존 원장 사본 검증기의 고정 reference·사전/사후 hash를 함께 갱신했다.
+기준 main `f11068b02ab02383ba94c9299138b300b1687159`, 이전 검수 head `001769339d0c3dd2ad82b1cdf8f0ea3d5eeab652`. 인증 실행 47721538719는 43단계·217검사를 완료해 210 PASS / 6 NOT VERIFIED / 1 NOT RUN, 경기 원장 두 비교 PASS, 최종 BLOCKED였다. 빈 roster secret에서 census 2,184회를 0회로 보고하던 진단 오류를 수정하고, 잘못된 workflow 하나가 전체 inventory와 독립 paths 검사를 중단시키지 않도록 보완했다. 전체 workflow bytes와 모든 run 명령의 hash를 공개 원문 없이 보존한다. 기존 77 workflow·41 쓰기 권한 검수와 필수 ID를 유지하며 감사 회귀 345/345 PASS. 새 head는 이전 인증 PASS를 재사용하지 않고 별도 Actions 검증한다. 운영 설정·자동화·원본 데이터·보호 PR은 변경하지 않는다. [변경과 남은 7개 경계](quality-audit/V2_DIAGNOSTIC_REPAIR_20261207.md).
+
+## 2026-12-03 · 감사 원장 충돌32건 및 이름3건의 개발 사본 정정 허용
+
+Status: USER IDENTITY CONFIRMED / ISOLATED BRANCH CORRECTION AUTHORIZED / IMPLEMENTED / QA PENDING / NOT DEPLOYED.
+사용자는 여광우(2006-03-11·인하대5·L), 박경빈(2005-01-05·인하대6·S), 신준우(2004-04-15·조선대15·OH)를 확인했고 I01–I32의 충돌 쌍도 모두 다른 사람으로 확인했다. 이어 이35건에 한한 독립 개발 브랜치 원장 사본 정정·검증을 허용했다. 최초 MASTER 수정 금지 중 이 제한된 개발 범위만 대체한다. Drive 원본, 회원자료, 운영 배포는 승인에 포함되지 않는다.
+
+main `7613fd6ccd60c3d5df56a281de56b5eec57ca758`, 정정 전 `22cc3df84997b619eebfa062bf6ebbf4df968a60`, 브랜치 `fix/audit-player-corrections-20261203`, PR #455. 프로32개 ID를001817–001848로 분리하고 기존 국가대표/공통 소유권은 보존한다. 이름3건 외의 DOB·소속·이력은 그대로다. 현재 명단32행과 이름 조회64개의 공개 참조를 연결한다. 기존32개 ID의 개인 기능 제한은 유지하고 메모/관심선수를 이관하지 않는다. 원래 global identity assertion, 역사 전수 비교와 UI72개를 유지하며 정확한 변경 범위·실패·중단 재개 검사10개를 추가한다. 실제 전체 감사 및 운영 승인은 별도다. #445·#446·#449와 운영 자동화 정책은 불변. [범위·근거·롤백](quality-audit/V2_APPROVED_SOURCE_CORRECTIONS_20261203.md).
+
 
 ## 2026-11-29 · 공식 새 시즌 준비 및 소유자 승인 전환 v1
 
@@ -1220,18 +1237,149 @@ Status: IMPLEMENTED IN DRAFT / PARTIAL QA / NOT DEPLOYED. 최신 main c5455085ed
 Status: IMPLEMENTED IN DRAFT / QA PENDING / NOT DEPLOYED. 사용자 요청에 따라 팀 찾기의 네이비 헤더/520px PC 팝업/정보 행 디자인을 선수 찾기에 적용하고 iframe 제거. 확인된 기본정보, 등번호·시즌, 학교, 드래프트, 소속·대표팀·수상 이력, 공식 링크를 직접 표시. 팀 모바일의 기존 인라인 상세 유지, 선수 모바일의 동일 콘텐츠 팝업 유지. 공통 신원 연결 및 메모 권한·기존 보호 ID 정책 유지. 실제 Chromium 실행 46018947108에서 닫기 버튼 15/16px 불일치 검출, 국제 46018947073에서 VB 접근성 라벨 누락, 팀 46018947061에서 공통 카탈로그 초기 요청과 팀 메타데이터 재시도 경쟁 확인. 16px 공통 적용, 기존 VB 링크 접근성 라벨 보존, 팀 카탈로그 지연 로드 및 검수 데이터 요청 공유로 수정. 기존 V리그 연동/선수 드래프트/관리자 인증 QA는 해당 이전 head에서 통과했으나 최신 head로 재검증 필요. 최신 main의 국가대표 메뉴 변경은 병합하되 운영 main에는 쓰지 않음. 실제 브라우저 최종 성공, 실계정 검수 및 별도 운영 승인 전 병합 금지. PR #442 Draft 유지.
 
 
+## 2026-11-30 · 공통 품질 감사 v2 독립 복구 (#450)
+
+Status: USER AUTHORIZED DEVELOPMENT / INDEPENDENT BRANCH / NOT DEPLOYED.
+기준 main `b0f42c06c6911174d9833ed8c3ca9a1d088786b5`, 브랜치
+`fix/quality-audit-v2-450`. 사용자가 반복 Runner shutdown 조사, 기존 검사
+전부 유지, 단계별 증거 보존, 동일 commit/tree/base/구현 digest 검증 및
+실패·미실행·미검증 차단을 지시했다. 실제 전체 품질 PASS와 운영 승인은
+별도이며, 기능 PR #445/#446/#449 및 운영 원본·MASTER·Supabase·수집기·
+ChatGPT 후속 확인 자동화를 변경하지 않는다. #445 병합은 금지한다.
+
+기존 v1의 P0/P1 중심 gate는 P2 실패·미검증을 전체 PASS로 표현할 수 있었다.
+v2는 모든 필수 검사 완료/PASS 및 증거 무결성을 요구한다. 기존 YAML/JSON
+오류와 인증·공개등급·배포 연결 미검증을 제거하거나 PASS로 승격하지 않는다.
+검사 분할/정제된 체크포인트/최종 보고서 및 배포 후보 소비기를 독립 개발한다.
+일정·기존 Issue 이력 정책은 보존하며 운영 적용은 사용자 별도 승인 전 금지한다.
+최신 실행 증거와 제한은 `docs/quality-audit/V2_VALIDATION.md`, 검사 대응표는
+`docs/quality-audit/V2_CHECK_MAPPING.md`, 운영 절차는
+`docs/quality-audit/OPERATIONS_v2.md`에 기록한다.
+
+### 2026-11-30 · #450 후속 검사 복구 및 실제 데이터 결함 분리
+
+사용자 후속 조치 지시에 따라 독립 PR #451에서 오래된 역사 고정 검사를 당시
+commit으로 재현하고 현행 승인 자료의 독립 회귀를 추가했다. 실제 DOB/포지션/ID
+결함은 실패로 유지한다. 공개 공식 276경기 전수 대조를 구현하고 PR에서 인증정보
+없는 읽기를 실행한다. Drive 경기 24+252개 수동 대조 PASS는 CI 인증서와 구분한다.
+기존 공개 승인 exact hash·근거가 있는 614객체만 재사용하며 5,086객체는 미검증이다.
+공시 검수 ID만으로 해결 처리하던 문제를 고쳐 실제 현재 반영 상태를 확인한다.
+과거 workflow YAML 2개 들여쓰기를 복구했으나 main writer 재활성화 가능성은 운영
+승인 전 검토 대상으로 명시한다. MASTER placeholder 퇴역 및 데이터 복구·배포
+ruleset은 미적용 준비안이다. 운영 병합·배포, 원본/MASTER·자동화 변경 승인은
+추정하지 않는다. 상세 기록: `docs/quality-audit/V2_CONTINUATION_20261130.md`.
+
+### 2026-12-01 · #450 근거 복구 및 신뢰된 결과 소비기 보강
+
+사용자 계속 진행 지시에 따라 최신 main `aa190583c73d721e2a9ea89dafa49c45d078b0e4`의
+자동 경기 갱신을 보존해 독립 감사 브랜치에 동기화했다. 기존 #152/#157 승인과
+정확한 bytes가 확인된 드래프트 공개 연결 상태표 117객체만 기존 증거를 복구했다.
+105개 검증 연결/12개 보류는 그대로며 다른 legacy 4,970객체는 미검증으로 유지한다.
+독립 정책·Git 객체·실제 Actions 출처·모든 필수 ZIP/체크포인트/seal을 검증하는
+읽기 전용 소비기를 추가했다. 다운로드·해제·Git 읽기에 누적 자원 상한을 적용한다.
+실제 실패 run, 변경된 base, 변조 ZIP 거부를 확인했으나 실제 운영 차단은 미연결이다.
+기존 Google 단기 token으로 고정 경기 MASTER 범위만 읽는 어댑터를 보강했으며
+PR에 운영 인증을 제공하거나 기존 자동화/권한/MASTER를 변경하지 않았다.
+DOB 및 공시 포지션 복구 코드는 독립 검증용 변경으로 다루고 운영 반영하지 않는다.
+검사 실패·미검증·실제 관리자 저장 미실행은 계속 배포 차단이며,
+공통 시스템의 운영 병합·배포는 전체 검증과 별도 사용자 승인 전 금지한다.
+상세 근거: `V2_EVIDENCE_RECOVERY_20261201.md`, `V2_RELEASE_PROVENANCE_CONSUMER.md`,
+`V2_DRIVE_READONLY_ADAPTER.md` (모두 `docs/quality-audit/`). 실제 Actions 결과는 PR의
+정확한 head/run/artifact 링크로 기록하며 로컬 합성 통과를 전체 감사 PASS로 쓰지 않는다.
+
+### 2026-12-02 · #450 VNL PLACEHOLDER 원문 보관 전환
+
+Status: USER AUTHORIZED DEVELOPMENT / ISOLATED BRANCH / QA PENDING / NOT DEPLOYED.
+사용자는 기존 VNL MASTER 경로의 정확한 11 bytes PLACEHOLDER를 원문 그대로
+보관하는 별도 PR 개발을 승인했다. 공통 감사 #451의 125cd21a 및 최신 main
+d4022cf7 기준 `fix/audit-placeholder-archive-450`에서만 적용한다. 기존 경기
+1건 전체 보존·고정 대체 데이터 hash·Git 역사·archive bytes·참조 부재와 필수
+retirement 검사를 추가하며 정확한 기존 JSON_PARSE finding 하나만 증거 기반으로
+해결할 수 있다. 다른 MASTER·선수·경기·역사 원본·운영 자동화·Supabase 및 기능
+PR #445/#446/#449는 변경하지 않는다. manifest APPLIED는 브랜치 상태이며 운영
+승인이 아니다. 전체 감사 및 별도 운영 승인 전 병합·배포 금지.
+근거/복구: `docs/quality-audit/V2_PLACEHOLDER_RETIREMENT_20261202.md`.
+
+### 2026-12-03 · #450 최신 공시·원장 정정 후보 준비
+
+Status: REVIEW REQUIRED / NOT APPLIED / NOT DEPLOYED. 사용자 후속 진행 지시에 따라
+최신 main 07c24ea2 및 #452 검증 head를 결합한 독립 브랜치에서 읽기 전용 검토 코드를
+추가했다. 공식 전체 공시와 현재 구단 명단, Drive 공통/대표팀/프로 원장을 재확인하여
+김영태·정의영 자유신분, 박상우 병역 공시, ID 충돌32건과 이름 차이3건을 구분했다.
+신규 ID 후보는 예약/발급하지 않았으며 원본·회원자료·기존 자동화를 변경하지 않았다.
+원본 보존형 정정 레지스트리와 참조 이동, 운영 반영은 미승인 준비안이다.
+근거·현재→후보·영향·차단 조건: `docs/quality-audit/V2_SOURCE_RECONCILIATION_20261203.md`.
+
+
+## 2026-12-03 — Audit source-preserving player corrections (IMPLEMENTED, NOT DEPLOYED)
+
+User authorized continuing remaining corrections. Candidate branch `fix/audit-player-corrections-20261203` projects 32 reused pro IDs and three names without editing MASTER/history/member storage. Existing validated notice processing restores Kim Young-tae MB/157686 in the current derived roster. Original raw-source global-ID gate remains mandatory and failing until a separately reviewed canonical-source reconciliation; new projection checks do not waive it. Legacy IDs remain quarantined; new candidate IDs are not reserved in Drive or production. See `docs/quality-audit/V2_PLAYER_CORRECTIONS_20261203.md` for the 1:1 mapping, verification, limitations and rollback. No deployment, automation change or protected PR merge is authorized by this entry.
+
+
+## 2026-12-04 — Audit v2 원장 신원·배포 시각 증거 소비기
+
+Status: USER REQUESTED CONTINUATION / IMPLEMENTED / LOCAL VERIFIED / ACTIONS PENDING / NOT DEPLOYED.
+사용자의 후속 진행 지시에 따라 PR #455 검증 head e2ff0b8e7e8782002d56d6dda8e7b20b0e6020cd에서
+격리 작업 후 기존 복구 PR #455 브랜치에 후속 변경을 추가한다. base main7613fd6ccd60c3d5df56a281de56b5eec57ca758.
+기존 두 필수 ID의 고정 미검증 출력을 실제 read-only 원장 신원 전수 대조 및 Pages 배포 증거
+소비기로 교체했다. 모든 기존 필수 ID 보존,새 Python 회귀1개 추가,총216개. 원장 미접근·
+미검수·범위 누락·manifest 부재는 여전히 차단한다. 사용자 확인35건의 기존 승인을 보존하고
+원본·데이터·운영 자동화·회원·다른 PR은 수정하지 않았다. 실제 수동 source 비교3이름차이,
+CI 인증 및 운영 manifest 미설정은 해결되지 않았다. 운영 병합·배포 승인이 아니다.
+[구현·실제 읽기·검증 경계·복구](quality-audit/V2_SOURCE_VERIFIERS_20261204.md).
+
+
+### 2026-12-04 — 원장 읽기 증거 해시와 검수 상태의 엄격한 보존
+
+Status: IMPLEMENTED / LOCAL VERIFIED / ACTIONS PENDING / NOT DEPLOYED.
+두 source 소비기 후속 검토에서 원장 revision·수정/관측시각·정규화 전체 hash도 checkpoint에
+보존하도록 보강했다. raw ID/이름/DOB/credential은 저장하지 않는다. 알려지지 않은 프로
+검수 상태는 완료로 추정하지 않는다. 원장의 기존 사용자 이름 정정 기록3건은 학교/DOB를
+사용자에게 제공하고 확인 대기한다. 추가 데이터 정정·운영 배포 승인으로 해석하지 않는다.
 ## 2026-12-04 · 2027 남자 월드컵 공식 조추첨 반영
 
 Status: USER REQUESTED / RELEASE AUTHORIZED / IMPLEMENTED / LOCAL QA VERIFIED. 사용자 운영 반영 요청에 따라 FIVB 2026-12-03 공식 조추첨 결과 A–H 32개국과 조별 개최 도시·경기장, 변경된 기간 2027.09.09–09.26을 기존 월드컵 상세·로드맵 공통 데이터에 반영한다. 대한민국 G조는 프랑스·독일·대한민국·이집트, 올슈틴 Urania Hall. 남자 로드맵의 해당 대회 1건·요약만 맞추고 64개 다른 역사·여자 월드컵·참가국·경기결과·선수·자동화 및 기존 UI는 보존한다. 경기별 일정·결과·LA28 획득국은 미확정 유지. Node 60/60 및 PC/390/360 브라우저 검증 통과. Drive 출전권 MASTER는 오래된 상태로 읽기 대조, 전용 월드컵 MASTER는 미확인. Base b2dde8668eaf7a275f07339b66e58db420c22b98. 별도 브랜치·PR에서 공개 JSON gate/CI 및 Pages·운영 화면 검증 후 완료 처리. 복구는 본 PR revert. [검증 기록](validation/world-cup-men-draw-20261204.md).
 
 
+### 2026-12-04 — 감사 후보 최신 main 동기화
+
+Status: DEVELOPMENT SYNC / NOT DEPLOYED. main 94ca037e73c5e360dcdadb8261fc7fc8d4f0fcc0의 월드컵 조추첨, 회귀 fixture, 경기 자동 갱신을 #455 개발 후보에 보존했다. 결정로그 양쪽 기록을 유지했다. V-리그 원장 정정 검사는 기존 32개 ID/3개 이름과 김영태의 검수된 MB/157686 근거를 보존하면서, 새 main의 이준 sourceNote 한 필드만 고정 두 main commit 전체 비교로 동기화한다. 미검증 공시·MASTER·회원·기존 자동화 정책·#445/#446/#449 변경 및 운영 병합은 포함하지 않는다. 다음 sourceNote 변경도 새 pinned reference 검증 없이 조용히 허용하지 않는다.
+
+
+### 2026-12-04 — 학교 명단3명 사용자 확인 및 한송현 OH 정정
+
+Status: USER CONFIRMED / IMPLEMENTED IN DEVELOPMENT / ACTIONS PENDING / NOT DEPLOYED. 사용자가 설악중 2010-01-04 1번 MB 왕한율, 경북사대부고 2010-04-10 56번 OH 옹승현, 2010-01-15 13번 OH 한송현을 확인했다. 고정 f663ebe9 학교 사본의 이름3개와 한송현 현행/동일 대통령배행 포지션 OP→OH를 개발 브랜치에서 정정한다. 앞서 읽은 원본 PDF의 OP와 최신 사용자 OH 확인 차이는 문서에 명시하고 원본 PDF/Drive를 바꾸지 않는다. 1,164행에서5개 저장값 외 모든 값을 보존한다. 기존35건 승인과 ID/DOB/출처, 회원/운영/보호 PR 범위를 유지한다. 전체 감사/별도 운영 승인 전 병합·배포 금지. 근거와 검증: [학교 명단 정정](quality-audit/V2_CONFIRMED_SCHOOL_CORRECTIONS_20261204.md).
+
 ## 2026-12-04 · 월드컵 대회 페이지를 기존 공통 양식으로 통일
 
 Status: USER CORRECTION / RELEASE AUTHORIZED / IMPLEMENTED / LOCAL QA VERIFIED. 사용자가 월드컵도 기존 대회 페이지 양식을 사용하도록 정정했다. 남녀 모두 Competition Engine V2 + international-home-v2에 연결하며 독립 월드컵 안내 화면의 표시 방식을 대체한다. 기존 조추첨·참가국·LA28 규정·역사 원본은 보존하고, 검수된 원본에서 재생성 가능한 config/data와 DRAFT/자동화OFF 운영 계약을 둔다. 기존 URL·성별·조편성 바로가기 및 로드맵 왕복은 유지한다. 공통 Hero/6개 메뉴/한눈에/달력/조별표/참가국 검색/공식자료를 재사용한다. 미확인 일정은 확인 전, 경기 전 순위·결과는 미정으로 표시한다. 별도 MASTER/수집 자동화 활성화는 포함하지 않는다. Base 94ca037e73c5e360dcdadb8261fc7fc8d4f0fcc0. 검증·범위·복구는 [기록](validation/world-cup-common-template-20261204.md), 실제 배포 증거는 release PR에 남긴다.
 
+
+## 2026-12-05 — 남은 감사 원장 인증 경로와 권한 검사 보완 (개발, 운영 미반영)
+
+- 사용자 지시: 기존 미검증 8개·미실행 1개의 남은 조치 진행.
+- PR #455에 소유자가 승인한 SHA의 수동 실행 전용 읽기 인증 경로를 추가한다. 일반 PR은 자격증명 없이 기존 전체 검사를 유지한다.
+- main·PR merge ref·tree·검사 ID 전체를 고정하고, 인증 Job의 누락/실패는 최종 게이트를 차단한다. 외부 원장 권한·전용 계정·승인 변수는 아직 활성화하지 않았다.
+- workflow 최상위 외에 Job의 쓰기 권한과 기본 권한 상속을 확인한다. 원장 ID가 전부 미확정인 경우에도 미해결 행 수를 보존한다.
+- 수동 경기 원장 대조 24/252건 일치는 진단 결과이며 실제 Actions 인증 PASS로 대체하지 않는다. 여자 원장 121행 확정 ID 공란, 국제 원장 매핑, 공시·기존 데이터 분류·실제 배포 차단·운영 draft 저장은 별도 실제 증거가 필요하다.
+- `draft:live-admin-storage`는 GitHub `data/draft-board` 실제 저장 경로다. Supabase 관심선수/메모 검사라는 이전 설명을 정정한다.
+- 근거/남은 조건: `docs/quality-audit/V2_REMAINING_GATES_20261205.md`. 모든 검증 완료와 별도 운영 승인 전에는 병합·배포하지 않는다.
+
 ## 2026-12-05 · 시니어 국제대회 월드컵 연결 및 실제 개최 연도 표시
 
 Status: USER CORRECTION / RELEASE AUTHORIZED / IMPLEMENTED / LOCAL QA VERIFIED. 시니어 국가대표 → 세계선수권에서 2027 남녀 월드컵 공통 대회 페이지로 연결한다. 모든 분류에서 빈 연도를 고정 생성하던 기존 동작을 대체하고, 해당 분류에 등록된 개최 연도만 표시한다. 현재/다음/최근 과거 순서로 기본 연도를 선택하며 유효한 명시적 연도는 보존한다. 올림픽은 기존 2028 LA·2032 브리즈번 cycle과 로드맵을 연결하며 새 경기/출전 규정은 추정하지 않는다. 기존 2026 대회 5건·최근 3개·6개 분류·Hero·카드 양식·전체대회보기·선택 해제를 유지한다. 원본/MASTER/자동화/선수/엔진 불변. Node 32/32와 PC·390/360px 실제 이동/연도 펼침 검증 통과. Base f84520a4da5a03aa35fc8ed97be714d5f9067831. [검증과 복구](validation/international-hub-editions-20261205.md), CI·Pages·운영 확인은 release PR에 기록한다.
+
+## 2026-12-07 — 원장 인증 감사 후보의 최신 main 동기화
+
+Status: DEVELOPMENT SYNC / AUTHENTICATED ACTIONS PENDING / NOT DEPLOYED. PR #455의 bd28fe2 후보에 main f11068b의 남녀 경기 산출물을 그대로 보존한다. 명단은 고정 main7613fd6→f11068b 전체 비교로 이준 sourceNote 한 필드만 바뀐 것을 확인하고 reference 및 사전/사후 해시를 갱신한다. 기존 32개 ID/대학 이름3개/학교5개 저장값, 김영태 MB/157686, 보호 데이터와 모든 자동화 정책은 유지한다. 감사 전용 reader의 경기 원장2개 Viewer 공유와 GitHub 설정은 등록했으며 사용자 Cloud 화면에는 서비스 계정 연결이 보인다. repository 필터와 새 검수 SHA 조건을 확인한 뒤 실제 인증 감사를 실행한다. 기존 9개 미완료 게이트는 증거 없이 해제하지 않는다. 근거/해시/남은 조건: [동기화 기록](quality-audit/V2_SOURCE_SYNC_20261207.md).
+
+## 2026-12-07 — 별도 신원 복구 자료의 엄격한 읽기 계약
+
+Status: DEVELOPMENT IMPLEMENTED / ACTIONS PENDING / NOT DEPLOYED. 기존 원장을 수정하지 않는 별도 JSON 신원 검수 자료의 읽기를 여자·국제 alias에 추가한다. 미검수·역법 미확정·누락·중복·무결성 오류는 계속 차단하고 기존 2,184회 전체 census와 217개 필수 ID를 유지한다. 실제 후보 342명은 모두 PENDING이며, 기존 공통·남자 원장의 추가 ID 연결 누락 242건도 기록했다. 원장 소유자만 접근하는 새 후보 두 파일을 저장했으나 감사 reader 권한이나 mapping secret은 변경하지 않았다. main c097071의 이준 sourceNote 한 필드를 보존하고 승인된 기존 정정의 고정 reference와 hash를 동기화했다. 로컬 감사 회귀 353/353, 선수 정정 Node 11/11 PASS. 새 SHA의 실제 Actions 및 미완료 운영 검증은 별도 기록한다. [계약·진단·운영 경계](quality-audit/V2_RECONSTRUCTED_SOURCE_CONTRACT_20261207.md).
+
+## 2026-12-07 — 공개 JSON 연봉 필드 301개 제거 승인
+
+Status: USER APPROVED / DEVELOPMENT ONLY / NOT DEPLOYED. 사용자가 여자 아시안게임 명단의 salaryUsd 168개와 VNL 보관 JSON 두 개의 salary 133개 제거를 승인했다. 고정 715e27d 사전 사본과 비교해 다른 모든 값·배열 순서·구조를 보존한다. 이 좁은 승인을 세 파일 전체 공개등급이나 스포츠 사실 검증으로 승격하지 않는다. 새 PUBLIC/VERIFIED manifest를 임의 등록하지 않으며 해당 export 차단과 기존 레거시 미검증을 유지한다. 금액 원문을 새 근거 자료에 복사하지 않는다. 원본·운영·기존 자동화·보호 PR은 변경하지 않는다. [범위·해시·검증 경계](quality-audit/V2_APPROVED_SALARY_REMOVAL_20261207.md).
 
 ## 2026-12-08 · 중국 남자 슈퍼리그 및 리그 전체 용병 조회
 
@@ -1246,6 +1394,19 @@ Status: USER CORRECTION / RELEASE AUTHORIZED / IMPLEMENTED / LOCAL QA VERIFIED. 
 팀 찾기의 4열 용병 표를 각 리그 팀 명단과 같은 선수 행과 상세 프로필로 교체했다. 소속팀 이름으로 팀 명단을 열 수 있으며 용병 목록의 검색과 포지션 선택은 유지된다. 중국배구협회의 저장 전더 #15 등록 행에는 12월 8일 기준 삼성화재 #23 활동 설명을 별도로 표시한다. 상세에서 중국배구협회 명단과 KOVO 공시 157636으로 연결한다. 원본 시즌 명단 및 용병 판정 기준은 그대로다.
 
 기준 main c32904b565837d178a3cb79eb2e29dde94c02703. 개발 브랜치 구현 및 Chromium 1440/390px 검증. V-리그 남 16명·여 14명, 일본 남 49명, 중국 남 11명을 확인했다. 운영 배포 전이며 복구는 이 변경 PR을 revert한다.
+
+## 2026-12-09 · PR #455 VNL 보관 명단과 선수 상세 링크
+
+운영 반영 승인 접수. 배포 전 기존 공개등급과 전체 감사 조건 적용. 두 보관 JSON의 133개 과거 ID는 현행 선수 상세 링크에 사용하지 않는다. 이름 자동 연결도 제외한다. 기존 공개 검토 목록의 출처·승인 등급·파일 SHA가 확인된 보관본만 명단으로 읽고, 상태 공란은 미확인 그룹에 보존한다. 여자 아시안게임 명단 인원수는 수록 행 수로 표시한다. 검수 후보 3개와 원장 자료는 공개 승인 목록에 추가하지 않았다.
+
+## 2026-12-09 · 세 역사 명단의 공개 파일 분리
+
+대회 원장과 보관 식별자를 보존하고 세 서비스 JSON을 공개 필드 검수본으로 교체했다. 여자 대회 시제품의 동일 원본 복사본에도 적용했다. 조직위 결과집 대조로 발생한 차이는 공개 출력에서만 보류한다. 검수 근거와 파일별 SHA는 [필드 검수 기록](quality-audit/ROSTER_PUBLIC_FIELDS_20261209.md)에 있다. 운영 적용 상태는 PR #455의 동일 커밋 전체 감사와 배포 결과를 따른다.
+
+## 2026-12-09 · PR #455 남은 품질 감사 재검수
+
+최신 운영 명단의 이준 안내 문구를 원문 그대로 보존하고 승인된 선수 ID 정정의 사전·사후 지문을 다시 확인했다. 역사 명단 세 파일의 공개등급 검수는 12월 9일 출처 대조 문서, 확정 메타데이터와 공개본 바이트가 모두 일치할 때만 재사용한다. 연봉이나 메모가 있는 과거 파일과 증거가 변경된 파일은 거부한다. 기존 10개 파일의 검수 계약과 전체 배포 조건은 유지한다.
+
 
 ## 2026-12-09 · 리그 전체 용병 목록의 양방향 스크롤
 

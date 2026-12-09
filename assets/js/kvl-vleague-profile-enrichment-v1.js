@@ -42,7 +42,8 @@
    output.rosters[team]={...roster,players:roster.players.map(p=>{
     const r=byKey.get(key({gender:match[1],team,number:Number(p.number),name:p.name}));
     if(!r||p.registrationSource!==r.registration_source)return p;
-    if(r.player_id?p.playerId!==r.player_id:(p.playerId!=null&&p.playerId!==r.expected_link_id))return p;
+    const identityId=p.legacyPlayerId&&((typeof window==='object'?window.KVLPlayerCorrectionsV2:require('./player-source-corrections-v2.js'))?.proId(p.legacyPlayerId)===p.playerId)?p.legacyPlayerId:p.playerId;
+    if(r.player_id?identityId!==r.player_id:(identityId!=null&&identityId!==r.expected_link_id))return p;
     if(r.identity_dob&&p.dob!==r.identity_dob||p.dob&&r.fields.dob&&p.dob!==r.fields.dob)return p;
     const q={...p};const proof={...(p.kvlProfileEvidence||{})};
     const add=(k,v)=>{q[k]=v};

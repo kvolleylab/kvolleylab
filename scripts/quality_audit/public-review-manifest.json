@@ -720,8 +720,17 @@
       ],
       "verified_at": "2026-11-15T00:01:29.475949Z",
       "sha256": "00174e9b007701e6aed2a09ec9ba2e63a9b6584551c5911d610a12513a78e84b",
-      "evidence": "docs/validation/kovo-draft-roster-automation-20261114.md",
-      "review_note": "KOVO 2026-27 공식 신인 지명 34건 중 해당 구단 등록 공시 본문 SHA·등록 이벤트·팀·등번호·중복·기존 ID 대조로 안전한 등록32·프로필28만 공개. 신원 미확인 6건/일반 등록명·변동 후보27건은 자동 프로필 연결·MASTER 쓰기 금지. 공시 게시일을 효력일 또는 경기 엔트리 날짜로 단정하지 않는다."
+      "evidence": "docs/validation/vleague-roster-profile-v2-20261118.md",
+      "review_note": "KOVO 2026-27 공식 신인 지명 34건 중 해당 구단 등록 공시 본문 SHA·등록 이벤트·팀·등번호·중복·기존 ID 대조로 안전한 등록32·프로필28만 공개. 신원 미확인 6건/일반 등록명·변동 후보27건은 자동 프로필 연결·MASTER 쓰기 금지. 공시 게시일을 효력일 또는 경기 엔트리 날짜로 단정하지 않는다.",
+      "evidence_history": [
+        {
+          "path": "docs/validation/kovo-draft-roster-automation-20261114.md",
+          "reason": "Original evidence document remained on the unmerged PR #332 branch; retain the reference while using the main document for the same approved bridge bytes.",
+          "approved_manifest_commit": "be7d39dee62abb8b02cb510930757a7e0a0bfb64",
+          "replacement_evidence_commit": "b3d97b603172120c1f9c8aa02e26e73394ceff81",
+          "reviewed_sha256": "00174e9b007701e6aed2a09ec9ba2e63a9b6584551c5911d610a12513a78e84b"
+        }
+      ]
     },
     "data/draft-applicants/2026-27/education-v1.json": {
       "access_level": "PUBLIC",
@@ -1206,6 +1215,109 @@
       "evidence": "docs/validation/vleague-player-profile-enrichment-v1-20261126.json",
       "review_note": "188명 공개 선수 정보 보완 파일. 기존 KOVO 공식 등록 자료 및 신인 브리지, 기존 원문확인/두 시즌 일치 미디어가이드 추출, 구단 공식 선수 프로필 29명 재대조. 71개 단일 미검수 추출 및 불일치 항목 보류. 원본 PDF 재전사 또는 신규 시즌 전체 원문 검증으로 승격하지 않음. 기존 ID/등록·확정값 보호 검증 통과. 공개 스포츠 기본 사실·학교·드래프트·출처만 포함. 비공개 메모·인증정보 없음. 파일 해시 검증이며 운영 배포 승인/CI와 별개."
     },
+    "data/draft-applicants/2026-27/player-links.json": {
+      "access_level": "PUBLIC",
+      "record_status": "VERIFIED",
+      "source_ids": [
+        "KOVO-2026-27-M-157978",
+        "KOVO-2026-27-W-157977"
+      ],
+      "verified_at": "2026-10-24",
+      "sha256": "55cf2901eb763dba3b4545c4016ef9972cf845d06df98f81627a8e90ca883c10",
+      "evidence": "docs/quality-audit/V2_EVIDENCE_RECOVERY_20261201.md",
+      "review_note": "Reuse the explicitly authorized #152 public linkage/status table plus #157 six reviewed corrections, exact unchanged approved bytes. Publication review only: 105 existing verified links and 12 unresolved null-ID rows stay unchanged; no new identities or PUBLIC approvals.",
+      "recovered_at": "2026-12-01",
+      "approval_evidence": [
+        {
+          "pull_request": 152,
+          "approval_url": "https://github.com/kvolleylab/kvolleylab/pull/152",
+          "release_evidence_url": "https://github.com/kvolleylab/kvolleylab/pull/152#issuecomment-6361537308",
+          "commit": "add97ace88746f7af0ecb3df5295226fa85b60f9"
+        },
+        {
+          "pull_request": 157,
+          "approval_url": "https://github.com/kvolleylab/kvolleylab/pull/157#issuecomment-6381942405",
+          "release_evidence_url": "https://github.com/kvolleylab/kvolleylab/pull/157#issuecomment-6381993499",
+          "commit": "9e91dade1efa8086627c345e76c7151a2ee7f087"
+        }
+      ]
+    },
+    "data/competitions/v-league-men-2026-27/rosters.json": {
+      "access_level": "PUBLIC",
+      "record_status": "VERIFIED",
+      "source_ids": [
+        "KVL-OWNER-CONFIRMED-IDENTITY-20261203",
+        "KVL-BRANCH-SOURCE-CORRECTION-35-20261203",
+        "KVL-MAIN-ROSTER-NOTE-SYNC-20261204",
+        "KVL-MAIN-ROSTER-NOTE-SYNC-20261207",
+        "KVL-MAIN-ROSTER-NOTE-SYNC-20261208",
+        "KVL-MAIN-ROSTER-NOTE-SYNC-20261209"
+      ],
+      "verified_at": "2026-12-09",
+      "sha256": "7a4d9ffbc5258f37fd884d492226ede514301a79e338619ee1f38f12ffae4314",
+      "evidence": "docs/quality-audit/V2_SOURCE_SYNC_20261207.md",
+      "review_note": "승인된 독립 Git 사본의 프로32개 ID·이름3개와 공개 참조만 변경. 고정 Git 사전사본과 모든 필드의 차이를 검증하고 비공개/인증정보 검사를 수행했다. 기존 데이터는 이미 공개된 동일 사본이며 나머지 값은 불변. 기존 레거시 객체의 공개등급·스포츠 사실 전수 검증, Drive 쓰기 또는 운영 배포 승인으로 승격하지 않는다. 2026-12-04: main7613fd6→94ca037의 이준 sourceNote 한 필드 변화만 전체 사본 비교로 확인해 동기화. 기존 김영태 MB/157686 및 승인된32개 ID 정정 보존. 이 합성 파일의 해시를 다시 검증했으며 공개 범위나 검증 기준을 확대하지 않는다. 2026-12-07: main7613fd6→f11068b 전체 사본 비교로 동일 이준 sourceNote 외 변화가 없음을 재확인했다. bd28fe2 개발 사본에서도 그 한 필드 외 모든 값을 보존하고 고정 기준·사전/사후 해시를 갱신했다. 기존 검토 이력은 연결 문서에 보존한다. 2026-12-07 후속: f11068b→7811e170의 전체 JSON 비교로 같은 이준 sourceNote 한 필드 외 변화가 없음을 확인했다. 이전 후보0017693의 승인 정정과 모든 다른 값은 그대로이며, 갱신 근거는 V2_DIAGNOSTIC_REPAIR_20261207.md에 기록했다."
+    },
+    "data/kovo/official-notices/2026-27/roster_projection.json": {
+      "access_level": "PUBLIC",
+      "record_status": "VERIFIED",
+      "source_ids": [
+        "KOVO-NOTICE-157686",
+        "KVL-SOURCE-PRESERVING-IDENTITY-20261203"
+      ],
+      "verified_at": "2026-12-03",
+      "sha256": "148a6e3cdaf854f94b2deb6d82f1954c3802955487516f887eafc8e72234da36",
+      "evidence": "docs/quality-audit/V2_PLAYER_CORRECTIONS_20261203.md",
+      "review_note": "기존 원본 공시와 MASTER는 변경하지 않음. 공식 157686 본문 해시를 재조회·대조하고 기존 검증된 projector로 김영태 MB와 157686 출처를 복원했다. 공개 근거 구조만 추가. 자유신분·병역 공시 등 남은 REVIEW를 VERIFIED로 승격하지 않는다. 이 표시는 공개 파일 내용 검토이며 전체 감사 PASS나 운영 배포 승인이 아니다."
+    },
+    "data/kovo/official-notices/2026-27/roster_review_queue.json": {
+      "access_level": "PUBLIC",
+      "record_status": "VERIFIED",
+      "source_ids": [
+        "KOVO-NOTICE-157686",
+        "KVL-SOURCE-PRESERVING-IDENTITY-20261203"
+      ],
+      "verified_at": "2026-12-03",
+      "sha256": "0ae7c1e59a54f6f9363a6ed6b8e1a21a9d574897d90497f5f30d926c6396544b",
+      "evidence": "docs/quality-audit/V2_PLAYER_CORRECTIONS_20261203.md",
+      "review_note": "기존 원본 공시와 MASTER는 변경하지 않음. 공식 157686 본문 해시를 재조회·대조하고 기존 검증된 projector로 김영태 MB와 157686 출처를 복원했다. 공개 근거 구조만 추가. 자유신분·병역 공시 등 남은 REVIEW를 VERIFIED로 승격하지 않는다. 이 표시는 공개 파일 내용 검토이며 전체 감사 PASS나 운영 배포 승인이 아니다."
+    },
+    "data/master/player_master_pro_vleague_2026_27_v1.json": {
+      "access_level": "PUBLIC",
+      "record_status": "VERIFIED",
+      "source_ids": [
+        "KVL-OWNER-CONFIRMED-IDENTITY-20261203",
+        "KVL-BRANCH-SOURCE-CORRECTION-35-20261203"
+      ],
+      "verified_at": "2026-12-03",
+      "sha256": "e981d08a21d8872878cf369f50cce8c54431899184f2df6501843ba9b0864377",
+      "evidence": "docs/quality-audit/V2_APPROVED_SOURCE_CORRECTIONS_20261203.md",
+      "review_note": "승인된 독립 Git 사본의 프로32개 ID·이름3개와 공개 참조만 변경. 고정 Git 사전사본과 모든 필드의 차이를 검증하고 비공개/인증정보 검사를 수행했다. 기존 데이터는 이미 공개된 동일 사본이며 나머지 값은 불변. 기존 레거시 객체의 공개등급·스포츠 사실 전수 검증, Drive 쓰기 또는 운영 배포 승인으로 승격하지 않는다."
+    },
+    "data/master/player_master_229_v2.json": {
+      "access_level": "PUBLIC",
+      "record_status": "VERIFIED",
+      "source_ids": [
+        "KVL-OWNER-CONFIRMED-IDENTITY-20261203",
+        "KVL-BRANCH-SOURCE-CORRECTION-35-20261203"
+      ],
+      "verified_at": "2026-12-03",
+      "sha256": "9475d8c02e22b8a7988629a480d5d125f1506082801d5ac0fd40bef671284ac2",
+      "evidence": "docs/quality-audit/V2_APPROVED_SOURCE_CORRECTIONS_20261203.md",
+      "review_note": "승인된 독립 Git 사본의 프로32개 ID·이름3개와 공개 참조만 변경. 고정 Git 사전사본과 모든 필드의 차이를 검증하고 비공개/인증정보 검사를 수행했다. 기존 데이터는 이미 공개된 동일 사본이며 나머지 값은 불변. 기존 레거시 객체의 공개등급·스포츠 사실 전수 검증, Drive 쓰기 또는 운영 배포 승인으로 승격하지 않는다."
+    },
+    "data/master/player_link_index_v1.json": {
+      "access_level": "PUBLIC",
+      "record_status": "VERIFIED",
+      "source_ids": [
+        "KVL-OWNER-CONFIRMED-IDENTITY-20261203",
+        "KVL-BRANCH-SOURCE-CORRECTION-35-20261203"
+      ],
+      "verified_at": "2026-12-03",
+      "sha256": "2750199a5849b1f9b8756721a894b082b49a7371f0bc84e607fe19a50f449213",
+      "evidence": "docs/quality-audit/V2_APPROVED_SOURCE_CORRECTIONS_20261203.md",
+      "review_note": "승인된 독립 Git 사본의 프로32개 ID·이름3개와 공개 참조만 변경. 고정 Git 사전사본과 모든 필드의 차이를 검증하고 비공개/인증정보 검사를 수행했다. 기존 데이터는 이미 공개된 동일 사본이며 나머지 값은 불변. 기존 레거시 객체의 공개등급·스포츠 사실 전수 검증, Drive 쓰기 또는 운영 배포 승인으로 승격하지 않는다."
+    },
     "data/competitions/fivb-world-cup-2027-men/data.json": {
       "access_level": "PUBLIC",
       "record_status": "VERIFIED",
@@ -1337,6 +1449,49 @@
       "sha256": "e51674a34f7f095b55b2fddf29903e0d4cdef252d97902c14d25d6764ef13533",
       "evidence": "docs/KVL_DECISION_LOG.md",
       "review_note": "2026–27 CVA public club and athlete profiles (341 distinct athlete IDs). Sports roster fields only. Hangul and romanization are display labels. Optional direct profile links. No contacts, financial or private scouting data."
+    },
+    "data/competitions/asian-games-women-2026/rosters.json": {
+      "access_level": "PUBLIC",
+      "record_status": "VERIFIED",
+      "source_ids": [
+        "AICHI-NAGOYA-2026-VVO-RBK-v1-C33-W",
+        "JVA-2026-ASIAN-GAMES-WOMEN",
+        "KVL-AGW26-ROSTER-MASTER"
+      ],
+      "verified_at": "2026-12-09",
+      "sha256": "d125b4cf01bef6702918bbbef2ff8008d961a2b4df199d2547ce0f7c35430a56",
+      "evidence": "docs/quality-audit/ROSTER_PUBLIC_FIELDS_20261209.md",
+      "review_note": "필드 단위 공개 검수본. 대회 당시 수록 행과 출처가 확인된 기본 정보. 생략된 필드는 미확인 상태이며 보관 식별자는 현행 개인 프로필 링크 근거로 사용하지 않는다."
+    },
+    "data/vnl/v25_argentina_belgium.json": {
+      "access_level": "PUBLIC",
+      "record_status": "VERIFIED",
+      "source_ids": [
+        "KVL-2026-VNL-v25-ARCHIVE",
+        "VOLLEYBALLWORLD-VNL-2026-TEAM-8599",
+        "VOLLEYBALLWORLD-VNL-2026-TEAM-8600"
+      ],
+      "verified_at": "2026-12-09",
+      "sha256": "58648258a6baa3c5340930892f23a718dc39cdaaf165630afa7520a58753418c",
+      "evidence": "docs/quality-audit/ROSTER_PUBLIC_FIELDS_20261209.md",
+      "review_note": "필드 단위 공개 검수본. 대회 당시 수록 행과 출처가 확인된 기본 정보. 생략된 필드는 미확인 상태이며 보관 식별자는 현행 개인 프로필 링크 근거로 사용하지 않는다."
+    },
+    "data/vnl/v25_usa_iran_slovenia_germany_serbia_turkiye.json": {
+      "access_level": "PUBLIC",
+      "record_status": "VERIFIED",
+      "source_ids": [
+        "KVL-2026-VNL-v25-ARCHIVE",
+        "VOLLEYBALLWORLD-VNL-2026-TEAM-8616",
+        "VOLLEYBALLWORLD-VNL-2026-TEAM-8608",
+        "VOLLEYBALLWORLD-VNL-2026-TEAM-8612",
+        "VOLLEYBALLWORLD-VNL-2026-TEAM-8607",
+        "VOLLEYBALLWORLD-VNL-2026-TEAM-8613",
+        "VOLLEYBALLWORLD-VNL-2026-TEAM-8614"
+      ],
+      "verified_at": "2026-12-09",
+      "sha256": "2047dade0c80fca8d55c0c9b2d348c27aec64a6f14677174abe85e59f5f08247",
+      "evidence": "docs/quality-audit/ROSTER_PUBLIC_FIELDS_20261209.md",
+      "review_note": "필드 단위 공개 검수본. 대회 당시 수록 행과 출처가 확인된 기본 정보. 생략된 필드는 미확인 상태이며 보관 식별자는 현행 개인 프로필 링크 근거로 사용하지 않는다."
     }
   }
 }
