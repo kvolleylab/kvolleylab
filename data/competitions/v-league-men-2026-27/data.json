@@ -1538,54 +1538,37 @@
       },
       "venueLabel": "부산 강서체육관",
       "localTimeLabel": "한국 현지 19:00 KST",
-      "status": "live",
+      "status": "final",
       "officialSourceKey": "023:001:MALE:67",
       "source": "https://user-api.kovo.co.kr/stat/game-schedule?gcode=001&seasonCode=023&leagueCode=201&gender=1&page=0&size=200",
-      "updatedAt": "2026-12-09T13:09:23+00:00",
-      "liveScore": {
+      "updatedAt": "2026-12-09T13:30:05+00:00",
+      "score": {
         "home": 3,
         "away": 2,
-        "sourceKey": "023:001:MALE:67",
-        "observedAt": "2026-12-09T13:09:23+00:00",
-        "finalPending": true
+        "sets": [
+          {
+            "home": 23,
+            "away": 25
+          },
+          {
+            "home": 32,
+            "away": 34
+          },
+          {
+            "home": 25,
+            "away": 21
+          },
+          {
+            "home": 25,
+            "away": 19
+          },
+          {
+            "home": 17,
+            "away": 15
+          }
+        ]
       },
-      "liveSets": [
-        {
-          "home": 23,
-          "away": 25,
-          "status": "completed",
-          "observedAt": "2026-12-09T13:09:23+00:00",
-          "sourceUrl": "https://user-api.kovo.co.kr/stat/real-time?season=023&round=2&gnum=67&gcode=001&hcode=1008&acode=1002&page=0&size=1"
-        },
-        {
-          "home": 32,
-          "away": 34,
-          "status": "completed",
-          "observedAt": "2026-12-09T13:09:23+00:00",
-          "sourceUrl": "https://user-api.kovo.co.kr/stat/real-time?season=023&round=2&gnum=67&gcode=001&hcode=1008&acode=1002&page=0&size=1"
-        },
-        {
-          "home": 25,
-          "away": 21,
-          "status": "completed",
-          "observedAt": "2026-12-09T13:09:23+00:00",
-          "sourceUrl": "https://user-api.kovo.co.kr/stat/real-time?season=023&round=2&gnum=67&gcode=001&hcode=1008&acode=1002&page=0&size=1"
-        },
-        {
-          "home": 25,
-          "away": 19,
-          "status": "completed",
-          "observedAt": "2026-12-09T13:09:23+00:00",
-          "sourceUrl": "https://user-api.kovo.co.kr/stat/real-time?season=023&round=2&gnum=67&gcode=001&hcode=1008&acode=1002&page=0&size=1"
-        },
-        {
-          "home": 17,
-          "away": 15,
-          "status": "completed",
-          "observedAt": "2026-12-09T13:09:23+00:00",
-          "sourceUrl": "https://user-api.kovo.co.kr/stat/real-time?season=023&round=2&gnum=67&gcode=001&hcode=1008&acode=1002&page=0&size=1"
-        }
-      ]
+      "scoreVerification": true
     },
     {
       "id": "VL2627-M-035",
@@ -3481,16 +3464,16 @@
           "en": "SFB"
         },
         "poolId": "LEAGUE",
-        "games": 9,
+        "games": 10,
         "wins": 6,
-        "losses": 3,
-        "points": 17,
-        "setWins": 20,
-        "setLosses": 14,
-        "pointsFor": 839,
-        "pointsAgainst": 796,
-        "setRatio": "1.429",
-        "pointRatio": "1.054",
+        "losses": 4,
+        "points": 18,
+        "setWins": 22,
+        "setLosses": 17,
+        "pointsFor": 953,
+        "pointsAgainst": 918,
+        "setRatio": "1.294",
+        "pointRatio": "1.038",
         "statusLabel": "3위"
       },
       {
@@ -3544,16 +3527,16 @@
           "en": "OKF"
         },
         "poolId": "LEAGUE",
-        "games": 9,
-        "wins": 2,
+        "games": 10,
+        "wins": 3,
         "losses": 7,
-        "points": 10,
-        "setWins": 17,
-        "setLosses": 23,
-        "pointsFor": 864,
-        "pointsAgainst": 919,
-        "setRatio": "0.739",
-        "pointRatio": "0.940",
+        "points": 12,
+        "setWins": 20,
+        "setLosses": 25,
+        "pointsFor": 986,
+        "pointsAgainst": 1033,
+        "setRatio": "0.800",
+        "pointRatio": "0.955",
         "statusLabel": "6위"
       },
       {
@@ -3646,14 +3629,14 @@
   },
   "activeOverviewNote": "KOVO 공식 경기 결과와 순위를 대조해 반영합니다.",
   "regularSeasonComplete": false,
-  "standingsNote": "KOVO 공식 결과·순위 대조 · 33/126경기 종료 · 2026-12-09 22:09 KST 반영",
-  "updatedAt": "2026-12-09T13:09:23+00:00",
+  "standingsNote": "KOVO 공식 결과·순위 대조 · 34/126경기 종료 · 2026-12-09 22:30 KST 반영",
+  "updatedAt": "2026-12-09T13:30:05+00:00",
   "automation": {
     "version": 2,
     "source": "KOVO_PUBLIC_STAT_API",
     "standingsSource": "https://user-api.kovo.co.kr/stat/league/team-rank?seasonCode=023&leagueCode=201&gender=1&round=0&page=0&size=30",
     "regularSeasonOnly": false,
-    "completedMatches": 33,
+    "completedMatches": 34,
     "postseason": {
       "matched": 0,
       "completed": 0,
