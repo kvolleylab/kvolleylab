@@ -90,13 +90,13 @@
     }
   },
   "hero": {
-    "pcImage": "/assets/img/competition-hero/kvl-hero-international-hub-pc-v1.webp",
-    "mobileImage": "/assets/img/competition-hero/kvl-hero-international-hub-mobile-v1.webp",
-    "alt": "K-Volley Lab 국제 배구 경기장",
+    "pcImage": "/assets/img/competition-hero/fivb-world-cup-2027-women-pc-v1.webp",
+    "mobileImage": "/assets/img/competition-hero/fivb-world-cup-2027-women-mobile-v1.webp",
+    "alt": "여자배구 리시브 장면",
     "showImage": true,
     "mode": "photo",
-    "position": "center 75%",
-    "mobilePosition": "72% center"
+    "position": "center center",
+    "mobilePosition": "65% center"
   },
   "seo": {
     "title": "2027 FIVB 여자 월드컵 | K-Volley Lab",
