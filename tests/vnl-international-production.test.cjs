@@ -15,4 +15,13 @@ for(const gender of ['men','women'])test(`${gender}: same six tabs, full meaning
  assert.equal(doc.querySelector('[data-team-record=total] strong').textContent,'15경기');assert.ok(doc.querySelector('.dv2-team-calendar').textContent.includes(gender==='men'?'폴란드':'튀르키예'));
  }finally{w.close();}});
 test('women: official source IDs, 108 preliminary / 8 final, results and independent rankings agree',()=>{const d=json('data/competitions/vnl-women-2026/data.json'),men=json('data/competitions/vnl-men-2026/data.json');assert.equal(d.matches.length,116);assert.equal(d.matches.filter(m=>m.stage==='예선').length,108);assert.equal(d.participants.length,18);assert.equal(Object.values(d.rosters).reduce((n,r)=>n+r.players.length,0),252);assert.equal(d.finalRankingFull.length,18);assert.equal(d.finalRanking[0].code,'TUR');const ids=new Set(men.matches.map(m=>m.id));assert.ok(d.matches.every(m=>!ids.has(m.id)&&m.sourceUrl&&m.sourceId));for(const r of d.standings.rows){const games=d.matches.filter(m=>m.stage==='예선'&&[m.home.code,m.away.code].includes(r.team.code));assert.equal(games.length,r.played);assert.equal(games.filter(m=>m.score[m.home.code===r.team.code?'home':'away']===3).length,r.wins);}assert.ok(Object.values(d.rosters).every(r=>r.players.every(p=>!p.playerId&&p.officialProfileUrl)));});
-test('men source bytes and original meaning/IDs/rosters remain unchanged',()=>{const file='data/competitions/vnl-men-2026/data.json';assert.equal(read(file),cp.execFileSync('git',['show','2791e93f730a13c7f64e209d802b7e1df43b4758:'+file],{encoding:'utf8',maxBuffer:5e6}));});
+test('men preserve the original competition data and the reviewed roster updates', () => {
+ const file = 'data/competitions/vnl-men-2026/data.json';
+ const snapshot = commit => JSON.parse(cp.execFileSync('git', ['show', commit + ':' + file], {encoding:'utf8', maxBuffer:5e6}));
+ const {rosters, ...competition} = json(file);
+ const original = snapshot('2791e93f730a13c7f64e209d802b7e1df43b4758');
+ delete original.rosters;
+ assert.deepEqual(competition, original);
+ const reviewed = snapshot('be82c1b7fe262628a89005ca0d864a28b6498380');
+ assert.deepEqual(rosters, reviewed.rosters);
+});
