@@ -42,9 +42,9 @@ test('official match corrections agree across calendar, match detail and standin
  assert.deepEqual(compact[3][2], [25, 15]);
  assert.deepEqual(detailed.sets[2], {home:25, away:15});
  assert.equal(calendar.find(row => row[0] === '2026-06-14' && row[3] === '튀르키예' && row[4] === '이탈리아')[1], '08:35');
- const fixture = json('data/matches/vnl-2026-men.json').matches.find(row => row.date_kst === '2026-06-14' && row.home.name_en === 'Türkiye' && row.away.name_en === 'Italy');
- assert.equal(fixture.time_kst, '08:35');
- assert.equal(fixture.datetime_kst, '2026-06-14T08:35:00+09:00');
+ // This early fixture list used a different numbering system. Preserve its original bytes.
+ const hash = require('node:crypto').createHash('sha256').update(fs.readFileSync('data/matches/vnl-2026-men.json')).digest('hex');
+ assert.equal(hash, 'cfc9952cf3973e09273f9ab46271160bfec1dc36ce25009aa325ddd40d753a63');
  const table = json('data/standings/vnl-2026-men.json').rows;
  for (const [country, won, lost, ratio] of [['Argentina',1081,1133,0.954],['Germany',1133,1162,0.975]]) {
   const row = table.find(team => team.country === country);

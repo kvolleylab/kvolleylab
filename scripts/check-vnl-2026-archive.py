@@ -61,6 +61,41 @@ def check_division(gender, tournament, source, local):
     return {"matched": matched, "differences": issues}
 
 
+
+def check_mens_calendar(source, local):
+    calendar = json.loads((ROOT.parent / "matches/vnl-2026-calendar.json").read_text())["matches"]
+    scores = json.loads((ROOT.parent / "results/vnl-2026-men-set-scores.json").read_text())["matches"]
+    canonical = {m["id"]: m for m in local["matches"]}
+    details = {m["match_id"]: m for m in scores}
+    cities = {"Linyi": "중국", "Ottawa": "캐나다", "Brasilia": "브라질", "Gliwice": "폴란드",
+              "Ljubljana": "슬로베니아", "Orléans": "프랑스", "Osaka": "일본", "Belgrade": "세르비아",
+              "Chicago": "미국", "Ningbo Beilun": "중국(닝보)"}
+    teams = {t["no"]: t["code"] for t in source["allTeams"] if t["tournamentCode"] == "MVNL2026"}
+    official = {}
+    for game in source["matches"]:
+        if game["tournamentNo"] == 1661:
+            day = datetime.fromisoformat(game["matchDateUtc"].replace("Z", "+00:00")).astimezone(KST).date()
+            pair = frozenset((teams[game["teamANo"]], teams[game["teamBNo"]]))
+            official[(day.isoformat(), pair)] = game
+    if any(len(group) != 116 for group in (calendar, scores, details, canonical, official)):
+        raise ValueError("Incomplete men's calendar or detail scores")
+    issues = []
+    for number, row in enumerate(calendar, 1):
+        match_id = f"KVL-M-{number:06d}"
+        m = canonical[match_id]
+        game = official[m["date"], frozenset((m["home"]["code"], m["away"]["code"]))]
+        week = 4 if game["roundCode"] == "F" else int(game["roundCode"])
+        score = m["score"]
+        expected = [m["date"], m["time"], week, m["home"]["name"], m["away"]["name"],
+                    f"{score['home']}-{score['away']}", cities[game["city"]]]
+        if row != expected:
+            issues.append({"match": match_id, "field": "calendar", "expected": expected, "site": row})
+        detail = details[match_id]
+        if [detail["home_sets"], detail["away_sets"], detail["sets"]] != [score["home"], score["away"], score["sets"]]:
+            issues.append({"match": match_id, "field": "match detail sets"})
+    return {"matched": len(calendar), "differences": issues}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("archive", type=Path)
@@ -74,6 +109,8 @@ def main():
     for gender, tournament in (("men", 1661), ("women", 1662)):
         local = json.loads((ROOT / f"vnl-{gender}-2026/data.json").read_text())
         results[gender] = check_division(gender, tournament, source, local)
+        if gender == "men":
+            results["men_calendar_detail"] = check_mens_calendar(source, local)
     print(json.dumps(results, ensure_ascii=False, indent=2))
     return int(any(d["differences"] for d in results.values()))
 

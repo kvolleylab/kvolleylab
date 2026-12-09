@@ -1326,6 +1326,17 @@
       "sha256": "09862ffc1bf7aaa31808eb099f6b7a77a57e45a8f12a506dfd2df469dc71351c",
       "evidence": "docs/validation/vnl-source-replay-20261209.md",
       "verified_at": "2026-12-09"
+    },
+    "data/matches/vnl-2026-calendar.json": {
+      "access_level": "PUBLIC",
+      "record_status": "VERIFIED",
+      "source_ids": [
+        "VBW-VNL-2026-OFFICIAL-ARCHIVE-28b78d02"
+      ],
+      "review_note": "공식 남자부 경기와 달력 전체의 대진, 일시, 스코어, 주차와 장소 대조.",
+      "sha256": "fc325d25dad82c822b9c7b29ae6ca9a265a85bfa81fd09925a92473347155853",
+      "evidence": "docs/validation/vnl-source-replay-20261209.md",
+      "verified_at": "2026-12-10"
     }
   }
 }

@@ -22,7 +22,7 @@
       const gameHtml=games.map(m=>{
         const r=scoreMap.get(m.match_id),score=r?`${r.home_sets}-${r.away_sets}`:(m.score?`${m.score.home_sets}-${m.score.away_sets}`:'VS');
         const stage=roundKo(m);
-        return `<a class="cd-cal-game vnl-cal-game" href="vnl.html?view=results&stage=${encodeURIComponent(stage)}" title="${esc(stage)} · ${esc(m.home?.name_ko)} vs ${esc(m.away?.name_ko)}"><time>${esc(m.time_kst||'')}</time><span>${esc(m.home?.name_ko||'')}</span><b>${esc(score)}</b><span>${esc(m.away?.name_ko||'')}</span></a>`;
+        return `<a class="cd-cal-game vnl-cal-game" href="match.html?id=${encodeURIComponent(m.match_id)}" title="${esc(stage)} · ${esc(m.home?.name_ko)} vs ${esc(m.away?.name_ko)}"><time>${esc(m.time_kst||'')}</time><span>${esc(m.home?.name_ko||'')}</span><b>${esc(score)}</b><span>${esc(m.away?.name_ko||'')}</span></a>`;
       }).join('');
       cells.push(`<div class="cd-cal-cell ${games.length?'has-games':''}"><span class="cd-cal-day">${day}</span><div class="cd-cal-games">${gameHtml}</div></div>`);
     }
@@ -48,13 +48,12 @@
     const calendar=$('#vnlOverviewCalendar');
     if(!calendar)return;
     try{
-      const [participants,prelim,finals,scores]=await Promise.all([
+      const [participants,matches,scores]=await Promise.all([
         fetch('data/competition/vnl-2026-men-participants.json',{cache:'no-store'}).then(r=>r.json()),
-        fetch('data/matches/vnl-2026-men.json',{cache:'no-store'}).then(r=>r.json()),
-        fetch('data/matches/vnl-2026-finals.json',{cache:'no-store'}).then(r=>r.json()),
+        window.KVLVnl2026Calendar.load(),
         fetch('data/results/vnl-2026-men-set-scores.json',{cache:'no-store'}).then(r=>r.json())
       ]);
-      const all=[...(prelim.matches||[]),...(finals.matches||[])].sort((a,b)=>(a.datetime_kst||'').localeCompare(b.datetime_kst||''));
+      const all=[...matches].sort((a,b)=>(a.datetime_kst||'').localeCompare(b.datetime_kst||''));
       const scoreMap=new Map((scores.matches||[]).map(r=>[r.match_id,r]));
       const months=[...new Set(all.map(m=>m.date_kst?.slice(0,7)).filter(Boolean))].sort();
       calendar.innerHTML=months.map(ym=>calendarMonth(ym,all,scoreMap)).join('');
