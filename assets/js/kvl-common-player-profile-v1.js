@@ -11,7 +11,7 @@ function summary(p){
  return '<section class="kvl-cpp-summary"><div class="kvl-cpp-name"><small class="kvl-cpp-kicker">PLAYER</small><h3>'+esc(p.name||'선수')+'</h3>'+ (p.en&&p.en!==p.name?'<span class="kvl-cpp-english">'+esc(p.en)+'</span>':'')+
  (p.affiliation?'<p class="kvl-cpp-affiliation">'+esc(p.affiliationLabel||'자료 기준 소속')+' · '+esc(p.affiliation)+'</p>':'')+'</div>'+
  '<section class="kvl-cpp-section"><h4>선수 정보</h4><dl class="kvl-cpp-facts">'+
- (p.number!=null&&p.number!==''?fact('등번호','#'+p.number):'')+fact('포지션',p.position)+fact('신장',height+(p.heightNote||''))+fact('생년월일',p.dob)+fact('국적',countryText(p.nationality))+
+ (p.number!=null&&p.number!==''?fact('등번호','#'+p.number):'')+fact('포지션',p.position)+fact('신장',height+(p.heightNote||''))+fact('생년월일',p.displayDob||p.dob)+fact('국적',countryText(p.nationality))+
  (vbUrl(p.vb)?fact('Volleybox','VB →',vbUrl(p.vb)):'')+'</dl></section></section>';
 }
 /* Use the approved team header's own dismiss action, not a second header. */

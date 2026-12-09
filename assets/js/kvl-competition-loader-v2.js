@@ -22,6 +22,10 @@
     console.warn('V-League player profile evidence unavailable; official roster unchanged',e);
    }
   }
+  if(config.collectionRoot&&window.KVLVLeagueRosterV2?.isTarget(data)){
+   try{data={...data,kovoReviews:await window.KVLVLeagueRosterV2.loadReviews()}}
+   catch(error){console.warn('KOVO profile review unavailable',error)}
+  }
   if(config.source){const response=await fetch(new URL(config.source,location.href));if(!response.ok)throw Error('Competition data: '+response.status);data=await response.json();}
   if(typeof window.KVLCompetitionAdapterV2==='function')data=await window.KVLCompetitionAdapterV2(data);
   if(String(data?.competitionFamily||data?.family||'').toLowerCase()==='domestic'&&window.KVLSchoolLogos){await window.KVLSchoolLogos.ready;data=window.KVLSchoolLogos.decorate(data);}

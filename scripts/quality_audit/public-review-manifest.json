@@ -1439,6 +1439,32 @@
       "sha256": "2047dade0c80fca8d55c0c9b2d348c27aec64a6f14677174abe85e59f5f08247",
       "evidence": "docs/quality-audit/ROSTER_PUBLIC_FIELDS_20261209.md",
       "review_note": "필드 단위 공개 검수본. 대회 당시 수록 행과 출처가 확인된 기본 정보. 생략된 필드는 미확인 상태이며 보관 식별자는 현행 개인 프로필 링크 근거로 사용하지 않는다."
+    },
+    "data/team-rosters/v-league/kovo-profile-reviews-2026-27.json": {
+      "access_level": "PUBLIC",
+      "record_status": "VERIFIED",
+      "source_ids": [
+        "KOVO-profile-1000469",
+        "KOVO-notice-155577",
+        "KOVO-notice-157881",
+        "KOVO-profile-1000580",
+        "KOVO-notice-155579",
+        "KOVO-notice-160592",
+        "KOVO-profile-0001291",
+        "KOVO-notice-155578",
+        "KOVO-profile-0001867",
+        "KOVO-notice-155581",
+        "KOVO-profile-0001200",
+        "KOVO-notice-155573",
+        "KOVO-profile-0002228",
+        "KOVO-profile-0001703",
+        "KOVO-notice-155574",
+        "KOVO-notice-157018"
+      ],
+      "verified_at": "2026-12-10",
+      "sha256": "06bc10cb267a85704b801637495736878709e2983ddb0dd17827651051e752d0",
+      "evidence": "docs/KVL_DECISION_LOG.md",
+      "review_note": "공개 KOVO 선수 프로필 7건의 이름·등번호·생년월일·포지션 및 공개 등록 공시와 대조. 김채원 역법 환산 생략. 임대·병역은 확인일 및 공시 기준."
     }
   }
 }

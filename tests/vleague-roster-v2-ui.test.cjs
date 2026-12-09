@@ -176,3 +176,23 @@ test('team page keeps existing match, main navigation and private user-account c
  assert.match(search,/player-workspace-v1/);
  assert.match(engine,/kvl-vleague-matrix-core-v1/);
 });
+
+test('KOVO notices preserve registration counts and display DOB is bound to the registration',()=>{
+ const reviews=json('data/team-rosters/v-league/kovo-profile-reviews-2026-27.json');
+ const d={...men,kovoReviews:reviews};
+ const airline=mount(d,'KAL');
+ try{
+  assert.match(airline.host.querySelector('.kvlrv2-status').textContent,/최원빈 · 해외 임대/);
+  assert.equal(airline.host.querySelectorAll('[data-choice]').length,men.rosters.KAL.players.length);
+ }finally{airline.dom.window.close();delete global.window}
+ const park=men.rosters.WRC.players.find(p=>p.name==='박상우');
+ for(const [source,expected] of [[park.registrationSource,true],['',false]]){
+  const input={...d,rosters:{...d.rosters,WRC:{...d.rosters.WRC,players:[{...park,registrationSource:source}]}}};
+  const {dom,host}=mount(input,'WRC');
+  try{
+   assert.equal(Boolean(host.querySelector('[data-detail] .kvlrv2-kovo-source')),expected);
+   assert.equal(host.querySelector('[data-detail]').textContent.includes('2003-08-08'),expected);
+   assert.equal(input.rosters.WRC.players[0].dob,park.dob);
+  }finally{dom.window.close();delete global.window}
+ }
+});
