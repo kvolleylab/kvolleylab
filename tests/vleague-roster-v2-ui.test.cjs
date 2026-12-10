@@ -196,3 +196,26 @@ test('KOVO notices preserve registration counts and display DOB is bound to the 
   }finally{dom.window.close();delete global.window}
  }
 });
+
+test('Free agency stays with the reviewed season row and is cleared on a later registration',()=>{
+ const reviews=json('data/team-rosters/v-league/kovo-profile-reviews-2026-27.json');
+ for(const notice of reviews.freeAgencyNotices){
+  const code=notice.team, team=men.rosters[code];
+  for(const later of [false,true]){
+   const players=team.players.map(p=>later?{...p,lastChangeSource:'https://kovo.co.kr/news/official-notices/160999'}:{...p});
+   const input={...men,kovoReviews:reviews,rosters:{...men.rosters,[code]:{...team,players}}};
+   const {dom,host}=mount(input,code);
+   try{
+    const rows=Array.from(host.querySelectorAll('[data-choice]'));
+    assert.equal(rows.length,team.players.length);
+    assert.equal(rows.filter(el=>el.textContent.includes('자유신분 공시')).length,later?0:notice.players.length);
+    for(const person of notice.players){
+     const row=rows.find(el=>el.dataset.choice.endsWith('/'+person.name));
+     host.querySelector('[data-choice="'+row.dataset.choice+'"]').dispatchEvent(new dom.window.KeyboardEvent('keydown',{key:'Enter',bubbles:true}));
+     const link=host.querySelector('.kvlrv2-release a');
+     assert.equal(link?.href,later?undefined:'https://kovo.co.kr/news/official-notices/'+notice.noticeId);
+    }
+   }finally{dom.window.close();delete global.window}
+  }
+ }
+});

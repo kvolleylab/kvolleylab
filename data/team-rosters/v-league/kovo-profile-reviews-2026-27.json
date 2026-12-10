@@ -79,5 +79,53 @@
       "registrationNotice": 155574,
       "calendarUnspecified": true
     }
+  ],
+  "freeAgencyNotices": [
+    {
+      "gender": "M",
+      "team": "SFB",
+      "noticeId": 158318,
+      "published": "2026-10-30",
+      "checked": "2026-12-10",
+      "players": [
+        {
+          "name": "손현종",
+          "number": 15,
+          "position": "MB",
+          "registrationNotice": 155583,
+          "lastChangeNotice": 155583
+        },
+        {
+          "name": "황두연",
+          "number": 9,
+          "position": "OH",
+          "registrationNotice": 155583,
+          "lastChangeNotice": 155583
+        }
+      ]
+    },
+    {
+      "gender": "M",
+      "team": "KAL",
+      "noticeId": 158486,
+      "published": "2026-11-02",
+      "checked": "2026-12-10",
+      "players": [
+        {
+          "name": "정의영",
+          "number": 20,
+          "position": "L",
+          "registrationNotice": 155577,
+          "lastChangeNotice": 155577
+        },
+        {
+          "name": "김영태",
+          "number": 27,
+          "position": "MB",
+          "registrationNotice": 155577,
+          "lastChangeNotice": 157686
+        }
+      ]
+    }
   ]
 }

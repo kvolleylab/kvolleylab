@@ -43,6 +43,21 @@ function render(host,d,team,players){
  const gender=d.competitionId.includes('-M-')?'M':'W';
  const reviews=(d.kovoReviews?.players||[]).filter(r=>r.gender===gender&&r.team===team.code);
  const reviewFor=p=>reviews.find(r=>r.name===p.name&&r.position===p.position&&r.number===p.number&&kovoNotice(r.registrationNotice)===p.registrationSource);
+ // Bind a dated status only to the reviewed season row. A later registration
+ // or source change must not inherit the old team's status.
+ const freeAgency=new Map();
+ const notices=d.kovoReviews?.freeAgencyNotices;
+ for(const notice of Array.isArray(notices)?notices:[]){
+  if(notice?.gender!==gender||notice.team!==team.code||!Number.isSafeInteger(notice.noticeId)
+   ||!Array.isArray(notice.players)||!/^\d{4}-\d{2}-\d{2}$/.test(notice.published)
+   ||!/^\d{4}-\d{2}-\d{2}$/.test(notice.checked)||notice.checked<notice.published)continue;
+  for(const person of notice.players){
+   if(!person||!Number.isInteger(person.registrationNotice)||!Number.isInteger(person.lastChangeNotice))continue;
+   const matches=roster.filter(p=>p.name===person.name&&p.number===person.number&&p.position===person.position
+    &&p.registrationSource===kovoNotice(person.registrationNotice)&&p.lastChangeSource===kovoNotice(person.lastChangeNotice));
+   if(matches.length===1)freeAgency.set(matches[0],notice);
+  }
+ }
  const changes=reviews.filter(r=>r.statusNotice);
  const standard=typeof window==='object'&&!!host.closest?.('.ktd-page');
  const codes={KOR:'kr',JPN:'jp',CAN:'ca',CHN:'cn',CUB:'cu',BRA:'br',IRI:'ir',GER:'de',PAK:'pk',USA:'us',THA:'th',CMR:'cm',IDN:'id',UKR:'ua',SRB:'rs'};
@@ -56,7 +71,7 @@ function render(host,d,team,players){
  host.innerHTML=`<div class="kvlrv2" data-vleague-roster-v2>
  ${leagueWide?'':`<header class="kvlrv2-header"><div class="kvlrv2-team-logo">${logo||'🏐'}</div><div>
  <p class="kvlrv2-eyebrow">2026–27 V-LEAGUE</p><h3>${esc(team.name)} 선수명단</h3>
- <p>공식 등록 공시 기준 ${roster.length}명 · 경기별 엔트리와 구분</p></div></header>`}
+ <p>${freeAgency.size?'시즌 등록 이력':'공식 등록 공시 기준'} ${roster.length}명${freeAgency.size?' (자유신분 공시 선수 '+freeAgency.size+'명 포함)':''} · 경기별 엔트리와 구분</p></div></header>`}
  ${changes.length?`<section class="kvlrv2-status"><h4>선수 등록 변동 · ${esc(d.kovoReviews.asOf)} 기준</h4>
  ${changes.map(r=>`<p><strong>${esc(r.name)} · ${esc(r.status)}</strong><br>${esc(r.period)} · <a href="${kovoNotice(r.statusNotice)}">KOVO 공시</a><br>생년월일 ${esc(r.dob)} · <a href="${kovoProfile(r)}">KOVO 프로필</a></p>`).join('')}</section>`:''}
  <div class="kvlrv2-columns"><section class="kvlrv2-list" aria-label="선수명단">
@@ -86,13 +101,14 @@ function render(host,d,team,players){
   if(!data.some(p=>key(p)===selected))selected=!desktop()&&data.length?key(data[0]):'';
   const scrollTop=list.scrollTop;
   list.innerHTML=data.length?data.map(p=>`<div role="option" tabindex="0" class="kvlrv2-row${key(p)===selected?' is-selected':''}" data-choice="${esc(key(p))}" aria-selected="${key(p)===selected}">
-  <span class="kvlrv2-number">${standard&&p.number!=null?'#':''}${esc(p.number??'—')}</span><span class="kvlrv2-name">${url(p,d,club(p))?`<a class="kvlrv2-name-link" href="${esc(url(p,d,club(p)))}" aria-label="${esc(p.name)} 선수 프로필 보기"><strong>${esc(p.name)}</strong></a>`:`<strong>${esc(p.name)}</strong>`}${reviewFor(p)?.status?`<small>${esc(reviewFor(p).status)} · ${esc(d.kovoReviews.asOf)} 기준</small>`:''}${leagueWide?`<button type="button" class="ktd-roster-club" data-import-team="${esc(club(p).code)}">${esc(club(p).name)}</button>`:''}${!standard&&p.en?`<small>${esc(p.en)}</small>`:''}</span>
+  <span class="kvlrv2-number">${standard&&p.number!=null?'#':''}${esc(p.number??'—')}</span><span class="kvlrv2-name">${url(p,d,club(p))?`<a class="kvlrv2-name-link" href="${esc(url(p,d,club(p)))}" aria-label="${esc(p.name)} 선수 프로필 보기"><strong>${esc(p.name)}</strong></a>`:`<strong>${esc(p.name)}</strong>`}${freeAgency.has(p)?'<small>자유신분 공시 · '+esc(freeAgency.get(p).published)+'</small>':''}${reviewFor(p)?.status?`<small>${esc(reviewFor(p).status)} · ${esc(d.kovoReviews.asOf)} 기준</small>`:''}${leagueWide?`<button type="button" class="ktd-roster-club" data-import-team="${esc(club(p).code)}">${esc(club(p).name)}</button>`:''}${!standard&&p.en?`<small>${esc(p.en)}</small>`:''}</span>
   ${standard?`<span class="kvlrv2-dob">${esc(reviewFor(p)?.dob||p.dob||'—')}</span><span class="kvlrv2-pos">${esc(p.position||'—')}</span><span class="kvlrv2-height">${p.heightCm>0?esc(p.heightCm)+'cm':'—'}</span><span class="kvl-rs-nationality">${flag(p)}${esc(p.nationality||'미확인')}</span><span class="kvl-rs-vb-cell">${vb(p)}</span>`:`<span>${esc(p.position||'—')}</span><span>${p.heightCm>0?esc(p.heightCm)+'cm':'—'}</span>`}</div>`).join(''):'<p class="kvlrv2-empty">검색 결과가 없습니다.</p>';
   list.scrollTop=scrollTop;
   const p=roster.find(x=>key(x)===selected);
   if(!p){detail.hidden=desktop();detail.innerHTML='<p class="kvlrv2-empty">선수를 선택해 주세요.</p>';popup?.sync();return}
   detail.hidden=false;
   const review=reviewFor(p);
+  const release=freeAgency.get(p);
   const dobText=review ? review.dob+(review.calendarUnspecified?' (음·양력 미표기)':'') : p.dob;
   const academic=schools(p),href=url(p,d,club(p)),draft=p.kvlDraft||null;
   const career=standard&&!draft?p.kvlCareerDraft:null;
@@ -106,6 +122,7 @@ function render(host,d,team,players){
    <dl class="kvlrv2-facts"><div><dt>등번호</dt><dd>#${esc(p.number??'—')}</dd></div>
    ${dobText?`<div><dt>생년월일</dt><dd>${esc(dobText)}</dd></div>`:''}
    ${p.heightCm>0?`<div><dt>신장</dt><dd>${esc(p.heightCm)}cm${esc(measurement)}</dd></div>`:''}${standard?`<div><dt>국적</dt><dd>${flag(p)}${esc(p.nationality||'미확인')}</dd></div><div><dt>Volleybox</dt><dd>${vb(p)}</dd></div>`:''}</dl>
+   ${release?`<p class="kvlrv2-release"><strong>자유신분</strong> · 공시 당시 소속 ${esc(club(p).name)}<br>${esc(release.checked)} 기준 KOVO 남자부 구단 명단 미등록 · <a href="${kovoNotice(release.noticeId)}">${esc(release.published)} KOVO 공시</a></p>`:''}
    ${review?`<p class="kvlrv2-kovo-source">생년월일 · <a href="${kovoProfile(review)}">KOVO 공식 프로필</a>${review.statusNotice?` · <a href="${kovoNotice(review.statusNotice)}">${esc(review.status)} (${esc(d.kovoReviews.asOf)} 기준)</a>`:''}</p>`:''}
    ${academic.length?`<section class="kvlrv2-schools"><h4>출신학교</h4><div class="kvlrv2-school-grid">${academic.map(x=>`<div><small>${esc(x.label)}</small><strong>${esc(x.text)}</strong></div>`).join('')}</div></section>`:''}
    ${draft?`<section class="kvlrv2-pick"><small>2026–27 KOVO 신인드래프트</small><strong>${esc(club(p).name)} · ${esc(round)}</strong></section>`:''}
