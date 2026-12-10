@@ -1524,40 +1524,29 @@
       },
       "venueLabel": "서울 장충체육관",
       "localTimeLabel": "한국 현지 19:00 KST",
-      "status": "live",
+      "status": "final",
       "officialSourceKey": "023:001:FEMALE:70",
       "source": "https://user-api.kovo.co.kr/stat/game-schedule?gcode=001&seasonCode=023&leagueCode=201&gender=2&page=0&size=200",
-      "updatedAt": "2026-12-10T11:39:54+00:00",
-      "liveScore": {
+      "updatedAt": "2026-12-10T12:00:05+00:00",
+      "score": {
         "home": 0,
         "away": 3,
-        "sourceKey": "023:001:FEMALE:70",
-        "observedAt": "2026-12-10T11:39:54+00:00",
-        "finalPending": true
+        "sets": [
+          {
+            "home": 21,
+            "away": 25
+          },
+          {
+            "home": 24,
+            "away": 26
+          },
+          {
+            "home": 22,
+            "away": 25
+          }
+        ]
       },
-      "liveSets": [
-        {
-          "home": 21,
-          "away": 25,
-          "status": "completed",
-          "observedAt": "2026-12-10T11:39:54+00:00",
-          "sourceUrl": "https://user-api.kovo.co.kr/stat/real-time?season=023&round=2&gnum=70&gcode=001&hcode=2005&acode=2001&page=0&size=1"
-        },
-        {
-          "home": 24,
-          "away": 26,
-          "status": "completed",
-          "observedAt": "2026-12-10T11:39:54+00:00",
-          "sourceUrl": "https://user-api.kovo.co.kr/stat/real-time?season=023&round=2&gnum=70&gcode=001&hcode=2005&acode=2001&page=0&size=1"
-        },
-        {
-          "home": 22,
-          "away": 25,
-          "status": "completed",
-          "observedAt": "2026-12-10T11:39:54+00:00",
-          "sourceUrl": "https://user-api.kovo.co.kr/stat/real-time?season=023&round=2&gnum=70&gcode=001&hcode=2005&acode=2001&page=0&size=1"
-        }
-      ]
+      "scoreVerification": true
     },
     {
       "id": "VL2627-W-036",
@@ -3391,16 +3380,16 @@
           "en": "GSC"
         },
         "poolId": "LEAGUE",
-        "games": 9,
+        "games": 10,
         "wins": 8,
-        "losses": 1,
+        "losses": 2,
         "points": 23,
         "setWins": 25,
-        "setLosses": 8,
-        "pointsFor": 799,
-        "pointsAgainst": 719,
-        "setRatio": "3.125",
-        "pointRatio": "1.111",
+        "setLosses": 11,
+        "pointsFor": 866,
+        "pointsAgainst": 795,
+        "setRatio": "2.273",
+        "pointRatio": "1.089",
         "statusLabel": "1위"
       },
       {
@@ -3454,16 +3443,16 @@
           "en": "HHC"
         },
         "poolId": "LEAGUE",
-        "games": 9,
-        "wins": 4,
+        "games": 10,
+        "wins": 5,
         "losses": 5,
-        "points": 12,
-        "setWins": 14,
+        "points": 15,
+        "setWins": 17,
         "setLosses": 17,
-        "pointsFor": 705,
-        "pointsAgainst": 706,
-        "setRatio": "0.824",
-        "pointRatio": "0.999",
+        "pointsFor": 781,
+        "pointsAgainst": 773,
+        "setRatio": "1.000",
+        "pointRatio": "1.010",
         "statusLabel": "4위"
       },
       {
@@ -3599,14 +3588,14 @@
   },
   "activeOverviewNote": "KOVO 공식 경기 결과와 순위를 대조해 반영합니다.",
   "regularSeasonComplete": false,
-  "standingsNote": "KOVO 공식 결과·순위 대조 · 34/126경기 종료 · 2026-12-10 20:39 KST 반영",
-  "updatedAt": "2026-12-10T11:39:54+00:00",
+  "standingsNote": "KOVO 공식 결과·순위 대조 · 35/126경기 종료 · 2026-12-10 21:00 KST 반영",
+  "updatedAt": "2026-12-10T12:00:05+00:00",
   "automation": {
     "version": 2,
     "source": "KOVO_PUBLIC_STAT_API",
     "standingsSource": "https://user-api.kovo.co.kr/stat/league/team-rank?seasonCode=023&leagueCode=201&gender=2&round=0&page=0&size=30",
     "regularSeasonOnly": false,
-    "completedMatches": 34,
+    "completedMatches": 35,
     "postseason": {
       "matched": 0,
       "completed": 0,
