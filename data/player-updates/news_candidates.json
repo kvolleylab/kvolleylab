@@ -31,6 +31,21 @@
       "url": "https://www.newsis.com/view/NISX20261103_0003853473"
     },
     {
+      "candidate_id": "KVL-NEWS-0998e2b056b7ad8a0f6bbf05",
+      "feed_url": "https://www.newsis.com/RSS/sports.xml",
+      "first_seen_at": "2026-12-10T04:13:21.680119+00:00",
+      "may_update_player_master": false,
+      "published_at": "2026-12-09T21:06:00+09:00",
+      "published_at_raw": "Wed, 09 Dec 2026 21:06:00 +0900",
+      "publisher": "뉴시스",
+      "revision_id": "e20a35999a493e0cd0ffe6cdf05c188aa56a1a6500d58262bec226e7b3e39a9b",
+      "source_id": "KVL-SRC-RSS-NEWSIS-SPORTS",
+      "source_type": "publisher_rss",
+      "status": "unverified_report",
+      "title": "여자배구 신생팀 SOOP, 정관장 꺾고 원정 첫 승…정관장 5연패",
+      "url": "https://www.newsis.com/view/NISX20261209_0003902674"
+    },
+    {
       "candidate_id": "KVL-NEWS-13a8d94e51303284b7c2c0a7",
       "feed_url": "https://www.mk.co.kr/rss/71000001/",
       "first_seen_at": "2026-11-20T18:40:54.843918+00:00",
