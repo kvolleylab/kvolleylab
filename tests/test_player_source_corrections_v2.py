@@ -28,7 +28,7 @@ class ApprovedPlayerSourceCorrectionTests(unittest.TestCase):
         temporary = tempfile.TemporaryDirectory(prefix='kvl-approved-player-')
         self.addCleanup(temporary.cleanup)
         root = Path(temporary.name)
-        paths = {*migration.EDITABLE, *self.registry['original_files'], migration.REGISTRY,
+        paths = {migration.RETURN_INDEX, *migration.EDITABLE, *self.registry['original_files'], migration.REGISTRY,
                  'data/master/school_v2/meta.json'}
         paths.update(json.loads((ROOT / 'data/master/school_v2/meta.json').read_text())['files'])
         for path in paths:
@@ -69,7 +69,29 @@ class ApprovedPlayerSourceCorrectionTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'CORRECTED_SOURCE_CHANGED'):
             migration.verify_sources(root)
         self.assertEqual(len(migration.apply(root)), 3)
-        migration.verify_sources(root)
+        migration.verify_sources(root, historical=True)
+        with self.assertRaisesRegex(ValueError, 'CORRECTED_SOURCE_CHANGED'):
+            migration.verify_sources(root)
+
+    def test_current_return_snapshot_is_idempotent_and_rejects_changed_notice_or_player(self):
+        root = self.fixture()
+        self.assertEqual(migration.apply(root), [])
+        source = root / migration.RETURN_INDEX
+        original = source.read_bytes()
+        index = json.loads(original)
+        next(n for n in index['notices'] if n['id'] == 159741)['html_sha256'] = '0' * 64
+        source.write_bytes(migration.encoded(index))
+        with self.assertRaisesRegex(ValueError, 'RETURN_NOTICE_CHANGED'):
+            migration.verify_sources(root)
+        source.write_bytes(original)
+        path = root / migration.ROSTER
+        roster = json.loads(path.read_bytes())
+        next(p for p in roster['HDC']['players'] if p['name'] == '오은렬')['playerId'] = 'invented'
+        path.write_bytes(migration.encoded(roster))
+        before = self.hashes(root)
+        with self.assertRaisesRegex(ValueError, 'CORRECTED_SOURCE_CHANGED'):
+            migration.apply(root)
+        self.assertEqual(self.hashes(root), before)
 
     def test_source_drift_blocks_every_write_before_application(self):
         root = self.fixture(original=True)

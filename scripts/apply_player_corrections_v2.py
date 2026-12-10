@@ -14,6 +14,9 @@ from pathlib import Path
 import re
 import subprocess
 
+from kovo_team_roster_publish import TEAM_CODE_BY_NAME, new_player
+from kovo_verify_roster_contracts import make_entry, reviewed_return
+
 ROOT = Path(__file__).resolve().parents[1]
 REGISTRY = 'config/quality-audit/player-corrections-v2.json'
 BASELINE = '22cc3df84997b619eebfa062bf6ebbf4df968a60'
@@ -188,10 +191,40 @@ def verify_reserved(root, registry):
     require(not any(r['new_id'].encode() in reserved for r in registry['id_corrections']), 'ID_USED_ELSEWHERE')
 
 
-def verify_sources(root=ROOT):
+RETURN_INDEX = 'data/kovo/official-notices/2026-27/index.json'
+RETURN_NOTICES = {159303, 159395, 159741, 159851}
+RETURN_ROSTER_SHA256 = '441e05598d212293e2c6c11679910f3fb3c2212f5804e21ddf257a9a12923f2a'
+
+
+def verified_return_roster(root, corrected):
+    """Replay the four dated registrations on the exact approved identity postimage."""
+    roster = json.loads(corrected)
+    notices = json.loads((root / RETURN_INDEX).read_text())['notices']
+    selected = [notice for notice in notices if notice['id'] in RETURN_NOTICES]
+    require(sorted(n['id'] for n in selected) == sorted(RETURN_NOTICES), 'RETURN_NOTICE_COVERAGE')
+    for notice in selected:
+        events = notice['events']
+        require(len(events) == 1 and reviewed_return(notice, events[0], '2026-12-10'),
+                'RETURN_NOTICE_CHANGED')
+        event = dict(events[0], kind='registration')
+        team = roster[TEAM_CODE_BY_NAME[notice['team']]]
+        player = new_player(make_entry(event, notice['team']), team['sourceId'])
+        team['players'].append(player)
+        team['players'].sort(key=lambda row: (int(row['number']), row['name']))
+        if player['registrationDate'] > team['asOf']:
+            team.update(asOf=player['registrationDate'], sourceUrl=player['registrationSource'])
+    actual = (root / ROSTER).read_bytes()
+    require(sha256(actual) == RETURN_ROSTER_SHA256 and json.loads(actual) == roster,
+            'CORRECTED_SOURCE_CHANGED:' + ROSTER)
+    return actual
+
+
+def verify_sources(root=ROOT, *, historical=False):
     root = Path(root)
     registry = json.loads((root / REGISTRY).read_text())
     expected, original = expected_sources(root, registry)
+    if not historical:
+        expected[ROSTER] = verified_return_roster(root, expected[ROSTER])
     for path in registry['original_files']:
         if path not in EDITABLE:
             require((root / path).read_bytes() == original[path], 'PROTECTED_SOURCE_CHANGED')
@@ -205,6 +238,9 @@ def apply(root=ROOT):
     root = Path(root)
     registry = json.loads((root / REGISTRY).read_text())
     expected, original = expected_sources(root, registry)
+    historical = (root / ROSTER).read_bytes() in (original[ROSTER], expected[ROSTER])
+    if not historical:
+        expected[ROSTER] = verified_return_roster(root, expected[ROSTER])
     verify_reserved(root, registry)
     # Validate every preimage before the first write. Repeating the same plan is a no-op.
     for path, raw in expected.items():
@@ -220,7 +256,7 @@ def apply(root=ROOT):
             temporary.write_bytes(raw)
             temporary.replace(target)
             changed.append(path)
-    verify_sources(root)
+    verify_sources(root, historical=historical)
     return changed
 
 
@@ -231,6 +267,7 @@ if __name__ == '__main__':
     mode.add_argument('--apply', action='store_true')
     args = parser.parse_args()
     changed = apply() if args.apply else []
-    verify_sources()
+    if args.check:
+        verify_sources()
     print(json.dumps({'status': 'PASS', 'ids': 32, 'names': 3, 'public_link_entries': 64,
                       'changed_files': changed, 'production_deployed': False}))

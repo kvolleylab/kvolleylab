@@ -47,10 +47,28 @@ test('corrected raw sources and their guarded public reads both have unique cano
 test('all current linked professional rows resolve the same public identity and retain registration evidence',async()=>{
  const raw=baseline(roster),current=read(roster),actual=await api.project(roster,current),profiles=await api.project(pro,read(pro));let changed=0;
  assert.deepEqual(actual,current);
- for(const [team,r] of Object.entries(actual))for(let i=0;i<r.players.length;i++){
-  const p=structuredClone(r.players[i]),old=raw[team].players[i];
-  if(p.legacyPlayerId){changed++;const profile=profiles.find(x=>x.system.player_id===p.playerId);assert.equal(profile.identity.name_ko,p.name);assert.equal(profile.identity.birth_date||null,p.dob||null);p.playerId=p.legacyPlayerId;delete p.legacyPlayerId;}
-  assert.deepEqual(p,old);
+ const returnNotices = new Map([['HDC', 159741], ['WRC', 159395], ['KBI', 159303], ['SFB', 159851]]);
+ for (const [team, roster] of Object.entries(actual)) {
+  const noticeId = returnNotices.get(team);
+  const returnUrl = noticeId && 'https://kovo.co.kr/news/official-notices/' + noticeId;
+  const added = roster.players.filter(player => returnUrl && player.registrationSource === returnUrl);
+  assert.equal(added.length, noticeId ? 1 : 0);
+  for (const player of added) assert.equal(player.playerId, null);
+
+  const existing = roster.players.filter(player => !added.includes(player));
+  assert.equal(existing.length, raw[team].players.length);
+  for (const [index, row] of existing.entries()) {
+   const player = structuredClone(row);
+   if (player.legacyPlayerId) {
+    changed++;
+    const profile = profiles.find(entry => entry.system.player_id === player.playerId);
+    assert.equal(profile.identity.name_ko, player.name);
+    assert.equal(profile.identity.birth_date || null, player.dob || null);
+    player.playerId = player.legacyPlayerId;
+    delete player.legacyPlayerId;
+   }
+   assert.deepEqual(player, raw[team].players[index]);
+  }
  }
  assert.equal(changed,32);
 });
