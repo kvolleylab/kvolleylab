@@ -268,6 +268,38 @@ def make_entry(ev, team, existing=None):
     return entry
 
 
+
+# Official discharge notices with a separately checked current team registration.
+# Each entry binds a body revision to its sporting fields and both dates.
+REVIEWED_RETURNS = {
+    159303: ('KB손해보험', '황경민', '12', '아웃사이드히터', '2026-11-12', '2026-11-12', 'e697730f0a3a52ba3d15ef3d6f664044352707de7fae51d0f369fac869459dbc'),
+    159395: ('우리카드', '김완종', '25', '미들블로커', '2026-10-27', '2026-11-13', 'f4f230c396a4ec5c2703b3b9025b70972d51b4eabb0ee845976e374276dc4183'),
+    159741: ('현대캐피탈', '오은렬', '14', '리베로', '2026-11-18', '2026-11-18', '33773aaf4cb2b4f6246813049260408185aff00903677c51e90679db2d1e9eb7'),
+    159851: ('삼성화재', '이호건', '2', '세터', '2026-11-18', '2026-11-20', '48f0ba6ef0a74fe9e69a333f1ba27b12228ecaf62ff6d916f606923103635ff1'),
+}
+
+
+def reviewed_return(notice, event, as_of):
+    ident = notice["id"]
+    facts = REVIEWED_RETURNS.get(ident)
+    if not facts:
+        return False
+    team, name, number, position, discharged, published, digest = facts
+    url = f"https://kovo.co.kr/news/official-notices/{ident}"
+    return (
+        notice.get("html_sha256") == digest and notice.get("team") == team
+        and notice.get("gender") == "남" and notice.get("source_url") == url
+        and len(notice.get("events", [])) == 1 and event.get("source_url") == url
+        and event.get("event_id") == f"{ident}-01" and event.get("notice_id") == ident
+        and event.get("kind") == "other_player_notice" and event.get("gender") == "남"
+        and event.get("season") == "2026-27" and event.get("player_name") == name
+        and event.get("jersey_number") == number and event.get("position") == position
+        and not event.get("from_team") and not event.get("to_team")
+        and event.get("notice_date") == published and event.get("effective_date") == published
+        and discharged <= published <= as_of
+    )
+
+
 def project(notices, as_of=None):
     as_of = as_of or datetime.now(ZoneInfo("Asia/Seoul")).date().isoformat()
     active, warnings = base_rosters(notices)
@@ -282,6 +314,10 @@ def project(notices, as_of=None):
                 historical += 1
                 continue
             ev = dict(ev)
+            if reviewed_return(notice, ev, as_of):
+                # Apply the registration on publication. The discharge can be earlier.
+                ev.update(kind="registration", confidence="high", to_team=notice["team"],
+                          salary_krw=None, option_krw=None)
             original_event_source = ev.get("source_url")
             ev["source_url"] = ev.get("source_url") or notice["source_url"]
             gender, name, kind = ev.get("gender"), ev.get("player_name"), ev.get("kind")

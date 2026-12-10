@@ -252,6 +252,7 @@ def new_player(projected, team_source_id):
         "registrationSource": projected.get("registration_source") or source,
         "lastChangeSource": source,
         "registrationDate": registration_date,
+        "currentProjectionStatus": projected.get("last_status") or "",
         "recordStatus": "official-notice-current-unlinked",
         "profileLinkStatus": "pending-player-id",
         "profileBasis": "kovo-official-notice-projection",

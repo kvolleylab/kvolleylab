@@ -1,3 +1,4 @@
+import json
 import importlib.util
 from copy import deepcopy
 import pathlib
@@ -84,6 +85,24 @@ class TestProjection(unittest.TestCase):
         result=module.project(docs)
         self.assertEqual(result["audit"]["total"],2)
         self.assertEqual(len(result["audit"]["same_name_multi_team"]),1)
+
+
+class TestReviewedReturns(unittest.TestCase):
+    def test_only_published_single_player_returns_match_the_review(self):
+        archive = TARGET.parents[1] / module.BASE / "index.json"
+        notices = json.loads(archive.read_text())["notices"]
+        matched = []
+        for item in notices:
+            for original in item["events"]:
+                if not module.reviewed_return(item, original, "2026-12-10"):
+                    continue
+                matched.append(original["player_name"])
+                for field, value in (("position", ""), ("jersey_number", "99"),
+                                     ("player_name", "다른선수"), ("source_url", "")):
+                    self.assertFalse(module.reviewed_return(item, dict(original, **{field: value}), "2026-12-10"))
+                self.assertFalse(module.reviewed_return(dict(item, html_sha256="changed"), original, "2026-12-10"))
+                self.assertFalse(module.reviewed_return(item, original, "2026-10-01"))
+        self.assertCountEqual(matched, ["황경민", "김완종", "오은렬", "이호건"])
 
 
 class TestTrainingRegistration(unittest.TestCase):
