@@ -22,7 +22,8 @@ from zipfile import ZipFile
 from .core import check, now_kst
 from .sources import NoRedirect, get_json
 
-SOURCES = ('common', 'pro-men', 'pro-women', 'international')
+SOURCES = ('common', 'pro-men', 'pro-women', 'international', 'national')
+NATIONAL_RANGE = "'Player_ID_매칭'!A4:D1000"
 INPUTS = (
     'data/master/player_master_229_v2.json',
     'data/master/player_master_school_v1.json',
@@ -46,7 +47,7 @@ REASONS = frozenset(('DOB_TYPE DOB_FORMAT DOB_RANGE PLAYER_ID PLAYER_NAME INPUT_
     'XLSX_ROW_BOUND XLSX_CELL IDENTITY_FORMULA XLSX_STRING XLSX_BIRTH_SERIAL XLSX_HEADER '
     'SOURCE_DUPLICATE_OR_EMPTY PRO_RANGE PRO_SCHEMA_OR_BOUND SOURCE_MAPPING ACCESS_TOKEN '
     'SOURCE_METADATA SOURCE_ID SOURCE_RESPONSE SOURCE_SIZE SOURCE_ALIAS SOURCE_MIME SOURCE_LENGTH '
-    'PRO_TAB_BOUND SOURCE_CHANGED_DURING_READ SOURCE_UNRESOLVED SOURCE_ACCESS_OR_SCHEMA '
+    'PRO_TAB_BOUND NATIONAL_TAB_BOUND NATIONAL_SCHEMA SOURCE_CHANGED_DURING_READ SOURCE_UNRESOLVED SOURCE_ACCESS_OR_SCHEMA '
     'LOCAL_OR_SOURCE_CONTRACT CATALOG_INPUT_SCOPE SOURCE_NAMESPACE NOT_CONFIGURED_OR_NOT_READ READ_AND_VERSION_CHECKED '
     'RECON_SCHEMA RECON_DUPLICATE_KEY RECON_ALIAS RECON_EVIDENCE RECON_ROW RECON_REVIEW '
     'RECON_CALENDAR RECON_DIGEST RECON_SOURCE_BINDING').split())
@@ -117,7 +118,8 @@ def local_census(root):
         elif path.startswith('data/domestic/'):
             data = [identity(r['id'], r['name'], r.get('dob')) for r in value['players']]
         elif path.startswith('data/national/'):
-            data = [identity(r['player_id'], r['name_ko'], r.get('birth_date')) for r in value['links']]
+            data = [dict(identity(r['player_id'], r['name_ko'], r.get('birth_date')), source='national')
+                    for r in value['links']]
         else:
             data = []
             for raw in value:
@@ -291,6 +293,28 @@ def reconstructed_json(raw, alias):
     return source_records(rows)
 
 
+def national_sheet(payload):
+    require(isinstance(payload, dict) and payload.get('majorDimension') == 'ROWS'
+            and payload.get('range') in (NATIONAL_RANGE, NATIONAL_RANGE.replace("'", '')),
+            'NATIONAL_SCHEMA')
+    values = payload.get('values')
+    require(isinstance(values, list) and 1 < len(values) <= 997
+            and values[0] == ['상태', 'Player ID', '선수명', '생년월일'], 'NATIONAL_SCHEMA')
+    rows, missing = [], 0
+    for cells in values[1:]:
+        require(isinstance(cells, list) and len(cells) <= 4, 'NATIONAL_SCHEMA')
+        if not any(cells):
+            continue
+        status, pid, name, birth = cells + [''] * (4 - len(cells))
+        if not pid:
+            missing += 1
+            continue
+        record = identity(pid, name, birth, reviewed=status == '연결완료')
+        require(pid.startswith('KVL-P-'), 'SOURCE_NAMESPACE')
+        rows.append(record)
+    return source_records(rows, missing=missing)
+
+
 def pro_sheet(payload):
     require(isinstance(payload, dict) and payload.get('range') in (RANGE, RANGE.replace("'", ''))
             and payload.get('majorDimension') == 'ROWS', 'PRO_RANGE')
@@ -397,10 +421,14 @@ def read_source(alias, entry, token, *, fetch=get_json, binary=get_xlsx):
         require(before.get('mimeType') == 'application/vnd.google-apps.spreadsheet', 'SOURCE_MIME')
         base = 'https://sheets.googleapis.com/v4/spreadsheets/' + file_id
         meta = fetch(base + '?fields=' + quote('spreadsheetId,sheets(properties(title,gridProperties(rowCount)))', safe=''), token=token)
-        tabs = [s['properties'] for s in meta['sheets'] if s['properties'].get('title') == '선수ID_신원검수']
+        national = alias == 'national'
+        title, first, last, rng, parse = (('Player_ID_매칭', 4, 1000, NATIONAL_RANGE, national_sheet)
+                                         if national else ('선수ID_신원검수', 3, 300, RANGE, pro_sheet))
+        tabs = [s['properties'] for s in meta['sheets'] if s['properties'].get('title') == title]
         require(meta['spreadsheetId'] == file_id and len(tabs) == 1
-                and 3 < tabs[0]['gridProperties']['rowCount'] <= 300, 'PRO_TAB_BOUND')
-        result = pro_sheet(fetch(base + '/values/' + quote(RANGE, safe='') + '?valueRenderOption=FORMATTED_VALUE', token=token))
+                and first < tabs[0]['gridProperties']['rowCount'] <= last,
+                'NATIONAL_TAB_BOUND' if national else 'PRO_TAB_BOUND')
+        result = parse(fetch(base + '/values/' + quote(rng, safe='') + '?valueRenderOption=FORMATTED_VALUE', token=token))
     require(before == file_metadata(file_id, token, fetch), 'SOURCE_CHANGED_DURING_READ')
     # Hash whole normalized evidence, never single private identifiers or rows.
     result['proof'] = dict(normalized_sha256=sha256(json.dumps(result, sort_keys=True, ensure_ascii=False).encode()).hexdigest(),
@@ -427,14 +455,21 @@ def compare_identities(local, sources):
         indices[alias] = {r['id']: r for r in source['rows']}
     for local_row in local:
         source = indices.get(local_row['source'], {}).get(local_row['id'])
-        if source is None:
-            counts['missing'] += 1
-            continue
-        if source['name'] != local_row['name'] or (source['dob'] and local_row['dob'] and source['dob'] != local_row['dob']):
+        # A national link must agree with the common MASTER wherever both have this ID.
+        # Professional/school occurrences never borrow evidence from the national sheet.
+        applicable = [source] if source else []
+        if local_row['source'] == 'national':
+            common = indices.get('common', {}).get(local_row['id'])
+            if common:
+                applicable.append(common)
+        if any(r['name'] != local_row['name'] or
+               (r['dob'] and local_row['dob'] and r['dob'] != local_row['dob']) for r in applicable):
             counts['conflicts'] += 1
-        elif not source['dob'] or not local_row['dob']:
+        elif source is None:
+            counts['missing'] += 1
+        elif not local_row['dob'] or any(not r['dob'] for r in applicable):
             counts['unknown_dob'] += 1
-        elif not source['reviewed']:
+        elif any(not r['reviewed'] for r in applicable):
             counts['unreviewed'] += 1
         else:
             counts['matched'] += 1

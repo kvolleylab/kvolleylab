@@ -116,6 +116,46 @@ class RosterSourceContracts(unittest.TestCase):
         with self.assertRaises(roster.ContractError):
             roster._xml(b'<!DOCTYPE root [<!ENTITY x "private">]><root>&x;</root>')
 
+    def test_national_source_is_scoped_and_preserves_common_conflicts(self):
+        sample = row()
+        national = dict(sample, source='national')
+        sources = {'national': roster.source_records([sample])}
+        cases = [national, dict(sample, source='common'), dict(sample, source='pro-men')]
+        outcome, counts = roster.compare_identities(cases, sources)
+        self.assertEqual((outcome, counts['matched'], counts['missing']), ('NOT VERIFIED', 1, 2))
+        sources['common'] = roster.source_records([dict(sample, name='다른선수')])
+        self.assertEqual(roster.compare_identities([national], sources)[0], 'FAIL')
+        del sources['national']
+        self.assertEqual(roster.compare_identities([national], sources)[0], 'FAIL')
+
+    def test_national_read_uses_bounded_identity_columns_and_checks_revision(self):
+        file_id = 'synthetic_national_id'
+        meta = dict(id=file_id, mimeType='application/vnd.google-apps.spreadsheet', version='1',
+                    modifiedTime='2026-01-01T00:00:00Z')
+        tab = dict(title='Player_ID_매칭', gridProperties={'rowCount': 1000})
+        header = ['상태', 'Player ID', '선수명', '생년월일']
+        record = ['연결완료', 'KVL-P-000001', '합성선수1', '2000-01-02']
+        payload = dict(range=roster.NATIONAL_RANGE, majorDimension='ROWS', values=[header, record])
+        def fetch(url, *, token):
+            if 'drive/v3/files/' in url:
+                return meta
+            if '/values/' in url:
+                self.assertEqual(unquote(url.split('/values/')[1]), roster.NATIONAL_RANGE + '?valueRenderOption=FORMATTED_VALUE')
+                return payload
+            return dict(spreadsheetId=file_id, sheets=[dict(properties=tab)])
+        result = roster.read_source('national', dict(id=file_id), 'synthetic', fetch=fetch)
+        self.assertEqual(result['rows'], [row()])
+        self.assertEqual(result['proof']['version'], '1')
+        tab['gridProperties']['rowCount'] = 1001
+        with self.assertRaisesRegex(ValueError, 'NATIONAL_TAB_BOUND'):
+            roster.read_source('national', dict(id=file_id), 'synthetic', fetch=fetch)
+        for edit in (dict(values=[header, record, record]), dict(range='다른시트!A4:D1000'),
+                     dict(values=[header, ['연결완료', 'KVL-I-000001', '다른선수', '2000-01-02']])):
+            with self.assertRaises(ValueError):
+                roster.national_sheet({**payload, **edit})
+        held = roster.national_sheet({**payload, 'values': [header, ['검수중', *record[1:]], ['미연결']]})
+        self.assertEqual(held['unresolved_rows'], 2)
+
     def test_dates_are_not_fuzzily_repaired(self):
         for value in ('2000-01-02 01:00:00', '2000.1.2', '2000-02-30', '01/02/2000', 36527):
             with self.subTest(value=value), self.assertRaises(ValueError):
