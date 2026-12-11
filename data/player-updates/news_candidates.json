@@ -196,6 +196,21 @@
       "url": "https://www.newsis.com/view/NISX20261102_0003851298"
     },
     {
+      "candidate_id": "KVL-NEWS-68d9dea7c690994a52e164c3",
+      "feed_url": "https://www.newsis.com/RSS/sports.xml",
+      "first_seen_at": "2026-12-11T10:19:49.913744+00:00",
+      "may_update_player_master": false,
+      "published_at": "2026-12-11T16:15:21+09:00",
+      "published_at_raw": "Fri, 11 Dec 2026 16:15:21 +0900",
+      "publisher": "뉴시스",
+      "revision_id": "74b7b3cc270579722bfb2a22fce9eae3e5c16cb37de592f271775ebb9f37ddb0",
+      "source_id": "KVL-SRC-RSS-NEWSIS-SPORTS",
+      "source_type": "publisher_rss",
+      "status": "unverified_report",
+      "title": "프로배구 올스타전 팬 투표 12일 시작…총 40명 선정",
+      "url": "https://www.newsis.com/view/NISX20261211_0003905696"
+    },
+    {
       "candidate_id": "KVL-NEWS-696306faa4a72c7836550b59",
       "feed_url": "https://www.newsis.com/RSS/sports.xml",
       "first_seen_at": "2026-11-20T18:40:54.843918+00:00",
@@ -284,6 +299,21 @@
       "status": "unverified_report",
       "title": "남자배구 우리카드, 아라우조 대체자로 득점왕 출신 비예나 영입",
       "url": "https://www.newsis.com/view/NISX20261124_0003880928"
+    },
+    {
+      "candidate_id": "KVL-NEWS-7e0d56640b96f0b1895c3c8b",
+      "feed_url": "https://www.mk.co.kr/rss/71000001/",
+      "first_seen_at": "2026-12-11T10:19:49.913744+00:00",
+      "may_update_player_master": false,
+      "published_at": "",
+      "published_at_raw": "Fri, 11 Dec 2026 18:26:16 +09:00",
+      "publisher": "매일경제",
+      "revision_id": "7498a4c56ed50f9e959e87250296cd90fd1b3728b5656f7d0c4561d07a384d41",
+      "source_id": "KVL-SRC-RSS-MK-SPORTS",
+      "source_type": "publisher_rss",
+      "status": "unverified_report",
+      "title": "“목소리가 너무 컸어...감독관님께 사과드렸다” 김영래 감독이 말하는 ‘배구 안 했어요?’ 그 이후 [현장인터뷰]",
+      "url": "https://www.mk.co.kr/news/sports/12232304"
     },
     {
       "candidate_id": "KVL-NEWS-8129f57b2b5ea221ff66d7c3",
