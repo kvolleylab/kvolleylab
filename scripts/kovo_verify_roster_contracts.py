@@ -23,6 +23,117 @@ def normal(value):
     return re.sub(r"\s+", "", str(value or "")).casefold()
 
 
+
+POSITION_CODES = {"세터": "S", "아웃사이드히터": "OH", "아포짓": "OP", "미들블로커": "MB", "리베로": "L"}
+
+
+def position_code(value):
+    raw = normal(value).upper()
+    for label, code in POSITION_CODES.items():
+        if raw in (label, code, f"{label}({code})"):
+            return code
+    return None
+
+
+def position_player_name(value):
+    """A position-event identity only; never a global registration name rewrite."""
+    name = str(value or "").strip()
+    annotated = re.fullmatch(r"([가-힣]{2,6})\s*\(수련선수\)", name)
+    if annotated:
+        return normal(annotated[1])
+    if not name or re.search(r"[(),/&·]", name):
+        return None
+    return normal(name)
+
+
+def position_change_evidence(notices, notice, event, as_of):
+    """Return public-notice evidence without promoting fallback dates to verified effect dates."""
+    source = f"https://kovo.co.kr/news/official-notices/{notice.get('id')}"
+    team, gender = notice.get("team"), notice.get("gender")
+    name = position_player_name(event.get("player_name"))
+    if (not team or gender not in ("남", "여") or not name
+            or notice.get("kind") != "position_change" or event.get("kind") != "position_change"
+            or event.get("confidence") != "high" or event.get("season") != "2026-27"
+            or event.get("gender") != gender
+            or any(normal(event.get(field)) != normal(team) for field in ("team", "from_team", "to_team") if event.get(field))
+            or notice.get("source_url") != source or event.get("source_url") != source
+            or str(event.get("notice_id")) != str(notice.get("id"))
+            or not re.fullmatch(re.escape(str(notice.get("id"))) + r"-\d{2}", str(event.get("event_id") or ""))
+            or normal(notice.get("title")).removesuffix("공시") != normal(f"2026-2027시즌 {team} 선수 포지션 변경 등록")
+            or event.get("registered_name") and position_player_name(event["registered_name"]) != name):
+        return None
+    if (len([doc for doc in notices if doc.get("id") == notice.get("id") or doc.get("source_url") == source]) != 1
+            or len([item for doc in notices for item in doc.get("events", []) if item.get("event_id") == event.get("event_id")]) != 1
+            or len([item for item in notice.get("events", []) if position_player_name(item.get("player_name")) == name]) != 1):
+        return None
+    previous, new = position_code(event.get("previous_position")), position_code(event.get("new_position"))
+    basis = event.get("effective_date_basis")
+    if (not previous or not new or previous == new or basis not in ("notice_date_fallback", "explicit_effective_date")
+            or event.get("position") and position_code(event["position"]) != new):
+        return None
+    try:
+        published = datetime.fromisoformat(notice["published_at"]).date()
+        announced = datetime.fromisoformat(event["notice_date"]).date()
+        effective = datetime.fromisoformat(event["effective_date"]).date()
+        if not (published == announced <= effective <= datetime.fromisoformat(as_of).date()):
+            return None
+        if basis == "notice_date_fallback" and effective != announced:
+            return None
+    except (KeyError, TypeError, ValueError):
+        return None
+    return {"event_id": event["event_id"], "notice_id": notice["id"], "source_url": source,
+            "gender": gender, "team": team, "name_key": name,
+            "previous_position": previous, "new_position": new,
+            "notice_date": announced.isoformat(), "projection_date": effective.isoformat(),
+            "effective_date_basis": basis,
+            "verified_effective_date": effective.isoformat() if basis == "explicit_effective_date" else None}
+
+
+def position_change_target(active, notices, notice, event, as_of):
+    evidence = position_change_evidence(notices, notice, event, as_of)
+    if evidence is None:
+        return None, None, "position_evidence_not_verified"
+    initial_candidates = [row for doc in notices if re.search(r"선수등록\s*\(1차\)", doc.get("title", ""))
+                          and doc.get("gender") == evidence["gender"] and normal(doc.get("team")) == normal(evidence["team"])
+                          for row in doc.get("players", []) if position_player_name(row.get("player_name")) == evidence["name_key"]]
+    if len(initial_candidates) > 1:
+        return None, None, "position_initial_identity_not_unique"
+    candidates = [(key, row) for key, row in active.items()
+                  if row.get("gender") == evidence["gender"] and normal(row.get("team")) == normal(evidence["team"])
+                  and position_player_name(row.get("name")) == evidence["name_key"]]
+    if len(candidates) != 1:
+        return None, None, "position_target_not_unique"
+    key, current = candidates[0]
+    if event.get("jersey_number") and str(event["jersey_number"]) != str(current.get("number")):
+        return None, None, "position_number_conflict"
+    if position_code(current.get("position")) != evidence["previous_position"]:
+        return None, None, "previous_position_mismatch"
+    prior_docs = [doc for doc in notices if doc.get("source_url") == current.get("last_change_source")]
+    if len(prior_docs) != 1:
+        return None, None, "position_previous_source_not_unique"
+    prior = prior_docs[0]
+    prior_people = [row for row in prior.get("players", []) + prior.get("events", [])
+                    if position_player_name(row.get("player_name")) == evidence["name_key"]]
+    # Initial roster duplicates may already have been collapsed into the active dict.
+    if (len(prior_people) != 1 or prior.get("gender") != evidence["gender"]
+            or normal(prior.get("team")) != normal(evidence["team"])
+            or prior.get("source_url") != f"https://kovo.co.kr/news/official-notices/{prior.get('id')}"):
+        return None, None, "position_previous_identity_not_unique"
+    try:
+        if not (int(prior["id"]) < int(notice["id"])
+                and datetime.fromisoformat(prior["published_at"]).date() <= datetime.fromisoformat(evidence["notice_date"]).date()
+                and datetime.fromisoformat(current["latest_change_date"]).date() <= datetime.fromisoformat(evidence["projection_date"]).date()):
+            return None, None, "position_chronology_unverified"
+    except (KeyError, TypeError, ValueError):
+        return None, None, "position_chronology_unverified"
+    for aliases in (("dob", "birth_date", "birthDate", "birthdate", "date_of_birth"),
+                    ("player_id", "playerId"), ("kovo_player_id", "kovoPlayerId")):
+        if len({normal(item[field]) for item in (current, prior_people[0], event)
+                for field in aliases if item.get(field)}) > 1:
+            return None, None, "position_identity_conflict"
+    return key, evidence, None
+
+
 def training_registration_prior(active, notices, notice, ev, as_of):
     """Resolve only a documented trainee -> additional-registration transition.
 
@@ -157,12 +268,45 @@ def make_entry(ev, team, existing=None):
     return entry
 
 
+
+# Official discharge notices with a separately checked current team registration.
+# Each entry binds a body revision to its sporting fields and both dates.
+REVIEWED_RETURNS = {
+    159303: ('KB손해보험', '황경민', '12', '아웃사이드히터', '2026-11-12', '2026-11-12', 'e697730f0a3a52ba3d15ef3d6f664044352707de7fae51d0f369fac869459dbc'),
+    159395: ('우리카드', '김완종', '25', '미들블로커', '2026-10-27', '2026-11-13', 'f4f230c396a4ec5c2703b3b9025b70972d51b4eabb0ee845976e374276dc4183'),
+    159741: ('현대캐피탈', '오은렬', '14', '리베로', '2026-11-18', '2026-11-18', '33773aaf4cb2b4f6246813049260408185aff00903677c51e90679db2d1e9eb7'),
+    159851: ('삼성화재', '이호건', '2', '세터', '2026-11-18', '2026-11-20', '48f0ba6ef0a74fe9e69a333f1ba27b12228ecaf62ff6d916f606923103635ff1'),
+}
+
+
+def reviewed_return(notice, event, as_of):
+    ident = notice["id"]
+    facts = REVIEWED_RETURNS.get(ident)
+    if not facts:
+        return False
+    team, name, number, position, discharged, published, digest = facts
+    url = f"https://kovo.co.kr/news/official-notices/{ident}"
+    return (
+        notice.get("html_sha256") == digest and notice.get("team") == team
+        and notice.get("gender") == "남" and notice.get("source_url") == url
+        and len(notice.get("events", [])) == 1 and event.get("source_url") == url
+        and event.get("event_id") == f"{ident}-01" and event.get("notice_id") == ident
+        and event.get("kind") == "other_player_notice" and event.get("gender") == "남"
+        and event.get("season") == "2026-27" and event.get("player_name") == name
+        and event.get("jersey_number") == number and event.get("position") == position
+        and not event.get("from_team") and not event.get("to_team")
+        and event.get("notice_date") == published and event.get("effective_date") == published
+        and discharged <= published <= as_of
+    )
+
+
 def project(notices, as_of=None):
     as_of = as_of or datetime.now(ZoneInfo("Asia/Seoul")).date().isoformat()
     active, warnings = base_rosters(notices)
     blocked = []
     applied = []
     training_updates = []
+    position_updates = []
     historical = 0
     for notice in sorted(notices, key=lambda n: n["id"]):
         for ev in notice.get("events", []):
@@ -170,6 +314,11 @@ def project(notices, as_of=None):
                 historical += 1
                 continue
             ev = dict(ev)
+            if reviewed_return(notice, ev, as_of):
+                # Apply the registration on publication. The discharge can be earlier.
+                ev.update(kind="registration", confidence="high", to_team=notice["team"],
+                          salary_krw=None, option_krw=None)
+            original_event_source = ev.get("source_url")
             ev["source_url"] = ev.get("source_url") or notice["source_url"]
             gender, name, kind = ev.get("gender"), ev.get("player_name"), ev.get("kind")
             if ev.get("confidence") != "high" or not gender or not name or name in ("없음", "해당없음"):
@@ -228,6 +377,16 @@ def project(notices, as_of=None):
                 else:
                     warnings.append({"notice_id":notice["id"],"reason":"inactive_event_not_in_base","name":name,"team":event_team})
             elif kind in ("number_change","position_change"):
+                if kind == "position_change":
+                    # Missing source evidence must not be manufactured by the generic legacy fallback.
+                    verified_event = dict(ev, source_url=original_event_source)
+                    target, evidence, reason = position_change_target(active, notices, notice, verified_event, as_of)
+                    if reason:
+                        blocked.append({"event_id": ev.get("event_id"), "notice_id": notice["id"],
+                                        "reason": reason, "name": name, "kind": kind, "source_url": ev["source_url"]})
+                        continue
+                    position_updates.append(evidence)
+                    active[target]["position_change_evidence"] = evidence
                 if not target:
                     blocked.append({"event_id":ev.get("event_id"),"notice_id":notice["id"],"reason":"change_target_not_found","name":name,"kind":kind,"source_url":ev["source_url"]})
                     continue
@@ -260,6 +419,7 @@ def project(notices, as_of=None):
             "total":len(rows), "teams":[{"gender":k[0],"team":k[1],"total":v} for k,v in sorted(by_team.items())],
             "applied_events":len(applied), "applied_event_ids":applied,
             "training_registration_updates":training_updates,
+            "position_change_updates":position_updates,
             "prior_season_events_ignored":historical,
             "blocked_events":blocked, "warnings":warnings,
             "salary_mismatches":invalid_money,"same_name_multi_team":duplicates

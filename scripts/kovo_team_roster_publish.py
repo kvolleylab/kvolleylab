@@ -18,6 +18,8 @@ from pathlib import Path
 import re
 from zoneinfo import ZoneInfo
 
+from kovo_verify_roster_contracts import position_change_evidence, position_code, position_player_name
+
 ROOT = Path(__file__).resolve().parents[1]
 INDEX_PATH = Path("data/team-rosters/v-league/index.json")
 AUTOMATION_PATH = Path("data/team-rosters/v-league/automation.json")
@@ -250,6 +252,7 @@ def new_player(projected, team_source_id):
         "registrationSource": projected.get("registration_source") or source,
         "lastChangeSource": source,
         "registrationDate": registration_date,
+        "currentProjectionStatus": projected.get("last_status") or "",
         "recordStatus": "official-notice-current-unlinked",
         "profileLinkStatus": "pending-player-id",
         "profileBasis": "kovo-official-notice-projection",
@@ -261,8 +264,70 @@ def new_player(projected, team_source_id):
     return payload
 
 
-def updated_player(existing, projected):
+
+def position_field_hold(existing, projected, notices, applied_ids, blocked_sources, as_of):
+    """Require position evidence, not a later number-event source, to change a known position."""
+    def notice_id(source):
+        match = re.fullmatch(r"https://kovo\.co\.kr/news/official-notices/(\d+)", str(source or ""))
+        return int(match[1]) if match else None
+    old_id = notice_id(existing.get("lastChangeSource"))
+    next_id = notice_id(projected.get("last_change_source"))
+    if old_id is not None and next_id is None:
+        return "position_source_not_verified"
+    if old_id is not None and next_id is not None and old_id > next_id:
+        return "older_projection_source_blocked"
+    current = position_code(existing.get("position"))
+    proposed = position_code(projected.get("position"))
+    if not current or current == proposed or not projected.get("position"):
+        return None
+    if not proposed:
+        return "position_value_not_verified"
+    if old_id is not None and (next_id is None or old_id == next_id):
+        return "position_source_conflict"
+    name = position_player_name(existing.get("name"))
+    if not name or position_player_name(projected.get("name")) != name:
+        return "position_identity_not_verified"
+    changes = []
+    for notice in notices:
+        if (notice.get("gender") != projected.get("gender")
+                or notice.get("team") != projected.get("team")):
+            continue
+        for event in notice.get("events", []):
+            if event.get("kind") != "position_change" or position_player_name(event.get("player_name")) != name:
+                continue
+            if notice.get("source_url") in blocked_sources:
+                try:
+                    if (date.fromisoformat(str(notice.get("published_at"))[:10]) <= date.fromisoformat(as_of)
+                            and str(notice.get("published_at"))[:10] >= str(projected.get("latest_change_date") or "")):
+                        return "latest_position_event_blocked"
+                except ValueError:
+                    return "position_chronology_not_verified"
+            evidence = position_change_evidence(notices, notice, event, as_of)
+            if evidence:
+                changes.append(evidence)
+    if changes:
+        latest = max(changes, key=lambda row: (row["projection_date"], int(row["notice_id"])))
+        if (latest["event_id"] in applied_ids and latest["new_position"] == proposed
+                and latest["previous_position"] == current
+                and (latest["source_url"] == projected.get("last_change_source")
+                     or projected.get("position_change_evidence") == latest)):
+            return None
+        if latest["new_position"] == current:
+            return "newer_reviewed_position_preserved"
+    return "position_change_evidence_not_verified"
+
+
+def append_review_note_once(value, suffix):
+    note = str(value or "").strip()
+    return note if note.endswith(suffix.strip()) else (note + suffix).strip()
+
+
+def updated_player(existing, projected, preserve_position=False):
     player = deepcopy(existing)
+    if preserve_position:
+        # Position and the row-level latest source/status must stay coherent.
+        # Do not apply unrelated mutable values from a held projection row.
+        return player
     number = projected.get("number")
     if str(number or "").isdigit():
         number = int(number)
@@ -328,6 +393,8 @@ def publish(root: Path, write: bool, today: date | None = None):
     women = load_json(root, season["women"])
     existing_rows = flatten_rosters(men, "남") + flatten_rosters(women, "여")
     events = read_events(root, season["changeEvents"])
+    notice_path = Path(season["changeEvents"]).parent / "index.json"
+    notices = load_json(root, notice_path).get("notices", []) if (root / notice_path).exists() else []
     applied_ids = set(projection.get("audit", {}).get("applied_event_ids", []))
     blocked_sources = {
         row.get("source_url") for row in review.get("blocked_events", []) if row.get("source_url")
@@ -342,6 +409,7 @@ def publish(root: Path, write: bool, today: date | None = None):
     alias_matches = []
     additions = []
     holds = []
+    position_holds = []
     removals = []
     team_rows = {}
 
@@ -359,7 +427,11 @@ def publish(root: Path, write: bool, today: date | None = None):
         if matched:
             idx, existing = matched
             used.add(idx)
-            player = updated_player(existing["player"], projected)
+            position_hold = position_field_hold(existing["player"], projected, notices, applied_ids, blocked_sources, today.isoformat())
+            player = updated_player(existing["player"], projected, preserve_position=bool(position_hold))
+            if position_hold:
+                position_holds.append({"gender": gender, "team": team, "name": existing["player"].get("name"),
+                                       "reason": position_hold, "preserved_source": existing["player"].get("lastChangeSource")})
             if reason == "number+source":
                 alias_matches.append({
                     "team": team, "existing": existing["player"].get("name"),
@@ -384,7 +456,7 @@ def publish(root: Path, write: bool, today: date | None = None):
             held["recordStatus"] = "review-hold"
             note = str(held.get("sourceNote") or "").strip()
             suffix = " 최신 공시가 검토 대기 상태여서 마지막 검증 명단을 유지합니다."
-            held["sourceNote"] = (note + suffix).strip()
+            held["sourceNote"] = append_review_note_once(note, suffix)
             output[existing["gender"]][existing["code"]]["players"].append(held)
             holds.append({
                 "gender": existing["gender"], "team": existing["team"],
@@ -405,7 +477,7 @@ def publish(root: Path, write: bool, today: date | None = None):
         held["recordStatus"] = "review-hold"
         note = str(held.get("sourceNote") or "").strip()
         suffix = " Projection에서 제외됐지만 high-confidence 비활성 이벤트가 없어 마지막 검증 명단을 유지합니다."
-        held["sourceNote"] = (note + suffix).strip()
+        held["sourceNote"] = append_review_note_once(note, suffix)
         output[existing["gender"]][existing["code"]]["players"].append(held)
         holds.append({
             "gender": existing["gender"], "team": existing["team"],
@@ -442,6 +514,8 @@ def publish(root: Path, write: bool, today: date | None = None):
         "explicit_removals": len(removals),
         "review_holds": len(holds),
         "alias_matches": len(alias_matches),
+        "position_field_holds": len(position_holds),
+        "position_field_hold_details": position_holds,
         "additions": additions,
         "removals": removals,
         "holds": holds,

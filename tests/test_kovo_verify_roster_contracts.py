@@ -1,3 +1,4 @@
+import json
 import importlib.util
 from copy import deepcopy
 import pathlib
@@ -84,6 +85,24 @@ class TestProjection(unittest.TestCase):
         result=module.project(docs)
         self.assertEqual(result["audit"]["total"],2)
         self.assertEqual(len(result["audit"]["same_name_multi_team"]),1)
+
+
+class TestReviewedReturns(unittest.TestCase):
+    def test_only_published_single_player_returns_match_the_review(self):
+        archive = TARGET.parents[1] / module.BASE / "index.json"
+        notices = json.loads(archive.read_text())["notices"]
+        matched = []
+        for item in notices:
+            for original in item["events"]:
+                if not module.reviewed_return(item, original, "2026-12-10"):
+                    continue
+                matched.append(original["player_name"])
+                for field, value in (("position", ""), ("jersey_number", "99"),
+                                     ("player_name", "다른선수"), ("source_url", "")):
+                    self.assertFalse(module.reviewed_return(item, dict(original, **{field: value}), "2026-12-10"))
+                self.assertFalse(module.reviewed_return(dict(item, html_sha256="changed"), original, "2026-12-10"))
+                self.assertFalse(module.reviewed_return(item, original, "2026-10-01"))
+        self.assertCountEqual(matched, ["황경민", "김완종", "오은렬", "이호건"])
 
 
 class TestTrainingRegistration(unittest.TestCase):
@@ -217,6 +236,110 @@ class TestTrainingRegistration(unittest.TestCase):
                 result=self.project(docs)
                 self.assertEqual(result["audit"]["training_registration_updates"],[])
                 self.assertGreaterEqual(len(result["active_players"]),2)
+
+class TestPositionChangeProjection(unittest.TestCase):
+    def notices(self):
+        original=notice(155577,"남","대한항공","2026-2027시즌 대한항공 선수등록(1차) 공시",
+                        people=[{"player_name":"김영태","number":"27","position":"아웃사이드히터"}])
+        ev=event(157686,"김영태 (수련선수)","position_change",notice_id=157686,
+                 previous_position="아웃사이드히터",new_position="미들블로커",position="미들블로커",
+                 notice_date="2026-10-17",effective_date="2026-10-17",effective_date_basis="notice_date_fallback")
+        change=notice(157686,"남","대한항공","2026-2027시즌 대한항공 선수 포지션 변경 등록",
+                      events=[ev],date="2026-10-17")
+        change["kind"]="position_change"
+        return [original,change]
+
+    def project(self,docs):
+        return module.project(docs,as_of="2026-12-01")
+
+    def assert_held(self,docs):
+        result=self.project(docs)
+        self.assertNotIn("157686-01",result["audit"]["applied_event_ids"])
+        target=[p for p in result["active_players"] if p["gender"]=="남" and p["team"]=="대한항공" and p["name"]=="김영태"]
+        if target: self.assertEqual(target[0]["position"],"아웃사이드히터")
+        return result
+
+    def test_bounded_alias_preserves_name_number_original_source_and_fallback_basis(self):
+        docs=self.notices(); before=deepcopy(docs); result=self.project(docs)
+        self.assertEqual(docs,before)
+        row=result["active_players"][0]
+        self.assertEqual((row["name"],row["number"],row["position"]),("김영태","27","미들블로커"))
+        self.assertEqual(row["registration_source"],docs[0]["source_url"])
+        self.assertEqual(row["last_change_source"],docs[1]["source_url"])
+        evidence=row["position_change_evidence"]
+        self.assertEqual(evidence["effective_date_basis"],"notice_date_fallback")
+        self.assertIsNone(evidence["verified_effective_date"])
+        self.assertEqual(result["audit"]["applied_event_ids"],["157686-01"])
+        self.assertEqual(self.project(list(reversed(docs))),result)
+        self.assertEqual(self.project(docs),result)
+        self.assertNotEqual(module.normal("김영태 (수련선수)"),module.normal("김영태"))
+
+    def test_no_global_parentheses_or_combined_name_normalization(self):
+        for name in ["김영태 (수련)","김영태 (외국인)","김영태 ((수련선수))","김영태 (수련선수) 추가",
+                     "정의영, 김영태(수련선수)","김영태/다른선수", "", "다른선수 (수련선수)"]:
+            with self.subTest(name=name):
+                docs=self.notices(); docs[1]["events"][0]["player_name"]=name; self.assert_held(docs)
+        for name in ["김영태","김영태(수련선수)"]:
+            docs=self.notices(); docs[1]["events"][0]["player_name"]=name
+            self.assertEqual(self.project(docs)["active_players"][0]["position"],"미들블로커")
+
+    def test_wrong_notice_event_or_previous_position_evidence_is_held(self):
+        changes=[("event","notice_id",1),("event","source_url",""),("event","source_url","https://example.test/157686"),
+                 ("event","gender","여"),("event","from_team","삼성화재"),("event","to_team","삼성화재"),
+                 ("event","confidence","review"),("event","previous_position","세터"),("event","new_position",""),
+                 ("event","new_position","Unknown"),("event","position","아웃사이드히터"),
+                 ("event","jersey_number","99"),("event","registered_name","다른선수"),
+                 ("event","effective_date_basis",""),("event","season","2025-26"),
+                 ("notice","source_url","https://example.test/157686"),("notice","team","삼성화재"),
+                 ("notice","gender","여"),("notice","kind","registration"),("notice","title","추가선수 등록")]
+        for where,key,value in changes:
+            with self.subTest(where=where,key=key):
+                docs=self.notices(); (docs[1] if where=="notice" else docs[1]["events"][0])[key]=value; self.assert_held(docs)
+        docs=self.notices(); docs[1]["events"][0]["jersey_number"]="27"
+        self.assertEqual(self.project(docs)["active_players"][0]["position"],"미들블로커")
+
+    def test_duplicate_initial_notice_rows_events_or_active_alias_is_held(self):
+        for mode in ["baseline_row","baseline_notice","change_notice","change_event","active_alias"]:
+            with self.subTest(mode=mode):
+                docs=self.notices()
+                if mode=="baseline_row": docs[0]["players"].append(deepcopy(docs[0]["players"][0]))
+                if mode=="baseline_notice":
+                    other=deepcopy(docs[0]);other.update(id=155578,source_url="https://kovo.co.kr/news/official-notices/155578");docs.append(other)
+                if mode=="change_notice": docs.append(deepcopy(docs[1]))
+                if mode=="change_event": docs[1]["events"].append(deepcopy(docs[1]["events"][0]))
+                if mode=="active_alias": docs[0]["players"].append({"player_name":"김영태(수련선수)","number":"28","position":"아웃사이드히터"})
+                self.assert_held(docs)
+
+    def test_dates_future_reversed_and_late_reentry_cannot_regress(self):
+        for field,value in [("effective_date","2026-10-16"),("effective_date","2026-12-02"),
+                            ("notice_date","2026-10-16"),("effective_date","not-a-date")]:
+            docs=self.notices();docs[1]["events"][0][field]=value;self.assert_held(docs)
+        docs=self.notices(); docs[0]["published_at"]="2026-11-01"; self.assert_held(docs)
+        docs=self.notices(); late=deepcopy(docs[1]); late.update(id=158000,source_url="https://kovo.co.kr/news/official-notices/158000",published_at="2026-09-01")
+        late["events"][0].update(event_id="158000-01",notice_id=158000,source_url=late["source_url"],
+                                 notice_date="2026-09-01",effective_date="2026-09-01",previous_position="미들블로커",new_position="아웃사이드히터",position="아웃사이드히터")
+        result=self.project(docs+[late]); self.assertEqual(result["active_players"][0]["position"],"미들블로커")
+        self.assertNotIn("158000-01",result["audit"]["applied_event_ids"])
+
+    def test_identity_conflicts_and_other_team_gender_do_not_merge(self):
+        for old_key,new_key in [("dob","birth_date"),("playerId","player_id"),("kovoPlayerId","kovo_player_id")]:
+            docs=self.notices(); docs[0]["players"][0][old_key]="synthetic-old"; docs[1]["events"][0][new_key]="synthetic-other"
+            self.assert_held(docs)
+        docs=self.notices()
+        for nid,gender,team in [(155579,"남","삼성화재"),(155580,"여","SOOP")]:
+            docs.append(notice(nid,gender,team,f"2026-2027시즌 {team} 선수등록(1차) 공시",people=[{"player_name":"김영태","number":"9","position":"아웃사이드히터"}]))
+        rows=self.project(docs)["active_players"]
+        self.assertEqual(len(rows),3)
+        self.assertEqual(sum(p["position"]=="미들블로커" for p in rows),1)
+
+    def test_later_number_change_retains_independent_position_evidence(self):
+        docs=self.notices(); number=event(158000,"김영태","number_change",new_number="28",notice_date="2026-11-01",effective_date="2026-11-01")
+        docs.append(notice(158000,"남","대한항공","배번 변경",events=[number],date="2026-11-01"))
+        row=self.project(docs)["active_players"][0]
+        self.assertEqual((row["number"],row["position"]),("28","미들블로커"))
+        self.assertEqual(row["position_change_evidence"]["event_id"],"157686-01")
+        self.assertTrue(row["last_change_source"].endswith('/158000'))
+
 
 if __name__=="__main__":
     unittest.main()

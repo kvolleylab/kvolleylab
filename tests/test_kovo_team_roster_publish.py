@@ -1,4 +1,5 @@
 import csv
+from copy import deepcopy
 from datetime import datetime
 import json
 from pathlib import Path
@@ -182,6 +183,88 @@ class TeamRosterPublishTests(unittest.TestCase):
         decision=roster_publish.cadence_decision(root,now,"workflow_dispatch")
         self.assertTrue(decision["run"])
         self.assertEqual(decision["mode"],"manual")
+
+
+class PositionPublicationProtectionTests(unittest.TestCase):
+    def context(self):
+        source=lambda nid:f"https://kovo.co.kr/news/official-notices/{nid}"
+        event={"event_id":"157686-01","notice_id":157686,"source_url":source(157686),
+               "kind":"position_change","season":"2026-27","gender":"남","player_name":"김영태 (수련선수)",
+               "confidence":"high","previous_position":"아웃사이드히터","new_position":"미들블로커",
+               "notice_date":"2026-10-17","effective_date":"2026-10-17","effective_date_basis":"notice_date_fallback"}
+        notice={"id":157686,"source_url":source(157686),"kind":"position_change","gender":"남","team":"대한항공",
+                "title":"2026-2027시즌 대한항공 선수 포지션 변경 등록","published_at":"2026-10-17","events":[event]}
+        existing={"name":"김영태","number":27,"position":"MB","lastChangeSource":source(157686),
+                  "registrationSource":source(155577),"playerId":"SYNTHETIC-UNCHANGED","dob":"2000-01-01",
+                  "currentProjectionStatus":"position_change","nationality":"Korea","heightCm":200}
+        projected={"name":"김영태","number":"27","position":"아웃사이드히터","last_change_source":source(155577),
+                   "registration_source":source(155577),"last_status":"first_registration","gender":"남","team":"대한항공",
+                   "latest_change_date":"2026-06-30"}
+        return existing,projected,[notice]
+
+    def hold(self,existing,projected,docs,applied=(),blocked=()):
+        return roster_publish.position_field_hold(existing,projected,docs,set(applied),set(blocked),"2026-12-01")
+
+    def test_stale_projection_preserves_position_source_number_and_all_reviewed_fields(self):
+        existing,projected,docs=self.context(); projected["number"]="26"
+        for position in ["아웃사이드히터","미들블로커"]:
+            projected["position"]=position
+            reason=self.hold(existing,projected,docs)
+            self.assertEqual(reason,"older_projection_source_blocked")
+            self.assertEqual(roster_publish.updated_player(existing,projected,preserve_position=bool(reason)),existing)
+
+    def test_missing_notice_or_newer_number_source_cannot_authorize_position_regression(self):
+        existing,projected,docs=self.context()
+        projected.update(last_change_source="https://kovo.co.kr/news/official-notices/160000",last_status="number_change",number="28",latest_change_date="2026-11-25")
+        for evidence in [docs,[]]:
+            reason=self.hold(existing,projected,evidence,applied=["160000-01"])
+            self.assertIsNotNone(reason)
+            self.assertEqual(roster_publish.updated_player(existing,projected,preserve_position=True),existing)
+
+    def test_same_source_conflict_unknown_position_or_missing_source_stay_held(self):
+        for source,pos in [("https://kovo.co.kr/news/official-notices/157686","OH"),("","OH"),("","MB"),
+                           ("https://kovo.co.kr/news/official-notices/160000","Unknown")]:
+            existing,projected,docs=self.context(); projected.update(last_change_source=source,position=pos)
+            self.assertIsNotNone(self.hold(existing,projected,docs))
+
+    def test_only_applied_matching_position_evidence_updates_a_known_field(self):
+        existing,projected,docs=self.context(); existing.update(position="OH",lastChangeSource=existing["registrationSource"])
+        projected.update(position="미들블로커",last_change_source=docs[0]["source_url"],last_status="position_change",latest_change_date="2026-10-17")
+        self.assertIsNotNone(self.hold(existing,projected,docs))
+        self.assertIsNone(self.hold(existing,projected,docs,applied=["157686-01"]))
+        updated=roster_publish.updated_player(existing,projected)
+        self.assertEqual(updated["position"],"MB")
+        self.assertEqual(updated["playerId"],existing["playerId"])
+        self.assertEqual(updated["dob"],existing["dob"])
+        for field,value in [("gender","여"),("team","삼성화재"),("name","다른선수")]:
+            variant=deepcopy(projected);variant[field]=value
+            self.assertIsNotNone(self.hold(existing,variant,docs,applied=["157686-01"]))
+
+    def test_blocked_latest_position_notice_preserves_current_record(self):
+        existing,projected,docs=self.context(); existing.update(position="OH",lastChangeSource=existing["registrationSource"])
+        projected.update(position="MB",last_change_source=docs[0]["source_url"],latest_change_date="2026-10-17")
+        reason=self.hold(existing,projected,docs,applied=["157686-01"],blocked=[docs[0]["source_url"]])
+        self.assertEqual(reason,"latest_position_event_blocked")
+        self.assertEqual(roster_publish.updated_player(existing,projected,preserve_position=True),existing)
+
+    def test_field_evidence_survives_a_later_number_change_without_confusing_sources(self):
+        existing,projected,docs=self.context(); existing.update(position="OH",lastChangeSource=existing["registrationSource"])
+        evidence=roster_publish.position_change_evidence(docs,docs[0],docs[0]["events"][0],"2026-12-01")
+        projected.update(position="MB",number="28",last_change_source="https://kovo.co.kr/news/official-notices/160000",
+                         last_status="number_change",latest_change_date="2026-11-25",position_change_evidence=evidence)
+        self.assertIsNone(self.hold(existing,projected,docs,applied=["157686-01","160000-01"]))
+        updated=roster_publish.updated_player(existing,projected)
+        self.assertEqual((updated["position"],updated["number"]),("MB",28))
+        self.assertTrue(updated["lastChangeSource"].endswith('/160000'))
+        projected["position_change_evidence"]={**evidence,"new_position":"OH"}
+        self.assertIsNotNone(self.hold(existing,projected,docs,applied=["157686-01","160000-01"]))
+
+    def test_review_note_appends_once_and_preserves_prior_text(self):
+        note="Previously reviewed."
+        suffix=" Latest notice is held."
+        once=roster_publish.append_review_note_once(note,suffix)
+        self.assertEqual(roster_publish.append_review_note_once(once,suffix),once)
+        self.assertTrue(once.startswith(note))
 
 
 if __name__=="__main__":

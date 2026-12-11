@@ -1,0 +1,983 @@
+{
+  "schema_version": 1,
+  "reviewed_at": "2026-12-01",
+  "base_commit": "d83a5911e522f4377af4d91ac85fcfa8b2d4d44b",
+  "scope": "Read-only evidence recovery; documentation leads do not grant publication permission. No source rows included.",
+  "total_files": 82,
+  "total_legacy_objects": 5701,
+  "existing_reviewed_objects": 614,
+  "recovered_objects": 117,
+  "remaining_files": 72,
+  "remaining_objects": 4970,
+  "files": [
+    {
+      "path": "data/changelog/player_corrections_v1.json",
+      "legacy_objects": 9,
+      "sha256": "64a0a2572c4870b84ef786af610810348741e87826f7c933307a38345258a303",
+      "latest_file_commit": "9e91dade1efa8086627c345e76c7151a2ee7f087",
+      "status": "NOT VERIFIED",
+      "existing_manifest_entry": false,
+      "documentation_leads": [
+        "docs/PLAYER_NAME_REVIEW_20261024.md"
+      ],
+      "needed_evidence": "Six later corrections explicitly approved in PR157; three initial rows trace to bot sync f12877c7 without independently located publication approval. Need the original university-v7 approval covering those three rows; current publication is insufficient.",
+      "previous_count": 9
+    },
+    {
+      "path": "data/competitions/asian-games-men-2026/rosters.json",
+      "legacy_objects": 191,
+      "sha256": "71652d930cad3dbd75279779458d2ea88dfa6725afe9452937490b67fea922ed",
+      "latest_file_commit": "9ea84bb0d447921ccbeda06c174edcb336ff24fa",
+      "status": "NOT VERIFIED",
+      "existing_manifest_entry": false,
+      "documentation_leads": [
+        "docs/validation/international-club-league-vb-v1-20261119.md"
+      ],
+      "needed_evidence": "Find explicit existing publication approval covering all current fields/rows, exact approved Git blob, authoritative source linkage and review evidence; otherwise new owner review is required.",
+      "previous_count": 191
+    },
+    {
+      "path": "data/competitions/asian-games-women-2026/rosters.json",
+      "legacy_objects": 168,
+      "sha256": "a1aff47ccbe9bf93cf905293b62007f20b418e89262913cc8e35410a24dc9b52",
+      "latest_file_commit": "d7e46dc7d21c19a95e5b88a188666005d9cc86cb",
+      "status": "NOT VERIFIED",
+      "existing_manifest_entry": false,
+      "documentation_leads": [
+        "docs/validation/international-club-league-vb-v1-20261119.md"
+      ],
+      "needed_evidence": "Find explicit existing publication approval covering all current fields/rows, exact approved Git blob, authoritative source linkage and review evidence; otherwise new owner review is required.",
+      "previous_count": 168
+    },
+    {
+      "path": "data/competitions/kovo-cup-men-2026/rosters.json",
+      "legacy_objects": 130,
+      "sha256": "1d96ea22a9ff2cb07c3cc9d3188c58bfd93fe40a61b4745403205f5615230319",
+      "latest_file_commit": "a90881e3d8ffbbb87859389f34220950e5d5f362",
+      "status": "NOT VERIFIED",
+      "existing_manifest_entry": false,
+      "documentation_leads": [],
+      "needed_evidence": "Find explicit existing publication approval covering all current fields/rows, exact approved Git blob, authoritative source linkage and review evidence; otherwise new owner review is required.",
+      "previous_count": 130
+    },
+    {
+      "path": "data/competitions/kovo-cup-women-2026/rosters.json",
+      "legacy_objects": 121,
+      "sha256": "4602bcb8408dc1b6ed49cf3cc94280a0822b2effcd2c95a3c8e19172f0f00fed",
+      "latest_file_commit": "a90881e3d8ffbbb87859389f34220950e5d5f362",
+      "status": "NOT VERIFIED",
+      "existing_manifest_entry": false,
+      "documentation_leads": [],
+      "needed_evidence": "Find explicit existing publication approval covering all current fields/rows, exact approved Git blob, authoritative source linkage and review evidence; otherwise new owner review is required.",
+      "previous_count": 121
+    },
+    {
+      "path": "data/competitions/national-sports-festival-men-u18-2026/data.json",
+      "legacy_objects": 1,
+      "sha256": "f31c420755cd1e1cb26c45be0744c1b11e392f2045a4ef125ef05dd59570435c",
+      "latest_file_commit": "1b5270f0c5f147ab709e58717a778ba12bd58244",
+      "status": "NOT VERIFIED",
+      "existing_manifest_entry": false,
+      "documentation_leads": [],
+      "needed_evidence": "Find explicit existing publication approval covering all current fields/rows, exact approved Git blob, authoritative source linkage and review evidence; otherwise new owner review is required.",
+      "previous_count": 1
+    },
+    {
+      "path": "data/competitions/national-sports-festival-men-university-2026/data.json",
+      "legacy_objects": 122,
+      "sha256": "caa9a60b5d422c2c6913bbcd1a2b26a8bad634a5d513f54adc0badbb3b8aeffd",
+      "latest_file_commit": "1b5270f0c5f147ab709e58717a778ba12bd58244",
+      "status": "NOT VERIFIED",
+      "existing_manifest_entry": false,
+      "documentation_leads": [],
+      "needed_evidence": "Find explicit existing publication approval covering all current fields/rows, exact approved Git blob, authoritative source linkage and review evidence; otherwise new owner review is required.",
+      "previous_count": 122
+    },
+    {
+      "path": "data/competitions/national-sports-festival-women-general-2026/data.json",
+      "legacy_objects": 31,
+      "sha256": "31d4cee6ad7ddbad85cfafa273b04bda7b048c52beb231845b3651a1fe1655e5",
+      "latest_file_commit": "1b5270f0c5f147ab709e58717a778ba12bd58244",
+      "status": "NOT VERIFIED",
+      "existing_manifest_entry": false,
+      "documentation_leads": [],
+      "needed_evidence": "Find explicit existing publication approval covering all current fields/rows, exact approved Git blob, authoritative source linkage and review evidence; otherwise new owner review is required.",
+      "previous_count": 31
+    },
+    {
+      "path": "data/competitions/university-league-men-2026/rosters.json",
+      "legacy_objects": 229,
+      "sha256": "16095472c6849e338d47fef90a7811c0e82835969654bb9317b63b3cd7313474",
+      "latest_file_commit": "9e91dade1efa8086627c345e76c7151a2ee7f087",
+      "status": "NOT VERIFIED",
+      "existing_manifest_entry": false,
+      "documentation_leads": [],
+      "needed_evidence": "Find explicit existing publication approval covering all current fields/rows, exact approved Git blob, authoritative source linkage and review evidence; otherwise new owner review is required.",
+      "previous_count": 229
+    },
+    {
+      "path": "data/competitions/university-league-women-2026/rosters.json",
+      "legacy_objects": 75,
+      "sha256": "b2ef5988340b9290ce353f32a530e96b00c5b9b1fc0f33f736367b16fdb2afff",
+      "latest_file_commit": "9e91dade1efa8086627c345e76c7151a2ee7f087",
+      "status": "NOT VERIFIED",
+      "existing_manifest_entry": false,
+      "documentation_leads": [],
+      "needed_evidence": "Find explicit existing publication approval covering all current fields/rows, exact approved Git blob, authoritative source linkage and review evidence; otherwise new owner review is required.",
+      "previous_count": 75
+    },
+    {
+      "path": "data/competitions/v-league-men-2026-27/rosters.json",
+      "legacy_objects": 152,
+      "sha256": "501473a24671020a93a9db3cc2e9febd7c797df365cdf6d7b4e91f8673c46b75",
+      "latest_file_commit": "710bbc19d35bc95ccb00f98d8638120a73a832ee",
+      "status": "NOT VERIFIED",
+      "existing_manifest_entry": false,
+      "documentation_leads": [
+        "docs/KVL_TEAM_ROSTER_AUTOMATION_v1.md",
+        "docs/validation/player-effective-date-review-20261102.md"
+      ],
+      "needed_evidence": "Current automated snapshot changed after prior reviews; exact present batch publication proof and blocked-notice field protection are needed. Do not reuse old snapshot approval across changed bytes.",
+      "previous_count": 151
+    },
+    {
+      "path": "data/competitions/v-league-women-2026-27/rosters.json",
+      "legacy_objects": 139,
+      "sha256": "76ab0c81a0638171b9aac4aa812a3bab7275f353e523029ca8d98f54f3bfb081",
+      "latest_file_commit": "1fb52a6e842818ebed17d86a5a4d56b99feb6e63",
+      "status": "NOT VERIFIED",
+      "existing_manifest_entry": false,
+      "documentation_leads": [
+        "docs/KVL_TEAM_ROSTER_AUTOMATION_v1.md"
+      ],
+      "needed_evidence": "Current automated snapshot changed after prior reviews; exact present batch publication proof and blocked-notice field protection are needed. Do not reuse old snapshot approval across changed bytes.",
+      "previous_count": 139
+    },
+    {
+      "path": "data/competitions/vnl-men-2026/data.json",
+      "legacy_objects": 284,
+      "sha256": "0327a9d855344bf1f47fb3a021326369cdd4b42d6af19e679197cdbe9a912934",
+      "latest_file_commit": "be82c1b7fe262628a89005ca0d864a28b6498380",
+      "status": "EXISTING_FROZEN_REVIEW",
+      "existing_manifest_entry": true,
+      "documentation_leads": [
+        "docs/validation/vnl-domestic-template-v1.md",
+        "docs/validation/international-vb-direct-batch1-v1-20261123.md",
+        "docs/validation/international-club-league-vb-v1-20261119.md",
+        "docs/validation/iran-player-link-club-flag-fix-v1-20261123.md",
+        "docs/validation/international-roster-order-metadata-v1-20261123.md"
+      ],
+      "needed_evidence": "None for exact frozen bytes.",
+      "previous_count": 284
+    },
+    {
+      "path": "data/competitions/west-japan-university-select-2026.json",
+      "legacy_objects": 14,
+      "sha256": "9ce77438d890bac62482d811467d3732e046a7186d74cde0cef859b37c4dceb7",
+      "latest_file_commit": "c4e21c1541faa202afec0474a1a474eaaa56b472",
+      "status": "NOT VERIFIED",
+      "existing_manifest_entry": false,
+      "documentation_leads": [],
+      "needed_evidence": "Find explicit existing publication approval covering all current fields/rows, exact approved Git blob, authoritative source linkage and review evidence; otherwise new owner review is required.",
+      "previous_count": 14
+    },
+    {
+      "path": "data/domestic/inha_roster_2026.json",
+      "legacy_objects": 16,
+      "sha256": "e020150cdd4b76632614b2f21813f033707d4a0cdee81b5cf0dd6ad95f7a4303",
+      "latest_file_commit": "0004b7121446ee8d61d14d13d25e9f4c9fba54bc",
+      "status": "NOT VERIFIED",
+      "existing_manifest_entry": false,
+      "documentation_leads": [],
+      "needed_evidence": "Find explicit existing publication approval covering all current fields/rows, exact approved Git blob, authoritative source linkage and review evidence; otherwise new owner review is required.",
+      "previous_count": 16
+    },
+    {
+      "path": "data/domestic/university-women-roster-delta-2026.json",
+      "legacy_objects": 20,
+      "sha256": "c91a08c9e7cd8155dab08d6d57a7fd7ed47c613f2254642cc2a723cc01f0652a",
+      "latest_file_commit": "2837992b3860886fa40307160da236fd9f5523f0",
+      "status": "NOT VERIFIED",
+      "existing_manifest_entry": false,
+      "documentation_leads": [],
+      "needed_evidence": "Find explicit existing publication approval covering all current fields/rows, exact approved Git blob, authoritative source linkage and review evidence; otherwise new owner review is required.",
+      "previous_count": 20
+    },
+    {
+      "path": "data/domestic_entries_seed_univ_inha_2026_v1.json",
+      "legacy_objects": 16,
+      "sha256": "e4350bd1cc08e376b544bc7594d5a247d0c9090ec05223192b521fee21360dc7",
+      "latest_file_commit": "d5929ba4d4ad8b1b420f67b9e30d49504a1d64d3",
+      "status": "NOT VERIFIED",
+      "existing_manifest_entry": false,
+      "documentation_leads": [],
+      "needed_evidence": "Find explicit existing publication approval covering all current fields/rows, exact approved Git blob, authoritative source linkage and review evidence; otherwise new owner review is required.",
+      "previous_count": 16
+    },
+    {
+      "path": "data/domestic_growth_history.json",
+      "legacy_objects": 2,
+      "sha256": "c4b67891a64e4a3d6122fe149878a741293489f6f88172b358d5e92a628d9ca5",
+      "latest_file_commit": "5dcba19c7f11326cb65c8351e654088c28be9827",
+      "status": "NOT VERIFIED",
+      "existing_manifest_entry": false,
+      "documentation_leads": [],
+      "needed_evidence": "Find explicit existing publication approval covering all current fields/rows, exact approved Git blob, authoritative source linkage and review evidence; otherwise new owner review is required.",
+      "previous_count": 2
+    },
+    {
+      "path": "data/domestic_players.json",
+      "legacy_objects": 3,
+      "sha256": "6583389516d11fb0788e53df53e42a959771a2e98271e1999bc4d01ee17dcb15",
+      "latest_file_commit": "5dcba19c7f11326cb65c8351e654088c28be9827",
+      "status": "NOT VERIFIED",
+      "existing_manifest_entry": false,
+      "documentation_leads": [],
+      "needed_evidence": "Find explicit existing publication approval covering all current fields/rows, exact approved Git blob, authoritative source linkage and review evidence; otherwise new owner review is required.",
+      "previous_count": 3
+    },
+    {
+      "path": "data/draft-applicants/2026-27/player-links.json",
+      "legacy_objects": 117,
+      "sha256": "55cf2901eb763dba3b4545c4016ef9972cf845d06df98f81627a8e90ca883c10",
+      "latest_file_commit": "9e91dade1efa8086627c345e76c7151a2ee7f087",
+      "status": "RECOVERED_EXISTING_PUBLICATION_REVIEW",
+      "existing_manifest_entry": true,
+      "documentation_leads": [],
+      "needed_evidence": "None for exact frozen bytes; 12 unresolved identity links remain null and unverified.",
+      "previous_count": 117
+    },
+    {
+      "path": "data/drafts/2026-27/men.json",
+      "legacy_objects": 42,
+      "sha256": "302dab6456a78099f9678ee76ab4564fa867b9f05e9c3af3436e9865b571370f",
+      "latest_file_commit": "4d90ae48ffc807139c3866d4d5da7f6c45947b53",
+      "status": "EXISTING_FROZEN_REVIEW",
+      "existing_manifest_entry": true,
+      "documentation_leads": [],
+      "needed_evidence": "None for exact frozen bytes.",
+      "previous_count": 42
+    },
+    {
+      "path": "data/drafts/2026-27/women.json",
+      "legacy_objects": 34,
+      "sha256": "448554cc37ea1021567d32b366427e9b87bc4b22e978cb81ceae2d335797c2ce",
+      "latest_file_commit": "b6aba4eb1dd979bfc7bc05c9c3390c14d3aaa8ef",
+      "status": "EXISTING_FROZEN_REVIEW",
+      "existing_manifest_entry": true,
+      "documentation_leads": [],
+      "needed_evidence": "None for exact frozen bytes.",
+      "previous_count": 34
+    },
+    {
+      "path": "data/kovo/official-notices/2026-27/draft_registration_bridge.json",
+      "legacy_objects": 60,
+      "sha256": "00174e9b007701e6aed2a09ec9ba2e63a9b6584551c5911d610a12513a78e84b",
+      "latest_file_commit": "be7d39dee62abb8b02cb510930757a7e0a0bfb64",
+      "status": "EXISTING_FROZEN_REVIEW",
+      "existing_manifest_entry": true,
+      "documentation_leads": [],
+      "needed_evidence": "None for exact frozen bytes.",
+      "previous_count": 60
+    },
+    {
+      "path": "data/master/player_link_index_v1.json",
+      "legacy_objects": 939,
+      "sha256": "2a0885ce492d249db010a45f2d657d1f1e5a7a90ebd84776a2e28304b78884e7",
+      "latest_file_commit": "41210ae334c100eaa59018c24f010e5f80fd9ba7",
+      "status": "NOT VERIFIED",
+      "existing_manifest_entry": false,
+      "documentation_leads": [],
+      "needed_evidence": "Original ledger/history owner must confirm existing exact-version publication approval, field-level public scope and unresolved identity restrictions. Feature reuse/merge is insufficient.",
+      "previous_count": 939
+    },
+    {
+      "path": "data/master/player_master.json",
+      "legacy_objects": 127,
+      "sha256": "74dfd68acd91299e2f7474506e256d35c16c91485611be58b2dd5d36c306a9d3",
+      "latest_file_commit": "9e91dade1efa8086627c345e76c7151a2ee7f087",
+      "status": "NOT VERIFIED",
+      "existing_manifest_entry": false,
+      "documentation_leads": [
+        "docs/PLAYER_STANDARD.md",
+        "docs/DATABASE_STANDARD_v1.md",
+        "docs/validation/2026_university_player_master_compare_v1.md",
+        "docs/validation/kyunghee_player_master_batch_manifest_v1.md"
+      ],
+      "needed_evidence": "Original ledger/history owner must confirm existing exact-version publication approval, field-level public scope and unresolved identity restrictions. Feature reuse/merge is insufficient.",
+      "previous_count": 127
+    },
+    {
+      "path": "data/master/player_master_229_v1.json",
+      "legacy_objects": 127,
+      "sha256": "e52f91c40f3df9c5daddeb986f4cfc84ea5b1e89fed03534843767380eed6b17",
+      "latest_file_commit": "92f140591cb8140a09786e5400ae0612f038cdd0",
+      "status": "NOT VERIFIED",
+      "existing_manifest_entry": false,
+      "documentation_leads": [],
+      "needed_evidence": "Original ledger/history owner must confirm existing exact-version publication approval, field-level public scope and unresolved identity restrictions. Feature reuse/merge is insufficient.",
+      "previous_count": 127
+    },
+    {
+      "path": "data/master/player_master_229_v2.json",
+      "legacy_objects": 229,
+      "sha256": "ad42dffa7869e10817dcf39a3a62d88c03cf66d0a025179f0605c9f9cc474206",
+      "latest_file_commit": "9e91dade1efa8086627c345e76c7151a2ee7f087",
+      "status": "NOT VERIFIED",
+      "existing_manifest_entry": false,
+      "documentation_leads": [],
+      "needed_evidence": "Original ledger/history owner must confirm existing exact-version publication approval, field-level public scope and unresolved identity restrictions. Feature reuse/merge is insufficient.",
+      "previous_count": 229
+    },
+    {
+      "path": "data/master/player_master_international_v1.json",
+      "legacy_objects": 221,
+      "sha256": "715de82470c0466a4860c390d1e1ec1de5a0bd2310b1b8930a9317e52a5952e1",
+      "latest_file_commit": "e7a720d4983a48f6fabd1e1005516147ee73e68b",
+      "status": "NOT VERIFIED",
+      "existing_manifest_entry": false,
+      "documentation_leads": [],
+      "needed_evidence": "Original ledger/history owner must confirm existing exact-version publication approval, field-level public scope and unresolved identity restrictions. Feature reuse/merge is insufficient.",
+      "previous_count": 221
+    },
+    {
+      "path": "data/master/player_master_pro_vleague_2026_27_v1.json",
+      "legacy_objects": 252,
+      "sha256": "d9134311c88dfc20f2b05353614f90e8f6dafa66521e51309e8a9de561ee73f4",
+      "latest_file_commit": "41210ae334c100eaa59018c24f010e5f80fd9ba7",
+      "status": "NOT VERIFIED",
+      "existing_manifest_entry": false,
+      "documentation_leads": [
+        "docs/validation/member-player-team-foundation-v1.md"
+      ],
+      "needed_evidence": "Original ledger/history owner must confirm existing exact-version publication approval, field-level public scope and unresolved identity restrictions. Feature reuse/merge is insufficient.",
+      "previous_count": 252
+    },
+    {
+      "path": "data/master/player_master_school_v1.json",
+      "legacy_objects": 6,
+      "sha256": "6b2ef0da9447c70193d1b44058838108f8cc55f12990479312a824858b0c3549",
+      "latest_file_commit": "fe40c7bf473c72169ec66364e738b9ea1da4ab65",
+      "status": "NOT VERIFIED",
+      "existing_manifest_entry": false,
+      "documentation_leads": [],
+      "needed_evidence": "Original ledger/history owner must confirm existing exact-version publication approval, field-level public scope and unresolved identity restrictions. Feature reuse/merge is insufficient.",
+      "previous_count": 6
+    },
+    {
+      "path": "data/national/national_team_history_1986_1987.json",
+      "legacy_objects": 12,
+      "sha256": "2a6c34473aeb158f8fe099fa6c8e7b8102c4d38c2d5840dc9381fda72b9c342e",
+      "latest_file_commit": "d4bb85f3c4ac495dfc658a9ce8f774c2003ee388",
+      "status": "NOT VERIFIED",
+      "existing_manifest_entry": false,
+      "documentation_leads": [],
+      "needed_evidence": "Original ledger/history owner must confirm existing exact-version publication approval, field-level public scope and unresolved identity restrictions. Feature reuse/merge is insufficient.",
+      "previous_count": 12
+    },
+    {
+      "path": "data/national/national_team_history_1988_1989.json",
+      "legacy_objects": 12,
+      "sha256": "1d4a9e6dfaaec6fa66438da4a3e77212d734cd88057f3e9da4a40acdca17324d",
+      "latest_file_commit": "78d4e608f47afd550c8005eed6c6863e7869dd09",
+      "status": "NOT VERIFIED",
+      "existing_manifest_entry": false,
+      "documentation_leads": [],
+      "needed_evidence": "Original ledger/history owner must confirm existing exact-version publication approval, field-level public scope and unresolved identity restrictions. Feature reuse/merge is insufficient.",
+      "previous_count": 12
+    },
+    {
+      "path": "data/national/national_team_history_2000_2001.json",
+      "legacy_objects": 3,
+      "sha256": "4e510cf484e38350858188727c7576814d538c2ca5e8abd88118c9dd25fa3f27",
+      "latest_file_commit": "7d56b803d0b1d502c3d3edeca9735b66ed7df34c",
+      "status": "NOT VERIFIED",
+      "existing_manifest_entry": false,
+      "documentation_leads": [],
+      "needed_evidence": "Original ledger/history owner must confirm existing exact-version publication approval, field-level public scope and unresolved identity restrictions. Feature reuse/merge is insufficient.",
+      "previous_count": 3
+    },
+    {
+      "path": "data/national/national_team_history_2002_2003.json",
+      "legacy_objects": 12,
+      "sha256": "294b5e2029aff0ae940966f021f869ca416afb66afdd083ee9a6a0771b584430",
+      "latest_file_commit": "991cd45a0da7172edd10059a5a558f8c424ad772",
+      "status": "NOT VERIFIED",
+      "existing_manifest_entry": false,
+      "documentation_leads": [],
+      "needed_evidence": "Original ledger/history owner must confirm existing exact-version publication approval, field-level public scope and unresolved identity restrictions. Feature reuse/merge is insufficient.",
+      "previous_count": 12
+    },
+    {
+      "path": "data/national/national_team_history_2004_2005.json",
+      "legacy_objects": 48,
+      "sha256": "37730c8ce4dc53bc37fa6bcf5820ac512a21c27e9cd3903fbf041daa96f00449",
+      "latest_file_commit": "c8f63158391a0794bb99e917a33d080ed28347f7",
+      "status": "NOT VERIFIED",
+      "existing_manifest_entry": false,
+      "documentation_leads": [],
+      "needed_evidence": "Original ledger/history owner must confirm existing exact-version publication approval, field-level public scope and unresolved identity restrictions. Feature reuse/merge is insufficient.",
+      "previous_count": 48
+    },
+    {
+      "path": "data/national/national_team_history_2006_2007.json",
+      "legacy_objects": 42,
+      "sha256": "6f11ff50efbcb2cfa6858345d3929381d7f4401ba4a85080fc8433e2673b8696",
+      "latest_file_commit": "94cd2cd702ae880a28ff9aa43c66d276d74ca5dd",
+      "status": "NOT VERIFIED",
+      "existing_manifest_entry": false,
+      "documentation_leads": [],
+      "needed_evidence": "Original ledger/history owner must confirm existing exact-version publication approval, field-level public scope and unresolved identity restrictions. Feature reuse/merge is insufficient.",
+      "previous_count": 42
+    },
+    {
+      "path": "data/national/national_team_history_2008_2009.json",
+      "legacy_objects": 12,
+      "sha256": "8b5427498c0eb3eaf916460c939652ddfdc433cf815c2a51103873c5b287351d",
+      "latest_file_commit": "4a80ba2f25977a8d474a37e23ef322cf8c7e360d",
+      "status": "NOT VERIFIED",
+      "existing_manifest_entry": false,
+      "documentation_leads": [],
+      "needed_evidence": "Original ledger/history owner must confirm existing exact-version publication approval, field-level public scope and unresolved identity restrictions. Feature reuse/merge is insufficient.",
+      "previous_count": 12
+    },
+    {
+      "path": "data/national/national_team_history_2010_2011.json",
+      "legacy_objects": 34,
+      "sha256": "0ad604b190a8ddf62cb01a1d2d317642af8541606a80462622c17bafe583bd2f",
+      "latest_file_commit": "e3be8a21bd8053b543d20663adcb660323892f3a",
+      "status": "NOT VERIFIED",
+      "existing_manifest_entry": false,
+      "documentation_leads": [],
+      "needed_evidence": "Original ledger/history owner must confirm existing exact-version publication approval, field-level public scope and unresolved identity restrictions. Feature reuse/merge is insufficient.",
+      "previous_count": 34
+    },
+    {
+      "path": "data/national/national_team_history_2012_2013.json",
+      "legacy_objects": 24,
+      "sha256": "cc8b91b547b210d3414b63b2c694e4367f4a25568d9386a377dacf7e9655c9f9",
+      "latest_file_commit": "f71da61c4a681b2ea615e0e8748df15e6c98092f",
+      "status": "NOT VERIFIED",
+      "existing_manifest_entry": false,
+      "documentation_leads": [],
+      "needed_evidence": "Original ledger/history owner must confirm existing exact-version publication approval, field-level public scope and unresolved identity restrictions. Feature reuse/merge is insufficient.",
+      "previous_count": 24
+    },
+    {
+      "path": "data/national/national_team_history_2014_2015.json",
+      "legacy_objects": 36,
+      "sha256": "0beedebd34302e4ab22c4ed878ec23b1052f61508fa90cd9a21b6ae15d15335b",
+      "latest_file_commit": "807b13c1f5022aa4becf00d70a71f04d7e6806de",
+      "status": "NOT VERIFIED",
+      "existing_manifest_entry": false,
+      "documentation_leads": [],
+      "needed_evidence": "Original ledger/history owner must confirm existing exact-version publication approval, field-level public scope and unresolved identity restrictions. Feature reuse/merge is insufficient.",
+      "previous_count": 36
+    },
+    {
+      "path": "data/national/national_team_history_2016_2017.json",
+      "legacy_objects": 36,
+      "sha256": "1fd9d93dd8342381865a146a1c0b69ccc24669a4137cf58be5d085a9d579fd3e",
+      "latest_file_commit": "e96b32ff3f00e37b14d5ee53ff0d1843df028f9d",
+      "status": "NOT VERIFIED",
+      "existing_manifest_entry": false,
+      "documentation_leads": [],
+      "needed_evidence": "Original ledger/history owner must confirm existing exact-version publication approval, field-level public scope and unresolved identity restrictions. Feature reuse/merge is insufficient.",
+      "previous_count": 36
+    },
+    {
+      "path": "data/national/national_team_history_2018_2019.json",
+      "legacy_objects": 36,
+      "sha256": "b7dc1ba09f9ae33c7a68d102cefcb21e3e125170500ff60edfb0fe10948686ee",
+      "latest_file_commit": "7cfb0ec001959f1fa72c45cd4145f4299facbd9d",
+      "status": "NOT VERIFIED",
+      "existing_manifest_entry": false,
+      "documentation_leads": [],
+      "needed_evidence": "Original ledger/history owner must confirm existing exact-version publication approval, field-level public scope and unresolved identity restrictions. Feature reuse/merge is insufficient.",
+      "previous_count": 36
+    },
+    {
+      "path": "data/national/national_team_history_v1.json",
+      "legacy_objects": 48,
+      "sha256": "1e0659520173a0e8ebde79b4cc6ffe651cd5975bb4cd4c3843c60aa07c756d86",
+      "latest_file_commit": "94bd21a8430dd128d3c5cf9b96ef1a7339128690",
+      "status": "NOT VERIFIED",
+      "existing_manifest_entry": false,
+      "documentation_leads": [],
+      "needed_evidence": "Original ledger/history owner must confirm existing exact-version publication approval, field-level public scope and unresolved identity restrictions. Feature reuse/merge is insufficient.",
+      "previous_count": 48
+    },
+    {
+      "path": "data/national/national_team_research_1977_1985_volleybox.json",
+      "legacy_objects": 2,
+      "sha256": "83972a2ffead2845f939a713b1e47b01c15b8c46ab92a3a799714a4250b8056f",
+      "latest_file_commit": "afa43a5ca29a82ff1a1bb54afa7f618d0e009f06",
+      "status": "NOT VERIFIED",
+      "existing_manifest_entry": false,
+      "documentation_leads": [],
+      "needed_evidence": "Original ledger/history owner must confirm existing exact-version publication approval, field-level public scope and unresolved identity restrictions. Feature reuse/merge is insufficient.",
+      "previous_count": 2
+    },
+    {
+      "path": "data/national/national_team_research_2012_u18.json",
+      "legacy_objects": 9,
+      "sha256": "98de20bd216801d0fe5b90e491cb98851ffdd54842592c3435d2fc8fbafc4d39",
+      "latest_file_commit": "1e5fd2ec484589a695f183324dac6ba43d745cd3",
+      "status": "NOT VERIFIED",
+      "existing_manifest_entry": false,
+      "documentation_leads": [],
+      "needed_evidence": "Original ledger/history owner must confirm existing exact-version publication approval, field-level public scope and unresolved identity restrictions. Feature reuse/merge is insufficient.",
+      "previous_count": 9
+    },
+    {
+      "path": "data/national/national_team_roster_2010_u18.json",
+      "legacy_objects": 12,
+      "sha256": "e75a95c3cb387e717665bf79a8f04aa98231cc63e68ec20e7a32ef942047f04f",
+      "latest_file_commit": "8dbc74abcf5f65bdec86cf92022285c36e372fba",
+      "status": "NOT VERIFIED",
+      "existing_manifest_entry": false,
+      "documentation_leads": [],
+      "needed_evidence": "Original ledger/history owner must confirm existing exact-version publication approval, field-level public scope and unresolved identity restrictions. Feature reuse/merge is insufficient.",
+      "previous_count": 12
+    },
+    {
+      "path": "data/national/national_team_roster_2012_u20.json",
+      "legacy_objects": 12,
+      "sha256": "b5dfad54102c07c35d02e370d653898da9eacf1a98d425ac0419344760eb64fe",
+      "latest_file_commit": "6a4ade358ff8d6fff48a600e04c072b890f0fea9",
+      "status": "NOT VERIFIED",
+      "existing_manifest_entry": false,
+      "documentation_leads": [],
+      "needed_evidence": "Original ledger/history owner must confirm existing exact-version publication approval, field-level public scope and unresolved identity restrictions. Feature reuse/merge is insufficient.",
+      "previous_count": 12
+    },
+    {
+      "path": "data/national/national_team_roster_2014_u18.json",
+      "legacy_objects": 12,
+      "sha256": "a332433e642475d0f0ea6853969bb6d3315093f9d69bb81abad267f6b0986c9f",
+      "latest_file_commit": "ad4663928498d652f4e317fc470eaedea14316fc",
+      "status": "NOT VERIFIED",
+      "existing_manifest_entry": false,
+      "documentation_leads": [],
+      "needed_evidence": "Original ledger/history owner must confirm existing exact-version publication approval, field-level public scope and unresolved identity restrictions. Feature reuse/merge is insufficient.",
+      "previous_count": 12
+    },
+    {
+      "path": "data/national/national_team_roster_2019_u19.json",
+      "legacy_objects": 12,
+      "sha256": "3047ab1e01a49c03e223c6006ce2cd4c01c6771167baae47d1645e5977019baa",
+      "latest_file_commit": "9cb15d50027c6ab768298daf8ee09bd1b882f841",
+      "status": "NOT VERIFIED",
+      "existing_manifest_entry": false,
+      "documentation_leads": [],
+      "needed_evidence": "Original ledger/history owner must confirm existing exact-version publication approval, field-level public scope and unresolved identity restrictions. Feature reuse/merge is insufficient.",
+      "previous_count": 12
+    },
+    {
+      "path": "data/national/national_team_world_u23_2015.json",
+      "legacy_objects": 12,
+      "sha256": "f1e77fd17856e93003815de572a635a098cb2ce97a3407d1435b6a2888598184",
+      "latest_file_commit": "6874d7931e82488e45224b0c78922be864613b1b",
+      "status": "NOT VERIFIED",
+      "existing_manifest_entry": false,
+      "documentation_leads": [],
+      "needed_evidence": "Original ledger/history owner must confirm existing exact-version publication approval, field-level public scope and unresolved identity restrictions. Feature reuse/merge is insufficient.",
+      "previous_count": 12
+    },
+    {
+      "path": "data/national/player_id_links_v1.json",
+      "legacy_objects": 158,
+      "sha256": "716d6fcd2e5cc9b9916a922a657d0fa9560b60f7b456b724da7f19761a3ec8e3",
+      "latest_file_commit": "94577883ea95be95b1f7361cda1db774b517442d",
+      "status": "NOT VERIFIED",
+      "existing_manifest_entry": false,
+      "documentation_leads": [
+        "docs/validation/vleague-roster-profile-v2-20261118.md",
+        "docs/validation/KOVO_VLEAGUE_2026_27_ROSTER_CONTRACT_QA.md",
+        "docs/validation/KOVO_VLEAGUE_2026_27_STAFF_ID_QA_20261016_AFTERNOON.md",
+        "docs/validation/KOVO_VLEAGUE_2026_27_CONTINUATION_AUDIT_20261016.md",
+        "docs/validation/KOVO_VLEAGUE_2026_27_FINAL_QA_CONTINUATION_20261016_NIGHT.md"
+      ],
+      "needed_evidence": "Original ledger/history owner must confirm existing exact-version publication approval, field-level public scope and unresolved identity restrictions. Feature reuse/merge is insufficient.",
+      "previous_count": 158
+    },
+    {
+      "path": "data/player-updates/current_value_pilot.json",
+      "legacy_objects": 1,
+      "sha256": "8937e89ede374c7010b77e4efe0395f367fe18246058886ae863e62d27a3a5cc",
+      "latest_file_commit": "edea0fd24c35c69a152f2792a13321b118bd63bc",
+      "status": "EXISTING_FROZEN_REVIEW",
+      "existing_manifest_entry": true,
+      "documentation_leads": [],
+      "needed_evidence": "None for exact frozen bytes.",
+      "previous_count": 1
+    },
+    {
+      "path": "data/player-updates/current_value_verification.json",
+      "legacy_objects": 3,
+      "sha256": "db00e41fa7c3212c3eb8b98f077f406cf643fe6a3f685d5b096bdc68ba74a8e9",
+      "latest_file_commit": "edea0fd24c35c69a152f2792a13321b118bd63bc",
+      "status": "EXISTING_FROZEN_REVIEW",
+      "existing_manifest_entry": true,
+      "documentation_leads": [
+        "docs/KVL_PLAYER_UPDATES_v1.md",
+        "docs/validation/player-current-value-20261103.md"
+      ],
+      "needed_evidence": "None for exact frozen bytes.",
+      "previous_count": 3
+    },
+    {
+      "path": "data/player-updates/pilot.json",
+      "legacy_objects": 1,
+      "sha256": "1c5216a1e7d535c6b9550e0a8f3c642d4026e40a2e5cafa5c4a233d306a0465d",
+      "latest_file_commit": "56006570b078266470765b991fb81ade68abaa3d",
+      "status": "EXISTING_FROZEN_REVIEW",
+      "existing_manifest_entry": true,
+      "documentation_leads": [
+        "docs/KVL_PLAYER_UPDATES_v1.md"
+      ],
+      "needed_evidence": "None for exact frozen bytes.",
+      "previous_count": 1
+    },
+    {
+      "path": "data/player-updates/pilot_verification.json",
+      "legacy_objects": 1,
+      "sha256": "699363f80d3e380d9c180eec35e05b5fe9fbeaa4fb3078611c988b398275a5a4",
+      "latest_file_commit": "0878fea6a1ad093d3151af330386073b45d30598",
+      "status": "EXISTING_FROZEN_REVIEW",
+      "existing_manifest_entry": true,
+      "documentation_leads": [
+        "docs/validation/player-master-pilot-20261102.md"
+      ],
+      "needed_evidence": "None for exact frozen bytes.",
+      "previous_count": 1
+    },
+    {
+      "path": "data/player_master.json",
+      "legacy_objects": 3,
+      "sha256": "8e923cfaca14ed33b4b55bf151d2ad096ee9ee3ff59a828dc0df94ee0434e568",
+      "latest_file_commit": "5dcba19c7f11326cb65c8351e654088c28be9827",
+      "status": "NOT VERIFIED",
+      "existing_manifest_entry": false,
+      "documentation_leads": [],
+      "needed_evidence": "Find explicit existing publication approval covering all current fields/rows, exact approved Git blob, authoritative source linkage and review evidence; otherwise new owner review is required.",
+      "previous_count": 3
+    },
+    {
+      "path": "data/player_master_sample.json",
+      "legacy_objects": 2,
+      "sha256": "e0defe0c548fe565e6059c9776ac42038dfb2159219ee6db37fab15038413136",
+      "latest_file_commit": "31001e946db37998ef83c1bd4a2b55fc932abe76",
+      "status": "NOT VERIFIED",
+      "existing_manifest_entry": false,
+      "documentation_leads": [],
+      "needed_evidence": "Find explicit existing publication approval covering all current fields/rows, exact approved Git blob, authoritative source linkage and review evidence; otherwise new owner review is required.",
+      "previous_count": 2
+    },
+    {
+      "path": "data/player_master_seed_domestic_univ_inha_2026_v1.json",
+      "legacy_objects": 16,
+      "sha256": "ce8fbfe3fe1e30ecd5e7c2908a64353791251eb87701bcc870779cd13b0d4ba8",
+      "latest_file_commit": "d5929ba4d4ad8b1b420f67b9e30d49504a1d64d3",
+      "status": "NOT VERIFIED",
+      "existing_manifest_entry": false,
+      "documentation_leads": [],
+      "needed_evidence": "Find explicit existing publication approval covering all current fields/rows, exact approved Git blob, authoritative source linkage and review evidence; otherwise new owner review is required.",
+      "previous_count": 16
+    },
+    {
+      "path": "data/player_master_template.json",
+      "legacy_objects": 1,
+      "sha256": "c8a6737a200c3bf95cf3d83bad1db43aec98f707581882fb209e734af75341a0",
+      "latest_file_commit": "31001e946db37998ef83c1bd4a2b55fc932abe76",
+      "status": "NOT VERIFIED",
+      "existing_manifest_entry": false,
+      "documentation_leads": [],
+      "needed_evidence": "Find explicit existing publication approval covering all current fields/rows, exact approved Git blob, authoritative source linkage and review evidence; otherwise new owner review is required.",
+      "previous_count": 1
+    },
+    {
+      "path": "data/sample/player_master_sample.json",
+      "legacy_objects": 2,
+      "sha256": "f8e900be2f24e265398203769a81b2c557ecac9e859bee5173fd7d38cd7debe8",
+      "latest_file_commit": "c34ab174286f7a413ed7ee2c2ae12f620ab906dd",
+      "status": "NOT VERIFIED",
+      "existing_manifest_entry": false,
+      "documentation_leads": [],
+      "needed_evidence": "Confirm whether draft/sample metadata or actual player facts, and locate explicit file publication approval. Existing university seed/mapping documents retain needs_review; never treat registration/ID preparation as publication verification.",
+      "previous_count": 2
+    },
+    {
+      "path": "data/schema/player_master_schema_v1.json",
+      "legacy_objects": 1,
+      "sha256": "094f8f50b1bb1f3bf6de358496744367b3eaba5a6fdf7faa2dfdd430e16d2890",
+      "latest_file_commit": "baddfe0bc5302ff71b15e0b60a2b285450daac6a",
+      "status": "NOT VERIFIED",
+      "existing_manifest_entry": false,
+      "documentation_leads": [],
+      "needed_evidence": "Confirm whether draft/sample metadata or actual player facts, and locate explicit file publication approval. Existing university seed/mapping documents retain needs_review; never treat registration/ID preparation as publication verification.",
+      "previous_count": 1
+    },
+    {
+      "path": "data/schema/player_master_schema_v3.json",
+      "legacy_objects": 2,
+      "sha256": "3b124206462629bf1f201ddab09aaf294206b5bb56e3265e0c205613f572bf4a",
+      "latest_file_commit": "fff5cc4e1f58e24674a27bad99dea3ca6f089d10",
+      "status": "NOT VERIFIED",
+      "existing_manifest_entry": false,
+      "documentation_leads": [],
+      "needed_evidence": "Confirm whether draft/sample metadata or actual player facts, and locate explicit file publication approval. Existing university seed/mapping documents retain needs_review; never treat registration/ID preparation as publication verification.",
+      "previous_count": 2
+    },
+    {
+      "path": "data/seed/player_master_registration_batch_chosun_2026_v1.json",
+      "legacy_objects": 14,
+      "sha256": "5cd41e13ad8d73aee2e89e44c5ee62a1e3d65e1c06fe6649b6a47ef30b7279dc",
+      "latest_file_commit": "eccef3692b8d1cdcba82637b49fd51b6a8be56ca",
+      "status": "NOT VERIFIED",
+      "existing_manifest_entry": false,
+      "documentation_leads": [],
+      "needed_evidence": "Confirm whether draft/sample metadata or actual player facts, and locate explicit file publication approval. Existing university seed/mapping documents retain needs_review; never treat registration/ID preparation as publication verification.",
+      "previous_count": 14
+    },
+    {
+      "path": "data/seed/player_master_registration_batch_chungnam_2026_v1.json",
+      "legacy_objects": 15,
+      "sha256": "8796788b1bbe5fe5982022ba40d6e49d75e0758f03fd306f74b14ab671eb049e",
+      "latest_file_commit": "5efd971765644fd89b880f3a924e91d6e0fdd8b0",
+      "status": "NOT VERIFIED",
+      "existing_manifest_entry": false,
+      "documentation_leads": [],
+      "needed_evidence": "Confirm whether draft/sample metadata or actual player facts, and locate explicit file publication approval. Existing university seed/mapping documents retain needs_review; never treat registration/ID preparation as publication verification.",
+      "previous_count": 15
+    },
+    {
+      "path": "data/seed/player_master_registration_batch_gyeongsang_2026_v1.json",
+      "legacy_objects": 13,
+      "sha256": "1e00bfff2d7dfdb405c0f5ecb3a1f816f911ec9d2be38f59482e9fc9230dbf3d",
+      "latest_file_commit": "70027408e8950bc85b4288cb9bb63f711e5dbef1",
+      "status": "NOT VERIFIED",
+      "existing_manifest_entry": false,
+      "documentation_leads": [],
+      "needed_evidence": "Confirm whether draft/sample metadata or actual player facts, and locate explicit file publication approval. Existing university seed/mapping documents retain needs_review; never treat registration/ID preparation as publication verification.",
+      "previous_count": 13
+    },
+    {
+      "path": "data/seed/player_master_registration_batch_hanyang_2026_v1.json",
+      "legacy_objects": 17,
+      "sha256": "d3a7cbf7ce87f82c70f5d6727075bad373193db3ecaaa32b150fdc037d4a2724",
+      "latest_file_commit": "8f6c82adb058fdbaa02774db196c68aa46deeff9",
+      "status": "NOT VERIFIED",
+      "existing_manifest_entry": false,
+      "documentation_leads": [],
+      "needed_evidence": "Confirm whether draft/sample metadata or actual player facts, and locate explicit file publication approval. Existing university seed/mapping documents retain needs_review; never treat registration/ID preparation as publication verification.",
+      "previous_count": 17
+    },
+    {
+      "path": "data/seed/player_master_registration_batch_honam_2026_v1.json",
+      "legacy_objects": 10,
+      "sha256": "83d70068d1862138216f8898a9b3fca3018f7e3a7014670dfa625c14ff82ce7e",
+      "latest_file_commit": "62479e06a41b7b6ccc861518861f273ce598f33a",
+      "status": "NOT VERIFIED",
+      "existing_manifest_entry": false,
+      "documentation_leads": [],
+      "needed_evidence": "Confirm whether draft/sample metadata or actual player facts, and locate explicit file publication approval. Existing university seed/mapping documents retain needs_review; never treat registration/ID preparation as publication verification.",
+      "previous_count": 10
+    },
+    {
+      "path": "data/seed/player_master_registration_batch_hongik_2026_v1.json",
+      "legacy_objects": 16,
+      "sha256": "5c51a4fe8a7dd0406e0bcb6217d3d3e229f500d95dea337438aaa7c9efb9488c",
+      "latest_file_commit": "6bde37a76b20f520e2b18b886d05d7388f3cd0df",
+      "status": "NOT VERIFIED",
+      "existing_manifest_entry": false,
+      "documentation_leads": [],
+      "needed_evidence": "Confirm whether draft/sample metadata or actual player facts, and locate explicit file publication approval. Existing university seed/mapping documents retain needs_review; never treat registration/ID preparation as publication verification.",
+      "previous_count": 16
+    },
+    {
+      "path": "data/seed/player_master_registration_batch_joongbu_2026_v1.json",
+      "legacy_objects": 22,
+      "sha256": "c4e25f1f58469c29aa21006ebaafb6e29c302571a3aa43020453f26a68cfe976",
+      "latest_file_commit": "d32f49e4c82c63b27dd9ca9855c403f52d7cb9f6",
+      "status": "NOT VERIFIED",
+      "existing_manifest_entry": false,
+      "documentation_leads": [],
+      "needed_evidence": "Confirm whether draft/sample metadata or actual player facts, and locate explicit file publication approval. Existing university seed/mapping documents retain needs_review; never treat registration/ID preparation as publication verification.",
+      "previous_count": 22
+    },
+    {
+      "path": "data/seed/player_master_registration_batch_kyonggi_2026_v1.json",
+      "legacy_objects": 18,
+      "sha256": "2e32bf057acaea1141ff8cd5b5f22cbecf9cdc212044c6f0a777b9aa4d406384",
+      "latest_file_commit": "eccef3692b8d1cdcba82637b49fd51b6a8be56ca",
+      "status": "NOT VERIFIED",
+      "existing_manifest_entry": false,
+      "documentation_leads": [],
+      "needed_evidence": "Confirm whether draft/sample metadata or actual player facts, and locate explicit file publication approval. Existing university seed/mapping documents retain needs_review; never treat registration/ID preparation as publication verification.",
+      "previous_count": 18
+    },
+    {
+      "path": "data/seed/player_master_registration_batch_kyunghee_2026_v1.json",
+      "legacy_objects": 15,
+      "sha256": "8646adb3c9033375440704381343b9a639f884a6e78482b78d37d320891efeba",
+      "latest_file_commit": "f8a2b9757ac3f243e5cc7b456f65dda58a696926",
+      "status": "NOT VERIFIED",
+      "existing_manifest_entry": false,
+      "documentation_leads": [],
+      "needed_evidence": "Confirm whether draft/sample metadata or actual player facts, and locate explicit file publication approval. Existing university seed/mapping documents retain needs_review; never treat registration/ID preparation as publication verification.",
+      "previous_count": 15
+    },
+    {
+      "path": "data/seed/player_master_registration_batch_kyungil_2026_v1.json",
+      "legacy_objects": 17,
+      "sha256": "02fb93c9c18738170821c614e563b421640b326404127387a06dd8e1a59c0314",
+      "latest_file_commit": "11f3310e2010a14c16236f1b5e01b9a766472409",
+      "status": "NOT VERIFIED",
+      "existing_manifest_entry": false,
+      "documentation_leads": [
+        "docs/validation/kyungil_player_batch_validation_v1.md"
+      ],
+      "needed_evidence": "Confirm whether draft/sample metadata or actual player facts, and locate explicit file publication approval. Existing university seed/mapping documents retain needs_review; never treat registration/ID preparation as publication verification.",
+      "previous_count": 17
+    },
+    {
+      "path": "data/seed/player_master_registration_batch_mokpo_2026_v1.json",
+      "legacy_objects": 14,
+      "sha256": "a10fafcf06a6074a0f6dbf08b389398206eb0d4b607cf25ac29924174a26abbe",
+      "latest_file_commit": "5efd971765644fd89b880f3a924e91d6e0fdd8b0",
+      "status": "NOT VERIFIED",
+      "existing_manifest_entry": false,
+      "documentation_leads": [],
+      "needed_evidence": "Confirm whether draft/sample metadata or actual player facts, and locate explicit file publication approval. Existing university seed/mapping documents retain needs_review; never treat registration/ID preparation as publication verification.",
+      "previous_count": 14
+    },
+    {
+      "path": "data/seed/player_master_registration_batch_myongji_2026_v1.json",
+      "legacy_objects": 15,
+      "sha256": "cd6a0dcd1cf2778cb8c078e68029214d2d6cb2f0adec5ecbb5c5485c1a995bf6",
+      "latest_file_commit": "c0f2142cdec9a0ff221a8bd4a1dd2aab43dc320e",
+      "status": "NOT VERIFIED",
+      "existing_manifest_entry": false,
+      "documentation_leads": [],
+      "needed_evidence": "Confirm whether draft/sample metadata or actual player facts, and locate explicit file publication approval. Existing university seed/mapping documents retain needs_review; never treat registration/ID preparation as publication verification.",
+      "previous_count": 15
+    },
+    {
+      "path": "data/seed/player_master_registration_batch_skku_2026_v1.json",
+      "legacy_objects": 16,
+      "sha256": "3a4121274642beb8d77a8a057d19ead52147175956c264ea9bbd0a75c5176caf",
+      "latest_file_commit": "f89f24f07636329d1dceb6b5f46b99231045fbec",
+      "status": "NOT VERIFIED",
+      "existing_manifest_entry": false,
+      "documentation_leads": [],
+      "needed_evidence": "Confirm whether draft/sample metadata or actual player facts, and locate explicit file publication approval. Existing university seed/mapping documents retain needs_review; never treat registration/ID preparation as publication verification.",
+      "previous_count": 16
+    },
+    {
+      "path": "data/seed/player_master_registration_batch_univ_2026_v1.json",
+      "legacy_objects": 207,
+      "sha256": "c4d1117333c7d80a8ae5c1898f9e54d3a9e2786d714625a9b0039b4323a64845",
+      "latest_file_commit": "675c3bfde0c2909c01b0e56e1d0bdf38815394ae",
+      "status": "NOT VERIFIED",
+      "existing_manifest_entry": false,
+      "documentation_leads": [
+        "docs/validation/2026_university_player_master_batch_trigger_v2.md",
+        "docs/validation/2026_university_player_master_batch_run_request_v1.md",
+        "docs/validation/skku_player_master_registration_review_v1.md"
+      ],
+      "needed_evidence": "Confirm whether draft/sample metadata or actual player facts, and locate explicit file publication approval. Existing university seed/mapping documents retain needs_review; never treat registration/ID preparation as publication verification.",
+      "previous_count": 207
+    },
+    {
+      "path": "data/seed/player_master_registration_batch_woosuk_2026_v1.json",
+      "legacy_objects": 11,
+      "sha256": "01c60b84a4691a035c70db5e60abf946a6d1232323088332c3fc9096e0bf5a35",
+      "latest_file_commit": "acc3060ad5517b38463cf04d3f0fa87fd2df9c30",
+      "status": "NOT VERIFIED",
+      "existing_manifest_entry": false,
+      "documentation_leads": [],
+      "needed_evidence": "Confirm whether draft/sample metadata or actual player facts, and locate explicit file publication approval. Existing university seed/mapping documents retain needs_review; never treat registration/ID preparation as publication verification.",
+      "previous_count": 11
+    },
+    {
+      "path": "data/seed/player_master_seed_domestic_univ_skku_2026_v1.json",
+      "legacy_objects": 16,
+      "sha256": "3bbe665e08d222f7b051c75393ee3c4375c7ff065529efc0f1e2bcc7c4e866ff",
+      "latest_file_commit": "a8cebb2b98b7a2e8b7c441d0c80d91a94e821d66",
+      "status": "NOT VERIFIED",
+      "existing_manifest_entry": false,
+      "documentation_leads": [],
+      "needed_evidence": "Confirm whether draft/sample metadata or actual player facts, and locate explicit file publication approval. Existing university seed/mapping documents retain needs_review; never treat registration/ID preparation as publication verification.",
+      "previous_count": 16
+    },
+    {
+      "path": "data/team-rosters/v-league/profile-enrichment-2026-27-v1.json",
+      "legacy_objects": 188,
+      "sha256": "2a4e3bb309fc24e521376d88a202d909f0d3b8e7e4950bdfca0c411fc95e15b6",
+      "latest_file_commit": "b0a8f3e89a2dfb7d67797e49dd2cfa3500610a27",
+      "status": "EXISTING_FROZEN_REVIEW",
+      "existing_manifest_entry": true,
+      "documentation_leads": [],
+      "needed_evidence": "None for exact frozen bytes.",
+      "previous_count": 188
+    },
+    {
+      "path": "data/timeline/player_timeline_v1.json",
+      "legacy_objects": 450,
+      "sha256": "ec672e1940a7ffdcb3dbe92f78000973f55d72b418f08d0870a4b0a5349d8739",
+      "latest_file_commit": "771c781ef39decefa664b6098c62b89938d57a2e",
+      "status": "NOT VERIFIED",
+      "existing_manifest_entry": false,
+      "documentation_leads": [],
+      "needed_evidence": "Find explicit existing publication approval covering all current fields/rows, exact approved Git blob, authoritative source linkage and review evidence; otherwise new owner review is required.",
+      "previous_count": 450
+    },
+    {
+      "path": "data/vnl/v25_argentina_belgium.json",
+      "legacy_objects": 34,
+      "sha256": "8ec6d3dd1f4919062b3c1dd2c1f18e75aff74c909714ca7998c79019cb9a9f3c",
+      "latest_file_commit": "e7a720d4983a48f6fabd1e1005516147ee73e68b",
+      "status": "NOT VERIFIED",
+      "existing_manifest_entry": false,
+      "documentation_leads": [],
+      "needed_evidence": "Find explicit existing publication approval covering all current fields/rows, exact approved Git blob, authoritative source linkage and review evidence; otherwise new owner review is required.",
+      "previous_count": 34
+    },
+    {
+      "path": "data/vnl/v25_usa_iran_slovenia_germany_serbia_turkiye.json",
+      "legacy_objects": 99,
+      "sha256": "a123b863a43263dcfcc9e6c5bbbdf98be68137f668cb875cf48e1dd1646719ac",
+      "latest_file_commit": "e7a720d4983a48f6fabd1e1005516147ee73e68b",
+      "status": "NOT VERIFIED",
+      "existing_manifest_entry": false,
+      "documentation_leads": [],
+      "needed_evidence": "Find explicit existing publication approval covering all current fields/rows, exact approved Git blob, authoritative source linkage and review evidence; otherwise new owner review is required.",
+      "previous_count": 99
+    }
+  ],
+  "validation": {
+    "legacy_tests": {
+      "passed": 16,
+      "failed": 0
+    },
+    "audit_python_synthetic_tests": {
+      "passed": 205,
+      "failed": 0,
+      "seconds": 9.432
+    },
+    "json_security": {
+      "outcome": "FAIL",
+      "objects": 42813
+    },
+    "legacy_outcome": "NOT VERIFIED",
+    "notices": {
+      "outcome": "NOT VERIFIED",
+      "count": 10,
+      "unresolved": 9
+    },
+    "source_data_files_modified": 0,
+    "git_diff_check": "PASS",
+    "github_actions": "NOT RUN BY THIS SUBTASK"
+  }
+}

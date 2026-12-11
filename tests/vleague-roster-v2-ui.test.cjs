@@ -129,13 +129,44 @@ test('filters and roster selection keep current list; non-V-League is untouched'
  }finally{dom.window.close();delete global.window}
 });
 test('existing linked veteran uses explicit pro scope to avoid national-ID collision',()=>{
- const {dom,host}=mount(men,'KAL');
+ const legacy=structuredClone(men);
+ const veteran=legacy.rosters.KAL.players.find(p=>p.name==='김규민');
+ assert.equal(veteran.playerId,'KVL-P-001817');
+ assert.equal(veteran.legacyPlayerId,'KVL-P-001620');
+ // Retain the original collision regression against the approved prior ID.
+ veteran.playerId=veteran.legacyPlayerId;
+ delete veteran.legacyPlayerId;
+ const {dom,host}=mount(legacy,'KAL');
  try{
   const player=[...host.querySelectorAll('[data-choice]')].find(x=>x.textContent.includes('김규민'));
   assert.ok(player);player.click();
-  assert.match(host.querySelector('.kvlrv2-profile-link').href,/scope=pro/);
+  const href=host.querySelector('.kvlrv2-profile-link').href;
+  assert.equal(new URL(href).searchParams.get('id'),'KVL-P-001620');
+  assert.match(href,/scope=pro/);
   assert.equal(host.querySelector('.kvlrv2-schools'),null);
  }finally{dom.window.close();delete global.window}
+});
+test('all 32 corrected veterans link to distinct canonical IDs without legacy scope',()=>{
+ const corrections=json('config/quality-audit/player-corrections-v2.json').id_corrections;
+ assert.equal(corrections.length,32);
+ for(const correction of corrections){
+  const team=Object.entries(men.rosters).find(([,roster])=>roster.players.some(p=>p.playerId===correction.new_id));
+  assert.ok(team,correction.new_id);
+  const [teamCode,roster]=team;
+  const source=roster.players.find(p=>p.playerId===correction.new_id);
+  assert.equal(source.legacyPlayerId,correction.old_id);
+  const {dom,host}=mount(men,teamCode);
+  try{
+   const row=[...host.querySelectorAll('[data-choice]')].find(el=>el.querySelector('.kvlrv2-name strong')?.textContent===source.name);
+   assert.ok(row,source.name);row.click();
+   for(const link of [row.querySelector('.kvlrv2-name-link'),host.querySelector('.kvlrv2-profile-link')]){
+    assert.ok(link,source.name);
+    const url=new URL(link.href);
+    assert.equal(url.searchParams.get('id'),correction.new_id);
+    assert.equal(url.searchParams.has('scope'),false);
+   }
+  }finally{dom.window.close();delete global.window}
+ }
 });
 test('team page keeps existing match, main navigation and private user-account controls',()=>{
  const engine=read('competition-engine.html'),player=read('player.html'),search=read('players.html');
@@ -144,4 +175,47 @@ test('team page keeps existing match, main navigation and private user-account c
  assert.match(player,/admin-player-profile-notes-v1/);
  assert.match(search,/player-workspace-v1/);
  assert.match(engine,/kvl-vleague-matrix-core-v1/);
+});
+
+test('KOVO notices preserve registration counts and display DOB is bound to the registration',()=>{
+ const reviews=json('data/team-rosters/v-league/kovo-profile-reviews-2026-27.json');
+ const d={...men,kovoReviews:reviews};
+ const airline=mount(d,'KAL');
+ try{
+  assert.match(airline.host.querySelector('.kvlrv2-status').textContent,/최원빈 · 해외 임대/);
+  assert.equal(airline.host.querySelectorAll('[data-choice]').length,men.rosters.KAL.players.length);
+ }finally{airline.dom.window.close();delete global.window}
+ const park=men.rosters.WRC.players.find(p=>p.name==='박상우');
+ for(const [source,expected] of [[park.registrationSource,true],['',false]]){
+  const input={...d,rosters:{...d.rosters,WRC:{...d.rosters.WRC,players:[{...park,registrationSource:source}]}}};
+  const {dom,host}=mount(input,'WRC');
+  try{
+   assert.equal(Boolean(host.querySelector('[data-detail] .kvlrv2-kovo-source')),expected);
+   assert.equal(host.querySelector('[data-detail]').textContent.includes('2003-08-08'),expected);
+   assert.equal(input.rosters.WRC.players[0].dob,park.dob);
+  }finally{dom.window.close();delete global.window}
+ }
+});
+
+test('Free agency stays with the reviewed season row and is cleared on a later registration',()=>{
+ const reviews=json('data/team-rosters/v-league/kovo-profile-reviews-2026-27.json');
+ for(const notice of reviews.freeAgencyNotices){
+  const code=notice.team, team=men.rosters[code];
+  for(const later of [false,true]){
+   const players=team.players.map(p=>later?{...p,lastChangeSource:'https://kovo.co.kr/news/official-notices/160999'}:{...p});
+   const input={...men,kovoReviews:reviews,rosters:{...men.rosters,[code]:{...team,players}}};
+   const {dom,host}=mount(input,code);
+   try{
+    const rows=Array.from(host.querySelectorAll('[data-choice]'));
+    assert.equal(rows.length,team.players.length);
+    assert.equal(rows.filter(el=>el.textContent.includes('자유신분 공시')).length,later?0:notice.players.length);
+    for(const person of notice.players){
+     const row=rows.find(el=>el.dataset.choice.endsWith('/'+person.name));
+     host.querySelector('[data-choice="'+row.dataset.choice+'"]').dispatchEvent(new dom.window.KeyboardEvent('keydown',{key:'Enter',bubbles:true}));
+     const link=host.querySelector('.kvlrv2-release a');
+     assert.equal(link?.href,later?undefined:'https://kovo.co.kr/news/official-notices/'+notice.noticeId);
+    }
+   }finally{dom.window.close();delete global.window}
+  }
+ }
 });

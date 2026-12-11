@@ -1,0 +1,131 @@
+{
+  "season": "2026-27",
+  "asOf": "2026-12-10",
+  "players": [
+    {
+      "gender": "M",
+      "team": "KAL",
+      "name": "최원빈",
+      "number": 6,
+      "position": "S",
+      "dob": "2002-05-07",
+      "profileCode": "1000469",
+      "registrationNotice": 155577,
+      "status": "해외 임대",
+      "period": "몽골 Hasu Megastars · 2026.10.17~2027.02.28",
+      "statusNotice": 157881
+    },
+    {
+      "gender": "M",
+      "team": "WRC",
+      "name": "박상우",
+      "number": 3,
+      "position": "S",
+      "dob": "2003-08-08",
+      "profileCode": "1000580",
+      "registrationNotice": 155579,
+      "status": "군 복무 중",
+      "period": "2026.11.30 입대 · 2028.05.29 전역 예정",
+      "statusNotice": 160592
+    },
+    {
+      "gender": "M",
+      "team": "HDC",
+      "name": "최민호",
+      "number": 11,
+      "position": "MB",
+      "dob": "1988-04-19",
+      "profileCode": "0001291",
+      "registrationNotice": 155578
+    },
+    {
+      "gender": "M",
+      "team": "KEP",
+      "name": "하승우",
+      "number": 6,
+      "position": "S",
+      "dob": "1995-06-02",
+      "profileCode": "0001867",
+      "registrationNotice": 155581
+    },
+    {
+      "gender": "W",
+      "team": "HPS",
+      "name": "표승주",
+      "number": 19,
+      "position": "OH",
+      "dob": "1992-08-07",
+      "profileCode": "0001200",
+      "registrationNotice": 155573
+    },
+    {
+      "gender": "W",
+      "team": "HPS",
+      "name": "정호영",
+      "number": 17,
+      "position": "MB",
+      "dob": "2001-08-23",
+      "profileCode": "0002228",
+      "registrationNotice": 155573
+    },
+    {
+      "gender": "W",
+      "team": "IBK",
+      "name": "김채원",
+      "number": 14,
+      "position": "L",
+      "dob": "1997-08-15",
+      "profileCode": "0001703",
+      "registrationNotice": 155574,
+      "calendarUnspecified": true
+    }
+  ],
+  "freeAgencyNotices": [
+    {
+      "gender": "M",
+      "team": "SFB",
+      "noticeId": 158318,
+      "published": "2026-10-30",
+      "checked": "2026-12-10",
+      "players": [
+        {
+          "name": "손현종",
+          "number": 15,
+          "position": "MB",
+          "registrationNotice": 155583,
+          "lastChangeNotice": 155583
+        },
+        {
+          "name": "황두연",
+          "number": 9,
+          "position": "OH",
+          "registrationNotice": 155583,
+          "lastChangeNotice": 155583
+        }
+      ]
+    },
+    {
+      "gender": "M",
+      "team": "KAL",
+      "noticeId": 158486,
+      "published": "2026-11-02",
+      "checked": "2026-12-10",
+      "players": [
+        {
+          "name": "정의영",
+          "number": 20,
+          "position": "L",
+          "registrationNotice": 155577,
+          "lastChangeNotice": 155577
+        },
+        {
+          "name": "김영태",
+          "number": 27,
+          "position": "MB",
+          "registrationNotice": 155577,
+          "lastChangeNotice": 157686
+        }
+      ]
+    }
+  ]
+}

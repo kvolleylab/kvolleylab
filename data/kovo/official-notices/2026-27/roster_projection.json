@@ -147,6 +147,22 @@
     {
       "contract_source": "",
       "gender": "남",
+      "last_change_source": "https://kovo.co.kr/news/official-notices/159303",
+      "last_status": "registration",
+      "latest_change_date": "2026-11-12",
+      "name": "황경민",
+      "number": "12",
+      "option_krw": null,
+      "position": "아웃사이드히터",
+      "registration_source": "https://kovo.co.kr/news/official-notices/159303",
+      "salary_date": "",
+      "salary_krw": null,
+      "team": "KB손해보험",
+      "total_krw": null
+    },
+    {
+      "contract_source": "",
+      "gender": "남",
       "last_change_source": "https://kovo.co.kr/news/official-notices/160524",
       "last_status": "foreign_or_asian_quota",
       "latest_change_date": "2026-11-30",
@@ -1021,13 +1037,27 @@
     {
       "contract_source": "https://kovo.co.kr/news/official-notices/155577",
       "gender": "남",
-      "last_change_source": "https://kovo.co.kr/news/official-notices/155577",
-      "last_status": "first_registration",
-      "latest_change_date": "2026-06-30",
+      "last_change_source": "https://kovo.co.kr/news/official-notices/157686",
+      "last_status": "position_change",
+      "latest_change_date": "2026-10-17",
       "name": "김영태",
       "number": "27",
       "option_krw": 16000000,
-      "position": "아웃사이드히터",
+      "position": "미들블로커",
+      "position_change_evidence": {
+        "effective_date_basis": "notice_date_fallback",
+        "event_id": "157686-01",
+        "gender": "남",
+        "name_key": "김영태",
+        "new_position": "MB",
+        "notice_date": "2026-10-17",
+        "notice_id": 157686,
+        "previous_position": "OH",
+        "projection_date": "2026-10-17",
+        "source_url": "https://kovo.co.kr/news/official-notices/157686",
+        "team": "대한항공",
+        "verified_effective_date": null
+      },
       "registration_source": "https://kovo.co.kr/news/official-notices/155577",
       "salary_date": "2026-06-30",
       "salary_krw": 24000000,
@@ -1081,6 +1111,22 @@
       "salary_krw": 360000000,
       "team": "삼성화재",
       "total_krw": 390000000
+    },
+    {
+      "contract_source": "",
+      "gender": "남",
+      "last_change_source": "https://kovo.co.kr/news/official-notices/159851",
+      "last_status": "registration",
+      "latest_change_date": "2026-11-20",
+      "name": "이호건",
+      "number": "2",
+      "option_krw": null,
+      "position": "세터",
+      "registration_source": "https://kovo.co.kr/news/official-notices/159851",
+      "salary_date": "",
+      "salary_krw": null,
+      "team": "삼성화재",
+      "total_krw": null
     },
     {
       "contract_source": "https://kovo.co.kr/news/official-notices/155583",
@@ -1739,6 +1785,22 @@
       "total_krw": 82000000
     },
     {
+      "contract_source": "",
+      "gender": "남",
+      "last_change_source": "https://kovo.co.kr/news/official-notices/159395",
+      "last_status": "registration",
+      "latest_change_date": "2026-11-13",
+      "name": "김완종",
+      "number": "25",
+      "option_krw": null,
+      "position": "미들블로커",
+      "registration_source": "https://kovo.co.kr/news/official-notices/159395",
+      "salary_date": "",
+      "salary_krw": null,
+      "team": "우리카드",
+      "total_krw": null
+    },
+    {
       "contract_source": "https://kovo.co.kr/news/official-notices/155579",
       "gender": "남",
       "last_change_source": "https://kovo.co.kr/news/official-notices/155579",
@@ -2190,6 +2252,20 @@
       "number": "6",
       "option_krw": 50000000,
       "position": "아포짓(OP)",
+      "position_change_evidence": {
+        "effective_date_basis": "notice_date_fallback",
+        "event_id": "158644-01",
+        "gender": "남",
+        "name_key": "김명관",
+        "new_position": "OP",
+        "notice_date": "2026-11-04",
+        "notice_id": 158644,
+        "previous_position": "S",
+        "projection_date": "2026-11-04",
+        "source_url": "https://kovo.co.kr/news/official-notices/158644",
+        "team": "현대캐피탈",
+        "verified_effective_date": null
+      },
       "registration_source": "https://kovo.co.kr/news/official-notices/155578",
       "salary_date": "2026-06-30",
       "salary_krw": 150000000,
@@ -2275,6 +2351,22 @@
       "salary_krw": 50000000,
       "team": "현대캐피탈",
       "total_krw": 80000000
+    },
+    {
+      "contract_source": "",
+      "gender": "남",
+      "last_change_source": "https://kovo.co.kr/news/official-notices/159741",
+      "last_status": "registration",
+      "latest_change_date": "2026-11-18",
+      "name": "오은렬",
+      "number": "14",
+      "option_krw": null,
+      "position": "리베로",
+      "registration_source": "https://kovo.co.kr/news/official-notices/159741",
+      "salary_date": "",
+      "salary_krw": null,
+      "team": "현대캐피탈",
+      "total_krw": null
     },
     {
       "contract_source": "",
@@ -3166,6 +3258,20 @@
       "number": "8",
       "option_krw": 10000000,
       "position": "아포짓",
+      "position_change_evidence": {
+        "effective_date_basis": "notice_date_fallback",
+        "event_id": "156914-02",
+        "gender": "여",
+        "name_key": "박연화",
+        "new_position": "OP",
+        "notice_date": "2026-09-08",
+        "notice_id": 156914,
+        "previous_position": "MB",
+        "projection_date": "2026-09-08",
+        "source_url": "https://kovo.co.kr/news/official-notices/156914",
+        "team": "SOOP",
+        "verified_effective_date": null
+      },
       "registration_source": "https://kovo.co.kr/news/official-notices/155576",
       "salary_date": "2026-06-30",
       "salary_krw": 35000000,
@@ -3310,6 +3416,20 @@
       "number": "20",
       "option_krw": 10000000,
       "position": "리베로",
+      "position_change_evidence": {
+        "effective_date_basis": "notice_date_fallback",
+        "event_id": "156914-01",
+        "gender": "여",
+        "name_key": "전하리",
+        "new_position": "L",
+        "notice_date": "2026-09-08",
+        "notice_id": 156914,
+        "previous_position": "OH",
+        "projection_date": "2026-09-08",
+        "source_url": "https://kovo.co.kr/news/official-notices/156914",
+        "team": "SOOP",
+        "verified_effective_date": null
+      },
       "registration_source": "https://kovo.co.kr/news/official-notices/155576",
       "salary_date": "2026-06-30",
       "salary_krw": 35000000,
@@ -4714,6 +4834,7 @@
       "157638-01",
       "157683-01",
       "157684-01",
+      "157686-01",
       "157693-01",
       "157694-01",
       "157881-01",
@@ -4755,6 +4876,10 @@
       "159300-01",
       "159300-02",
       "159300-03",
+      "159303-01",
+      "159395-01",
+      "159741-01",
+      "159851-01",
       "159854-01",
       "160137-01",
       "160269-01",
@@ -4762,16 +4887,8 @@
       "160524-01",
       "160546-01"
     ],
-    "applied_events": 98,
+    "applied_events": 103,
     "blocked_events": [
-      {
-        "event_id": "157686-01",
-        "kind": "position_change",
-        "name": "김영태 (수련선수)",
-        "notice_id": 157686,
-        "reason": "change_target_not_found",
-        "source_url": "https://kovo.co.kr/news/official-notices/157686"
-      },
       {
         "event_id": "158242-01",
         "kind": "other_player_notice",
@@ -4813,44 +4930,70 @@
         "source_url": "https://kovo.co.kr/news/official-notices/158551"
       },
       {
-        "event_id": "159303-01",
-        "kind": "other_player_notice",
-        "name": "황경민",
-        "notice_id": 159303,
-        "reason": "not_verified",
-        "source_url": "https://kovo.co.kr/news/official-notices/159303"
-      },
-      {
-        "event_id": "159395-01",
-        "kind": "other_player_notice",
-        "name": "김완종",
-        "notice_id": 159395,
-        "reason": "not_verified",
-        "source_url": "https://kovo.co.kr/news/official-notices/159395"
-      },
-      {
-        "event_id": "159741-01",
-        "kind": "other_player_notice",
-        "name": "오은렬",
-        "notice_id": 159741,
-        "reason": "not_verified",
-        "source_url": "https://kovo.co.kr/news/official-notices/159741"
-      },
-      {
-        "event_id": "159851-01",
-        "kind": "other_player_notice",
-        "name": "이호건",
-        "notice_id": 159851,
-        "reason": "not_verified",
-        "source_url": "https://kovo.co.kr/news/official-notices/159851"
-      },
-      {
         "event_id": "160592-01",
         "kind": "other_player_notice",
         "name": "박상우",
         "notice_id": 160592,
         "reason": "not_verified",
         "source_url": "https://kovo.co.kr/news/official-notices/160592"
+      }
+    ],
+    "position_change_updates": [
+      {
+        "effective_date_basis": "notice_date_fallback",
+        "event_id": "156914-01",
+        "gender": "여",
+        "name_key": "전하리",
+        "new_position": "L",
+        "notice_date": "2026-09-08",
+        "notice_id": 156914,
+        "previous_position": "OH",
+        "projection_date": "2026-09-08",
+        "source_url": "https://kovo.co.kr/news/official-notices/156914",
+        "team": "SOOP",
+        "verified_effective_date": null
+      },
+      {
+        "effective_date_basis": "notice_date_fallback",
+        "event_id": "156914-02",
+        "gender": "여",
+        "name_key": "박연화",
+        "new_position": "OP",
+        "notice_date": "2026-09-08",
+        "notice_id": 156914,
+        "previous_position": "MB",
+        "projection_date": "2026-09-08",
+        "source_url": "https://kovo.co.kr/news/official-notices/156914",
+        "team": "SOOP",
+        "verified_effective_date": null
+      },
+      {
+        "effective_date_basis": "notice_date_fallback",
+        "event_id": "157686-01",
+        "gender": "남",
+        "name_key": "김영태",
+        "new_position": "MB",
+        "notice_date": "2026-10-17",
+        "notice_id": 157686,
+        "previous_position": "OH",
+        "projection_date": "2026-10-17",
+        "source_url": "https://kovo.co.kr/news/official-notices/157686",
+        "team": "대한항공",
+        "verified_effective_date": null
+      },
+      {
+        "effective_date_basis": "notice_date_fallback",
+        "event_id": "158644-01",
+        "gender": "남",
+        "name_key": "김명관",
+        "new_position": "OP",
+        "notice_date": "2026-11-04",
+        "notice_id": 158644,
+        "previous_position": "S",
+        "projection_date": "2026-11-04",
+        "source_url": "https://kovo.co.kr/news/official-notices/158644",
+        "team": "현대캐피탈",
+        "verified_effective_date": null
       }
     ],
     "prior_season_events_ignored": 31,
@@ -4921,7 +5064,7 @@
       {
         "gender": "남",
         "team": "KB손해보험",
-        "total": 24
+        "total": 25
       },
       {
         "gender": "남",
@@ -4936,12 +5079,12 @@
       {
         "gender": "남",
         "team": "삼성화재",
-        "total": 24
+        "total": 25
       },
       {
         "gender": "남",
         "team": "우리카드",
-        "total": 23
+        "total": 24
       },
       {
         "gender": "남",
@@ -4951,7 +5094,7 @@
       {
         "gender": "남",
         "team": "현대캐피탈",
-        "total": 19
+        "total": 20
       },
       {
         "gender": "여",
@@ -4989,7 +5132,7 @@
         "total": 23
       }
     ],
-    "total": 290,
+    "total": 294,
     "training_registration_updates": [
       {
         "event_id": "160137-01",

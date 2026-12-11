@@ -450,6 +450,10 @@
      console.warn('[KVL teams: reviewed profile enrichment unavailable]',err);
     }
    }
+   if(season==='2026-27'){
+    try{data={...data,kovoReviews:await window.KVLVLeagueRosterV2.loadReviews()}}
+    catch{metadataWarning=[metadataWarning,'KOVO 프로필·등록 변동을 불러오지 못했습니다.'].filter(Boolean).join(' ')}
+   }
    return {data,metadataWarning};
   }
   async function openRoster(code){
