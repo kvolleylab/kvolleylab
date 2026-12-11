@@ -213,8 +213,18 @@ def verified_return_roster(root, corrected):
         team['players'].sort(key=lambda row: (int(row['number']), row['name']))
         if player['registrationDate'] > team['asOf']:
             team.update(asOf=player['registrationDate'], sourceUrl=player['registrationSource'])
+    player = next(p for p in roster['KAL']['players'] if p.get('playerId') == 'KVL-P-001542')
+    suffix = ' 최신 공시가 검토 대기 상태여서 마지막 검증 명단을 유지합니다.'
+    note = player['sourceNote']
+    require(note.endswith(suffix * 42) and note.count(suffix) == 42, 'RETURN_NOTE_PREIMAGE')
+    player['sourceNote'] = note.removesuffix(suffix * 42) + suffix
     actual = (root / ROSTER).read_bytes()
-    require(sha256(actual) == RETURN_ROSTER_SHA256 and json.loads(actual) == roster,
+    # Restore the former string in memory to verify the original byte-level seal.
+    new_string = json.dumps(player['sourceNote'], ensure_ascii=False).encode()
+    old_string = json.dumps(note, ensure_ascii=False).encode()
+    require(actual.count(new_string) == 1 and
+            sha256(actual.replace(new_string, old_string, 1)) == RETURN_ROSTER_SHA256 and
+            json.loads(actual) == roster,
             'CORRECTED_SOURCE_CHANGED:' + ROSTER)
     return actual
 

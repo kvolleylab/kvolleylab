@@ -6,7 +6,10 @@ const api=require('../assets/js/player-source-corrections-v2.js');
 const pro='data/master/player_master_pro_vleague_2026_27_v1.json',uni='data/master/player_master_229_v2.json',roster='data/competitions/v-league-men-2026-27/rosters.json';
 const baseline=p=>{
  const value=JSON.parse(execFileSync('git',['show','22cc3df84997b619eebfa062bf6ebbf4df968a60:'+p],{cwd:root,encoding:'utf8',maxBuffer:8*1024*1024}));
- if(p===roster){const current=JSON.parse(execFileSync('git',['show','6eecc1ee215c090f8a3d356cadfde5ba1daf6b18:'+p],{cwd:root,encoding:'utf8'}));value.KAL.players[9].sourceNote=current.KAL.players[9].sourceNote;}
+ if(p===roster){const current=JSON.parse(execFileSync('git',['show','6eecc1ee215c090f8a3d356cadfde5ba1daf6b18:'+p],{cwd:root,encoding:'utf8'}));const note = current.KAL.players[9].sourceNote;
+  const suffix = ' 최신 공시가 검토 대기 상태여서 마지막 검증 명단을 유지합니다.';
+  assert.ok(note.endsWith(suffix.repeat(42)));
+  value.KAL.players[9].sourceNote = note.slice(0, -suffix.length * 41);}
  return value;
 };
 

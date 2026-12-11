@@ -128,6 +128,30 @@ class RosterSourceContracts(unittest.TestCase):
         del sources['national']
         self.assertEqual(roster.compare_identities([national], sources)[0], 'FAIL')
 
+    def test_read_failures_identify_stage_without_disclosing_source_or_token(self):
+        meta = dict(id='synthetic_roster', mimeType='application/json', version='1',
+                    modifiedTime='2026-01-01T00:00:00Z')
+        forbidden = b'{"error":{"details":[{"reason":"SERVICE_DISABLED"}]}}'
+        for stage, code, body, expected in (
+            ('METADATA', 403, forbidden, 'METADATA_SERVICE_DISABLED'),
+            ('DOWNLOAD', 403, b'private response', 'DOWNLOAD_HTTP_403'),
+            ('REVISION', 404, b'private response', 'REVISION_HTTP_404'),
+            ('SHEET_INFO', 401, b'', 'SHEET_INFO_HTTP_401'),
+            ('SHEET_VALUES', 429, b'', 'SHEET_VALUES_HTTP_429'),
+        ):
+            with self.subTest(stage=stage):
+                failure = HTTPError('https://private.invalid/secret', code, 'private', {}, BytesIO(body))
+                with self.assertRaises(roster.ContractError) as raised:
+                    with roster.source_read(stage):
+                        raise failure
+                self.assertEqual(str(raised.exception), expected)
+                evidence = roster.public_evidence({'source_status': {'common': expected, 'national': 'private'}})
+                self.assertEqual(evidence['source_status'], {'common': expected})
+        with self.assertRaisesRegex(roster.ContractError, '^DOWNLOAD_NETWORK$'):
+            roster.read_source('pro-women', {'id': meta['id']}, 'synthetic',
+                               fetch=lambda *args, **kwargs: meta,
+                               binary=unittest.mock.Mock(side_effect=TimeoutError('private')))
+
     def test_national_read_uses_bounded_identity_columns_and_checks_revision(self):
         file_id = 'synthetic_national_id'
         meta = dict(id=file_id, mimeType='application/vnd.google-apps.spreadsheet', version='1',

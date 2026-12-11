@@ -5,6 +5,7 @@ The comparison covers ID, Korean name and DOB. Team/competition snapshots and
 historical affiliation checks remain separate required checks, not substitutes.
 """
 from collections import Counter
+from contextlib import contextmanager
 from datetime import date, datetime, timedelta, timezone
 from hashlib import sha256
 from io import BytesIO
@@ -14,6 +15,7 @@ import json
 import os
 from pathlib import Path, PurePosixPath
 import re
+from urllib.error import HTTPError, URLError
 from urllib.parse import quote, urlparse
 from urllib.request import Request, build_opener
 from xml.etree import ElementTree as ET
@@ -41,6 +43,9 @@ PRO_REVIEWED = frozenset(('확정', '추가 출처로 생년월일 확정 → �
                           '기존 Player_ID DB 성명·생년월일 일치 · 공시 구단 대조'))
 RANGE = "'선수ID_신원검수'!A3:K300"
 MAX_BYTES = 8_000_000
+READ_STAGES = ('METADATA', 'DOWNLOAD', 'SHEET_INFO', 'SHEET_VALUES', 'REVISION')
+READ_ERRORS = ('HTTP_401', 'HTTP_403', 'HTTP_404', 'HTTP_429', 'HTTP_OTHER',
+               'SERVICE_DISABLED', 'NETWORK', 'INVALID_RESPONSE')
 REASONS = frozenset(('DOB_TYPE DOB_FORMAT DOB_RANGE PLAYER_ID PLAYER_NAME INPUT_SIZE SCHOOL_PARTS '
     'SCHOOL_PATH SCHOOL_SIZE SCHOOL_EXPANSION SCHOOL_COUNT PRO_GENDER LOCAL_DUPLICATE_OR_EMPTY '
     'XML_ENTITY XLSX_SIZE XLSX_ARCHIVE XLSX_DATE_SYSTEM XLSX_TAB XLSX_RELATION XLSX_PART '
@@ -51,6 +56,7 @@ REASONS = frozenset(('DOB_TYPE DOB_FORMAT DOB_RANGE PLAYER_ID PLAYER_NAME INPUT_
     'LOCAL_OR_SOURCE_CONTRACT CATALOG_INPUT_SCOPE SOURCE_NAMESPACE NOT_CONFIGURED_OR_NOT_READ READ_AND_VERSION_CHECKED '
     'RECON_SCHEMA RECON_DUPLICATE_KEY RECON_ALIAS RECON_EVIDENCE RECON_ROW RECON_REVIEW '
     'RECON_CALENDAR RECON_DIGEST RECON_SOURCE_BINDING').split())
+REASONS |= {f'{stage}_{error}' for stage in READ_STAGES for error in READ_ERRORS}
 NS = {'m': 'http://schemas.openxmlformats.org/spreadsheetml/2006/main',
       'r': 'http://schemas.openxmlformats.org/officeDocument/2006/relationships'}
 
@@ -377,6 +383,32 @@ def access_token():
     return token
 
 
+@contextmanager
+def source_read(stage):
+    """Keep the failed operation and a fixed reason, never the URL or response text."""
+    try:
+        yield
+    except ContractError:
+        raise
+    except HTTPError as exc:
+        reason = f'HTTP_{exc.code}' if exc.code in (401, 403, 404, 429) else 'HTTP_OTHER'
+        try:
+            if exc.code == 403:
+                error = json.loads(exc.read(16384)).get('error', {})
+                if any(isinstance(item, dict) and item.get('reason') == 'SERVICE_DISABLED'
+                       for item in error.get('details', [])):
+                    reason = 'SERVICE_DISABLED'
+        except (AttributeError, TypeError, ValueError, OSError):
+            pass
+        finally:
+            exc.close()
+        raise ContractError(f'{stage}_{reason}') from None
+    except (URLError, OSError):
+        raise ContractError(f'{stage}_NETWORK') from None
+    except (ValueError, KeyError, TypeError, AttributeError):
+        raise ContractError(f'{stage}_INVALID_RESPONSE') from None
+
+
 def file_metadata(file_id, token, fetch=get_json):
     fields = quote('id,mimeType,size,version,modifiedTime,md5Checksum', safe='')
     result = fetch('https://www.googleapis.com/drive/v3/files/' + file_id + '?fields=' + fields, token=token)
@@ -407,29 +439,35 @@ def get_xlsx(file_id, token):
 def read_source(alias, entry, token, *, fetch=get_json, binary=get_xlsx):
     require(alias in SOURCES, 'SOURCE_ALIAS')
     file_id = entry['id']
-    before = file_metadata(file_id, token, fetch)
+    with source_read('METADATA'):
+        before = file_metadata(file_id, token, fetch)
     if before.get('mimeType') == 'application/json':
-        raw = binary(file_id, token)
+        with source_read('DOWNLOAD'):
+            raw = binary(file_id, token)
         require(str(len(raw)) == before.get('size'), 'SOURCE_LENGTH')
         result = reconstructed_json(raw, alias)
     elif alias in ('common', 'international'):
         require(before.get('mimeType') == 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'SOURCE_MIME')
-        raw = binary(file_id, token)
+        with source_read('DOWNLOAD'):
+            raw = binary(file_id, token)
         require(str(len(raw)) == before.get('size'), 'SOURCE_LENGTH')
         result = common_xlsx(raw, namespace='I' if alias == 'international' else 'P')
     else:
         require(before.get('mimeType') == 'application/vnd.google-apps.spreadsheet', 'SOURCE_MIME')
         base = 'https://sheets.googleapis.com/v4/spreadsheets/' + file_id
-        meta = fetch(base + '?fields=' + quote('spreadsheetId,sheets(properties(title,gridProperties(rowCount)))', safe=''), token=token)
-        national = alias == 'national'
-        title, first, last, rng, parse = (('Player_ID_매칭', 4, 1000, NATIONAL_RANGE, national_sheet)
-                                         if national else ('선수ID_신원검수', 3, 300, RANGE, pro_sheet))
-        tabs = [s['properties'] for s in meta['sheets'] if s['properties'].get('title') == title]
-        require(meta['spreadsheetId'] == file_id and len(tabs) == 1
-                and first < tabs[0]['gridProperties']['rowCount'] <= last,
-                'NATIONAL_TAB_BOUND' if national else 'PRO_TAB_BOUND')
-        result = parse(fetch(base + '/values/' + quote(rng, safe='') + '?valueRenderOption=FORMATTED_VALUE', token=token))
-    require(before == file_metadata(file_id, token, fetch), 'SOURCE_CHANGED_DURING_READ')
+        with source_read('SHEET_INFO'):
+            meta = fetch(base + '?fields=' + quote('spreadsheetId,sheets(properties(title,gridProperties(rowCount)))', safe=''), token=token)
+            national = alias == 'national'
+            title, first, last, rng, parse = (('Player_ID_매칭', 4, 1000, NATIONAL_RANGE, national_sheet)
+                                             if national else ('선수ID_신원검수', 3, 300, RANGE, pro_sheet))
+            tabs = [s['properties'] for s in meta['sheets'] if s['properties'].get('title') == title]
+            require(meta['spreadsheetId'] == file_id and len(tabs) == 1
+                    and first < tabs[0]['gridProperties']['rowCount'] <= last,
+                    'NATIONAL_TAB_BOUND' if national else 'PRO_TAB_BOUND')
+        with source_read('SHEET_VALUES'):
+            result = parse(fetch(base + '/values/' + quote(rng, safe='') + '?valueRenderOption=FORMATTED_VALUE', token=token))
+    with source_read('REVISION'):
+        require(before == file_metadata(file_id, token, fetch), 'SOURCE_CHANGED_DURING_READ')
     # Hash whole normalized evidence, never single private identifiers or rows.
     result['proof'] = dict(normalized_sha256=sha256(json.dumps(result, sort_keys=True, ensure_ascii=False).encode()).hexdigest(),
                            version=before['version'], modified_at=before['modifiedTime'], observed_at=now_kst())
