@@ -1,4 +1,7 @@
 import test from 'node:test';
+import './draft-storage-review.test.mjs';
+import {observeOperator} from '../scripts/quality_audit/draft_admin_observer_v2.mjs';
+const gitBlob = bytes => createHash('sha1').update('blob '+bytes.length+'\0').update(bytes).digest('hex');
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import fs from 'node:fs/promises';
@@ -83,18 +86,18 @@ test('exact draft page in Chromium saves only to a disk-backed GitHub fixture', 
       if (method==='GET' && url.href===repoURL) return json(route,{permissions:{push:authenticated}});
       if (url.pathname === new URL(repoURL).pathname + contentPath) {
         const bytes=await fs.readFile(statePath);
-        if (method==='GET') return json(route,{sha:sha(bytes),content:bytes.toString('base64')});
+        if (method==='GET') return json(route,{sha:gitBlob(bytes),content:bytes.toString('base64')});
         if (method==='PUT') {
           putRequests++;
           if (!authenticated || mode==='forbidden') return json(route,{},403);
           const body=JSON.parse(request.postData());
           assert.equal(body.branch,'data/draft-board');
-          if (mode==='conflict' || body.sha!==sha(bytes)) return json(route,{},409);
+          if (mode==='conflict' || body.sha!==gitBlob(bytes)) return json(route,{},409);
           const next=Buffer.from(body.content,'base64');
           assert.ok(!next.includes(Buffer.from(token)), 'Fixture token must not enter stored data');
           await fs.writeFile(statePath,next); persistedWrites++;
           if (mode==='lost-response') return route.abort('failed');
-          return json(route,{content:{sha:sha(next)},commit:{sha:sha(next)}});
+          return json(route,{content:{sha:gitBlob(next)},commit:{sha:sha(next).slice(0,40)}});
         }
       }
       return route.abort('blockedbyclient');
@@ -132,11 +135,23 @@ test('exact draft page in Chromium saves only to a disk-backed GitHub fixture', 
       assert.equal(putRequests,0);
     });
     await t.test('fake authentication and actual form persist one revision and audited actor',async()=>{
+      const finish=observeOperator(page);
       await authenticate(); await color('격리 검증 색상'); await submit();
       const state=await read(); assert.equal(state.revision,1); assert.equal(state.audit.length,1);
       assert.equal(state.audit[0].actor,'isolated-browser-admin');
       assert.equal(state.teams[0].color.name,'격리 검증 색상');
       assert.match(await page.locator('#saveStatus').textContent(),/저장 완료/);
+      await page.locator('#refresh').click();
+      await page.waitForFunction(()=>document.querySelector('#saveStatus').textContent.startsWith('최신 저장 확인'));
+      const observation=await finish();
+      assert.equal(observation.origin,server.origin);
+      assert.equal(observation.actorMatched,true);
+      assert.equal(observation.authRevision,0);
+      assert.equal(observation.readRevision,1);
+      assert.equal(observation.readBlob,gitBlob(await fs.readFile(statePath)));
+      for (const value of [token,'isolated-browser-admin','격리 검증 색상','경계 검증']) {
+        assert.equal(JSON.stringify(observation).includes(value),false);
+      }
     });
     await t.test('refresh reads persisted fixture and discards token authority',async()=>{
       await open(); assert.equal(await page.locator('#draftBoard .db-edit').count(),0);
@@ -146,11 +161,12 @@ test('exact draft page in Chromium saves only to a disk-backed GitHub fixture', 
     });
     for (const [failure,expected] of [['conflict','다른 관리자'],['forbidden','저장 권한']]) {
       await t.test(`${failure} retains input and does not persist or report success`,async()=>{
-        mode='normal'; await open(); await authenticate(); const before=await read();
+        mode='normal'; await open(); const finish=observeOperator(page); await authenticate(); const before=await read();
         mode=failure; await color('저장 금지 검증'); await submit();
         assert.equal(await page.locator('#editor').evaluate(x=>x.open),true);
         assert.ok((await page.locator('#formError').textContent()).includes(expected));
         assert.equal(await page.locator('#draftForm [name="colorName"]').inputValue(),'저장 금지 검증');
+        await assert.rejects(finish(),/Incomplete draft observation/);
         assert.equal((await read()).revision,before.revision);
         assert.doesNotMatch(await page.locator('#saveStatus').textContent(),/저장 완료/);
       });

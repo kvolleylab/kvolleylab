@@ -20,6 +20,7 @@ import time
 
 from . import checks as rules
 from .core import assessed, check, finding
+from .draft_storage_v2 import draft_storage_check
 from .export_gate import validate_changed
 from .runner import CORE_TESTS, inventory, notices
 from .retirement_v2 import committed_retirement_check
@@ -457,6 +458,8 @@ def execute_stage(root, stage, emit, base_sha, live=False, master_input=None):
         for scope, (outcome, note) in LIMITATIONS.items():
             if scope == 'drive:roster-full':
                 _timed(emit, roster_source_check, root, live=live)
+            elif scope == 'draft:live-admin-storage':
+                _timed(emit, draft_storage_check, root, live=live)
             elif scope == 'sync:timestamps':
                 _timed(emit, sync_timestamp_check, root, base_sha, live=live)
             else:

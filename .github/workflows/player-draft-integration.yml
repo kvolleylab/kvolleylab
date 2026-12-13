@@ -18,6 +18,8 @@ on:
       - 'assets/css/player-*.css'
       - 'assets/css/draft-*.css'
       - 'scripts/draft_applicants/**'
+      - 'scripts/quality_audit/draft_*'
+      - 'tests/test_quality_audit_draft_storage_v2.py'
       - 'tests/*draft*'
       - 'tests/player-*'
       - '.github/workflows/player-draft-integration.yml'
@@ -35,6 +37,10 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
+      - name: Check draft storage replay and review boundary without live writes
+        run: |
+          node --test tests/draft-storage-review.test.mjs
+          python3 -B -m unittest discover -s tests -p test_quality_audit_draft_storage_v2.py
       - name: Install isolated DOM test dependency
         run: npm install --prefix "$RUNNER_TEMP/kvl-tests" --no-package-lock --no-audit --no-fund jsdom@26.1.0
       - name: Verify draft rights, persistent storage and admin forms
