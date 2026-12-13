@@ -359,6 +359,55 @@ class DeploymentProvenanceContracts(unittest.TestCase):
         return sync.verify_sync(self.root, self.sha, json.dumps(self.manifest).encode(), self.build,
                                 self.sources, self.public, now=self.now)
 
+    def generate(self, exports=None, metadata=None, bindings=None):
+        from scripts.quality_audit import deployment_record_v2 as record
+        def observe(key, token):
+            return dict(self.sources[key.split('_')[0]], id=key, private='not-for-output')
+        def export(alias, key):
+            return {p: v for p, v in self.public.items() if ('/kovo-cup-' in p) == (alias == 'cup')}
+        with patch.object(record, 'file_metadata', side_effect=metadata or observe), \
+                patch.object(record, '_now', side_effect=['2026-12-01T01:01:00Z', '2026-12-01T01:02:00Z']):
+            return record.build_record(self.root, self.sha, bindings or dict(
+                cup='cup_private_id', league='league_private_id'), 'test-credential', exports or export)
+
+    def test_record_round_trip_with_independent_consumer(self):
+        raw = self.generate()
+        self.assertEqual(json.loads(raw), self.manifest)
+        self.assertNotIn(b'private_id', raw)
+        self.assertNotIn(b'not-for-output', raw)
+        self.assertNotIn(b'test-credential', raw)
+        self.assertEqual(sync.verify_sync(self.root, self.sha, raw, self.build,
+                         self.sources, self.public, now=self.now)['export_count'], 4)
+        self.assertEqual(sync.git(self.root, 'status', '--porcelain'), b'')
+
+    def test_source_changes_during_export(self):
+        versions = iter(['2', '2', '3', '2'])
+        def observe(key, token):
+            return dict(self.sources['cup'], id=key, version=next(versions))
+        with self.assertRaises(roster.ContractError):
+            self.generate(metadata=observe)
+
+    def test_no_record_for_shared_binding_or_missing_export(self):
+        with self.assertRaises(roster.ContractError):
+            self.generate(bindings=dict(cup='same_private', league='same_private'))
+        with self.assertRaises(roster.ContractError):
+            self.generate(exports=lambda a, k: {})
+
+    def test_rejects_changed_checkout_and_uncommitted_source_bytes(self):
+        path = sync.PATHS[0]
+        (self.root / path).write_bytes(b'{"changed":1}')
+        with self.assertRaises(roster.ContractError):
+            self.generate()
+        self.public[path] = (self.root / path).read_bytes()
+        with self.assertRaises(roster.ContractError):
+            self.generate()
+
+    def test_private_upstream_error_not_returned(self):
+        def fail(alias, key):
+            raise RuntimeError(key)
+        with self.assertRaisesRegex(roster.ContractError, '^DEPLOYMENT_RECORD_INCOMPLETE$'):
+            self.generate(exports=fail)
+
     def test_complete_independently_matching_proof_passes(self):
         self.assertEqual(self.verify()['export_count'], 4)
 
