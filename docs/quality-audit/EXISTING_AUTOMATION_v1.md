@@ -4,29 +4,31 @@
 
 기존 workflow 49개를 모두 열거했다. 파싱 가능한 workflow 중 최상위 `contents: write` 선언은 34개다. 쓰기 권한은 필요성 검토 대상(P3/SUSPECTED)이며 보안 유출 확정이 아니다. 새 감사 workflow는 별도 1개다.
 
+> 2026-12-14 개발본에서 아래 과거 생성·이관 작업 27개의 링크를 원문 보관 위치로 옮겼다. 표의 역할과 권한은 최초 조사 시점의 기록이다. [대상과 검증 절차](WORKFLOW_RETIREMENT_20261214.md)
+
 ## 기존 workflow 전체 목록
 
 | 파일 | 기존 역할/이름 | 트리거 | 선언 권한 | 재사용·중복 판단 |
 |---|---|---|---|---|
-| [apply-schedules-light-theme](../../.github/workflows/apply-schedules-light-theme.yml) | Apply schedules light theme | push (main, 경로 제한) | contents:write | 과거 생성/마이그레이션 유지; 재실행 안 함 |
-| [apply-university-v7-to-site](../../.github/workflows/apply-university-v7-to-site.yml) | Apply university roster v7 to site | push (main, 경로 제한) | contents:write | 과거 생성/마이그레이션 유지; 재실행 안 함 |
-| [audit-vnl-18-country-pages](../../.github/workflows/audit-vnl-18-country-pages.yml) | Audit VNL 18 country pages | push (main, 경로 제한) | contents:write | 과거 생성/마이그레이션 유지; 재실행 안 함 |
-| [audit-vnl-player-master-country-coverage](../../.github/workflows/audit-vnl-player-master-country-coverage.yml) | Audit VNL Player Master country coverage | push (main, 경로 제한) | contents:write | 과거 생성/마이그레이션 유지; 재실행 안 함 |
+| [apply-schedules-light-theme](../../.github/archived-workflows/2026-07-13/apply-schedules-light-theme.yml.txt) | Apply schedules light theme | push (main, 경로 제한) | contents:write | 과거 생성/마이그레이션 유지; 재실행 안 함 |
+| [apply-university-v7-to-site](../../.github/archived-workflows/2026-07-13/apply-university-v7-to-site.yml.txt) | Apply university roster v7 to site | push (main, 경로 제한) | contents:write | 과거 생성/마이그레이션 유지; 재실행 안 함 |
+| [audit-vnl-18-country-pages](../../.github/archived-workflows/2026-07-13/audit-vnl-18-country-pages.yml.txt) | Audit VNL 18 country pages | push (main, 경로 제한) | contents:write | 과거 생성/마이그레이션 유지; 재실행 안 함 |
+| [audit-vnl-player-master-country-coverage](../../.github/archived-workflows/2026-07-13/audit-vnl-player-master-country-coverage.yml.txt) | Audit VNL Player Master country coverage | push (main, 경로 제한) | contents:write | 과거 생성/마이그레이션 유지; 재실행 안 함 |
 | [build-player-timeline-v1](../../.github/workflows/build-player-timeline-v1.yml) | 기존 생성/연결 workflow | YAML 파싱 FAIL (줄 66) | 파싱 미완료 | 오류 기록만; 수정 안 함 |
 | [build-university-player-master-batch](../../.github/workflows/build-university-player-master-batch.yml) | Build university Player Master batch | PR main 전체; 수동 | contents:write | PR 전체 트리거·쓰기 충돌 검토; 변경 안 함 |
-| [build-vnl-match-master-v1](../../.github/workflows/build-vnl-match-master-v1.yml) | Build VNL Match Master v1 | push (main, 경로 제한) | contents:write | 과거 생성/마이그레이션 유지; 재실행 안 함 |
-| [build-vnl-match-results-v1](../../.github/workflows/build-vnl-match-results-v1.yml) | Build VNL Match Results v1 | push (main, 경로 제한) | contents:write | 과거 생성/마이그레이션 유지; 재실행 안 함 |
-| [build-vnl-standings-master-v1](../../.github/workflows/build-vnl-standings-master-v1.yml) | Build VNL Standings Master v1 | push (main, 경로 제한) | contents:write | 과거 생성/마이그레이션 유지; 재실행 안 함 |
-| [complete-final-four-vnl-rosters](../../.github/workflows/complete-final-four-vnl-rosters.yml) | Complete final four VNL rosters | push (main, 경로 제한) | contents:write | 과거 생성/마이그레이션 유지; 재실행 안 함 |
-| [connect-all-vnl-player-master-v1](../../.github/workflows/connect-all-vnl-player-master-v1.yml) | Connect all VNL players to Player Master v1 | push (main, 경로 제한) | contents:write | 과거 생성/마이그레이션 유지; 재실행 안 함 |
-| [connect-schedules-to-match-master-v1](../../.github/workflows/connect-schedules-to-match-master-v1.yml) | Connect schedules to Match Master v1 | push (main, 경로 제한) | contents:write | 과거 생성/마이그레이션 유지; 재실행 안 함 |
-| [connect-usa-player-master-v1](../../.github/workflows/connect-usa-player-master-v1.yml) | Connect USA Player Master v1 | push (main, 경로 제한) | contents:write | 과거 생성/마이그레이션 유지; 재실행 안 함 |
+| [build-vnl-match-master-v1](../../.github/archived-workflows/2026-07-13/build-vnl-match-master-v1.yml.txt) | Build VNL Match Master v1 | push (main, 경로 제한) | contents:write | 과거 생성/마이그레이션 유지; 재실행 안 함 |
+| [build-vnl-match-results-v1](../../.github/archived-workflows/2026-07-13/build-vnl-match-results-v1.yml.txt) | Build VNL Match Results v1 | push (main, 경로 제한) | contents:write | 과거 생성/마이그레이션 유지; 재실행 안 함 |
+| [build-vnl-standings-master-v1](../../.github/archived-workflows/2026-07-13/build-vnl-standings-master-v1.yml.txt) | Build VNL Standings Master v1 | push (main, 경로 제한) | contents:write | 과거 생성/마이그레이션 유지; 재실행 안 함 |
+| [complete-final-four-vnl-rosters](../../.github/archived-workflows/2026-07-13/complete-final-four-vnl-rosters.yml.txt) | Complete final four VNL rosters | push (main, 경로 제한) | contents:write | 과거 생성/마이그레이션 유지; 재실행 안 함 |
+| [connect-all-vnl-player-master-v1](../../.github/archived-workflows/2026-07-13/connect-all-vnl-player-master-v1.yml.txt) | Connect all VNL players to Player Master v1 | push (main, 경로 제한) | contents:write | 과거 생성/마이그레이션 유지; 재실행 안 함 |
+| [connect-schedules-to-match-master-v1](../../.github/archived-workflows/2026-07-13/connect-schedules-to-match-master-v1.yml.txt) | Connect schedules to Match Master v1 | push (main, 경로 제한) | contents:write | 과거 생성/마이그레이션 유지; 재실행 안 함 |
+| [connect-usa-player-master-v1](../../.github/archived-workflows/2026-07-13/connect-usa-player-master-v1.yml.txt) | Connect USA Player Master v1 | push (main, 경로 제한) | contents:write | 과거 생성/마이그레이션 유지; 재실행 안 함 |
 | [connect-vnl-schedules-v1](../../.github/workflows/connect-vnl-schedules-v1.yml) | 기존 생성/연결 workflow | YAML 파싱 FAIL (줄 35) | 파싱 미완료 | 오류 기록만; 수정 안 함 |
-| [connect-vnl-standings-ui-v1](../../.github/workflows/connect-vnl-standings-ui-v1.yml) | Connect VNL Standings UI v1 | push (main, 경로 제한) | contents:write | 과거 생성/마이그레이션 유지; 재실행 안 함 |
-| [expand-player-timeline-all-v1](../../.github/workflows/expand-player-timeline-all-v1.yml) | Expand Player Timeline all v1 | push (main, 경로 제한) | contents:write | 과거 생성/마이그레이션 유지; 재실행 안 함 |
-| [improve-schedule-visibility](../../.github/workflows/improve-schedule-visibility.yml) | Improve schedule visibility | push (main, 경로 제한) | contents:write | 과거 생성/마이그레이션 유지; 재실행 안 함 |
-| [install-global-light-theme](../../.github/workflows/install-global-light-theme.yml) | Install global light theme | push (main, 경로 제한) | contents:write | 과거 생성/마이그레이션 유지; 재실행 안 함 |
-| [install-unified-navigation](../../.github/workflows/install-unified-navigation.yml) | Install unified navigation | push (main, 경로 제한) | contents:write | 과거 생성/마이그레이션 유지; 재실행 안 함 |
+| [connect-vnl-standings-ui-v1](../../.github/archived-workflows/2026-07-13/connect-vnl-standings-ui-v1.yml.txt) | Connect VNL Standings UI v1 | push (main, 경로 제한) | contents:write | 과거 생성/마이그레이션 유지; 재실행 안 함 |
+| [expand-player-timeline-all-v1](../../.github/archived-workflows/2026-07-13/expand-player-timeline-all-v1.yml.txt) | Expand Player Timeline all v1 | push (main, 경로 제한) | contents:write | 과거 생성/마이그레이션 유지; 재실행 안 함 |
+| [improve-schedule-visibility](../../.github/archived-workflows/2026-07-13/improve-schedule-visibility.yml.txt) | Improve schedule visibility | push (main, 경로 제한) | contents:write | 과거 생성/마이그레이션 유지; 재실행 안 함 |
+| [install-global-light-theme](../../.github/archived-workflows/2026-07-13/install-global-light-theme.yml.txt) | Install global light theme | push (main, 경로 제한) | contents:write | 과거 생성/마이그레이션 유지; 재실행 안 함 |
+| [install-unified-navigation](../../.github/archived-workflows/2026-07-13/install-unified-navigation.yml.txt) | Install unified navigation | push (main, 경로 제한) | contents:write | 과거 생성/마이그레이션 유지; 재실행 안 함 |
 | [kovo-cup-domestic-presentation-smoke](../../.github/workflows/kovo-cup-domestic-presentation-smoke.yml) | KOVO Cup Domestic Presentation Prototype Smoke | 수동; PR 경로 제한; push (feature/kovo-cup-domestic-preview-clean-20261027, 경로 제한) | contents:read | 해당 기존 테스트 호출; 일부 중복 CI 실행 가능 |
 | [kovo-cup-final-20261018-live-observation](../../.github/workflows/kovo-cup-final-20261018-live-observation.yml) | KOVO Cup Final One-Day Live Observation 2026-10-18 | cron 0 4 18 10 * UTC; 수동; push (main, 경로 제한) | contents:read | 시험/관측 도구 유지; 수집 스케줄 추가 안 함 |
 | [kovo-cup-production-20261027-smoke](../../.github/workflows/kovo-cup-production-20261027-smoke.yml) | KOVO Cup production + domestic template focused regression | 수동; PR 경로 제한; push (feature/kovo-cup-production-release-clean-20261027,main, 경로 제한) | contents:read | 해당 기존 테스트 호출; 일부 중복 CI 실행 가능 |
@@ -39,20 +41,20 @@
 | [kovo-public-match-source-discovery](../../.github/workflows/kovo-public-match-source-discovery.yml) | KOVO Public Match Source Discovery | 수동; push (main, 경로 제한) | contents:read | 시험/관측 도구 유지; 수집 스케줄 추가 안 함 |
 | [kovo-public-schedule-api-probe](../../.github/workflows/kovo-public-schedule-api-probe.yml) | KOVO Public Schedule API Probe | 수동; push (main, 경로 제한) | contents:read | 시험/관측 도구 유지; 수집 스케줄 추가 안 함 |
 | [kovo-public-schedule-match-bridge](../../.github/workflows/kovo-public-schedule-match-bridge.yml) | KOVO Public Schedule Match Bridge | 수동; push (main, 경로 제한) | contents:read | 기존 read/normalize 함수 직접 재사용 |
-| [link-argentina-vnl-page](../../.github/workflows/link-argentina-vnl-page.yml) | Link Argentina VNL page | push (main, 경로 제한) | contents:write | 과거 생성/마이그레이션 유지; 재실행 안 함 |
-| [link-belgium-vnl-page](../../.github/workflows/link-belgium-vnl-page.yml) | Link Belgium VNL page | push (main, 경로 제한) | contents:write | 과거 생성/마이그레이션 유지; 재실행 안 함 |
-| [link-bulgaria-china-ukraine-vnl](../../.github/workflows/link-bulgaria-china-ukraine-vnl.yml) | Link Bulgaria China Ukraine VNL pages | push (main, 경로 제한) | contents:write | 과거 생성/마이그레이션 유지; 재실행 안 함 |
-| [link-canada-vnl-page](../../.github/workflows/link-canada-vnl-page.yml) | Link Canada VNL page | push (main, 경로 제한) | contents:write | 과거 생성/마이그레이션 유지; 재실행 안 함 |
-| [link-cuba-vnl-page](../../.github/workflows/link-cuba-vnl-page.yml) | Link Cuba VNL page | push (main, 경로 제한) | contents:write | 과거 생성/마이그레이션 유지; 재실행 안 함 |
-| [link-france-vnl-page](../../.github/workflows/link-france-vnl-page.yml) | Link France VNL page | push (main, 경로 제한) | contents:write | 과거 생성/마이그레이션 유지; 재실행 안 함 |
-| [link-germany-serbia-turkiye-vnl](../../.github/workflows/link-germany-serbia-turkiye-vnl.yml) | Link Germany Serbia Türkiye VNL pages | push (main, 경로 제한) | contents:write | 과거 생성/마이그레이션 유지; 재실행 안 함 |
-| [link-italy-vnl-page](../../.github/workflows/link-italy-vnl-page.yml) | Link Italy VNL page | push (main, 경로 제한) | contents:write | 과거 생성/마이그레이션 유지; 재실행 안 함 |
-| [link-usa-iran-slovenia-vnl](../../.github/workflows/link-usa-iran-slovenia-vnl.yml) | Link USA Iran Slovenia VNL pages | push (main, 경로 제한) | contents:write | 과거 생성/마이그레이션 유지; 재실행 안 함 |
+| [link-argentina-vnl-page](../../.github/archived-workflows/2026-07-13/link-argentina-vnl-page.yml.txt) | Link Argentina VNL page | push (main, 경로 제한) | contents:write | 과거 생성/마이그레이션 유지; 재실행 안 함 |
+| [link-belgium-vnl-page](../../.github/archived-workflows/2026-07-13/link-belgium-vnl-page.yml.txt) | Link Belgium VNL page | push (main, 경로 제한) | contents:write | 과거 생성/마이그레이션 유지; 재실행 안 함 |
+| [link-bulgaria-china-ukraine-vnl](../../.github/archived-workflows/2026-07-13/link-bulgaria-china-ukraine-vnl.yml.txt) | Link Bulgaria China Ukraine VNL pages | push (main, 경로 제한) | contents:write | 과거 생성/마이그레이션 유지; 재실행 안 함 |
+| [link-canada-vnl-page](../../.github/archived-workflows/2026-07-13/link-canada-vnl-page.yml.txt) | Link Canada VNL page | push (main, 경로 제한) | contents:write | 과거 생성/마이그레이션 유지; 재실행 안 함 |
+| [link-cuba-vnl-page](../../.github/archived-workflows/2026-07-13/link-cuba-vnl-page.yml.txt) | Link Cuba VNL page | push (main, 경로 제한) | contents:write | 과거 생성/마이그레이션 유지; 재실행 안 함 |
+| [link-france-vnl-page](../../.github/archived-workflows/2026-07-13/link-france-vnl-page.yml.txt) | Link France VNL page | push (main, 경로 제한) | contents:write | 과거 생성/마이그레이션 유지; 재실행 안 함 |
+| [link-germany-serbia-turkiye-vnl](../../.github/archived-workflows/2026-07-13/link-germany-serbia-turkiye-vnl.yml.txt) | Link Germany Serbia Türkiye VNL pages | push (main, 경로 제한) | contents:write | 과거 생성/마이그레이션 유지; 재실행 안 함 |
+| [link-italy-vnl-page](../../.github/archived-workflows/2026-07-13/link-italy-vnl-page.yml.txt) | Link Italy VNL page | push (main, 경로 제한) | contents:write | 과거 생성/마이그레이션 유지; 재실행 안 함 |
+| [link-usa-iran-slovenia-vnl](../../.github/archived-workflows/2026-07-13/link-usa-iran-slovenia-vnl.yml.txt) | Link USA Iran Slovenia VNL pages | push (main, 경로 제한) | contents:write | 과거 생성/마이그레이션 유지; 재실행 안 함 |
 | [materialize-reviewed-batches](../../.github/workflows/materialize-reviewed-batches.yml) | Materialize reviewed batches | PR main 전체; 수동 | contents:write | PR 전체 트리거·쓰기 충돌 검토; 변경 안 함 |
 | [player-draft-integration](../../.github/workflows/player-draft-integration.yml) | Player and Draft Integration | PR 경로 제한; 수동 | contents:read | 해당 기존 테스트 호출; 일부 중복 CI 실행 가능 |
 | [populate-six-v25-rosters](../../.github/workflows/populate-six-v25-rosters.yml) | Populate six VNL v25 rosters | push (main, 경로 제한) | contents:write | 과거 생성/마이그레이션 유지; 재실행 안 함 |
-| [rebuild-final-player-master-229](../../.github/workflows/rebuild-final-player-master-229.yml) | Rebuild final 229-player Player Master | push (main, 경로 제한) | contents:write | 과거 생성/마이그레이션 유지; 재실행 안 함 |
-| [register-four-static-vnl-teams](../../.github/workflows/register-four-static-vnl-teams.yml) | Register four static VNL teams | push (main, 경로 제한) | contents:write | 과거 생성/마이그레이션 유지; 재실행 안 함 |
+| [rebuild-final-player-master-229](../../.github/archived-workflows/2026-07-13/rebuild-final-player-master-229.yml.txt) | Rebuild final 229-player Player Master | push (main, 경로 제한) | contents:write | 과거 생성/마이그레이션 유지; 재실행 안 함 |
+| [register-four-static-vnl-teams](../../.github/archived-workflows/2026-07-13/register-four-static-vnl-teams.yml.txt) | Register four static VNL teams | push (main, 경로 제한) | contents:write | 과거 생성/마이그레이션 유지; 재실행 안 함 |
 | [register-kyungil-player-master](../../.github/workflows/register-kyungil-player-master.yml) | Register Kyungil players in Player Master | PR main 전체; 수동 | contents:write | PR 전체 트리거·쓰기 충돌 검토; 변경 안 함 |
 | [register-skku-player-master](../../.github/workflows/register-skku-player-master.yml) | Register SKKU players in Player Master | PR main 전체; 수동 | contents:write | PR 전체 트리거·쓰기 충돌 검토; 변경 안 함 |
 | [run-populate-six-v25-rosters](../../.github/workflows/run-populate-six-v25-rosters.yml) | Run six VNL v25 roster population | push (main, 경로 제한) | contents:write | 과거 생성/마이그레이션 유지; 재실행 안 함 |
