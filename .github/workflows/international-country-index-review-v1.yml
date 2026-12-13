@@ -17,8 +17,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
-  pull-requests: write
+  contents: read
 
 concurrency:
   group: international-country-derived-index-v1
@@ -26,12 +25,20 @@ concurrency:
 
 jobs:
   derive-and-propose:
+    if: >-
+      github.repository == 'kvolleylab/kvolleylab' &&
+      github.ref == 'refs/heads/main' &&
+      (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    permissions:
+      contents: write
+      pull-requests: write
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
@@ -44,17 +51,34 @@ jobs:
       - name: Open review-only PR when derived indexes differ
         env:
           GH_TOKEN: ${{ github.token }}
+        shell: bash
         run: |
-          if git diff --quiet -- data/international/country-directory-v1.json data/international/country-roster-index-v1.json; then
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY" = kvolleylab/kvolleylab
+          test "$GITHUB_REF" = refs/heads/main
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          git diff --cached --quiet
+          files=(data/international/country-directory-v1.json data/international/country-roster-index-v1.json)
+          for file in "${files[@]}"; do
+            test -f "$file" && test ! -L "$file" || exit 1
+            git ls-files --error-unmatch -- "$file" > /dev/null
+          done
+          if git diff --quiet -- "${files[@]}"; then
             echo "No new source-approved country metadata."
             exit 0
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git switch -C automation/international-country-index-v1
-          git add data/international/country-directory-v1.json data/international/country-roster-index-v1.json
+          git add -- "${files[@]}"
+          git diff --cached --quiet -- . ":(exclude)${files[0]}" ":(exclude)${files[1]}"
           git commit -m "Update sourced international country index for review"
-          git push --force-with-lease origin HEAD:refs/heads/automation/international-country-index-v1
+          test "$(git rev-parse HEAD^)" = "$GITHUB_SHA"
+          remote_git() {
+            git -c credential.helper= -c 'credential.https://github.com.helper=!gh auth git-credential' "$@"
+          }
+          test "$(remote_git ls-remote --exit-code origin refs/heads/main | cut -f1)" = "$GITHUB_SHA"
+          remote_git push --force-with-lease origin HEAD:refs/heads/automation/international-country-index-v1
           if gh pr list --head automation/international-country-index-v1 --state open --json number --jq 'length' | grep -qx '0'; then
             gh pr create --base main --head automation/international-country-index-v1 \
               --title "[자동 검수] 국제 국가·대회 명단 출처 색인 갱신" \

@@ -137,6 +137,7 @@ jobs:
           fi
           git add data/player-updates/official_candidates.json data/player-updates/reviewed_events.json data/player-updates/news_candidates.json data/player-updates/master_change_plan.json
           git add data/competitions/v-league-men-2026-27/rosters.json data/competitions/v-league-women-2026-27/rosters.json data/team-rosters/v-league/club-view-2026-27.json
+          python -B scripts/kvl_publish_scope.py notices
           if git diff --cached --quiet; then
             echo "No source notice or roster changes to commit"
             echo "changed=false" >> "$GITHUB_OUTPUT"
