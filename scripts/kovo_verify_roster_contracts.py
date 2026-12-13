@@ -300,6 +300,54 @@ def reviewed_return(notice, event, as_of):
     )
 
 
+def quota_registration(notices, player):
+    """Only an unambiguous registration can link a full name and a roster name."""
+    source = player.get("registration_source")
+    originals = [n for n in notices if n.get("source_url") == source]
+    if len(originals) != 1:
+        return None
+    notice = originals[0]
+    if (notice.get("team") != player["team"] or notice.get("gender") != player["gender"]
+            or source != f"https://kovo.co.kr/news/official-notices/{notice['id']}"):
+        return None
+    rows = [e for e in notice.get("events", [])
+            if e.get("kind") == "foreign_or_asian_quota" and e.get("confidence") == "high"
+            and e.get("season") == "2026-27" and e.get("notice_id") == notice["id"]
+            and e.get("source_url") == source and e.get("gender") == player["gender"]
+            and e.get("to_team") == player["team"]
+            and normal(e.get("player_name")) == normal(player["name"])]
+    if len(rows) != 1 or not normal(rows[0].get("registered_name")):
+        return None
+    return rows[0]
+
+
+def quota_number_target(active, notices, notice, event, target, as_of):
+    candidates = []
+    for key, player in active.items():
+        if player["gender"] != event["gender"] or player["team"] != notice.get("team"):
+            continue
+        source = quota_registration(notices, player)
+        if source and normal(event["player_name"]) in (normal(player["name"]), normal(source["registered_name"])):
+            candidates.append(key)
+    if not candidates:
+        return target, None
+    if len(candidates) != 1 or (target is not None and target != candidates[0]):
+        return None, "ambiguous_registered_name"
+    key = candidates[0]
+    player = active[key]
+    url = f"https://kovo.co.kr/news/official-notices/{notice['id']}"
+    effective = event.get("effective_date") or event.get("notice_date") or ""
+    if (not event.get("previous_number") or str(event["previous_number"]) != str(player["number"])
+            or not str(event.get("new_number") or "").isdigit()
+            or notice.get("gender") != player["gender"] or event.get("notice_id") != notice["id"]
+            or event.get("source_url") != url or notice.get("source_url") != url
+            or event.get("from_team") or event.get("to_team")
+            or not player["latest_change_date"] <= effective <= as_of
+            or not event.get("notice_date") or event["notice_date"] > as_of):
+        return None, "unverified_quota_number_change"
+    return key, None
+
+
 def project(notices, as_of=None):
     as_of = as_of or datetime.now(ZoneInfo("Asia/Seoul")).date().isoformat()
     active, warnings = base_rosters(notices)
@@ -377,6 +425,13 @@ def project(notices, as_of=None):
                 else:
                     warnings.append({"notice_id":notice["id"],"reason":"inactive_event_not_in_base","name":name,"team":event_team})
             elif kind in ("number_change","position_change"):
+                if kind == "number_change":
+                    target, reason = quota_number_target(
+                        active, notices, notice, dict(ev, source_url=original_event_source), target, as_of)
+                    if reason:
+                        blocked.append({"event_id": ev.get("event_id"), "notice_id": notice["id"],
+                                        "reason": reason, "name": name, "kind": kind, "source_url": ev["source_url"]})
+                        continue
                 if kind == "position_change":
                     # Missing source evidence must not be manufactured by the generic legacy fallback.
                     verified_event = dict(ev, source_url=original_event_source)

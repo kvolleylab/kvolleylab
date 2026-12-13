@@ -14,6 +14,7 @@
    const [source,...payloads]=await Promise.all([definition.data,...definitions.map(m=>m.source)].map(file=>readJSON(new URL(file,route.base))));
    data=modules.apply(contract.assemble(definition,source,route),definitions,payloads);
   }
+  const originalRosterData=data;
   if(config.collectionRoot&&/^KVL-COMP-VLEAGUE-[MW]-2026-27$/.test(String(data?.competitionId||''))&&window.KVLVLeagueDraftBridgeV1){
    try{
     const validated=await window.KVLVLeagueDraftBridgeV1.load();
@@ -23,7 +24,7 @@
    }
   }
   if(config.collectionRoot&&window.KVLVLeagueRosterV2?.isTarget(data)){
-   try{data={...data,kovoReviews:await window.KVLVLeagueRosterV2.loadReviews()}}
+   try{data={...data,kovoReviews:await window.KVLVLeagueRosterV2.loadReviews(originalRosterData)}}
    catch(error){console.warn('KOVO profile review unavailable',error)}
   }
   if(config.source){const response=await fetch(new URL(config.source,location.href));if(!response.ok)throw Error('Competition data: '+response.status);data=await response.json();}

@@ -171,10 +171,19 @@ function clubMeta(p){
   '</span>';
 }
 
+function refreshProSummary(root,players){
+ const panel=root.querySelector('.kvl-roster-kpis');
+ if(!panel)return;
+ const [count,height]=panel.querySelectorAll('article:not(.is-private) strong');
+ count.textContent=players.length+'명';
+ height.textContent=average(players);
+ setPlayerIds(root,players.map(p=>p.playerId));
+}
 function decoratePro(host,players){
  const root=host?.querySelector?.('[data-vleague-roster-v2]');
  if(!root)return;
  root.classList.add('kvl-roster-standard','is-pro');
+ players=root._kvlPeriodPlayers||players;
  if(!root.querySelector('.kvl-roster-kpis')){
   root.querySelector('.kvlrv2-header')?.insertAdjacentHTML('afterend',kpiMarkup(players.length,average(players)));
  }
@@ -304,5 +313,5 @@ function createProfilePopup(host,detail,{dismiss,legacyClass=''}={}){
 wrapPro();
 wrapInternational();
 window.addEventListener('kvl:team-roster-private-ready',()=>document.querySelectorAll('.kvl-roster-standard').forEach(updatePrivateKpis));
-window.KVLTeamRosterStandardV1={decoratePro,decorateInternational,clubKo,leagueKo,countryKo,leagueTier,createProfilePopup,destroyProfilePopup};
+window.KVLTeamRosterStandardV1={refreshProSummary,decoratePro,decorateInternational,clubKo,leagueKo,countryKo,leagueTier,createProfilePopup,destroyProfilePopup};
 })();

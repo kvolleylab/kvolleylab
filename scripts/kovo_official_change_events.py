@@ -24,6 +24,12 @@ def extract_lines(html):
     parser=VisibleLines();parser.feed(html or "")
     return [re.sub(r"\s+"," ",line).strip() for line in "".join(parser.parts).splitlines() if line.strip()]
 
+def explicit_season(title):
+    years = set(re.findall(r"(?<!\d)(2026\s*[-/]\s*(?:20)?27|2025\s*[-/]\s*(?:20)?26)(?!\d)", title))
+    seasons = {y[:4] + "-" + y[-2:] for y in years}
+    return seasons.pop() if len(seasons) == 1 else ""
+
+
 def date_iso(text):
     m=re.search(r"(20\d{2})\s*[년./-]\s*(\d{1,2})\s*[월./-]\s*(\d{1,2})",str(text or ""))
     if not m:return ""
@@ -125,7 +131,7 @@ def parse_events(html,title,notice_id,notice_date,kind,team,gender,source_url):
         if kind=="reinstatement":notes="임의해지 해지 및 선수등록"
         events.append({
             "event_id":f"{notice_id}-{len(events)+1:02d}","notice_id":notice_id,
-            "notice_date":general_date,"season":"2026-27" if "2026-2027" in title else "2025-26" if "2025-2026" in title else "",
+            "notice_date":general_date,"season":explicit_season(title),
             "kind":kind,"player_name":player,"registered_name":registered_name,"gender":gender,
             "from_team":from_team,"to_team":to_team,"destination":destination,
             "jersey_number":number,"position":position,"previous_number":old_num,"new_number":new_num,

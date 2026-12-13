@@ -55,3 +55,19 @@
 .kvlrv2-empty{font-size:12px;color:#70849a;padding:18px}
 @media(max-width:920px){.kvlrv2-columns{grid-template-columns:minmax(0,1fr)}.kvlrv2-detail{position:static}.kvlrv2-players{max-height:460px}}
 @media(max-width:480px){.kvlrv2-header{padding:14px;gap:10px}.kvlrv2-team-logo{width:50px;height:50px;flex-basis:50px}.kvlrv2-header h3{font-size:18px}.kvlrv2-columns{padding:8px;gap:8px}.kvlrv2-toolbar{padding:11px;align-items:stretch}.kvlrv2-toolbar label{flex:1 1 120px}.kvlrv2-toolbar input{max-width:none}.kvlrv2-head,.kvlrv2-row{grid-template-columns:33px minmax(86px,1fr) 35px 48px;gap:5px;padding-left:10px;padding-right:10px}.kvlrv2-profile-content{padding:15px}.kvlrv2-detail{border-radius:12px}}
+
+.kvlrv2-snapshot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:12px 16px;background:#fff;border-bottom:1px solid var(--rv-line)}
+.kvlrv2-snapshot p{margin:0;color:#47617a;font-size:12px;line-height:1.5}
+.kvlrv2-snapshot .kvlrv2-filters button{min-height:36px;font-family:inherit}
+.kvlrv2-snapshot + .kvlrv2-status{margin:12px 16px 0;padding:10px 14px;border-left:3px solid #afc6da;background:#fff;border-radius:4px 10px 10px 4px;font-size:13px;line-height:1.55}
+.kvlrv2-snapshot + .kvlrv2-status h4{margin:0;color:#47617a;font-size:12px}
+.kvlrv2-snapshot + .kvlrv2-status p{margin:4px 0 0}
+@media(max-width:480px){
+ .kvlrv2-snapshot{padding:10px}
+ .kvlrv2-snapshot .kvlrv2-filters{display:grid;width:100%;grid-template-columns:1fr 1fr}
+ .kvlrv2-snapshot .kvlrv2-filters button{padding:8px 4px}
+}
+@media(max-width:680px){
+ body.kvl-competition-template-v2 .kvlrv2:not(.kvl-roster-standard) :is(.kvlrv2-head,.kvlrv2-row){grid-template-columns:26px minmax(0,1fr) 27px 46px;padding-right:48px}
+ body.kvl-competition-template-v2 .kvlrv2-name{overflow-wrap:anywhere}
+}

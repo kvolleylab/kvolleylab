@@ -319,7 +319,7 @@
       list=buildPro(competition.participants,rosters,staff,state.gender,season);
       raw={league:'vleague',participants:competition.participants,rosters,gender:state.gender,season};
       summary=season+' 시즌 · '+list.length+'개 구단 · 등록 선수 '+totalPlayers(list)+'명';
-      sourceNote='구단 선수 수는 GitHub KOVO 공시 자동 갱신 명단 기준 · 감독은 2026-27 시즌 별도 확인 자료';
+      sourceNote='구단별 인원은 시즌 등록 이력 기준이며 구단 홈페이지 명단과 다를 수 있습니다 · 감독은 2026-27 시즌 별도 확인 자료';
       state.season=season;
      }
     }else if(state.category==='university'){
@@ -451,7 +451,7 @@
     }
    }
    if(season==='2026-27'){
-    try{data={...data,kovoReviews:await window.KVLVLeagueRosterV2.loadReviews()}}
+    try{data={...data,kovoReviews:await window.KVLVLeagueRosterV2.loadReviews(base)}}
     catch{metadataWarning=[metadataWarning,'KOVO 프로필·등록 변동을 불러오지 못했습니다.'].filter(Boolean).join(' ')}
    }
    return {data,metadataWarning};

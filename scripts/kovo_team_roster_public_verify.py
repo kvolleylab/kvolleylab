@@ -29,6 +29,8 @@ def verify(root:Path,sha:str,site=SITE,attempts=24,delay=5):
     index=load(root/"data/team-rosters/v-league/index.json")
     season=next(row for row in index["seasons"] if row["season"]==index["currentSeason"])
     paths=[season["men"],season["women"]]
+    if season["season"] == "2026-27":
+        paths.append("data/team-rosters/v-league/club-view-2026-27.json")
     expected={path:load(root/path) for path in paths}
     last={}
     for attempt in range(1,attempts+1):

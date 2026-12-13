@@ -18,7 +18,8 @@ from pathlib import Path
 import re
 from zoneinfo import ZoneInfo
 
-from kovo_verify_roster_contracts import position_change_evidence, position_code, position_player_name
+import kovo_club_view
+from kovo_verify_roster_contracts import position_change_evidence, position_code, position_player_name, quota_registration
 
 ROOT = Path(__file__).resolve().parents[1]
 INDEX_PATH = Path("data/team-rosters/v-league/index.json")
@@ -206,7 +207,39 @@ def cadence_decision(root: Path, now: datetime, event_name: str):
     }
 
 
-def projected_match(projected, existing_rows, used_indexes):
+def match_quota_number(projected, prior, notices, applied_ids):
+    source = quota_registration(notices, projected)
+    if not source:
+        return None
+    names = {normalize_name(source["registered_name"]), normalize_name(source["player_name"])}
+    linked = [(idx, row) for idx, row in prior if normalize_name(row["player"]["name"]) in names]
+    if len(linked) != 1:
+        raise PublishError("AMBIGUOUS_QUOTA_NUMBER_CHANGE")
+    current = linked[0][1]["player"]
+    # Rebuild the chain so two notices collected together cannot create a second player.
+    number = str(source["jersey_number"])
+    last = source["source_url"]
+    seen = {(last, number)}
+    for notice in sorted(notices, key=lambda n: n["id"]):
+        if notice["id"] <= source["notice_id"] or notice.get("team") != projected["team"]:
+            continue
+        for change in notice.get("events", []):
+            if (change.get("kind") != "number_change" or change.get("event_id") not in applied_ids
+                    or change.get("gender") != projected["gender"]
+                    or normalize_name(change.get("player_name")) not in names):
+                continue
+            if (change.get("confidence") != "high" or change.get("source_url") != notice.get("source_url")
+                    or str(change.get("previous_number")) != number):
+                raise PublishError("QUOTA_PREVIOUS_NUMBER_MISMATCH")
+            last, number = change["source_url"], str(change["new_number"])
+            seen.add((last, number))
+    if ((last, number) != (projected["last_change_source"], str(projected["number"]))
+            or (current.get("lastChangeSource"), str(current["number"])) not in seen):
+        raise PublishError("UNVERIFIED_QUOTA_NUMBER_CHAIN")
+    return linked[0]
+
+
+def projected_match(projected, existing_rows, used_indexes, notices=(), applied_ids=()):
     exact = [
         (idx, row) for idx, row in enumerate(existing_rows)
         if idx not in used_indexes
@@ -214,6 +247,18 @@ def projected_match(projected, existing_rows, used_indexes):
         and row["team"] == projected.get("team")
         and normalize_name(row["player"].get("name")) == normalize_name(projected.get("name"))
     ]
+    prior = []
+    if projected.get("last_status") == "number_change" and projected.get("registration_source"):
+        prior = [(idx, row) for idx, row in enumerate(existing_rows)
+                 if idx not in used_indexes and row["gender"] == projected["gender"]
+                 and row["team"] == projected["team"]
+                 and row["player"].get("registrationSource") == projected["registration_source"]]
+        if prior:
+            linked = match_quota_number(projected, prior, notices, applied_ids)
+            if linked:
+                if exact and exact != [linked]:
+                    raise PublishError("CONFLICTING_QUOTA_IDENTITY")
+                return linked, "registered-name+source"
     if len(exact) == 1:
         return exact[0], "name"
 
@@ -228,6 +273,8 @@ def projected_match(projected, existing_rows, used_indexes):
     ]
     if len(by_number_source) == 1:
         return by_number_source[0], "number+source"
+    if prior:
+        raise PublishError("UNRESOLVED_NUMBER_CHANGE_IDENTITY")
     return None, ""
 
 
@@ -423,7 +470,7 @@ def publish(root: Path, write: bool, today: date | None = None):
         if code not in target:
             raise PublishError(f"TEAM_GENDER_MISMATCH:{gender}:{team}")
 
-        matched, reason = projected_match(projected, existing_rows, used)
+        matched, reason = projected_match(projected, existing_rows, used, notices, applied_ids)
         if matched:
             idx, existing = matched
             used.add(idx)
@@ -432,7 +479,7 @@ def publish(root: Path, write: bool, today: date | None = None):
             if position_hold:
                 position_holds.append({"gender": gender, "team": team, "name": existing["player"].get("name"),
                                        "reason": position_hold, "preserved_source": existing["player"].get("lastChangeSource")})
-            if reason == "number+source":
+            if reason in ("number+source", "registered-name+source"):
                 alias_matches.append({
                     "team": team, "existing": existing["player"].get("name"),
                     "official": projected.get("name"), "number": projected.get("number"),
@@ -527,11 +574,19 @@ def publish(root: Path, write: bool, today: date | None = None):
         "changed_files": [],
     }
 
+    view = None
+    if season["season"] == "2026-27" and season["men"] == "data/competitions/v-league-men-2026-27/rosters.json":
+        view = kovo_club_view.build(output["남"], notices, today, TEAM_CODE_BY_NAME)
+        report["club_display_counts"] = {code: len(row["numbers"]) for code, row in view["teams"].items()}
+        report["club_review_needed"] = sorted(kovo_club_view.reviewed_codes() - view["teams"].keys())
+
     if write:
         if write_json(root / season["men"], output["남"]):
             report["changed_files"].append(season["men"])
         if write_json(root / season["women"], output["여"]):
             report["changed_files"].append(season["women"])
+        if view is not None and write_json(root / kovo_club_view.OUTPUT, view):
+            report["changed_files"].append(kovo_club_view.OUTPUT)
     return report
 
 

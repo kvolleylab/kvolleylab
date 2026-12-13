@@ -38,6 +38,10 @@ on:
       - 'tests/test_kovo_team_roster_publish.py'
       - 'data/team-rosters/v-league/index.json'
       - 'data/team-rosters/v-league/automation.json'
+      - 'config/automation/kovo-clubs-20261213.json'
+      - 'scripts/kovo_club_view.py'
+      - 'scripts/kovo_club_collect.py'
+      - 'tests/test_kovo_club_collect.py'
       - 'data/player-updates/config.json'
       - 'data/player-updates/reviewed_mappings.json'
       - 'data/player-updates/master_targets.json'
@@ -98,7 +102,7 @@ jobs:
         shell: bash
         run: |
           python scripts/kovo_team_roster_publish.py --publish --report "$RUNNER_TEMP/kovo-team-roster/report.json"
-          if git diff --quiet -- data/competitions/v-league-men-2026-27/rosters.json data/competitions/v-league-women-2026-27/rosters.json; then
+          if git diff --quiet -- data/competitions/v-league-men-2026-27/rosters.json data/competitions/v-league-women-2026-27/rosters.json data/team-rosters/v-league/club-view-2026-27.json; then
             echo "changed=false" >> "$GITHUB_OUTPUT"
           else
             echo "changed=true" >> "$GITHUB_OUTPUT"
@@ -132,7 +136,7 @@ jobs:
             git add data/kovo/official-notices/2026-27/latest_changes.json
           fi
           git add data/player-updates/official_candidates.json data/player-updates/reviewed_events.json data/player-updates/news_candidates.json data/player-updates/master_change_plan.json
-          git add data/competitions/v-league-men-2026-27/rosters.json data/competitions/v-league-women-2026-27/rosters.json
+          git add data/competitions/v-league-men-2026-27/rosters.json data/competitions/v-league-women-2026-27/rosters.json data/team-rosters/v-league/club-view-2026-27.json
           if git diff --cached --quiet; then
             echo "No source notice or roster changes to commit"
             echo "changed=false" >> "$GITHUB_OUTPUT"
@@ -159,6 +163,23 @@ jobs:
       - name: Verify exact roster JSON on public Pages
         if: steps.period.outputs.active == 'true' && steps.roster-cadence.outputs.run == 'true'
         run: python -B scripts/kovo_team_roster_public_verify.py --root . --sha "${{ steps.commit.outputs.sha }}" --report "$RUNNER_TEMP/kovo-team-roster/public-readback.json"
+      - name: Compare public club lists after publication without changing roster data
+        if: steps.period.outputs.active == 'true' && steps.roster-cadence.outputs.run == 'true'
+        continue-on-error: true
+        timeout-minutes: 6
+        env:
+          ROSTER_CHANGED: ${{ steps.roster-publish.outputs.changed }}
+          SINGLE_NOTICE: ${{ inputs.notice_id }}
+        shell: bash
+        run: |
+          # Use the existing morning cycle. Also check a new roster or an explicit full dispatch.
+          if [[ -n "$SINGLE_NOTICE" ]]; then exit 0; fi
+          if [[ "$(TZ=Asia/Seoul date +%H)" == 08 || "$ROSTER_CHANGED" == true || "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then
+            python -B scripts/kovo_club_collect.py --report "$RUNNER_TEMP/kovo-team-roster/club-comparison.json" || {
+              echo "::warning::Check KOVO club comparison receipt. Season history is unchanged by this check."
+              exit 1
+            }
+          fi
       - name: Store team roster publication receipts
         if: always()
         uses: actions/upload-artifact@v4
@@ -166,6 +187,7 @@ jobs:
           name: kovo-team-roster-${{ github.run_id }}
           path: |
             ${{ runner.temp }}/kovo-team-roster/report.json
+            ${{ runner.temp }}/kovo-team-roster/club-comparison.json
             ${{ runner.temp }}/kovo-team-roster/pages.json
             ${{ runner.temp }}/kovo-team-roster/public-readback.json
           retention-days: 14
