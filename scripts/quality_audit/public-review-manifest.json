@@ -1543,6 +1543,34 @@
       "sha256": "716d6fcd2e5cc9b9916a922a657d0fa9560b60f7b456b724da7f19761a3ec8e3",
       "evidence": "docs/quality-audit/NATIONAL_LINKS_REVIEW_20261213.md",
       "review_note": "소유자 승인 범위는 현재 연결표 158건의 선수 ID·한글명·생년월일로 제한한다."
+    },
+    "data/team-rosters/v-league/club-view-2026-27.json": {
+      "access_level": "PUBLIC",
+      "record_status": "VERIFIED",
+      "source_ids": [
+        "https://user-api.kovo.co.kr/teams/1001/players",
+        "https://user-api.kovo.co.kr/teams/1009/players",
+        "https://user-api.kovo.co.kr/teams/1004/players",
+        "https://user-api.kovo.co.kr/teams/1002/players",
+        "https://kovo.co.kr/news/official-notices/158242"
+      ],
+      "verified_at": "2026-12-14",
+      "sha256": "eda788a9a55fdfd5d714894e30070f8b19904c1380672bfca1d436b9942495c3",
+      "evidence": "docs/quality-audit/DEVELOPMENT_REVIEW_20261214.md",
+      "review_note": "2026-12-13 기준 KOVO 공식 구단 명단의 등번호 89개와 공시 참조 일치. 이 파일의 내용만 검증하며 선수 원장과 비공개 연결 후보는 범위에서 제외한다."
+    },
+    "data/international/country-roster-index-v1.json": {
+      "access_level": "PUBLIC",
+      "record_status": "VERIFIED",
+      "source_ids": [
+        "KVL-INTERNATIONAL-COUNTRY-INDEX-V1",
+        "data/competitions/asian-games-women-2026/rosters.json",
+        "sha256:d125b4cf01bef6702918bbbef2ff8008d961a2b4df199d2547ce0f7c35430a56"
+      ],
+      "verified_at": "2026-12-14",
+      "sha256": "6cf951278c77c80e6c387120fba5681307fd63021c7c02c6f27567b908b72941",
+      "evidence": "docs/quality-audit/DEVELOPMENT_REVIEW_20261214.md",
+      "review_note": "기존 공개 대회 색인 89개 중 여자 아시안게임 14개국만 일반 명단 설명으로 낮춤. 기존 출처 경로와 인원, 국가 코드 보존. 선수 원본 또는 개인별 공개 승인을 포함하지 않는다."
     }
   }
 }
