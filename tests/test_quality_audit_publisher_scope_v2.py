@@ -1,0 +1,204 @@
+"""Offline regression only. A matching baseline does not clear any audit finding."""
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+import unittest
+
+import yaml
+
+from scripts import kvl_publish_scope as gate
+from scripts.quality_audit.runner import inventory
+
+ROOT = Path(__file__).resolve().parents[1]
+WORKFLOWS = ROOT / '.github/workflows'
+STEPS = {
+    'notices': ('kovo-official-notices-collector', 'collect'),
+    'matches': ('vleague-auto-update-v1', 'publish'),
+    'player': ('vleague-auto-update-v1', 'player_master_pilot'),
+}
+
+
+def commit_script(name):
+    file, job = STEPS[name]
+    steps = yaml.safe_load((WORKFLOWS / (file + '.yml')).read_bytes())['jobs'][job]['steps']
+    script, = [step['run'] for step in steps if 'git push origin HEAD:main' in step.get('run', '')]
+    return script
+
+
+class ScheduledCommitTests(unittest.TestCase):
+    """Use only a temporary local index with synthetic file contents and no remotes."""
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root = Path(tmp.name)
+        self.git('init', '-q')
+        self.protected = 'data/master/player_master.json'
+        self.put(self.protected)
+        self.git('commit', '-qm', 'fixture')
+
+    def git(self, *args):
+        return subprocess.check_output(['git', '-c', 'user.name=Tester', '-c',
+            'user.email=test@example.invalid', *args], cwd=self.root)
+
+    def put(self, path, text='{}'):
+        p = self.root / path
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_text(text)
+        self.git('add', '--', path)
+
+    def test_gate_follows_staging_and_precedes_every_commit(self):
+        for name in STEPS:
+            script = commit_script(name)
+            cmd = 'python -B scripts/kvl_publish_scope.py ' + name
+            self.assertEqual(script.splitlines().count(cmd), 1)
+            before, after = script.split(cmd)
+            self.assertIn('git diff --cached --quiet', after)
+            self.assertNotIn('git commit', before)
+            self.assertNotIn('git add', after)
+            self.assertLess(after.index('git commit'), after.index('git push'))
+            if name == 'matches':
+                self.assertIn("'add', '--', *CONTEXT.data_paths.values(), CONTEXT.state_path", before)
+            else:
+                staged = {arg for line in before.splitlines() if line.strip().startswith('git add ')
+                          for arg in line.split() if arg.startswith('data/')}
+                self.assertEqual(staged, gate.scope(name, self.root))
+
+    def test_clean_index_and_every_normal_output(self):
+        for name, count in [('notices', 13), ('player', 3), ('matches', 3)]:
+            self.assertEqual(gate.verify(name, self.root), 0)
+            for path in gate.scope(name, self.root):
+                self.put(path)
+            self.assertEqual(gate.verify(name, self.root), count)
+            self.git('commit', '-qm', 'normal')
+            for path in gate.scope(name, self.root):
+                self.put(path, '{"next":1}')
+            self.assertEqual(gate.verify(name, self.root), count)
+            self.git('commit', '-qm', 'update')
+
+    def test_pre_staged_master_is_invisible_to_worktree_check_but_blocks_all_three(self):
+        self.put(self.protected, '{"fixture":true}')
+        for name in STEPS:
+            with self.subTest(name=name):
+                output = sorted(gate.scope(name, self.root))[0]
+                self.put(output)
+                self.assertEqual(self.git('diff', '--name-only'), b'')
+                self.assertEqual(set(self.git('diff', '--cached', '--name-only').decode().splitlines()),
+                                 {output, self.protected})
+                previous = self.git('write-tree')
+                result = subprocess.run([sys.executable, '-B', str(ROOT / 'scripts/kvl_publish_scope.py'),
+                                         name], cwd=self.root, capture_output=True)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn(b'Blocked data commit', result.stderr)
+                self.assertNotIn(self.protected.encode(), result.stderr)
+                self.assertEqual(self.git('write-tree'), previous)
+                self.git('reset', '-q', '--', output)
+
+    def test_rosters_can_never_travel_with_match_commits(self):
+        self.put(sorted(gate.ROSTERS)[0])
+        self.assertEqual(gate.verify('notices', self.root), 1)
+        self.assertEqual(gate.verify('player', self.root), 1)
+        with self.assertRaises(ValueError):
+            gate.verify('matches', self.root)
+
+    def test_no_cross_publication_of_event_and_notice_records(self):
+        for name, other in [('notices', 'player'), ('player', 'notices')]:
+            path = sorted(gate.scope(name, self.root) - gate.ROSTERS)[0]
+            self.put(path)
+            with self.assertRaises(ValueError):
+                gate.verify(other, self.root)
+            self.git('reset', '-q', '--', path)
+
+    def test_no_delete_executable_or_symlink_even_at_an_expected_path(self):
+        path = sorted(gate.ROSTERS)[0]
+        self.put(path)
+        self.git('commit', '-qm', 'roster')
+        self.git('rm', '-q', path)
+        with self.assertRaises(ValueError):
+            gate.verify('player', self.root)
+        (self.root / path).parent.mkdir(parents=True, exist_ok=True)
+        (self.root / path).symlink_to(self.root / self.protected)
+        self.git('add', path)
+        with self.assertRaises(ValueError):
+            gate.verify('player', self.root)
+        (self.root / path).unlink()
+        self.put(path)
+        self.git('update-index', '--chmod=+x', path)
+        with self.assertRaises(ValueError):
+            gate.verify('player', self.root)
+
+    def test_reject_rename_and_embedded_newline(self):
+        self.git('mv', self.protected, 'unexpected\nfile')
+        with self.assertRaises(ValueError):
+            gate.verify('notices', self.root)
+
+
+# Snapshot of complete workflow files, including trigger filters, conditions and steps.
+# A change requires a new comparison. Never use this as release authorization.
+WRITERS = {
+    'build-university-player-master-batch.yml': (
+        'a978c9bac7f59aebe36d7bf4cada41b30ea278ad270ea6c0f7006483c16ae545',
+        {'apply-reviewed': ['contents']}),
+    'international-country-index-review-v1.yml': (
+        '92f52c38e4a5dbbee19e3c886531defaa17ce9a124a4ca6dc41721a40c894a7f',
+        {'derive-and-propose': ['contents', 'pull-requests']}),
+    'kovo-official-notices-collector.yml': (
+        'faa7751690541c8af589cb1754027452078505237aea0831498ef92a42088ee1',
+        {'collect': ['contents', 'pages']}),
+    'kvl-quality-audit-v1.yml': (
+        'ceb064dd95dc8e367e30daa4a75f5928d03fd53a922956966db64f6763aed576',
+        {'sources': ['id-token'],
+         'notify': ['issues']}),
+    'materialize-reviewed-batches.yml': (
+        'b254f1a0d25230f0d7fce23b37a801f2754855952aea9f45273d0b97d052d770',
+        {'apply-reviewed': ['contents']}),
+    'register-kyungil-player-master.yml': (
+        'f575fefd61d7e0072492132a8f3253f7744647b9454698fe09417c9f7b1eae1b',
+        {'apply-reviewed': ['contents']}),
+    'register-skku-player-master.yml': (
+        'df57eaf15465c99b8fdd7cb52f2bef3b83e544ee23685b04c9c3500f1a8ce597',
+        {'apply-reviewed': ['contents']}),
+    'vleague-auto-update-v1.yml': (
+        'eef5a1f10897561635f46d5e2a3fe279cf9bcc6c4ce1d27abac8319b7137f8b0',
+        {'publish': ['contents', 'id-token', 'pages'],
+         'player_master_pilot': ['contents', 'id-token', 'pages'],
+         'player_current_value_check': ['id-token'],
+         'player_master_access_check': ['id-token'],
+         'notify_failure': ['issues']}),
+    'vleague-season-activation.yml': (
+        'c3377610215dd536d62db5d55ac758a6f0c534fdc7ba1018cfb8108de831aac2',
+        {'activate': ['contents', 'id-token', 'pages']}),
+    'vleague-season-preparation.yml': (
+        'e8a60a8320a38f54cd2b669237147e6833cdfc663f60652380473cc01f0fcdf9',
+        {'prepare': ['issues']}),
+}
+
+
+class ReviewDriftTests(unittest.TestCase):
+    def test_effective_grants_and_complete_writer_files(self):
+        rows, result = inventory(ROOT)
+        self.assertEqual({f['rule'] for f in result['findings']}, {'WORKFLOW_WRITE_REVIEW'})
+        self.assertEqual({Path(f['path']).name for f in result['findings']}, set(WRITERS))
+        actual = {}
+        for row in rows:
+            jobs = {}
+            for job in row['job_permissions']:
+                permissions = job['permissions']
+                if permissions == 'read-all':
+                    continue
+                self.assertIsInstance(permissions, dict, row['path'])
+                writes = sorted(k for k, v in permissions.items() if v == 'write')
+                if writes:
+                    jobs[job['job']] = writes
+            if jobs:
+                actual[Path(row['path']).name] = row['source_sha256'], jobs
+        self.assertEqual(actual, WRITERS)
+        self.assertEqual(sum(len(jobs) for _, jobs in actual.values()), 15)
+
+    def test_review_has_no_publish_or_schedule(self):
+        data = yaml.safe_load((WORKFLOWS / 'kvl-workflow-safety-review.yml').read_bytes())
+        self.assertEqual(set(data[True]), {'pull_request'})
+        self.assertEqual(data['permissions'], {'contents': 'read'})
+        for job in data['jobs'].values():
+            self.assertNotIn('permissions', job)
+            self.assertFalse(job['steps'][0]['with']['persist-credentials'])

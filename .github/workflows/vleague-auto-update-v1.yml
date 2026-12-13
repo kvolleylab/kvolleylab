@@ -257,6 +257,7 @@ jobs:
           from kvl_vleague_runtime import CONTEXT
           subprocess.run(['git', 'add', '--', *CONTEXT.data_paths.values(), CONTEXT.state_path], check=True)
           PY
+          python -B scripts/kvl_publish_scope.py matches
           if ! git diff --cached --quiet; then
             git commit -m 'Update verified V-League results and standings'
             python -B scripts/kvl_competition_lifecycle.py --root . --require-open --report "$RUNNER_TEMP/kvl-vleague-publish/lifecycle.json"
@@ -387,6 +388,7 @@ jobs:
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add -- data/competitions/v-league-men-2026-27/rosters.json data/competitions/v-league-women-2026-27/rosters.json data/player-updates/applied_master_events.json
+          python -B scripts/kvl_publish_scope.py player
           if ! git diff --cached --quiet; then
             git commit -m 'Update verified player MASTER pilot export'
             python -B scripts/kvl_player_master_pilot.py --preflight --require-ready --root . --output "$RUNNER_TEMP/kvl-player-master-pilot/pre-push"
