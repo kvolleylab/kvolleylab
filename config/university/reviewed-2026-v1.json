@@ -1,0 +1,34 @@
+{
+  "batch": {
+    "chosun": "5cd41e13ad8d73aee2e89e44c5ee62a1e3d65e1c06fe6649b6a47ef30b7279dc",
+    "chungnam": "8796788b1bbe5fe5982022ba40d6e49d75e0758f03fd306f74b14ab671eb049e",
+    "gyeongsang": "1e00bfff2d7dfdb405c0f5ecb3a1f816f911ec9d2be38f59482e9fc9230dbf3d",
+    "hanyang": "d3a7cbf7ce87f82c70f5d6727075bad373193db3ecaaa32b150fdc037d4a2724",
+    "honam": "83d70068d1862138216f8898a9b3fca3018f7e3a7014670dfa625c14ff82ce7e",
+    "joongbu": "c4e25f1f58469c29aa21006ebaafb6e29c302571a3aa43020453f26a68cfe976",
+    "kyonggi": "2e32bf057acaea1141ff8cd5b5f22cbecf9cdc212044c6f0a777b9aa4d406384",
+    "kyunghee": "8646adb3c9033375440704381343b9a639f884a6e78482b78d37d320891efeba",
+    "kyungil": "02fb93c9c18738170821c614e563b421640b326404127387a06dd8e1a59c0314",
+    "mokpo": "a10fafcf06a6074a0f6dbf08b389398206eb0d4b607cf25ac29924174a26abbe",
+    "myongji": "cd6a0dcd1cf2778cb8c078e68029214d2d6cb2f0adec5ecbb5c5485c1a995bf6",
+    "skku": "3a4121274642beb8d77a8a057d19ead52147175956c264ea9bbd0a75c5176caf",
+    "univ": "c4d1117333c7d80a8ae5c1898f9e54d3a9e2786d714625a9b0039b4323a64845",
+    "woosuk": "01c60b84a4691a035c70db5e60abf946a6d1232323088332c3fc9096e0bf5a35"
+  },
+  "registration": {
+    "kyungil": {
+      "start": 78,
+      "end": 95,
+      "prior": "3fe8f9b7f2b5478dfb727eac62f851036fad4ae2f537566d0b88ee0d7082df64",
+      "projection": "3c1181501416e6aa880f6e969d2314bbfd32f58d843bc1f1c518b71f68b4298c",
+      "previous": "4762352f82b1cf70b56e20e7d80a96130b8b7bc07b9247e6430948eac47ee0c1"
+    },
+    "skku": {
+      "start": 16,
+      "end": 32,
+      "prior": "8e609032628f25beef007e28b49b73beb32759b1390866805c2f3cdd0e7b19e8",
+      "projection": "d6a8e4678b7e74a18e5af39b0ead3c4581c6dc62321551fac5b8649c7371e054",
+      "previous": "8d69091624bb55b47fc8406c05696e905c94c0dafcaeca93c73344d6575ea296"
+    }
+  }
+}
