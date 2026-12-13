@@ -1,5 +1,6 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "npm:@supabase/supabase-js@2.84.0";
+import { scoutingAction } from "./scouting.mjs";
 import postgres from "npm:postgres@3.4.5";
 
 const allowedOrigins = new Set(["https://kvolleylab.com"]);
@@ -35,6 +36,11 @@ Deno.serve(async req=>{
     const admins=await sql`select active from kvl_admin_private.admin_accounts where user_id=${userId}::uuid and active=true limit 1`;
     if(!admins.length)return response(origin,403,{ok:false,error:"admin_only"});
     const body=await req.json().catch(()=>({}));const action=body?.action;
+
+    if(typeof action==="string" && action.startsWith("scout_")){
+      const [status,payload]=await scoutingAction(sql,userId,body);
+      return response(origin,status,payload);
+    }
 
     if(action==="status"){
       const [b]=await sql`select count(*)::int as count from kvl_admin_private.bookmarks where user_id=${userId}::uuid`;

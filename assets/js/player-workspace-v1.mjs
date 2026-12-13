@@ -3,18 +3,26 @@ import {supabase} from './kvl-supabase-browser-v1.mjs?v=20261124-auth-singleton-
 import {mountProfileNotes} from './kvl-common-profile-notes-v1.mjs?v=20261127-1';
 import {LEVELS,searchPlayers,escapeHTML as e} from './player-workspace-core.mjs?v=20261111-pro-1';
 import {loadDraftIndex,loadDraftSeason,validateAgainstCatalog} from './draft-history-v1.mjs';
+import {initScoutEditor,scoutingCard,scoutSearchRow,linkedPlayer} from './private-scouting-v1.mjs';
 const $=id=>document.getElementById(id),params=new URLSearchParams(location.search);
 const paths={cards:'<rect x="3" y="4" width="18" height="6" rx="1"/><rect x="3" y="14" width="18" height="6" rx="1"/>',grid:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',search:'<circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/>',bookmark:'<path d="M6 3h12v18l-6-4-6 4z"/>',note:'<path d="M14 4H5v17h14v-9M8 9h3M8 13h3M8 17h7m-1-7 7-7-3-3-7 7v3z"/>',arrow:'<path d="M4 12h16m-6-6 6 6-6 6"/>',down:'<path d="m6 9 6 6 6-6"/>',lock:'<rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/>',user:'<circle cx="12" cy="7" r="4"/><path d="M4 22v-3a8 8 0 0 1 16 0v3"/>',sliders:'<path d="M3 6h7m4 0h7M3 12h12m4 0h2M3 18h3m4 0h11M10 3v6M15 9v6M6 15v6"/>',flask:'<path d="M9 3h6M10 3v7L4 20h16l-6-10V3M8 14h8"/>',info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7h.01"/>',plus:'<path d="M12 4v16M4 12h16"/>',shirt:'<path d="m5 5 5-2c0 3 4 3 4 0l5 2 4 7-5 3v9H6v-9l-5-3z" transform="translate(1 1) scale(.9)"/><path d="M10 12h4M12 12v6"/>',check:'<path d="m5 12 4 4L19 6"/>'};
 const icon=n=>`<svg viewBox="0 0 24 24" aria-hidden="true">${paths[n]||paths.user}</svg>`;
 const PRIVATE_FUNCTION='admin-player-workspace';
 let players=[],byId=new Map(),draftRows=[],draftIndex=null,draftLoadFailed=false,limit=12,layout=params.get('layout')==='compact'?'compact':'cards',view='search',lastFocus=null;
 let bookmarks=new Set(),notes=[],memberReady=false,noteQuery='',noteSeason='';
+let scouts=[],scoutOwner='',scoutError=false,privateRequest=0;
+const editor=initScoutEditor({api:(action,payload)=>privateApi(action,{...payload,expected_owner:scoutOwner}),items:()=>scouts,catalog:()=>players,bookmarks:()=>bookmarks,
+ blocked:privateIdentityBlocked,openPublic:openProfile,reload:refreshPrivateState,owner:()=>scoutOwner});
+function trackingTotal(){
+ const linked=new Set(scouts.map(s=>s.linked?.id).filter(id=>bookmarks.has(id)));
+ return bookmarks.size+scouts.length-linked.size;
+}
 const UI_KEY='kvl-player-workspace-public-ui-v1';
 function persist(){setQueryURL()}
 function profileHref(id){const query=new URLSearchParams({id,return:location.pathname+location.search});if(window.KVLPlayerIdCollisionV1?.isConflict(id)&&byId.get(id)?.level==='professional')query.set('scope','pro');return 'player.html?'+query}
 function formatDate(value){const d=new Date(value);return Number.isNaN(d.getTime())?String(value||''):d.toLocaleString('ko-KR',{year:'numeric',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})}
 async function privateApi(action,payload={}){const {data,error}=await supabase.functions.invoke(PRIVATE_FUNCTION,{body:{action,...payload}});if(error||!data?.ok)throw new Error(data?.error||error?.message||'개인 기능을 불러올 수 없습니다.');return data}
-function updateMemberBadges(){$('savedBadge').textContent=bookmarks.size?String(bookmarks.size):'';$('notesBadge').textContent=notes.length?String(notes.length):'';if(memberReady){$('memberSummary').hidden=false;$('memberSummary').innerHTML=`<div><h2>내 선수 기록</h2><p>관심선수와 개인 메모가 이 페이지에 바로 연결됩니다.</p></div><div class="member-metrics"><button type="button" data-view="tracking"><strong>${bookmarks.size}</strong>관심선수</button><button type="button" data-view="notes"><strong>${notes.length}</strong>메모</button></div>`;}}
+function updateMemberBadges(){$('savedBadge').textContent=trackingTotal()?String(trackingTotal()):'';$('notesBadge').textContent=notes.length?String(notes.length):'';if(memberReady){$('memberSummary').hidden=false;$('memberSummary').innerHTML=`<div><h2>내 선수 기록</h2><p>관심선수와 개인 메모가 이 페이지에 바로 연결됩니다.</p></div><div class="member-metrics"><button type="button" data-view="tracking"><strong>${trackingTotal()}</strong>관심선수</button><button type="button" data-view="notes"><strong>${notes.length}</strong>메모</button></div>`;}}
 function playerAffiliation(p){return p?.school||p?.team||'소속 미확인'}
 function compareButton(p){return p.limited||window.KVLPlayerIdCollisionV1?.isConflict(p.id)?'':`<button class="compare-button" type="button" data-compare-id="${e(p.id)}" data-compare-name="${e(p.name)}">비교 추가</button>`}
 function privateIdentityBlocked(id){return !!(window.KVLPlayerIdCollisionV1?.isConflict(id)||window.KVLCommonProfileBlockedIds?.has(id))}
@@ -53,13 +61,20 @@ function changeView(next,scroll=false){
 function renderSearch(){
  syncLayout();if(!players.length)return;setQueryURL();const filters=getFilters();let results=searchPlayers(players,filters);
  if(filters.draftSeason){const ids=new Set(draftRows.filter(r=>r.season===filters.draftSeason&&r.application_status==='confirmed'&&r.player_id).map(r=>r.player_id));results=results.filter(p=>ids.has(p.id))}
- if(view==='tracking')results=results.filter(p=>bookmarks.has(p.id));
+ $('addScoutPlayer').hidden=view!=='tracking'||!memberReady;
+ if(view==='tracking'){
+  const linkedIds=new Set(scouts.map(s=>s.linked?.id));
+  results=results.filter(p=>bookmarks.has(p.id)&&!linkedIds.has(p.id));
+  const privateMatches=filters.draftSeason?[]:searchPlayers(scouts.map(scoutSearchRow),filters);
+  results=[...privateMatches,...results];
+ }
  $('searchTitle').textContent=view==='tracking'?'내 추적 선수':'어떤 선수를 찾고 계신가요?';
  const kicker=document.querySelector('#searchView .section-kicker');if(kicker)kicker.textContent=view==='tracking'?'MY WATCHLIST':'DISCOVER PLAYERS';
- $('catalogCount').textContent=view==='tracking'?('관심선수 '+bookmarks.size.toLocaleString('ko-KR')+'명'):('공개 DB '+players.length.toLocaleString('ko-KR')+'명');
+ $('catalogCount').textContent=view==='tracking'?('관심선수 '+trackingTotal().toLocaleString('ko-KR')+'명'):('공개 DB '+players.length.toLocaleString('ko-KR')+'명');
  $('resultCount').innerHTML=(view==='tracking'?'내 추적 선수 ':'검색 결과 ')+'<b>'+results.length.toLocaleString('ko-KR')+'</b>명';
  const empty=view==='tracking'?'<div class="empty-state">'+icon('bookmark')+'<h3>조건에 맞는 관심선수가 없습니다.</h3><p>선수 검색에서 관심선수를 추가하거나 현재 검색 조건을 바꿔보세요.</p><button class="button secondary" data-view="search">전체 선수 보기</button></div>':'<div class="empty-state"><h3>조건에 맞는 선수가 없습니다.</h3><p>검색 조건을 줄이거나 초기화해 보세요.</p><button class="button secondary" data-reset-filters>검색 조건 초기화</button></div>';
- $('playerGrid').innerHTML=results.length?results.slice(0,limit).map(p=>playerCard(p)).join(''):empty;
+ $('playerGrid').innerHTML=results.length?results.slice(0,limit).map(p=>p.scout?scoutingCard(p.scout):playerCard(p)).join(''):empty;
+ $('scoutLoadError').hidden=view!=='tracking'||!scoutError;
  $('loadMore').hidden=results.length<=limit;$('loadMore').innerHTML=`선수 더 보기 · ${Math.min(limit,results.length)} / ${results.length} ${icon('down')}`;
  const notice=$('draftFilterStatus');notice.hidden=!draftLoadFailed&&!filters.draftSeason;if(draftLoadFailed)notice.textContent='드래프트 연결 자료를 불러오지 못했습니다. 전체 선수 검색은 이용할 수 있습니다.';else if(filters.draftSeason)notice.innerHTML=`프로필 연결이 확인된 신청자만 선수 검색에 표시됩니다. 미연결 신청자를 포함한 전체 명단은 <a href="draft-hub.html?season=${encodeURIComponent(filters.draftSeason)}">Draft Hub에서 확인하세요.</a>`;
  window.KVLCompareTray?.render();setQueryURL();
@@ -82,7 +97,7 @@ function renderNotes(){
  $('notesBody').innerHTML=`<div class="workspace-tools"><label class="search-field">메모 검색<input id="memberNoteSearch" type="search" value="${e(noteQuery)}" placeholder="선수명·제목·내용"></label><label>시즌<select id="memberNoteSeasonFilter"><option value="">전체 시즌</option>${seasons.map(s=>`<option value="${e(s)}" ${s===noteSeason?'selected':''}>${e(s)}</option>`).join('')}</select></label><p id="memberNoteCount"></p></div><div class="note-list"></div>`;
  renderNoteList();
 }
-function setQueryURL(){const url=new URL(location.href),f=getFilters();for(const k of ['q','level','gender','position','school','type','draftSeason','draft']){const value=f[k]||'';value?url.searchParams.set(k,value):url.searchParams.delete(k)}url.searchParams.delete('grade');for(const g of f.grades)url.searchParams.append('grade',g);url.searchParams.set('layout',layout);history.replaceState(null,'',url)}
+function setQueryURL(){const url=new URL(location.href),f=getFilters();for(const k of ['q','level','gender','position','school','type','draftSeason','draft']){const value=view==='tracking'&&k==='q'?'':f[k]||'';value?url.searchParams.set(k,value):url.searchParams.delete(k)}url.searchParams.delete('grade');for(const g of f.grades)url.searchParams.append('grade',g);if(view==='tracking')url.searchParams.set('view','tracking');else url.searchParams.delete('view');url.searchParams.set('layout',layout);history.replaceState(null,'',url)}
 function restoreFilters(){const form=$('filters');$('playerSearch').value=params.get('q')||'';for(const k of ['level','gender','position','type','draftSeason'])if(params.get(k))form.elements[k].value=params.get(k);form.elements.draft.checked=['1','eligible'].includes(params.get('draft'));syncDependentFilters();let school=params.get('school')||'';if(school.startsWith('code:'))school=players.find(p=>p.schoolCode===school.slice(5))?.school||'';if(school.startsWith('name:'))school=school.slice(5);if(school)form.elements.school.value=school;for(const c of form.querySelectorAll('[name="grade"]'))c.checked=!c.disabled&&params.getAll('grade').includes(c.value);updateGradeCaption();if([...form.elements].some(x=>['school','draftSeason','type'].includes(x.name)&&x.value)||form.elements.draft.checked||params.has('grade')){$('extraFilters').hidden=false;$('moreFilters').setAttribute('aria-expanded','true')}}
 function resetFilters(){$('filters').reset();$('playerSearch').value='';syncDependentFilters();limit=pageSize();renderSearch()}
 function openProfile(id){
@@ -106,16 +121,44 @@ function closeProfile(){$('profileDialog').close();$('profileContent').innerHTML
 function updateAccountUI(){
  if(!memberReady)return;
  $('accountButton').innerHTML=icon('user')+' 관리자 로그인';
- $('accountDialogBody').innerHTML=`<p><strong>관리자 계정으로 로그인 중입니다.</strong></p><div class="account-choices"><button type="button" data-view="tracking">관심선수 ${bookmarks.size}명</button><button type="button" data-view="notes">개인 메모 ${notes.length}개</button></div><p class="account-disclaimer">선수·팀 페이지 안에서 바로 관심선수와 메모를 사용할 수 있습니다.</p>`;
+ $('accountDialogBody').innerHTML=`<p><strong>관리자 계정으로 로그인 중입니다.</strong></p><div class="account-choices"><button type="button" data-view="tracking">관심선수 ${trackingTotal()}명</button><button type="button" data-view="notes">개인 메모 ${notes.length}개</button></div><p class="account-disclaimer">선수·팀 페이지 안에서 바로 관심선수와 메모를 사용할 수 있습니다.</p>`;
  updateMemberBadges();
 }
 async function refreshPrivateState(){
+ const request=++privateRequest;
  try{
-  const [bm,ns]=await Promise.all([privateApi('list_bookmarks'),privateApi('list_notes')]);
-  bookmarks=new Set((bm.items||[]).map(x=>x.player_id));notes=ns.items||[];memberReady=true;updateAccountUI();
-  if(view==='notes')renderNotes();else renderSearch();
- }catch(err){memberReady=false;$('accountButton').innerHTML=icon('lock')+' 로그인 확인 필요';$('accountDialogBody').innerHTML='<p>개인 기록을 불러오지 못했습니다. 다시 로그인한 뒤 확인해 주세요.</p>';console.warn('Private player workspace unavailable',err)}
+  const session=(await supabase.auth.getSession()).data.session;
+  if(request!==privateRequest)return;
+  if(!session)throw Error('signed out');
+  const [bm,ns,extra]=await Promise.all([privateApi('list_bookmarks'),privateApi('list_notes'),privateApi('scout_list').catch(()=>null)]);
+  if(request!==privateRequest)return;
+  bookmarks=new Set((bm.items||[]).map(x=>x.player_id));notes=ns.items||[];memberReady=true;
+  scoutOwner=session.user.id;scoutError=!extra;
+  scouts=(extra?.items||[]).map(row=>({...row,linked:linkedPlayer(row.profile,players,privateIdentityBlocked)}));
+  updateAccountUI();if(view==='notes')renderNotes();else renderSearch();
+ }catch(err){
+  if(request!==privateRequest)return;
+  clearPrivate();$('accountButton').innerHTML=icon('lock')+' 로그인 확인 필요';$('accountDialogBody').textContent='개인 기록을 불러오지 못했습니다. 로그인 상태를 확인해 주세요.';
+ }
+
 }
+function clearPrivate(){
+ ++privateRequest;scoutOwner='';scouts=[];bookmarks=new Set();notes=[];memberReady=false;scoutError=false;
+ editor.close();$('memberNoteDialog').close();if($('profileDialog').open)closeProfile();
+ $('addScoutPlayer').hidden=true;$('memberSummary').replaceChildren();$('memberSummary').hidden=true;
+ $('accountDialogBody').replaceChildren();$('notesBody').replaceChildren();updateMemberBadges();
+ if(players.length){if(view==='notes')renderNotes();else renderSearch()}
+}
+supabase.auth.onAuthStateChange((event,session)=>{
+ if(event==='SIGNED_OUT'||(scoutOwner&&session?.user?.id!==scoutOwner))clearPrivate();
+ if(event==='SIGNED_IN')setTimeout(refreshPrivateState,0);
+});
+$('addScoutPlayer').addEventListener('click',()=>{if(memberReady)editor.open()});
+$('scoutRetry').addEventListener('click',refreshPrivateState);
+document.addEventListener('click',ev=>{
+ const button=ev.target.closest('[data-scout-edit]');
+ if(button&&memberReady){const row=scouts.find(s=>s.id===button.dataset.scoutEdit);if(row)editor.open(row)}
+});
 async function toggleBookmark(id){
  if(privateIdentityBlocked(id))return;
  if(!memberReady)return $('accountDialog').showModal();
@@ -161,7 +204,7 @@ $('memberDeleteNote').addEventListener('click',async()=>{
 document.addEventListener('input',ev=>{if(ev.target?.id==='memberNoteSearch'){noteQuery=ev.target.value;renderNoteList()}});
 document.addEventListener('change',ev=>{if(ev.target?.id==='memberNoteSeasonFilter'){noteSeason=ev.target.value;renderNoteList()}});
 window.addEventListener('message',ev=>{const frame=document.querySelector('.profile-frame');if(ev.origin!==location.origin||ev.source!==frame?.contentWindow)return;if(ev.data?.type==='kvl:close-profile'){closeProfile();return}if(ev.data?.type==='kvl:edit-note'&&ev.data.noteId){closeProfile();openNote(ev.data.noteId);return}if(ev.data?.type==='kvl:new-note'&&ev.data.playerId){closeProfile();openPlayerNote(ev.data.playerId)}});
-$('searchForm').addEventListener('submit',ev=>{ev.preventDefault();limit=pageSize();changeView('search',true)});let debounce;$('playerSearch').addEventListener('input',()=>{clearTimeout(debounce);debounce=setTimeout(()=>{limit=pageSize();changeView('search')},120)});
+$('searchForm').addEventListener('submit',ev=>{ev.preventDefault();limit=pageSize();changeView(view==='tracking'?'tracking':'search',true)});let debounce;$('playerSearch').addEventListener('input',()=>{clearTimeout(debounce);debounce=setTimeout(()=>{limit=pageSize();changeView(view==='tracking'?'tracking':'search')},120)});
 $('filters').addEventListener('change',ev=>{if(ev.target.name==='level')syncDependentFilters();else if(ev.target.name==='grade')updateGradeCaption();limit=pageSize();renderSearch()});$('filters').addEventListener('submit',ev=>ev.preventDefault());$('filters').addEventListener('reset',()=>setTimeout(()=>{$('playerSearch').value='';syncDependentFilters();limit=pageSize();renderSearch()},0));
 $('moreFilters').addEventListener('click',()=>{const show=$('extraFilters').hidden;$('extraFilters').hidden=!show;$('moreFilters').setAttribute('aria-expanded',String(show))});$('loadMore').addEventListener('click',()=>{limit+=pageSize();renderSearch()});
 // Search/layout state is session-only; private bookmarks and notes remain server-side.
@@ -174,6 +217,7 @@ try{
  for(const pos of [...new Set(players.flatMap(p=>p.rawPosition.split(/[/,+]/)).filter(Boolean))].sort())$('positionFilter').insertAdjacentHTML('beforeend',`<option>${e(pos)}</option>`);
  try{draftIndex=await loadDraftIndex();const bundles=await Promise.all(draftIndex.seasons.map(s=>loadDraftSeason(s.season)));draftRows=bundles.flatMap(b=>validateAgainstCatalog(b.rows,catalog));for(const s of draftIndex.seasons)$('draftSeason').insertAdjacentHTML('beforeend',`<option value="${e(s.season)}">${e(s.label)} 공식 신청 확인</option>`)}catch(err){draftLoadFailed=true;$('draftSeason').disabled=true;$('draftFilterStatus').hidden=false;$('draftFilterStatus').textContent='드래프트 연결 자료를 불러오지 못했습니다. 전체 선수 검색은 이용할 수 있습니다.';console.warn(err)}
  await loadHighlights();restoreFilters();try{const saved=JSON.parse(sessionStorage.getItem(UI_KEY)||'null');if(saved?.url===location.href){limit=Math.max(limit,Math.min(players.length,saved.limit||limit));requestAnimationFrame(()=>window.scrollTo(0,saved.scrollY||0))}}catch{}
+ if(params.get('view')==='tracking')changeView('tracking');
  await refreshPrivateState();if(!memberReady)renderSearch();
  const directNote=params.get('notePlayer'),directEdit=params.get('editNote');
  if(memberReady&&directNote&&byId.has(directNote))openPlayerNote(directNote);else if(memberReady&&directEdit&&notes.some(n=>n.id===directEdit))openNote(directEdit);

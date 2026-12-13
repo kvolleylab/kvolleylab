@@ -179,6 +179,8 @@ function renderList(host,team,display){
   if(popup&&globalThis.KVLCommonPlayerProfileV1){
    const api=globalThis.KVLCommonPlayerProfileV1;
    const ref={name:title(p),en:p.en,dob:p.dob||'',gender:'M',vb:volleybox(p),position:p.pos,height:height(p),nationality:nationality(p),number:p.no,affiliation:club(p).name,affiliationLabel:'시즌 소속 · '+team.season,omitDetails:['season']};
+   ref.scout={country:china?'중국':'일본',league:china?'CVL':'SV.LEAGUE',season:team.season};
+   ref.scoutRosterKey=china?'cvl/'+team.season+'/'+club(p).code+'/'+p.sourceId:'';
    if(api.mountSummary(detail,ref,'.kvl-lr-detail-head')){
     for(const paragraph of [...detail.querySelectorAll(':scope > p')].slice(0,2))paragraph.remove();
     for(const link of detail.querySelectorAll(':scope > a'))if(link.href===volleybox(p))link.remove();

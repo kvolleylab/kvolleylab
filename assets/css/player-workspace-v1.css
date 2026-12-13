@@ -59,3 +59,8 @@ html[data-kvl-auth="admin"] .private-label{color:#456b89}
 
 /* Common profile summary first; legacy full detail remains available. */
 .profile-dialog{width:min(520px,calc(100vw - 24px));height:auto;max-height:85dvh;overflow:auto;background:#f8fbfd}.profile-dialog #profileContent{height:auto;display:block;padding:15px}.profile-dialog .dialog-top{padding:0 0 12px}.profile-dialog .kvl-cpp-actions{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}.profile-dialog .kvl-cpp-full summary{cursor:pointer;padding:12px 0;font-weight:700}.profile-dialog .kvl-cpp-full .profile-frame{height:65dvh;min-height:300px;width:100%}
+
+.scout-dialog{max-height:90vh;overflow-y:auto}
+.scout-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.scout-fields label:first-child{grid-column:1/-1}
+.scout-fields input,.scout-fields select{width:100%;min-width:0}

@@ -1,5 +1,6 @@
 import {supabase} from './kvl-supabase-browser-v1.mjs?v=20261124-auth-singleton-v1';
 import {mountProfileNotes} from './kvl-common-profile-notes-v1.mjs?v=20261127-1';
+import {volleyboxKey} from './private-scouting-v1.mjs';
 const PRIVATE_FUNCTION='admin-player-workspace';
 
 function publish(state){
@@ -19,10 +20,10 @@ async function refreshPrivateSummary(){
   const {data:{session}}=await supabase.auth.getSession();
   if(!session){if(epoch===authEpoch)publish(signedOut());return}
   const owner=session.user.id;
-  const [bm,ns]=await Promise.all([privateApi('list_bookmarks'),privateApi('list_notes')]);
+  const [bm,ns,tracked]=await Promise.all([privateApi('list_bookmarks'),privateApi('list_notes'),privateApi('scout_keys').catch(()=>null)]);
   const {data:{session:latest}}=await supabase.auth.getSession();
   if(epoch!==authEpoch||latest?.user?.id!==owner)return;
-  publish({ready:true,authenticated:true,owner,bookmarks:new Set((bm.items||[]).map(x=>x.player_id).filter(Boolean)),notePlayers:new Set((ns.items||[]).map(x=>x.player_id).filter(Boolean))});
+  publish({ready:true,authenticated:true,owner,scouts:tracked?.items||[],bookmarks:new Set((bm.items||[]).map(x=>x.player_id).filter(Boolean)),notePlayers:new Set((ns.items||[]).map(x=>x.player_id).filter(Boolean))});
  }catch(err){
   if(epoch===authEpoch)publish({...signedOut(),error:true});
   console.warn('[KVL team roster private summary]',err);
@@ -48,6 +49,37 @@ function renderActions(){
   }});
  });
 }
+async function observationKey(profile){
+ const identity=[profile.league,profile.season,profile.club,profile.name,profile.en,profile.gender,profile.dob,profile.number];
+ const bytes=new TextEncoder().encode(JSON.stringify(identity));
+ const digest=await crypto.subtle.digest('SHA-256',bytes);
+ return 'observation/'+Array.from(new Uint8Array(digest),v=>v.toString(16).padStart(2,'0')).join('');
+}
+function renderScoutActions(){
+ const state=window.KVLTeamRosterPrivateState;
+ document.querySelectorAll('.kvl-scout-actions').forEach(async slot=>{
+  slot.replaceChildren();
+  if(!state?.authenticated||!slot.scoutProfile)return;
+  const profile=slot.scoutProfile,owner=state.owner,vb=volleyboxKey(profile.vb);
+  if(!vb&&!slot.scoutRosterKey)slot.scoutRosterKey=await observationKey(profile);
+  if(!slot.isConnected||state!==window.KVLTeamRosterPrivateState)return;
+  slot.replaceChildren();
+  const saved=state.scouts?.find(s=>(vb&&s.vb_key===vb)||(slot.scoutRosterKey&&s.roster_key===slot.scoutRosterKey));
+  if(saved){const link=document.createElement('a');link.href='players.html?view=tracking';link.textContent='내 추적 선수 보기';slot.append(link);return}
+  const button=document.createElement('button');button.type='button';button.textContent='관심 선수 등록';
+  button.addEventListener('click',async()=>{
+   button.disabled=true;
+   try{
+    const {data:{session}}=await supabase.auth.getSession();
+    if(!slot.isConnected||session?.user?.id!==owner)return;
+    await privateApi('scout_add',{expected_owner:owner,id:crypto.randomUUID(),roster_key:slot.scoutRosterKey,profile});
+    await refreshPrivateSummary();
+   }catch{button.textContent='저장 실패 · 재시도'}finally{button.disabled=false}
+  });slot.append(button);
+ });
+}
+window.addEventListener('kvl:scout-profile-ready',renderScoutActions);
+window.addEventListener('kvl:team-roster-private-ready',renderScoutActions);
 window.addEventListener('kvl:common-profile-linked',renderActions);
 window.addEventListener('kvl:team-roster-private-ready',renderActions);
 document.addEventListener('click',async ev=>{
