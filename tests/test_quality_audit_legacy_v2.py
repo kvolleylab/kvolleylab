@@ -380,5 +380,53 @@ class ApprovedFinancialFieldRemoval(unittest.TestCase):
                     self.assertTrue(content == fixture.read_bytes(), 'Prototype still serves a different roster')
 
 
+class NationalLinkApproval(unittest.TestCase):
+    path = 'data/national/player_id_links_v1.json'
+    root = Path(__file__).resolve().parents[1]
+
+    def test_approved_three_fields_only(self):
+        self.assertEqual(set(publication.NATIONAL_LINK_REVIEW), {self.path})
+        body = (self.root / self.path).read_bytes()
+        self.assertEqual(hashlib.sha256(body).hexdigest(),
+                         '716d6fcd2e5cc9b9916a922a657d0fa9560b60f7b456b724da7f19761a3ec8e3')
+        rows = json.loads(body)['links']
+        self.assertEqual(len(rows), 158)
+        self.assertEqual(len({r['player_id'] for r in rows}), 158)
+        self.assertTrue(all(set(r) == {'player_id', 'name_ko', 'birth_date'} for r in rows))
+        reviews = load_existing_reviews(self.root)
+        self.assertTrue(has_existing_file_review(self.root, self.path, reviews))
+        results = checks.security(self.root, [self.path])
+        self.assertEqual([r['outcome'] for r in results], ['PASS', 'PASS'])
+        self.assertEqual(results[1]['count'], len(rows))
+        sibling = 'data/national/other.json'
+        self.assertFalse(has_existing_file_review(self.root, sibling, {sibling: reviews[self.path]}))
+
+    def test_review_cannot_follow_changes(self):
+        reviews = load_existing_reviews(self.root)
+        entry = reviews[self.path]
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for relative in (self.path, entry['evidence']):
+                (root / relative).parent.mkdir(parents=True, exist_ok=True)
+                (root / relative).write_bytes((self.root / relative).read_bytes())
+            self.assertTrue(has_existing_file_review(root, self.path, reviews))
+            for key, value in [('source_ids', ['other']), ('verified_at', '2026-12-14'),
+                               ('record_status', 'DRAFT'), ('access_level', 'PRIVATE')]:
+                candidate = {self.path: dict(entry, **{key: value})}
+                self.assertFalse(has_existing_file_review(root, self.path, candidate))
+            data = root / self.path
+            raw = data.read_bytes()
+            changed = json.loads(raw)
+            changed['links'][0]['private_note'] = 'synthetic'
+            for payload in (raw + b' ', json.dumps(changed).encode()):
+                data.write_bytes(payload)
+                self.assertFalse(has_existing_file_review(root, self.path, reviews))
+                candidate = {self.path: dict(entry, sha256=hashlib.sha256(payload).hexdigest())}
+                self.assertFalse(has_existing_file_review(root, self.path, candidate))
+            data.write_bytes(raw)
+            (root / entry['evidence']).write_text('Replaced')
+            self.assertFalse(has_existing_file_review(root, self.path, reviews))
+
+
 if __name__ == '__main__':
     unittest.main()

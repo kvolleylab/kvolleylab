@@ -2,7 +2,7 @@
 
 This is a privacy/publication classification adapter, not a new approval and not
 proof that every underlying sporting fact is verified. Eligibility is limited to the frozen legacy snapshot and
-the separately reviewed historical roster projections. New approvals require an explicit reviewed
+the separately reviewed roster projections and national identity links. New approvals require an explicit reviewed
 contract revision, even if the public manifest has already been updated.
 Explicit nonpublic or unverified fields still require the full security scan.
 """
@@ -263,6 +263,23 @@ ROSTER_PROJECTION_REVIEW = {
 }
 
 
+# Owner-approved 2026-12-13. Only this version of the three-field link table.
+NATIONAL_LINK_REVIEW = {
+    "data/national/player_id_links_v1.json": {
+        "access_level": "PUBLIC",
+        "record_status": "VERIFIED",
+        "source_ids": [
+            "KVL-NATIONAL-PLAYER-ID-MATCH-V117"
+        ],
+        "verified_at": "2026-12-13",
+        "sha256": "716d6fcd2e5cc9b9916a922a657d0fa9560b60f7b456b724da7f19761a3ec8e3",
+        "evidence": "docs/quality-audit/NATIONAL_LINKS_REVIEW_20261213.md",
+        "evidence_sha256": "cf8634d1b443df17662d605e77705cb12661b1c81c9f1f735f7c3c8ab5e69d47",
+        "legacy_object_count": 158
+    }
+}
+
+
 def _file(root, relative):
     if not isinstance(relative, str) or not relative or '\\' in relative:
         raise ValueError('Invalid review path')
@@ -299,7 +316,9 @@ def has_existing_file_review(root, relative, reviews):
     root = Path(root).resolve()
     try:
         entry = reviews.get(relative)
-        approved = FROZEN_REVIEW_CONTRACT.get(relative) or ROSTER_PROJECTION_REVIEW.get(relative)
+        approved = (FROZEN_REVIEW_CONTRACT.get(relative)
+                    or ROSTER_PROJECTION_REVIEW.get(relative)
+                    or NATIONAL_LINK_REVIEW.get(relative))
         if not isinstance(entry, dict) or not isinstance(approved, dict):
             return False
         # Current metadata cannot approve itself. Bind every grant-bearing field
