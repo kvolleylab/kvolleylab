@@ -2,51 +2,64 @@ name: Register Kyungil players in Player Master
 
 on:
   pull_request:
-    branches:
-      - main
+    branches: [main, fix/kovo-club-collection-20261213]
   workflow_dispatch:
+    inputs:
+      reviewed_sha:
+        description: 'Full reviewed commit on fix/university-registration-2026'
+        type: string
+        required: true
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   register:
+    if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ github.head_ref }}
+          persist-credentials: false
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Append reviewed batch
-        run: |
-          python - <<'PY'
-          import json
-          from pathlib import Path
-          master_path = Path('data/master/player_master.json')
-          batch_path = Path('data/seed/player_master_registration_batch_kyungil_2026_v1.json')
-          master = json.loads(master_path.read_text(encoding='utf-8'))
-          batch = json.loads(batch_path.read_text(encoding='utf-8'))
-          assert len(master) == 78
-          assert len(batch) == 17
-          assert [r['system']['player_id'] for r in master] == [f'KVL-P-{n:06d}' for n in range(1, 79)]
-          assert [r['system']['player_id'] for r in batch] == [f'KVL-P-{n:06d}' for n in range(79, 96)]
-          formal = [{k:r[k] for k in ('system','identity','physical','links','source_ids')} for r in batch]
-          merged = master + formal
-          ids = [r['system']['player_id'] for r in merged]
-          assert len(ids) == len(set(ids)) == 95
-          assert ids == [f'KVL-P-{n:06d}' for n in range(1, 96)]
-          assert all(r['system']['status'] == 'active' for r in merged)
-          assert all(r['system']['data_confidence'] == 'reviewed' for r in merged)
-          assert all(r['system']['id_status'] == 'permanent' for r in merged)
-          master_path.write_text(json.dumps(merged, ensure_ascii=False, separators=(',', ':')) + '\n', encoding='utf-8')
-          print('Validated 95 Player Master records through KVL-P-000095')
-          PY
-      - name: Commit updated Player Master
-        run: |
-          git config user.name 'github-actions[bot]'
-          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add data/master/player_master.json
-          git commit -m 'Register 17 Kyungil players in Player Master v1' || exit 0
-          git push origin HEAD:${{ github.head_ref }}
+      - name: Verify reviewed university records without writing
+        run: python -I -B scripts/university_registration_review.py kyungil
+
+  apply-reviewed:
+    if: >-
+      github.event_name == 'workflow_dispatch' &&
+      github.repository == 'kvolleylab/kvolleylab' &&
+      github.repository_id == '1267923840' &&
+      github.ref == 'refs/heads/fix/university-registration-2026' &&
+      github.actor_id == '293255989' &&
+      github.actor == 'kvolleylab' &&
+      github.triggering_actor == github.actor &&
+      inputs.reviewed_sha == github.sha
+    permissions:
+      contents: write
+    concurrency:
+      group: university-registration-2026
+      cancel-in-progress: false
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Prepare only missing reviewed records
+        env:
+          REVIEWED_SHA: ${{ inputs.reviewed_sha }}
+        run: python -I -B scripts/university_registration_review.py kyungil --manual
+      - name: Publish a new commit only to the reviewed development branch
+        env:
+          REVIEWED_SHA: ${{ inputs.reviewed_sha }}
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: bash scripts/publish_university_registration.sh

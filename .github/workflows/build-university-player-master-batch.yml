@@ -2,50 +2,71 @@ name: Build university Player Master batch
 
 on:
   pull_request:
-    branches:
-      - main
+    branches: [main, fix/kovo-club-collection-20261213]
   workflow_dispatch:
+    inputs:
+      reviewed_sha:
+        description: 'Full reviewed commit on fix/university-registration-2026'
+        type: string
+        required: true
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   build-batch:
+    if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
-      - name: Check out pull request branch
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
         with:
-          ref: ${{ github.head_ref }}
-
-      - name: Set up Python
-        uses: actions/setup-python@v5
+          persist-credentials: false
+      - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - name: Verify reviewed university records without writing
+        run: python -I -B scripts/university_registration_review.py univ
 
-      - name: Build registration batch
-        run: python scripts/build_university_player_master_batch.py
-
-      - name: Upload generated batch
+  apply-reviewed:
+    if: >-
+      github.event_name == 'workflow_dispatch' &&
+      github.repository == 'kvolleylab/kvolleylab' &&
+      github.repository_id == '1267923840' &&
+      github.ref == 'refs/heads/fix/university-registration-2026' &&
+      github.actor_id == '293255989' &&
+      github.actor == 'kvolleylab' &&
+      github.triggering_actor == github.actor &&
+      inputs.reviewed_sha == github.sha
+    permissions:
+      contents: write
+    concurrency:
+      group: university-registration-2026
+      cancel-in-progress: false
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Prepare only missing reviewed records
+        env:
+          REVIEWED_SHA: ${{ inputs.reviewed_sha }}
+        run: python -I -B scripts/university_registration_review.py univ --manual
+      - name: Archive the reviewed proposal separately from registered players
         uses: actions/upload-artifact@v4
         with:
           name: university-player-master-batch-v1
           path: data/seed/player_master_registration_batch_univ_2026_v1.json
           if-no-files-found: error
           retention-days: 7
-
-      - name: Commit generated batch
-        uses: actions/github-script@v7
-        with:
-          script: |
-            const fs = require('fs');
-            const path = 'data/seed/player_master_registration_batch_univ_2026_v1.json';
-            const content = fs.readFileSync(path).toString('base64');
-            await github.rest.repos.createOrUpdateFileContents({
-              owner: context.repo.owner,
-              repo: context.repo.repo,
-              path,
-              message: 'Generate 207-player university Player Master batch v1',
-              content,
-              branch: context.payload.pull_request.head.ref
-            });
+      - name: Publish a new commit only to the reviewed development branch
+        env:
+          REVIEWED_SHA: ${{ inputs.reviewed_sha }}
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: bash scripts/publish_university_registration.sh
