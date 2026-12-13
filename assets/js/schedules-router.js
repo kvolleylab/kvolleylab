@@ -5,6 +5,6 @@
   script.async=false;
   script.src=competition==='avc-men-cup'
     ? 'assets/js/schedules-avc.js?v=20260816-2'
-    : 'assets/js/schedules-v3.js?v=20260715-15';
+    : 'assets/js/schedules-v3.js?v=20261210';
   document.head.appendChild(script);
 })();

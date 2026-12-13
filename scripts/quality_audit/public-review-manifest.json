@@ -971,12 +971,65 @@
         "VOLLEYBOX-DIRECT-PROFILES-BATCH1-20261123",
         "https://volleybox.net/julio-cesar-cardenas-p25001",
         "https://volleybox.net/pablo-kukartsev-p5137",
-        "VOLLEYBOX-PABLO-KUKARTSEV-DIRECT-20261124"
+        "VOLLEYBOX-PABLO-KUKARTSEV-DIRECT-20261124",
+        "VBW-VNL-2026-M-26460",
+        "VBW-VNL-2026-M-26473",
+        "VBW-VNL-2026-OFFICIAL-ARCHIVE-28b78d02"
       ],
-      "verified_at": "2026-11-24",
-      "sha256": "0327a9d855344bf1f47fb3a021326369cdd4b42d6af19e679197cdbe9a912934",
-      "evidence": "docs/validation/international-current-club-vnl-batch6-v1-20261124.md",
-      "review_note": "2026 VNL 남자 284명 원본 선수 수·참가 상태 유지. Pablo Sergio Koukartsev는 direct Volleybox p5137 DOB 1993-03-25가 KVL/VNL과 일치해 search→direct profile로 승격. direct 279, search 5, invalid 0. 나머지 5개 검색 링크는 기존 fail-closed 유지."
+      "verified_at": "2026-12-09",
+      "sha256": "94ae2407656360ed48e7d71f9ea144765b634282f375541b3b9d24877a998f18",
+      "evidence": "docs/validation/vnl-source-replay-20261209.md",
+      "review_note": "2026 VNL 남자 284명 원본 선수 수·참가 상태 유지. Pablo Sergio Koukartsev는 direct Volleybox p5137 DOB 1993-03-25가 KVL/VNL과 일치해 search→direct profile로 승격. direct 279, search 5, invalid 0. 나머지 5개 검색 링크는 기존 fail-closed 유지. 2026-12-09: 공식 2경기와 점수득실률 정정. 이전 선수 명단은 보존했다. 이전 검수 문서: docs/validation/international-current-club-vnl-batch6-v1-20261124.md"
+    },
+    "data/results/vnl-2026-men-set-scores.json": {
+      "access_level": "PUBLIC",
+      "record_status": "VERIFIED",
+      "source_ids": [
+        "VBW-VNL-2026-M-26460",
+        "VBW-VNL-2026-M-26473",
+        "VBW-VNL-2026-OFFICIAL-ARCHIVE-28b78d02"
+      ],
+      "review_note": "공식 대회 기록 대조 및 예선 성적 재계산.",
+      "sha256": "d6e64f43bba0a0ecc6cc81909a11445cfab9c11d81aa8342e5af62fe73ba325e",
+      "evidence": "docs/validation/vnl-source-replay-20261209.md",
+      "verified_at": "2026-12-09"
+    },
+    "data/results/vnl-2026-set-scores.json": {
+      "access_level": "PUBLIC",
+      "record_status": "VERIFIED",
+      "source_ids": [
+        "VBW-VNL-2026-M-26460",
+        "VBW-VNL-2026-M-26473",
+        "VBW-VNL-2026-OFFICIAL-ARCHIVE-28b78d02"
+      ],
+      "review_note": "공식 대회 기록 대조 및 예선 성적 재계산.",
+      "sha256": "6bb3aa7a1b4721c34c0c42a5f34f723623d9cd84d92a9970a96e92f573ba49bf",
+      "evidence": "docs/validation/vnl-source-replay-20261209.md",
+      "verified_at": "2026-12-09"
+    },
+    "data/standings/vnl-2026-men.json": {
+      "access_level": "PUBLIC",
+      "record_status": "VERIFIED",
+      "source_ids": [
+        "VBW-VNL-2026-M-26460",
+        "VBW-VNL-2026-M-26473",
+        "VBW-VNL-2026-OFFICIAL-ARCHIVE-28b78d02"
+      ],
+      "review_note": "공식 대회 기록 대조 및 예선 성적 재계산.",
+      "sha256": "09862ffc1bf7aaa31808eb099f6b7a77a57e45a8f12a506dfd2df469dc71351c",
+      "evidence": "docs/validation/vnl-source-replay-20261209.md",
+      "verified_at": "2026-12-09"
+    },
+    "data/matches/vnl-2026-calendar.json": {
+      "access_level": "PUBLIC",
+      "record_status": "VERIFIED",
+      "source_ids": [
+        "VBW-VNL-2026-OFFICIAL-ARCHIVE-28b78d02"
+      ],
+      "review_note": "공식 남자부 경기와 달력 전체의 대진, 일시, 스코어, 주차와 장소 대조.",
+      "sha256": "fc325d25dad82c822b9c7b29ae6ca9a265a85bfa81fd09925a92473347155853",
+      "evidence": "docs/validation/vnl-source-replay-20261209.md",
+      "verified_at": "2026-12-10"
     },
     "data/team-rosters/sv-league/index-v1.json": {
       "access_level": "PUBLIC",
@@ -1490,6 +1543,34 @@
       "sha256": "716d6fcd2e5cc9b9916a922a657d0fa9560b60f7b456b724da7f19761a3ec8e3",
       "evidence": "docs/quality-audit/NATIONAL_LINKS_REVIEW_20261213.md",
       "review_note": "소유자 승인 범위는 현재 연결표 158건의 선수 ID·한글명·생년월일로 제한한다."
+    },
+    "data/team-rosters/v-league/club-view-2026-27.json": {
+      "access_level": "PUBLIC",
+      "record_status": "VERIFIED",
+      "source_ids": [
+        "https://user-api.kovo.co.kr/teams/1001/players",
+        "https://user-api.kovo.co.kr/teams/1009/players",
+        "https://user-api.kovo.co.kr/teams/1004/players",
+        "https://user-api.kovo.co.kr/teams/1002/players",
+        "https://kovo.co.kr/news/official-notices/158242"
+      ],
+      "verified_at": "2026-12-14",
+      "sha256": "eda788a9a55fdfd5d714894e30070f8b19904c1380672bfca1d436b9942495c3",
+      "evidence": "docs/quality-audit/DEVELOPMENT_REVIEW_20261214.md",
+      "review_note": "2026-12-13 기준 KOVO 공식 구단 명단의 등번호 89개와 공시 참조 일치. 이 파일의 내용만 검증하며 선수 원장과 비공개 연결 후보는 범위에서 제외한다."
+    },
+    "data/international/country-roster-index-v1.json": {
+      "access_level": "PUBLIC",
+      "record_status": "VERIFIED",
+      "source_ids": [
+        "KVL-INTERNATIONAL-COUNTRY-INDEX-V1",
+        "data/competitions/asian-games-women-2026/rosters.json",
+        "sha256:d125b4cf01bef6702918bbbef2ff8008d961a2b4df199d2547ce0f7c35430a56"
+      ],
+      "verified_at": "2026-12-14",
+      "sha256": "6cf951278c77c80e6c387120fba5681307fd63021c7c02c6f27567b908b72941",
+      "evidence": "docs/quality-audit/DEVELOPMENT_REVIEW_20261214.md",
+      "review_note": "기존 공개 대회 색인 89개 중 여자 아시안게임 14개국만 일반 명단 설명으로 낮춤. 기존 출처 경로와 인원, 국가 코드 보존. 선수 원본 또는 개인별 공개 승인을 포함하지 않는다."
     }
   }
 }

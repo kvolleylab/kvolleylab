@@ -2,32 +2,64 @@ name: Materialize reviewed batches
 
 on:
   pull_request:
-    branches:
-      - main
+    branches: [main, fix/kovo-club-collection-20261213]
   workflow_dispatch:
+    inputs:
+      reviewed_sha:
+        description: 'Full reviewed commit on fix/university-registration-2026'
+        type: string
+        required: true
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   materialize:
+    if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ github.head_ref }}
+          persist-credentials: false
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Materialize prepared batches
-        run: |
-          for script in scripts/materialize_*_batch.py; do
-            [ -f "$script" ] && python "$script"
-          done
-      - name: Commit generated files
-        run: |
-          git config user.name 'github-actions[bot]'
-          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add data/seed
-          git commit -m 'Materialize reviewed registration batches' || exit 0
-          git push origin HEAD:${{ github.head_ref }}
+      - name: Verify reviewed university records without writing
+        run: python -I -B scripts/university_registration_review.py materialize
+
+  apply-reviewed:
+    if: >-
+      github.event_name == 'workflow_dispatch' &&
+      github.repository == 'kvolleylab/kvolleylab' &&
+      github.repository_id == '1267923840' &&
+      github.ref == 'refs/heads/fix/university-registration-2026' &&
+      github.actor_id == '293255989' &&
+      github.actor == 'kvolleylab' &&
+      github.triggering_actor == github.actor &&
+      inputs.reviewed_sha == github.sha
+    permissions:
+      contents: write
+    concurrency:
+      group: university-registration-2026
+      cancel-in-progress: false
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Prepare only missing reviewed records
+        env:
+          REVIEWED_SHA: ${{ inputs.reviewed_sha }}
+        run: python -I -B scripts/university_registration_review.py materialize --manual
+      - name: Publish a new commit only to the reviewed development branch
+        env:
+          REVIEWED_SHA: ${{ inputs.reviewed_sha }}
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: bash scripts/publish_university_registration.sh

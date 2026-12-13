@@ -15,4 +15,39 @@ for(const gender of ['men','women'])test(`${gender}: same six tabs, full meaning
  assert.equal(doc.querySelector('[data-team-record=total] strong').textContent,'15경기');assert.ok(doc.querySelector('.dv2-team-calendar').textContent.includes(gender==='men'?'폴란드':'튀르키예'));
  }finally{w.close();}});
 test('women: official source IDs, 108 preliminary / 8 final, results and independent rankings agree',()=>{const d=json('data/competitions/vnl-women-2026/data.json'),men=json('data/competitions/vnl-men-2026/data.json');assert.equal(d.matches.length,116);assert.equal(d.matches.filter(m=>m.stage==='예선').length,108);assert.equal(d.participants.length,18);assert.equal(Object.values(d.rosters).reduce((n,r)=>n+r.players.length,0),252);assert.equal(d.finalRankingFull.length,18);assert.equal(d.finalRanking[0].code,'TUR');const ids=new Set(men.matches.map(m=>m.id));assert.ok(d.matches.every(m=>!ids.has(m.id)&&m.sourceUrl&&m.sourceId));for(const r of d.standings.rows){const games=d.matches.filter(m=>m.stage==='예선'&&[m.home.code,m.away.code].includes(r.team.code));assert.equal(games.length,r.played);assert.equal(games.filter(m=>m.score[m.home.code===r.team.code?'home':'away']===3).length,r.wins);}assert.ok(Object.values(d.rosters).every(r=>r.players.every(p=>!p.playerId&&p.officialProfileUrl)));});
-test('men source bytes and original meaning/IDs/rosters remain unchanged',()=>{const file='data/competitions/vnl-men-2026/data.json';assert.equal(read(file),cp.execFileSync('git',['show','2791e93f730a13c7f64e209d802b7e1df43b4758:'+file],{encoding:'utf8',maxBuffer:5e6}));});
+test('men preserve the original competition data and the reviewed roster updates', () => {
+ const file = 'data/competitions/vnl-men-2026/data.json';
+ const snapshot = commit => JSON.parse(cp.execFileSync('git', ['show', commit + ':' + file], {encoding:'utf8', maxBuffer:5e6}));
+ const {rosters, ...competition} = json(file);
+ const original = snapshot('2791e93f730a13c7f64e209d802b7e1df43b4758');
+ delete original.rosters;
+ // Official match 26460 in Ottawa and match 26473 in Gliwice.
+ const ottawa = original.matches.find(match => match.id === 'KVL-M-000027');
+ Object.assign(ottawa, {time:'08:35', time_local:'19:35', localTimeLabel:'캐나다 현지 19:35 EDT'});
+ original.matches.find(match => match.id === 'KVL-M-000040').score.sets[2].away = 15;
+ original.standings.rows.find(row => row.team.code === 'ARG').pointRatio = '0.954';
+ original.standings.rows.find(row => row.team.code === 'GER').pointRatio = '0.975';
+ assert.deepEqual(competition, original);
+ const reviewed = snapshot('be82c1b7fe262628a89005ca0d864a28b6498380');
+ assert.deepEqual(rosters, reviewed.rosters);
+});
+
+test('official match corrections agree across calendar, match detail and standings', () => {
+ const calendar = json('data/matches/vnl-2026-calendar.json').matches;
+ const index = calendar.findIndex(row => row[0] === '2026-06-24' && row[3] === '아르헨티나' && row[4] === '독일');
+ assert.equal(index, 39);
+ const id = 'KVL-M-' + String(index + 1).padStart(6, '0');
+ const compact = json('data/results/vnl-2026-set-scores.json').results.find(row => row[0] === id);
+ const detailed = json('data/results/vnl-2026-men-set-scores.json').matches.find(row => row.match_id === id);
+ assert.deepEqual(compact[3][2], [25, 15]);
+ assert.deepEqual(detailed.sets[2], {home:25, away:15});
+ assert.equal(calendar.find(row => row[0] === '2026-06-14' && row[3] === '튀르키예' && row[4] === '이탈리아')[1], '08:35');
+ // This early fixture list used a different numbering system. Preserve its original bytes.
+ const hash = require('node:crypto').createHash('sha256').update(fs.readFileSync('data/matches/vnl-2026-men.json')).digest('hex');
+ assert.equal(hash, 'cfc9952cf3973e09273f9ab46271160bfec1dc36ce25009aa325ddd40d753a63');
+ const table = json('data/standings/vnl-2026-men.json').rows;
+ for (const [country, won, lost, ratio] of [['Argentina',1081,1133,0.954],['Germany',1133,1162,0.975]]) {
+  const row = table.find(team => team.country === country);
+  assert.deepEqual([row.points_won, row.points_lost, row.point_ratio], [won, lost, ratio]);
+ }
+});
