@@ -63,6 +63,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: main
+          persist-credentials: false
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
@@ -146,10 +147,26 @@ jobs:
             python scripts/kvl_player_updates.py --require-active-window
             git commit -m "data(kovo): update notices and current V-League rosters [skip ci]"
             python scripts/kvl_player_updates.py --require-active-window
-            git push origin HEAD:main
             echo "changed=true" >> "$GITHUB_OUTPUT"
             echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
           fi
+      - name: Push the checked commit with a command-scoped credential helper
+        if: steps.commit.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EXPECTED_SHA: ${{ steps.commit.outputs.sha }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY" = "kvolleylab/kvolleylab"
+          test "$GITHUB_REF" = "refs/heads/main"
+          test "$(git rev-parse HEAD)" = "$EXPECTED_SHA"
+          remote="$(git remote get-url --push origin)"
+          test "${remote%.git}" = "https://github.com/$GITHUB_REPOSITORY"
+          GIT_CONFIG_COUNT=2 \
+            GIT_CONFIG_KEY_0=credential.helper GIT_CONFIG_VALUE_0='' \
+            GIT_CONFIG_KEY_1=credential.https://github.com.helper GIT_CONFIG_VALUE_1='!gh auth git-credential' \
+            git push origin HEAD:main
       - name: Request Pages build for roster changes
         if: steps.roster-publish.outputs.changed == 'true' && steps.commit.outputs.changed == 'true'
         env:
