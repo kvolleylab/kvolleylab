@@ -40,3 +40,52 @@ class LegacyCoverage(unittest.TestCase):
                 for row in rows:
                     self.assertEqual(len(re.findall(r'<td\b', row)), width)
                     self.assertIn('href=', row)
+
+class UniversitySnapshotReview(unittest.TestCase):
+    def test_only_approved_university_master(self):
+        from quality_audit.legacy_publication_v2 import UNIVERSITY_REVIEW
+        path = evidence.UNIVERSITY
+        self.assertEqual(set(UNIVERSITY_REVIEW), {path})
+        self.assertEqual(UNIVERSITY_REVIEW[path]['sha256'],
+                         '9475d8c02e22b8a7988629a480d5d125f1506082801d5ac0fd40bef671284ac2')
+        scan, legacy = evidence.security(ROOT, [path])
+        self.assertEqual((scan['outcome'], legacy['outcome'], legacy['count']), ('PASS', 'PASS', 229))
+        pending = {r[0]: r[1] for r in evidence.inventory(ROOT)}
+        self.assertEqual((len(pending), sum(pending.values())), (67, 4286))
+        self.assertEqual(pending['data/competitions/university-league-men-2026/rosters.json'], 229)
+        self.assertEqual(pending[evidence.INDEX], 939)
+        self.assertEqual(pending[evidence.TIMELINE], 450)
+
+    def test_data_evidence_and_review_changes_cannot_inherit_approval(self):
+        import tempfile
+        import hashlib
+        path = evidence.UNIVERSITY
+        reviews = evidence.load_existing_reviews(ROOT)
+        entry = reviews[path]
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            for name in (path, entry['evidence']):
+                target = root / name
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.write_bytes((ROOT / name).read_bytes())
+
+            def approved():
+                return evidence.has_existing_file_review(root, path, reviews)
+
+            self.assertTrue(approved())
+            for key in entry:
+                old = entry[key]
+                entry[key] = ['different'] if isinstance(old, list) else 'different'
+                self.assertFalse(approved(), key)
+                entry[key] = old
+            doc = root / entry['evidence']
+            original = doc.read_bytes()
+            doc.write_bytes(original + b' ')
+            self.assertFalse(approved())
+            doc.write_bytes(original)
+            self.assertTrue(approved())
+            file = root / path
+            file.write_bytes(file.read_bytes() + b' ')
+            self.assertFalse(approved())
+            entry['sha256'] = hashlib.sha256(file.read_bytes()).hexdigest()
+            self.assertFalse(approved())

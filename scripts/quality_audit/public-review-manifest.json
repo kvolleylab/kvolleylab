@@ -1311,12 +1311,15 @@
       "record_status": "VERIFIED",
       "source_ids": [
         "KVL-OWNER-CONFIRMED-IDENTITY-20261203",
-        "KVL-BRANCH-SOURCE-CORRECTION-35-20261203"
+        "KVL-BRANCH-SOURCE-CORRECTION-35-20261203",
+        "KVL-UNIVERSITY-ROSTER-V7-2026",
+        "KVL-COMMON-IDENTITY-229-20261215",
+        "KVL-OWNER-PUBLIC-UNIVERSITY-229-20261215"
       ],
-      "verified_at": "2026-12-03",
+      "verified_at": "2026-12-15",
       "sha256": "9475d8c02e22b8a7988629a480d5d125f1506082801d5ac0fd40bef671284ac2",
-      "evidence": "docs/quality-audit/V2_APPROVED_SOURCE_CORRECTIONS_20261203.md",
-      "review_note": "승인된 독립 Git 사본의 프로32개 ID·이름3개와 공개 참조만 변경. 고정 Git 사전사본과 모든 필드의 차이를 검증하고 비공개/인증정보 검사를 수행했다. 기존 데이터는 이미 공개된 동일 사본이며 나머지 값은 불변. 기존 레거시 객체의 공개등급·스포츠 사실 전수 검증, Drive 쓰기 또는 운영 배포 승인으로 승격하지 않는다."
+      "evidence": "docs/quality-audit/UNIVERSITY_EVIDENCE_20261215.md",
+      "review_note": "소유자가 승인한 현재 남자 대학 마스터 229명에 한정한다. 이름 정정 8건 및 체중 1건 공란 유지. 다른 파일·후속 버전·운영 배포 제외."
     },
     "data/master/player_link_index_v1.json": {
       "access_level": "PUBLIC",

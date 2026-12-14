@@ -2,7 +2,7 @@
 
 This is a privacy/publication classification adapter, not a new approval and not
 proof that every underlying sporting fact is verified. Eligibility is limited to the frozen legacy snapshot and
-the separately reviewed roster projections and national identity links. New approvals require an explicit reviewed
+the separately reviewed roster projections and national identity links, plus the approved university snapshot. New approvals require an explicit reviewed
 contract revision, even if the public manifest has already been updated.
 Explicit nonpublic or unverified fields still require the full security scan.
 """
@@ -284,6 +284,28 @@ NATIONAL_LINK_REVIEW = {
 }
 
 
+# Only the reviewed 2026 university master, never team rosters or derived files.
+UNIVERSITY_REVIEW = {
+    "data/master/player_master_229_v2.json": {
+        "access_level": "PUBLIC",
+        "record_status": "VERIFIED",
+        "source_ids": [
+            "KVL-OWNER-CONFIRMED-IDENTITY-20261203",
+            "KVL-BRANCH-SOURCE-CORRECTION-35-20261203",
+            "KVL-UNIVERSITY-ROSTER-V7-2026",
+            "KVL-COMMON-IDENTITY-229-20261215",
+            "KVL-OWNER-PUBLIC-UNIVERSITY-229-20261215"
+        ],
+        "verified_at": "2026-12-15",
+        "sha256": "9475d8c02e22b8a7988629a480d5d125f1506082801d5ac0fd40bef671284ac2",
+        "evidence": "docs/quality-audit/UNIVERSITY_EVIDENCE_20261215.md",
+        "review_note": "소유자가 승인한 현재 남자 대학 마스터 229명에 한정한다. 이름 정정 8건 및 체중 1건 공란 유지. 다른 파일·후속 버전·운영 배포 제외.",
+        "evidence_sha256": "2791179bb189205583fe80400433d8f610db21a69c1e73b9636d0c2fd3713ede",
+        "legacy_object_count": 229
+    }
+}
+
+
 def _file(root, relative):
     if not isinstance(relative, str) or not relative or '\\' in relative:
         raise ValueError('Invalid review path')
@@ -322,9 +344,14 @@ def has_existing_file_review(root, relative, reviews):
         entry = reviews.get(relative)
         approved = (FROZEN_REVIEW_CONTRACT.get(relative)
                     or ROSTER_PROJECTION_REVIEW.get(relative)
-                    or NATIONAL_LINK_REVIEW.get(relative))
+                    or NATIONAL_LINK_REVIEW.get(relative)
+                    or UNIVERSITY_REVIEW.get(relative))
         if not isinstance(entry, dict) or not isinstance(approved, dict):
             return False
+        if relative in UNIVERSITY_REVIEW:
+            expected = {k: v for k, v in approved.items() if k not in ('evidence_sha256', 'legacy_object_count')}
+            if entry != expected:
+                return False
         # Current metadata cannot approve itself. Bind every grant-bearing field
         # to the reviewed snapshot before checking the live source and evidence.
         selected = {key: entry.get(key) for key in _CONTRACT_FIELDS}
