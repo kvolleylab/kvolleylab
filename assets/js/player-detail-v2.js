@@ -51,9 +51,29 @@ Promise.all([
   :players.find(x=>x.system?.player_id===id)||players.find(x=>name&&((x.identity?.name_ko||'').toLowerCase()===name.toLowerCase()||(x.identity?.name_en||'').toLowerCase()===name.toLowerCase()));
  const pid=p?.system?.player_id;
  window.KVL_PROFILE_CONTEXT={id:pid||'',level:p?.system?.competition_level||'',scope:conflicting?scope:''};
- render(p,conflicting?[]:(timelines.find(t=>t.player_id===pid)?.events||[]),conflicting?[]:observations.filter(o=>o.player_id===pid&&o.visibility==='public'&&o.status!=='deleted'),competitions,participantSets);
+ render(p,conflicting?[]:snapshotEvents(p,timelines),conflicting?[]:observations.filter(o=>o.player_id===pid&&o.visibility==='public'&&o.status!=='deleted'),competitions,participantSets);
 }).catch(err=>{console.error(err);area.innerHTML='<div class="pd-empty">선수 데이터를 불러오지 못했습니다.</div>'});
-function renderTimeline(events){if(!events.length)return'';return[...events].sort((a,b)=>String(b.start_date||b.year||'').localeCompare(String(a.start_date||a.year||''))).map(e=>{const period=e.end_date?`${val(e.start_date,e.year)} ~ ${e.end_date}`:`${val(e.start_date,e.year)} ~ 현재`;return`<div class="pd-timeline-item"><div class="pd-timeline-year">${esc(period)}</div><div><strong>${esc(e.team||e.organization||e.title||'-')}</strong><div>${esc([e.position,e.note].filter(Boolean).join(' · '))}</div></div></div>`}).join('')}
+// Historical snapshots used KVL-P for both domestic and international players.
+function snapshotEvents(player, timelines){
+ const system=player?.system;
+ if(!system||!Array.isArray(timelines))return [];
+ const id=system.player_id;
+ const international=/^KVL-I-\d{6}$/.test(id);
+ const raw=international?system.legacy_player_id:id;
+ if(international && id.replace('KVL-I-','KVL-P-')!==raw)return [];
+ const rows=timelines.filter(t=>t.player_id===raw);
+ if(rows.length!==1||!Array.isArray(rows[0].events))return [];
+ return rows[0].events.filter(e=>{
+  if(e.year!==2026||e.event_id!==raw+'-TL-001'||!Array.isArray(e.source_ids)||!e.source_ids.length||
+     !e.source_ids.every(s=>player.source_ids?.includes(s)))return false;
+  if(international)return e.event_type==='national_team' && e.organization===player.volleyball?.national_team;
+  return e.event_type==='education_team' && system.competition_level==='university' &&
+    (e.organization===player.current_roster?.school_name ||
+     (e.organization==='목포대학교' && player.current_roster?.school_name==='국립목포대학교' &&
+      e.source_ids.every(s=>s.includes('-UNIV-2026-MOKPO-'))));
+ });
+}
+function renderTimeline(events){if(!events.length)return'';return[...events].sort((a,b)=>String(b.start_date||b.year||'').localeCompare(String(a.start_date||a.year||''))).map(e=>{const period=e.year===2026 && ['national_team','education_team'].includes(e.event_type)?'2026년 명단 기준':e.end_date?`${val(e.start_date,e.year)} ~ ${e.end_date}`:`${val(e.start_date,e.year)} ~ 현재`;return`<div class="pd-timeline-item"><div class="pd-timeline-year">${esc(period)}</div><div><strong>${esc(e.team||e.organization||e.title||'-')}</strong><div>${esc([e.position,e.note].filter(Boolean).join(' · '))}</div></div></div>`}).join('')}
 function renderObservations(notes){if(!notes.length)return'';return[...notes].sort((a,b)=>String(b.observed_at||'').localeCompare(String(a.observed_at||''))).map(n=>`<div class="pd-observation"><div class="pd-observation-head"><strong>${esc(val(n.observed_at,'날짜 미상'))}</strong>${n.competition_id?`<span>${esc(n.competition_id)}</span>`:''}</div>${n.summary?`<p>${esc(n.summary)}</p>`:''}</div>`).join('')}
 function renderRosterHistory(p){const rows=Array.isArray(p.roster_history)?p.roster_history:[];if(rows.length<2)return'';return[...rows].sort((a,b)=>String(a.competition_start||a.competition_date||'').localeCompare(String(b.competition_start||b.competition_date||''))).map((r,index,arr)=>{const prev=arr[index-1];const heightChange=prev&&Number(r.height_cm)&&Number(prev.height_cm)?Number(r.height_cm)-Number(prev.height_cm):null;const change=heightChange===null?'':heightChange===0?'변화 없음':`${heightChange>0?'+':''}${heightChange}cm`;return`<div class="pd-history-row"><div><strong>${esc(r.competition_name||r.competition_id||'-')}</strong><small>${esc(r.competition_start||r.competition_date||'')}</small></div><span>${r.jersey_number!==undefined&&r.jersey_number!==''?`#${esc(r.jersey_number)}`:'-'}</span><span>${esc(primaryPosition(r.position_primary||r.position))}</span><span>${r.height_cm?`${esc(r.height_cm)}cm`:'-'}</span><span class="pd-change">${esc(change)}</span><span>${esc(r.school_name||'')}</span></div>`}).join('')}
 function renderAchievements(p){const awards=Array.isArray(p.awards)?p.awards:Array.isArray(p.achievements)?p.achievements:[];if(!awards.length)return'';return`<article class="pd-card pd-section"><h2>수상 경력</h2><div class="pd-list">${awards.map(a=>`<div>${esc(typeof a==='string'?a:[a.year,a.competition,a.title||a.award].filter(Boolean).join(' · '))}</div>`).join('')}</div></article>`}
