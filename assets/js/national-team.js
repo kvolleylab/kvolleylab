@@ -72,15 +72,8 @@
       row.insertCell().textContent = player.number ?? '';
       const cell = row.insertCell();
       const name = (archive ? player.name : player.name || player.fullName) || '';
-      if (!archive && player.player_id && name) {
-        const link = document.createElement('a');
-        link.className = 'nt-player-link';
-        link.href = 'player.html?id=' + encodeURIComponent(player.player_id);
-        link.textContent = name;
-        cell.append(link);
-      } else {
-        cell.textContent = name;
-      }
+      cell.textContent = name;
+      if (!archive && player.player_id) row.dataset.archiveId = player.player_id;
       row.insertCell().textContent = (archive ? player.korean : player.nameKo || player.korean) || '';
       const pos = document.createElement('span');
       pos.className = 'nt-pos';
@@ -138,6 +131,7 @@
       draw('nt' + key + 'Body', groups[status], status);
       el('nt' + key).textContent = el('nt' + key + 'Count').textContent = groups[status].length + '명';
     }
+    if (!archive) document.dispatchEvent(new Event('kvl:country-roster-ready'));
     el('ntReserveSection').hidden = !groups.reserve.length;
     el('ntTotal').textContent = list.length + '명';
   } catch {
