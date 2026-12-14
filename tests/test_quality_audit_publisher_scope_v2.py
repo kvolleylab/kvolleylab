@@ -23,6 +23,12 @@ def commit_script(name):
     file, job = STEPS[name]
     steps = yaml.safe_load((WORKFLOWS / (file + '.yml')).read_bytes())['jobs'][job]['steps']
     script, = [step['run'] for step in steps if 'git push origin HEAD:main' in step.get('run', '')]
+    if name == 'notices':
+        commit, = [step for step in steps if step.get('id') == 'commit']
+        push = next(step for step in steps if step.get('run') == script)
+        if steps.index(push) != steps.index(commit) + 1:
+            raise ValueError('Push must follow scope-checked commit')
+        return commit['run'] + '\n' + script
     return script
 
 
@@ -143,7 +149,7 @@ WRITERS = {
         '92f52c38e4a5dbbee19e3c886531defaa17ce9a124a4ca6dc41721a40c894a7f',
         {'derive-and-propose': ['contents', 'pull-requests']}),
     'kovo-official-notices-collector.yml': (
-        'faa7751690541c8af589cb1754027452078505237aea0831498ef92a42088ee1',
+        'bac5328920be11dce6e41b7d5aff4a54aa493ff1e9168725e32e81a5d0618baf',
         {'collect': ['contents', 'pages']}),
     'kvl-quality-audit-v1.yml': (
         'ceb064dd95dc8e367e30daa4a75f5928d03fd53a922956966db64f6763aed576',
@@ -194,6 +200,60 @@ class ReviewDriftTests(unittest.TestCase):
                 actual[Path(row['path']).name] = row['source_sha256'], jobs
         self.assertEqual(actual, WRITERS)
         self.assertEqual(sum(len(jobs) for _, jobs in actual.values()), 15)
+
+    def test_writer_entry_conditions(self):
+        # Grant snapshots alone do not explain which events may reach a writer.
+        writers = {}
+        for name, (_, jobs) in WRITERS.items():
+            workflow = yaml.safe_load((WORKFLOWS / name).read_bytes())
+            for key in jobs:
+                job = workflow['jobs'][key]
+                condition = job['if']
+                writers[name, key] = condition
+                if key == 'apply-reviewed':
+                    for clause in ("github.event_name == 'workflow_dispatch'",
+                                   "github.ref == 'refs/heads/fix/university-registration-2026'",
+                                   "github.actor_id == '293255989'",
+                                   "github.triggering_actor == github.actor",
+                                   "inputs.reviewed_sha == github.sha"):
+                        self.assertIn(clause, condition, name)
+                elif key == 'sources':
+                    for clause in ("github.event_name == 'workflow_dispatch'",
+                                   'github.sha == vars.KVL_AUDIT_SOURCE_APPROVED_SHA',
+                                   'github.workflow_sha == vars.KVL_AUDIT_SOURCE_APPROVED_SHA'):
+                        self.assertIn(clause, condition)
+                    auth, = [s for s in job['steps'] if s.get('id') == 'google-auth']
+                    self.assertEqual(set(auth['with']['access_token_scopes'].split(',')), {
+                        'https://www.googleapis.com/auth/drive.readonly',
+                        'https://www.googleapis.com/auth/spreadsheets.readonly'})
+                else:
+                    self.assertIn("github.ref == 'refs/heads/main'", condition, key)
+                if key in ('activate', 'sources'):
+                    self.assertIn("github.triggering_actor == 'kvolleylab'", condition)
+                if key in ('activate', 'player_master_access_check', 'player_current_value_check'):
+                    self.assertIn("github.event_name == 'workflow_dispatch'", condition)
+                if key == 'publish':
+                    self.assertIn("vars.KVL_VLEAGUE_UPDATE_APPROVED == 'true'", condition)
+                    self.assertIn("needs.lifecycle.outputs.allow_update == 'true'", condition)
+        self.assertEqual(len(writers), 15)
+
+    def test_notice_checkout_and_token_lifetime(self):
+        data = yaml.safe_load((WORKFLOWS / 'kovo-official-notices-collector.yml').read_bytes())
+        job = data['jobs']['collect']
+        steps = job['steps']
+        self.assertFalse(steps[0]['with']['persist-credentials'])
+        for block in (data, job):
+            self.assertNotIn('GH_TOKEN', block.get('env', {}))
+        grants = [step for step in steps if 'github.token' in str(step)]
+        push, pages = grants
+        self.assertEqual(push['if'], "steps.commit.outputs.changed == 'true'")
+        self.assertIn('git push origin HEAD:main', push['run'])
+        self.assertIn('gh auth git-credential', push['run'])
+        self.assertIn('git rev-parse HEAD', push['run'])
+        self.assertIn('git remote get-url --push origin', push['run'])
+        self.assertNotIn('--force', push['run'])
+        self.assertIn('/pages/builds', pages['run'])
+        self.assertLess(steps.index(push), steps.index(pages))
 
     def test_review_has_no_publish_or_schedule(self):
         data = yaml.safe_load((WORKFLOWS / 'kvl-workflow-safety-review.yml').read_bytes())
