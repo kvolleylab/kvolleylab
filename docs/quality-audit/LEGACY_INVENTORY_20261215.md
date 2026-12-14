@@ -1,6 +1,6 @@
 # 공개 근거 추가 확인 목록
 
-대상은 68개 파일, 4,515개 객체다. 같은 선수의 이력·검색어·여러 대회 기록이 각각 포함된다.
+대상은 67개 파일, 4,286개 객체다. 같은 선수의 이력·검색어·여러 대회 기록이 각각 포함된다.
 검색표에서 국내 프로 497개와 국제 442개의 ID·표시명·생년월일 값이 원본 JSON과 일치한다. 원본별 고유 ID는 470개이며 생년월일 공란 6개를 포함한다.
 선수 이력 450개의 원본 ID와 출처 연결을 확인했다. 공개 여부와 검색어의 실제 화면 동작은 별도다.
 
@@ -12,7 +12,6 @@
 | `data/timeline/player_timeline_v1.json` | 450 | 0 | 미등록 | `ec672e1940a7ffdcb3dbe92f78000973f55d72b418f08d0870a4b0a5349d8739` |
 | `data/master/player_master_pro_vleague_2026_27_v1.json` | 252 | 0 | 변경 검수 일치 | `e981d08a21d8872878cf369f50cce8c54431899184f2df6501843ba9b0864377` |
 | `data/competitions/university-league-men-2026/rosters.json` | 229 | 0 | 미등록 | `16095472c6849e338d47fef90a7811c0e82835969654bb9317b63b3cd7313474` |
-| `data/master/player_master_229_v2.json` | 229 | 0 | 변경 검수 일치 | `9475d8c02e22b8a7988629a480d5d125f1506082801d5ac0fd40bef671284ac2` |
 | `data/master/player_master_international_v1.json` | 221 | 0 | 미등록 | `715de82470c0466a4860c390d1e1ec1de5a0bd2310b1b8930a9317e52a5952e1` |
 | `data/seed/player_master_registration_batch_univ_2026_v1.json` | 207 | 0 | 미등록 | `c4d1117333c7d80a8ae5c1898f9e54d3a9e2786d714625a9b0039b4323a64845` |
 | `data/competitions/asian-games-men-2026/rosters.json` | 191 | 0 | 미등록 | `71652d930cad3dbd75279779458d2ea88dfa6725afe9452937490b67fea922ed` |
