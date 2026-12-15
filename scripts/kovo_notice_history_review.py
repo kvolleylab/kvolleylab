@@ -1,13 +1,16 @@
 """Read-only triage of five unresolved notices. Never grants a review or writes a ledger."""
 import argparse
+from datetime import datetime
+import html
+import re
 from collections import defaultdict
 import json
 from pathlib import Path
 import subprocess
 
 from apply_player_corrections_v2 import verify_sources
-from kovo_club_collect import providers
-from kovo_official_notices import detail, normalize_detail, request_json
+from kovo_club_collect import MEN_CODES, normalize, providers
+from kovo_official_notices import detail, korean_text, normalize_detail, request_json
 from kovo_team_roster_publish import TEAM_CODE_BY_NAME
 from kovo_club_view import OUTPUT
 
@@ -127,6 +130,74 @@ def compare(names, season, view, directory, teams, past):
     return len(linked)
 
 
+# This is a bounded check of recent non-pinned postings, not a full archive scan.
+LISTING = '/contents/news/official-notices?page=0&size=100&sort=order%2Cdesc&pinned=false'
+
+
+def window(payload, start):
+    page, rows = payload['page'], payload['content']
+    need(page['number'] == 0 and page['size'] == 100 and len(rows) == min(100, page['totalElements'])
+         and rows and len({r['id'] for r in rows}) == len(rows), 'listing_incomplete')
+    dates = [datetime.fromisoformat(r['createdAt']) for r in rows]
+    need(dates == sorted(dates, reverse=True) and dates[-1].date() < start, 'listing_window')
+    return [(r['id'], r['createdAt']) for r, stamp in zip(rows, dates) if stamp.date() >= start]
+
+
+def inspect_text(data, names, originals):
+    number, stamp = data['id'], data['createdAt']
+    if number in originals:
+        need(normalize_detail(data) == originals[number], 'source_changed')
+    title = korean_text(data['titles'], 'title')
+    body = korean_text(data['bodies'], 'body')
+    text = ''.join(html.unescape(re.sub('<[^>]*>', ' ', body)).split())
+    need(text and title.strip(), 'missing_text')
+    for name, (_, _, source) in names.items():
+        if number != source and stamp >= originals[source]['published_at']:
+            need(''.join(name.split()) not in ''.join(title.split()) + text, 'later_name_mention')
+
+
+def active_check(names, teams, directory, clubs):
+    need(set(clubs) == MEN_CODES, 'team_coverage')
+    keys = set()
+    for code, raw in clubs.items():
+        for _, name, _, key in normalize(raw, teams[code]):
+            need(key not in keys, 'duplicate_active_key')
+            need(''.join(name.split()) not in names, 'active_name_match')
+            keys.add(key)
+    observed = set()
+    for name, (code, status, _) in names.items():
+        player = one((x for x in directory if x['name'] == name and x['teamCode'] == teams[code]), 'directory')
+        key = player['playerCode']
+        need(isinstance(key, str) and re.fullmatch(r'[0-9]{7}', key) and key not in observed, 'player_key')
+        observed.add(key)
+        need(player['status'] == [status] and key not in keys, 'active_key_match')
+        need(sum(x['playerCode'] == key for x in directory) == 1, 'duplicate_profile')
+    return len(keys)
+
+
+def follow_up(fetch=request_json, get_detail=detail):
+    notices = read(NOTICES + 'index.json')['notices']
+    names = cases(notices, read(NOTICES + 'roster_review_queue.json')['blocked_events'],
+                  read('data/player-updates/official_candidates.json')['candidates'])
+    originals = {n['id']: n for n in notices if n['id'] in PINS}
+    start = min(datetime.fromisoformat(n['published_at']).date() for n in originals.values())
+    listing = fetch(LISTING)
+    entries = window(listing, start)
+    need(set(originals) <= {number for number, _ in entries}, 'missing_source')
+    for number, stamp in entries:
+        data = get_detail(number)
+        need(data['id'] == number and data['createdAt'] == stamp, 'detail_mismatch')
+        inspect_text(data, names, originals)
+    teams = providers(read('data/kovo/vleague/2026-27/state_v1.json'))
+    directory = fetch('/players?gender=MALE')
+    clubs = {code: fetch('/teams/' + teams[code] + '/players') for code in sorted(MEN_CODES)}
+    total = active_check(names, teams, directory, clubs)
+    need(fetch(LISTING) == listing, 'listing_changed')
+    return dict(review='HOLD', notices=len(originals), players=len(names), checked_texts=len(entries),
+                latest_post=entries[0][0], teams=len(clubs), roster_rows=total, directory_rows=len(directory),
+                later_mentions=0, active_matches=0, history='NOT_RUN')
+
+
 def run(live):
     notices = read(NOTICES + 'index.json')['notices']
     names = cases(notices, read(NOTICES + 'roster_review_queue.json')['blocked_events'],
@@ -149,9 +220,12 @@ def run(live):
 
 if __name__ == '__main__':
     cli = argparse.ArgumentParser()
-    cli.add_argument('--live', action='store_true', help='Compare official public KOVO documents and directory')
+    mode = cli.add_mutually_exclusive_group()
+    mode.add_argument('--follow-up', action='store_true', help='Check subsequent text and all active male squads without Git history')
+    mode.add_argument('--live', action='store_true', help='Compare official public KOVO documents and directory')
     try:
-        print(json.dumps(run(cli.parse_args().live)))
+        args = cli.parse_args()
+        print(json.dumps(follow_up() if args.follow_up else run(args.live)))
     except Exception as exc:
         print(json.dumps(dict(review='HOLD', official='NOT_VERIFIED',
                              reason=str(exc) if type(exc) is ReviewHold else type(exc).__name__)))
