@@ -83,18 +83,62 @@ def international(workbook, bundle):
     return result
 
 
+def review_missing_birth(player, row, profiles, roster, links, corrections):
+    """Classify a display source without resolving dates or joining accounts."""
+    ident, club = player['identity'], player['current_roster']
+    pid, name = player['system']['player_id'], ident['name_ko']
+    team, number = club['team_code'], club['jersey_number']
+    check(row[5] == club['position'], 'Sheet position differs on missing birth')
+    matches = [x for x in profiles if (x['gender'], x['team'], x['name'], x['number'], x['position']) ==
+               (ident['gender'], team, name, number, club['position'])]
+    check(len(matches) == 1 and matches[0].get('profileCode'), 'Missing or ambiguous KOVO profile')
+    profile = matches[0]
+    current = [x for x in roster[team]['players'] if x.get('playerId') == pid]
+    check(len(current) == 1 and (current[0]['name'], current[0]['number'], current[0]['position']) ==
+          (name, number, club['position']), 'Roster identity mismatch')
+    entry = current[0]
+    date = row[4].replace('.', '-')
+    check(bool(date) and not entry.get('dob') and profile.get('dob'), 'Missing or resolved date evidence')
+    if profile.get('calendarUnspecified'):
+        check(entry.get('dobStatus') == 'calendar-unconfirmed' and entry['sourceDob'] == profile['dob'],
+              'Calendar evidence changed')
+        category = 'calendar_pending'
+    else:
+        check(entry.get('dobStatus') == 'source-conflict' and date == entry['comparisonDob']
+              and entry['sourceDob'] != date and profile['dob'] in (date, entry['sourceDob']),
+              'Date evidence changed')
+        category = 'profile_matches_sheet' if date == profile['dob'] else 'profile_differs_sheet'
+    if row[7] and row[7] != pid:
+        legacy = [r for r in corrections if r['new_id'] == pid and r['name'] == name
+                  and r['team'] == team and r['gender'] == ident['gender'] and r['number'] == number]
+        check(len(legacy) == 1, 'Missing professional ID correction')
+        old = legacy[0]['old_id']
+        owners = [x for x in links if x['player_id'] == old]
+        national = [x for x in links if x['player_id'] == row[7]]
+        check(old != row[7] and len(owners) == 1 and owners[0]['name_ko'] != name
+              and len(national) == 1 and national[0]['name_ko'] == name
+              and national[0]['birth_date'] == date and not any(x['player_id'] == pid for x in links),
+              'National and professional ID separation needs review')
+    return category
+
+
 def domestic(sheet, gender):
     values = json.loads(sheet.read_bytes())
     if isinstance(values, dict):
         values = values['values']
     source = pro_sheet(dict(range=RANGE, majorDimension='ROWS', values=values))
     reviewed = {r['id'] for r in source['rows'] if r['reviewed'] and r['dob']}
-    rows = [r for r in values[1:] if any(r)]
+    rows = [r + [''] * (11 - len(r)) for r in values[1:] if any(r)]
     check(len(rows) == {'M': 127, 'W': 121}[gender] and
           all(r[0] == {'M': '남', 'W': '여'}[gender] for r in rows), 'Sheet scope')
     def fields(r):
         return (r[1], str(r[2]), r[3], r[4].replace('.', '-'), r[5])
     catalog = read('data/master/player_master_pro_vleague_2026_27_v1.json')
+    profiles = read('data/team-rosters/v-league/kovo-profile-reviews-2026-27.json')['players']
+    division = 'men' if gender == 'M' else 'women'
+    roster = read(f'data/competitions/v-league-{division}-2026-27/rosters.json')
+    links = read('data/national/player_id_links_v1.json')['links']
+    corrections = read('config/quality-audit/player-corrections-v2.json')['id_corrections']
     result, used = Counter(), set()
     for p in catalog:
         i, c = p['identity'], p['current_roster']
@@ -113,6 +157,7 @@ def domestic(sheet, gender):
             result['field_difference'] += 1
             if not i['birth_date']:
                 result['blank_local_birth'] += 1
+                result[review_missing_birth(p, row, profiles, roster, links, corrections)] += 1
             if row[7] and row[7] != pid:
                 result['different_id_on_exception'] += 1
             continue
