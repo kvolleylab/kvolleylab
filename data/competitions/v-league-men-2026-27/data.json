@@ -1753,39 +1753,34 @@
       },
       "venueLabel": "천안 유관순체육관",
       "localTimeLabel": "한국 현지 19:00 KST",
-      "status": "live",
+      "status": "final",
       "officialSourceKey": "023:001:MALE:77",
       "source": "https://user-api.kovo.co.kr/stat/game-schedule?gcode=001&seasonCode=023&leagueCode=201&gender=1&page=0&size=200",
-      "updatedAt": "2026-12-15T12:05:02+00:00",
-      "liveScore": {
+      "updatedAt": "2026-12-15T12:24:51+00:00",
+      "score": {
         "home": 1,
-        "away": 2,
-        "sourceKey": "023:001:MALE:77",
-        "observedAt": "2026-12-15T12:05:02+00:00"
+        "away": 3,
+        "sets": [
+          {
+            "home": 21,
+            "away": 25
+          },
+          {
+            "home": 25,
+            "away": 20
+          },
+          {
+            "home": 19,
+            "away": 25
+          },
+          {
+            "home": 20,
+            "away": 25
+          }
+        ]
       },
-      "liveSets": [
-        {
-          "home": 21,
-          "away": 25,
-          "status": "completed",
-          "observedAt": "2026-12-15T12:05:02+00:00",
-          "sourceUrl": "https://user-api.kovo.co.kr/stat/real-time?season=023&round=2&gnum=77&gcode=001&hcode=1005&acode=1009&page=0&size=1"
-        },
-        {
-          "home": 25,
-          "away": 20,
-          "status": "completed",
-          "observedAt": "2026-12-15T12:05:02+00:00",
-          "sourceUrl": "https://user-api.kovo.co.kr/stat/real-time?season=023&round=2&gnum=77&gcode=001&hcode=1005&acode=1009&page=0&size=1"
-        },
-        {
-          "home": 19,
-          "away": 25,
-          "status": "completed",
-          "observedAt": "2026-12-15T12:05:02+00:00",
-          "sourceUrl": "https://user-api.kovo.co.kr/stat/real-time?season=023&round=2&gnum=77&gcode=001&hcode=1005&acode=1009&page=0&size=1"
-        }
-      ]
+      "scoreVerification": true,
+      "scoreSourceUrl": "https://user-api.kovo.co.kr/stat/real-time?season=023&round=2&gnum=77&gcode=001&hcode=1005&acode=1009&page=0&size=1"
     },
     {
       "id": "VL2627-M-040",
@@ -3539,16 +3534,16 @@
           "en": "HDC"
         },
         "poolId": "LEAGUE",
-        "games": 11,
+        "games": 12,
         "wins": 8,
-        "losses": 3,
+        "losses": 4,
         "points": 23,
-        "setWins": 27,
-        "setLosses": 17,
-        "pointsFor": 1033,
-        "pointsAgainst": 970,
-        "setRatio": "1.588",
-        "pointRatio": "1.065",
+        "setWins": 28,
+        "setLosses": 20,
+        "pointsFor": 1118,
+        "pointsAgainst": 1065,
+        "setRatio": "1.400",
+        "pointRatio": "1.050",
         "statusLabel": "1위"
       },
       {
@@ -3623,16 +3618,16 @@
           "en": "WRC"
         },
         "poolId": "LEAGUE",
-        "games": 10,
-        "wins": 5,
+        "games": 11,
+        "wins": 6,
         "losses": 5,
-        "points": 14,
-        "setWins": 17,
-        "setLosses": 21,
-        "pointsFor": 858,
-        "pointsAgainst": 856,
-        "setRatio": "0.810",
-        "pointRatio": "1.002",
+        "points": 17,
+        "setWins": 20,
+        "setLosses": 22,
+        "pointsFor": 953,
+        "pointsAgainst": 941,
+        "setRatio": "0.909",
+        "pointRatio": "1.013",
         "statusLabel": "5위"
       },
       {
@@ -3746,14 +3741,14 @@
   },
   "activeOverviewNote": "KOVO 공식 경기 결과와 순위를 대조해 반영합니다.",
   "regularSeasonComplete": false,
-  "standingsNote": "KOVO 공식 결과·순위 대조 · 38/126경기 종료 · 2026-12-15 21:05 KST 반영",
-  "updatedAt": "2026-12-15T12:05:02+00:00",
+  "standingsNote": "KOVO 공식 결과·순위 대조 · 39/126경기 종료 · 2026-12-15 21:24 KST 반영",
+  "updatedAt": "2026-12-15T12:24:51+00:00",
   "automation": {
     "version": 2,
     "source": "KOVO_PUBLIC_STAT_API",
     "standingsSource": "https://user-api.kovo.co.kr/stat/league/team-rank?seasonCode=023&leagueCode=201&gender=1&round=0&page=0&size=30",
     "regularSeasonOnly": false,
-    "completedMatches": 38,
+    "completedMatches": 39,
     "postseason": {
       "matched": 0,
       "completed": 0,
