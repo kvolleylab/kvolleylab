@@ -1574,6 +1574,19 @@
       "sha256": "6cf951278c77c80e6c387120fba5681307fd63021c7c02c6f27567b908b72941",
       "evidence": "docs/quality-audit/DEVELOPMENT_REVIEW_20261214.md",
       "review_note": "기존 공개 대회 색인 89개 중 여자 아시안게임 14개국만 일반 명단 설명으로 낮춤. 기존 출처 경로와 인원, 국가 코드 보존. 선수 원본 또는 개인별 공개 승인을 포함하지 않는다."
+    },
+    "data/entries/vnl-2026-men-v25.json": {
+      "access_level": "PUBLIC",
+      "record_status": "VERIFIED",
+      "source_ids": [
+        "KVL-COMP-000001",
+        "data/competitions/vnl-men-2026/data.json",
+        "sha256:94ae2407656360ed48e7d71f9ea144765b634282f375541b3b9d24877a998f18"
+      ],
+      "verified_at": "2026-12-15",
+      "sha256": "476abb18fba3e72ee65d4d62ab48914db475b1d328d5e25357f8f4039dbcb7a1",
+      "evidence": "docs/quality-audit/JPN_V25_REVIEW_20261215.md",
+      "review_note": "소유자 승인 범위는 예상 연봉 필드 16개만 삭제한 일본 v25 파일 한 개다. 기존 한글명과 나머지 값을 보존했다. 이후 수정본에는 적용하지 않는다."
     }
   }
 }
