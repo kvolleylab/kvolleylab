@@ -50,6 +50,8 @@ function validDate(value){
 function expectations(){
  const national=json('data/national/player_id_links_v1.json').links;
  const pro=json('data/master/player_master_pro_vleague_2026_27_v1.json');
+ const park=one(pro,p=>p.system?.player_id==='KVL-P-001843');
+ requireTrue(park.system.legacy_player_id==='KVL-P-001646'&&park.identity.name_ko==='박상우'&&park.identity.birth_date==='',215);
  const registration=json('data/kovo/official-notices/2026-27/draft_registration_bridge.json').registered;
  const target=one(national,p=>p.player_id===TARGET);
  const linked=one(registration,p=>p.player_id===TARGET);
@@ -387,6 +389,11 @@ async function main(){
       requireTrue(await choice.locator('a').count()===1,212);
       await choice.locator('a[href*="scope=pro"]').click();
       const expected={id:legacy.new_id,name:legacy.name,dob:legacy.dob||'-'};
+      // The reviewed KOVO date is display-only. Keep the identity record empty.
+      if(legacy.old_id==='KVL-P-001646'){
+       requireTrue(legacy.new_id==='KVL-P-001843'&&legacy.name==='박상우'&&legacy.dob===null,214);
+       expected.dob='2003-08-08 (KOVO 표기)';
+      }
       const result=await detailEvidence(page,expected,'pro');verifyIdentity(result);
       requireTrue(result.private_or_compare_controls===0,209);return {...result,private_owner_not_exposed:true};
      });
