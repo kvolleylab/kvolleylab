@@ -29,11 +29,14 @@ const safe=v=>(v===undefined||v===null||v==="")?"-":v;
 async function load(){
   try{
     const [master,roster]=await Promise.all([
-      fetch("../data/master/player_master.json?v=2").then(r=>{if(!r.ok)throw new Error(`Master HTTP ${r.status}`);return r.json()}),
+      fetch("../data/master/player_master_229_v2.json?v=9475d8c0").then(r=>{if(!r.ok)throw new Error(`Master HTTP ${r.status}`);return r.json()}),
       fetch("../data/domestic/inha_roster_2026.json?v=1").then(r=>{if(!r.ok)throw new Error(`Roster HTTP ${r.status}`);return r.json()})
     ]);
     const rosterMap=new Map(roster.map(r=>[r.player_id,r]));
-    players=master.filter(p=>rosterMap.has(p.system?.player_id)).map(p=>({
+    players=master.filter(p=>{
+      const r=rosterMap.get(p.system?.player_id);
+      return r&&p.current_roster?.school_name===r.school_name&&p.current_roster?.season===r.season;
+    }).map(p=>({
       player_id:p.system?.player_id||"",display_code:p.system?.display_code||"",name_ko:p.identity?.name_ko||"",name_en:p.identity?.name_en||"",birth_date:p.identity?.birth_date||"",height_cm:p.physical?.height_cm||"",weight_kg:p.physical?.weight_kg||"",...(rosterMap.get(p.system?.player_id)||{})
     }));
     render();
