@@ -78,3 +78,35 @@ test('VNL v25 membership requires one official URL and DOB in the right country'
  assert.ok(row);
  assert.equal(lookup(first,{rosters:{ARG:{players:[row,row]}}}),'');
 });
+
+test('U-League names use the reviewed master, without losing primary positions',()=>{
+ const teams=json('competitions/university-league-men-2026/rosters');
+ const ids=new Set(),master=new Map(university.map(x=>[x.system.player_id,x]));
+ for(const t of Object.values(teams))for(const p of t.players){
+  assert.ok(!ids.has(p.playerId));ids.add(p.playerId);
+  const m=master.get(p.playerId),r=m.current_roster;
+  assert.deepEqual([p.name,p.en,p.number,p.club.name,p.dob,p.heightCm,p.position],
+   [m.identity.name_ko,m.identity.name_ko,r.jersey_number,r.school_name,m.identity.birth_date,
+    m.physical.height_cm,r.position.split('/')[0]]);
+ }
+ assert.equal(ids.size,229);
+});
+test('KOVO display dates require a unique season row and never change identity',()=>{
+ const display=vm.runInNewContext(detail.slice(detail.indexOf('function kovoDisplayBirth('),detail.indexOf('// A personal profile'))+';kovoDisplayBirth');
+ const reviews=json('team-rosters/v-league/kovo-profile-reviews-2026-27');
+ const dates={'최민호':'1988-04-19','하승우':'1995-06-02','박상우':'2003-08-08','정호영':'2001-08-23','표승주':'1992-08-07','김채원':'1997-08-15'};
+ const players=pro.filter(p=>!p.identity.birth_date);
+ assert.equal(players.length,6);
+ for(const p of players){
+  const orig=JSON.stringify(p),name=p.identity.name_ko;
+  const roster=json('competitions/v-league-'+(p.identity.gender==='M'?'men':'women')+'-2026-27/rosters');
+  const expected=dates[name]+(name==='김채원'?' (KOVO 표기 · 음력/양력 미표기)':' (KOVO 표기)');
+  assert.equal(display(p,roster,reviews),expected);
+  assert.equal(display(p,roster,{...reviews,players:reviews.players.concat(reviews.players)}),'');
+  assert.equal(display(p,roster,{...reviews,season:'2027-28'}),'');
+  assert.equal(display(p,{},reviews),'');
+  assert.equal(display(p,roster,{}),'');
+  assert.equal(display({...p,system:{...p.system,competition_level:'national'}},roster,reviews),'');
+  assert.equal(JSON.stringify(p),orig);
+ }
+});

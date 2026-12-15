@@ -89,3 +89,28 @@ class UniversitySnapshotReview(unittest.TestCase):
             self.assertFalse(approved())
             entry['sha256'] = hashlib.sha256(file.read_bytes()).hexdigest()
             self.assertFalse(approved())
+
+
+class UniversityRosterChangeReview(unittest.TestCase):
+    def test_name_correction_is_exact_and_does_not_grant_full_publication(self):
+        import hashlib
+        import tempfile
+        from quality_audit.export_gate import validate_changed
+        key = 'data/competitions/university-league-men-2026/rosters.json'
+        reviews = evidence.load_existing_reviews(ROOT)
+        raw = (ROOT / key).read_bytes()
+        self.assertEqual(validate_changed(ROOT, [key], reviews), [])
+        self.assertFalse(evidence.has_existing_file_review(ROOT, key, reviews))
+        self.assertTrue((ROOT / reviews[key]['evidence']).is_file())
+        prior = raw
+        for name, old in [('박경빈', '박건빈'), ('신준우', '신주우')]:
+            self.assertEqual(prior.count(name.encode()), 2)
+            prior = prior.replace(name.encode(), old.encode())
+        self.assertEqual(hashlib.sha256(prior).hexdigest(),
+                         '16095472c6849e338d47fef90a7811c0e82835969654bb9317b63b3cd7313474')
+        with tempfile.TemporaryDirectory() as directory:
+            target = Path(directory) / key
+            target.parent.mkdir(parents=True)
+            for unapproved in (prior, raw + b' '):
+                target.write_bytes(unapproved)
+                self.assertEqual(validate_changed(directory, [key], reviews), [key])
