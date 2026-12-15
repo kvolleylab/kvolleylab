@@ -61,3 +61,20 @@ test('all 450 snapshots match their source and do not cross namespaces',()=>{
  }
  assert.deepEqual([active,reserve],[200,21]);
 });
+test('VNL v25 membership requires one official URL and DOB in the right country',()=>{
+ const lookup=vm.runInNewContext(detail.slice(detail.indexOf('function verifiedEntry('),detail.indexOf('// Historical snapshots'))+';verifiedEntry');
+ const data=json('competitions/vnl-men-2026/data');
+ const counts={Active:0,Reserve:0,unknown:0},changed=[];
+ for(const p of international){
+  const actual=lookup(p,data);
+  counts[actual||'unknown']++;
+  if(actual&&actual!==p.volleyball.entry_status)changed.push(p.system.player_id.slice(-3));
+  assert.equal(lookup({...p,identity:{birth_date:'1900-01-01'}},data),'');
+  assert.equal(lookup(p,{}),'');
+ }
+ assert.deepEqual(counts,{Active:153,Reserve:25,unknown:43});
+ assert.deepEqual(changed.sort(),['349','367','381','386']);
+ const first=international[0],row=data.rosters.ARG.players.find(r=>r.vnlProfile===first.links.fivb_profile);
+ assert.ok(row);
+ assert.equal(lookup(first,{rosters:{ARG:{players:[row,row]}}}),'');
+});

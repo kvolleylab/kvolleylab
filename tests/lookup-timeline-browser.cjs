@@ -43,7 +43,8 @@ async function check(browser,width){
   assert.equal(new Set(ids).size,48);
   assert.equal(ids.length,48);
   assert.equal(ids.filter(x=>x.startsWith('KVL-I-')).length,45);
-  const targets=width>500?ids:[ids.find(id=>id.startsWith('KVL-I-')),ids.find(id=>id.startsWith('KVL-P-'))];
+  const targets=Array.from(new Set([...(width>500?ids:[ids.find(id=>id.startsWith('KVL-P-'))]),
+    ...['349','367','381','386','283'].map(n=>'KVL-I-000'+n)]));
   await chunks([...targets,'KVL-I-000248','KVL-P-000248','KVL-P-000001'],4,async id=>{
    const page=await context.newPage();
    await page.goto(origin+'/player.html?id='+id);
@@ -53,7 +54,15 @@ async function check(browser,width){
    if(id.startsWith('KVL-I-')||id==='KVL-P-000001'){
     assert.equal(await event.count(),1);
     assert.match(await event.innerText(),/2026년 명단 기준/);
-    if(id.startsWith('KVL-I-'))assert.match(await event.innerText(),/2026 VNL/);
+    if(id.startsWith('KVL-I-')){
+     const label=await event.innerText();
+     assert.match(label,/2026 VNL v25/);
+     if(['349','367','381','386'].includes(id.slice(-3)))assert.match(label,/Reserve/);
+     if(id==='KVL-I-000283'){
+      assert.match(label,/엔트리 미확인/);
+      assert.doesNotMatch(await page.locator('#playerArea').innerText(),/대표팀 · Active/);
+     }
+    }
    }else assert.equal(await event.count(),0);
    await page.close();
   });
