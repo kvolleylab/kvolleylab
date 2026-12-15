@@ -194,17 +194,79 @@ class NoticeApplicationEvidence(unittest.TestCase):
         self.assertEqual(correction['position_change_evidence']['event_id'], '157686-01')
         self.assertEqual(len(expected_ids), len(events))
         result = notices(root)
-        self.assertEqual(result['outcome'], 'NOT VERIFIED')
-        self.assertEqual(result['count'], len(events))
+        reviewed = {'158242-01', '158318-01', '158323-01', '158486-01', '158551-01', '160592-01'}
         unresolved = {item['entity'] for item in result['findings']}
-        # Only this source-linked event has independently reviewed application
-        # evidence. New candidates must remain unresolved until such evidence
-        # is separately reviewed; queue growth is never an automatic PASS.
-        self.assertEqual(unresolved, expected_ids - {'158242-01'})
+        self.assertTrue(reviewed <= expected_ids)
+        self.assertEqual(result['count'], len(events))
+        self.assertEqual(unresolved, expected_ids - reviewed)
+        self.assertEqual(result['outcome'], 'NOT VERIFIED' if unresolved else 'PASS')
         self.assertEqual(len(result['findings']), len(unresolved))
-        self.assertNotIn('157686-01', unresolved)
-        self.assertNotIn('158242-01', unresolved)
+        self.assertIn('자유신분 8명, 군 복무 1명', result['note'])
         self.assertEqual(result['covered_entities'], sorted(expected_ids))
+
+
+class HistoricalReviewContract(unittest.TestCase):
+    def setUp(self):
+        from scripts.quality_audit import notice_evidence_v2 as proof
+        self.proof = proof
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root = Path(tmp.name)
+        repo = Path(__file__).resolve().parents[1]
+        for key in set(proof.SNAPSHOT) | {proof.CANDIDATES, QUEUE, REVIEW, DATA}:
+            dest = self.root / key
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            dest.write_bytes((repo / key).read_bytes())
+
+    def test_every_proof_input_is_pinned(self):
+        for key in self.proof.SNAPSHOT:
+            path = self.root / key
+            before = path.read_bytes()
+            with self.subTest(key=key):
+                path.write_bytes(before + b' ')
+                self.assertEqual(notices(self.root)['outcome'], 'NOT VERIFIED')
+                path.unlink()
+                self.assertEqual(notices(self.root)['outcome'], 'NOT VERIFIED')
+            path.write_bytes(before)
+
+    def test_no_silent_deletion_or_inherited_approval(self):
+        path = self.root / QUEUE
+        original = json.loads(path.read_bytes())
+        for row in original['blocked_events']:
+            data = deepcopy(original)
+            data['blocked_events'].remove(row)
+            path.write_text(json.dumps(data))
+            self.assertEqual(notices(self.root)['outcome'], 'NOT VERIFIED')
+        data = deepcopy(original)
+        data['blocked_events'].append(dict(data['blocked_events'][0], event_id='999999-01',
+                                           notice_id=999999, source_url=URL))
+        path.write_text(json.dumps(data))
+        result = notices(self.root)
+        self.assertEqual(result['outcome'], 'NOT VERIFIED')
+        self.assertEqual([x['entity'] for x in result['findings']], ['999999-01'])
+
+    def test_changed_candidate_blocks_all_five(self):
+        path = self.root / self.proof.CANDIDATES
+        data = json.loads(path.read_bytes())
+        next(x for x in data['candidates'] if x['source_url'].endswith('/158486'))['gender'] = '여'
+        path.write_text(json.dumps(data))
+        self.assertEqual(len(notices(self.root)['findings']), 5)
+
+    def test_military_period_release_binding_and_new_roster_row(self):
+        import kovo_notice_history_review as history
+        read = lambda key: json.loads((self.root / key).read_bytes())
+        names = history.cases(read(INDEX)['notices'], read(QUEUE)['blocked_events'],
+                              read(self.proof.CANDIDATES)['candidates'])
+        for mutation in ('military', 'release', 'registration'):
+            season, view, profiles = read(ROSTER), read(self.proof.OUTPUT), read(self.proof.PROFILES)
+            if mutation == 'military':
+                next(p for p in profiles['players'] if p.get('statusNotice') == 160592)['period'] = ''
+            elif mutation == 'release':
+                profiles['freeAgencyNotices'][0]['players'][0]['lastChangeNotice'] = 0
+            else:
+                season['OKF']['players'].append({'name': '박성진'})
+            with self.subTest(mutation=mutation), self.assertRaises(ValueError):
+                self.proof.reconcile_players(names, season, view, profiles)
 
 
 if __name__ == '__main__':

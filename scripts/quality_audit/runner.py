@@ -300,8 +300,27 @@ def notices(root):
         except (OSError, ValueError, KeyError, TypeError, AttributeError):
             return False
 
+    # Owner-approved 2026-12-15 historical evidence only. The underlying
+    # collector queue and registration decisions remain untouched.
+    from .notice_evidence_v2 import PINS, REPORT, snapshot
+    historical = {}
+    required = {str(n) + '-01' for n in PINS}
+    if (Path(root) / REPORT).is_file() or required.intersection(ids) or any(
+            str(n.get('id')) + '-01' in required for n in originals):
+        missing = (required | {'158242-01'}).difference(ids)
+        for eid in sorted(missing):
+            findings.append(finding('NOTICE_MISSING_REVIEW_EVENT', 'notices', eid,
+                                    status='NOT VERIFIED', path=base + 'roster_review_queue.json',
+                                    actual='missing snapshot event', expected='preserved event or new review'))
+        try:
+            historical = snapshot(root, events)
+        except (OSError, ValueError, KeyError, TypeError, AttributeError, IndexError):
+            historical = {}
+
     for event in events:
         eid = event['event_id']; covered.append(eid)
+        if eid in historical:
+            continue
         if applied_event(event):
             applied += 1
             continue
@@ -312,7 +331,10 @@ def notices(root):
                                 expected='unique original event, reviewed identity and exact source-linked current fields'))
     c = assessed('notices', findings, count=len(covered), covered=covered,
                  note=('공시 큐 전체 ' + str(len(covered)) + '건; 현재 원문 출처·검수 사건 필드 적용 확인 ' +
-                       str(applied) + '건. 선수 전체 검수 상태·현재 등록·공개등급 자동 확정 아님'))
+                       str(applied) + '건. 12월 15일 검수 근거 일치 ' + str(len(historical)) +
+                       '건(자유신분 ' + str(sum(n for k, n in historical.values() if k.startswith('free_'))) +
+                       '명, 군 복무 ' + str(sum(n for k, n in historical.values() if k == 'military_season_only')) +
+                       '명). 현재 등록·공개등급 자동 확정 아님'))
     return c
 
 
