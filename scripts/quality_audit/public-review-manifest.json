@@ -1574,6 +1574,21 @@
       "sha256": "6cf951278c77c80e6c387120fba5681307fd63021c7c02c6f27567b908b72941",
       "evidence": "docs/quality-audit/DEVELOPMENT_REVIEW_20261214.md",
       "review_note": "기존 공개 대회 색인 89개 중 여자 아시안게임 14개국만 일반 명단 설명으로 낮춤. 기존 출처 경로와 인원, 국가 코드 보존. 선수 원본 또는 개인별 공개 승인을 포함하지 않는다."
+    },
+    "data/competitions/university-league-men-2026/rosters.json": {
+      "access_level": "PUBLIC",
+      "record_status": "VERIFIED",
+      "source_ids": [
+        "KVL-COMP-000002",
+        "data/master/player_master_229_v2.json",
+        "sha256:9475d8c02e22b8a7988629a480d5d125f1506082801d5ac0fd40bef671284ac2",
+        "KVL-P-000010",
+        "KVL-P-000165"
+      ],
+      "verified_at": "2026-12-15",
+      "sha256": "814da8f4231fbc060e01b235296ada8d4a9450d9eaaf423c775d56a2133a39a4",
+      "evidence": "docs/quality-audit/ULEAGUE_NAME_REVIEW_20261215.md",
+      "review_note": "PR #476 인하대 6번 박경빈·조선대 15번 신준우의 name 및 en 정정 2건에 한해 소유자가 변경 검수 등록을 승인했다. 229명 전체 공개 등급, 원장 쓰기, 후속 버전과 운영 배포는 제외한다."
     }
   }
 }
