@@ -29,7 +29,7 @@ test('six owner-reviewed names use the exact existing IDs and affiliations',()=>
  assert.deepEqual(current.slice(0,old.length),old);assert.equal(current.length-old.length,6);
  for(const c of approved){const entry=current.find(x=>x.player_id===c.player_id&&x.changed_at==='2026-10-24');assert.equal(entry.before,c.before);assert.equal(entry.after,c.after);assert.equal(entry.review_status,'approved_by_project_owner');assert.equal(entry.source_urls.length,2)}
 });
-test('all source fields retain the six historical corrections plus exactly three newly approved names',()=>{
+test('all source fields retain the six historical corrections plus three school and two U-League corrections',()=>{
  for(const f of ['data/master/player_master.json','data/master/player_master_229_v2.json']){
   const before=JSON.parse(original(f)),after=json(f);assert.equal(after.length,before.length);
   if(f==='data/master/player_master_229_v2.json'){
@@ -43,7 +43,30 @@ test('all source fields retain the six historical corrections plus exactly three
   const before=JSON.parse(original(f)),after=json(f);assert.equal(after.players.length,before.players.length);for(let i=0;i<before.players.length;i++){const b=before.players[i],a=after.players[i];if(b.id==='KVL-P-001462'){assert.equal(a.name,'이소민');a.name=b.name}}assert.deepEqual(after,before,f)
  }
  for(const f of ['data/competitions/university-league-men-2026/rosters.json','data/competitions/university-league-women-2026/rosters.json']){
-  const before=JSON.parse(original(f)),after=json(f);for(const [team,g]of Object.entries(before)){for(let i=0;i<(g.players||[]).length;i++){const b=g.players[i],a=after[team].players[i],c=byId.get(b.playerId);if(c){assert.equal(a.name,c.after);assert.equal(a.en,c.after);a.name=b.name;a.en=b.en}}}assert.deepEqual(after,before,f)
+  const before=JSON.parse(original(f)),after=json(f);
+  // Restore only the four reviewed U-League strings before the full historical comparison.
+  if(f==='data/competitions/university-league-men-2026/rosters.json'){
+   for(const [team,id,number,oldName,newName] of [
+    ['INHA','KVL-P-000010',6,'박건빈','박경빈'],
+    ['CHOSUN','KVL-P-000165',15,'신주우','신준우'],
+   ]){
+    const matches=after[team].players.filter(p=>p.playerId===id);
+    assert.equal(matches.length,1);
+    const player=matches[0];
+    assert.equal(player.number,number);
+    for(const key of ['name','en']){
+     assert.equal(player[key],newName);
+     player[key]=oldName;
+    }
+   }
+  }
+  for(const [team,g] of Object.entries(before)){
+   for(let i=0;i<(g.players||[]).length;i++){
+    const b=g.players[i],a=after[team].players[i],c=byId.get(b.playerId);
+    if(c){assert.equal(a.name,c.after);assert.equal(a.en,c.after);a.name=b.name;a.en=b.en}
+   }
+  }
+  assert.deepEqual(after,before,f);
  }
 });
 test('only six reviewed applicant links change; original 99 links and remaining 12 holds are retained',()=>{
