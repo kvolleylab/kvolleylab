@@ -11,7 +11,7 @@
 | `data/master/player_link_index_v1.json` | 939 | 0 | 변경 검수 일치 | `2750199a5849b1f9b8756721a894b082b49a7371f0bc84e607fe19a50f449213` |
 | `data/timeline/player_timeline_v1.json` | 450 | 0 | 미등록 | `ec672e1940a7ffdcb3dbe92f78000973f55d72b418f08d0870a4b0a5349d8739` |
 | `data/master/player_master_pro_vleague_2026_27_v1.json` | 252 | 0 | 변경 검수 일치 | `e981d08a21d8872878cf369f50cce8c54431899184f2df6501843ba9b0864377` |
-| `data/competitions/university-league-men-2026/rosters.json` | 229 | 0 | 미등록 | `16095472c6849e338d47fef90a7811c0e82835969654bb9317b63b3cd7313474` |
+| `data/competitions/university-league-men-2026/rosters.json` | 229 | 0 | 미등록 | `814da8f4231fbc060e01b235296ada8d4a9450d9eaaf423c775d56a2133a39a4` |
 | `data/master/player_master_international_v1.json` | 221 | 0 | 미등록 | `715de82470c0466a4860c390d1e1ec1de5a0bd2310b1b8930a9317e52a5952e1` |
 | `data/seed/player_master_registration_batch_univ_2026_v1.json` | 207 | 0 | 미등록 | `c4d1117333c7d80a8ae5c1898f9e54d3a9e2786d714625a9b0039b4323a64845` |
 | `data/competitions/asian-games-men-2026/rosters.json` | 191 | 0 | 미등록 | `71652d930cad3dbd75279779458d2ea88dfa6725afe9452937490b67fea922ed` |
