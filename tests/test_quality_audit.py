@@ -403,5 +403,33 @@ class Issues(unittest.TestCase):
         self.assertEqual(len(fake.comments), 1)
 
 
+class AuditProcessTests(unittest.TestCase):
+    def test_log_contains_stage_but_not_child_output(self):
+        import contextlib, io, sys
+        from scripts.quality_audit.runner import execute
+        log = io.StringIO()
+        with contextlib.redirect_stderr(log):
+            result = execute([sys.executable, '-c', 'print("private fixture"); exit(3)'],
+                             Path.cwd(), stage='regression:fixture')
+        self.assertEqual(result.returncode, 3)
+        self.assertEqual(result.stdout.strip(), 'private fixture')
+        self.assertNotIn('private fixture', log.getvalue())
+        self.assertIn('end regression:fixture exit=3', log.getvalue())
+
+    def test_timeout_stops_worker_and_keeps_partial_output(self):
+        import os, subprocess, sys, time
+        from scripts.quality_audit.runner import execute
+        if os.name != 'posix':
+            self.skipTest('POSIX process groups')
+        with tempfile.TemporaryDirectory() as tmp:
+            worker = "import time;print('ready',flush=True);time.sleep(1.3);open('late','w').close()"
+            parent = f"import subprocess,sys;subprocess.run([sys.executable, '-c', {worker!r}])"
+            with self.assertRaises(subprocess.TimeoutExpired) as error:
+                execute([sys.executable, '-c', parent], tmp, timeout=1, stage='worker')
+            self.assertIn(b'ready', error.exception.stdout)
+            time.sleep(0.7)
+            self.assertFalse((Path(tmp) / 'late').exists())
+
+
 if __name__ == '__main__':
     unittest.main()
