@@ -53,7 +53,7 @@ concurrency:
 jobs:
   collect:
     outputs:
-      verified_sha: ${{ steps.readback.outcome == 'success' && steps.commit.outputs.sha || '' }}
+      verified_sha: ${{ steps.readback.outcome == 'success' && (steps.commit.outputs.sha || steps.snapshot.outputs.sha) || '' }}
     if: github.repository == 'kvolleylab/kvolleylab' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 40
@@ -158,10 +158,16 @@ jobs:
           test "$(git rev-parse HEAD)" = "${{ steps.commit.outputs.sha }}"
           mkdir -p "$RUNNER_TEMP/kovo-team-roster"
           gh api --method POST "/repos/$GITHUB_REPOSITORY/pages/builds" > "$RUNNER_TEMP/kovo-team-roster/pages.json"
+      - name: Select committed rosters for an off-cycle main release
+        id: snapshot
+        if: github.event_name == 'push' && steps.period.outputs.active == 'true' && steps.roster-cadence.outputs.run == 'false'
+        run: |
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          echo "sha=$GITHUB_SHA" >> "$GITHUB_OUTPUT"
       - name: Verify exact roster JSON on public Pages
         id: readback
-        if: steps.period.outputs.active == 'true' && steps.roster-cadence.outputs.run == 'true'
-        run: python -B scripts/kovo_team_roster_public_verify.py --root . --sha "${{ steps.commit.outputs.sha }}" --report "$RUNNER_TEMP/kovo-team-roster/public-readback.json"
+        if: steps.commit.outputs.sha != '' || steps.snapshot.outputs.sha != ''
+        run: python -B scripts/kovo_team_roster_public_verify.py --root . --sha "${{ steps.commit.outputs.sha || steps.snapshot.outputs.sha }}" --report "$RUNNER_TEMP/kovo-team-roster/public-readback.json"
       - name: Store team roster publication receipts
         if: always()
         uses: actions/upload-artifact@v4
@@ -174,25 +180,43 @@ jobs:
           retention-days: 14
           if-no-files-found: ignore
 
+  # Owner approved the two dedicated 2026-27 tabs on 2026-12-17 KST.
+  # An explicit false disables updates. preflight is read-only.
   pro-master-tabs:
     needs: collect
     if: >-
       github.repository == 'kvolleylab/kvolleylab' && github.ref == 'refs/heads/main' &&
       needs.collect.outputs.verified_sha != '' &&
-      (vars.KVL_PRO_MASTER_SYNC_ENABLED == 'true' || vars.KVL_PRO_MASTER_SYNC_ENABLED == 'preflight')
+      (vars.KVL_PRO_MASTER_SYNC_ENABLED == '' || vars.KVL_PRO_MASTER_SYNC_ENABLED == 'true' || vars.KVL_PRO_MASTER_SYNC_ENABLED == 'preflight')
     permissions:
       contents: read
       id-token: write
     runs-on: ubuntu-latest
     timeout-minutes: 8
     env:
+      KVL_PRO_MASTER_SYNC_ENABLED: ${{ vars.KVL_PRO_MASTER_SYNC_ENABLED || 'true' }}
       VERIFIED_SHA: ${{ needs.collect.outputs.verified_sha }}
     steps:
       - uses: actions/checkout@v4
         with:
           ref: ${{ needs.collect.outputs.verified_sha }}
           persist-credentials: false
+      - name: Check approved season window in Korea
+        id: season
+        run: |
+          python -B - <<'PYTHON'
+          import datetime, json, os, zoneinfo
+          with open('data/team-rosters/v-league/index.json') as f:
+              index = json.load(f)
+          season = next(s for s in index['seasons'] if s['season'] == index['currentSeason'])
+          today = datetime.datetime.now(zoneinfo.ZoneInfo('Asia/Seoul')).date().isoformat()
+          active = (season['season'] == '2026-27' and not season['frozen'] and
+                    season['status'] == 'active' and season['startsOn'] <= today <= season['endsOn'])
+          with open(os.environ['GITHUB_OUTPUT'], 'a') as output:
+              print('active=' + str(active).lower(), file=output)
+          PYTHON
       - name: Prepare both tabs from verified public rosters
+        if: steps.season.outputs.active == 'true'
         run: |
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "$VERIFIED_SHA"
@@ -201,23 +225,25 @@ jobs:
           node scripts/pro_current_master.cjs > "$RUNNER_TEMP/pro-current.json"
           python -B scripts/pro_master_tabs.py < "$RUNNER_TEMP/pro-current.json"
       - name: Authenticate for the two dedicated tabs
+        if: steps.season.outputs.active == 'true'
         id: sheets
         uses: google-github-actions/auth@v3
         with:
           workload_identity_provider: ${{ vars.KVL_GOOGLE_WORKLOAD_IDENTITY_PROVIDER }}
           service_account: ${{ vars.KVL_GOOGLE_SERVICE_ACCOUNT }}
           token_format: access_token
-          access_token_scopes: ${{ vars.KVL_PRO_MASTER_SYNC_ENABLED == 'true' && 'https://www.googleapis.com/auth/spreadsheets' || 'https://www.googleapis.com/auth/spreadsheets.readonly' }}
+          access_token_scopes: ${{ env.KVL_PRO_MASTER_SYNC_ENABLED == 'true' && 'https://www.googleapis.com/auth/spreadsheets' || 'https://www.googleapis.com/auth/spreadsheets.readonly' }}
           create_credentials_file: false
           export_environment_variables: false
       - name: Refresh managed tabs and verify each by readback
+        if: steps.season.outputs.active == 'true'
         env:
           SHEETS_ACCESS_TOKEN: ${{ steps.sheets.outputs.access_token }}
-          KVL_PRO_MASTER_SYNC_ENABLED: ${{ vars.KVL_PRO_MASTER_SYNC_ENABLED }}
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           test "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" = "$VERIFIED_SHA"
-          mode=--preflight
-          if [ "$KVL_PRO_MASTER_SYNC_ENABLED" = true ]; then mode=--write; fi
-          python -B scripts/pro_master_tabs.py "$mode" < "$RUNNER_TEMP/pro-current.json"
+          KVL_PRO_MASTER_SYNC_ENABLED=preflight python -B scripts/pro_master_tabs.py --preflight < "$RUNNER_TEMP/pro-current.json"
+          if [ "$KVL_PRO_MASTER_SYNC_ENABLED" = true ]; then
+            python -B scripts/pro_master_tabs.py --write < "$RUNNER_TEMP/pro-current.json"
+          fi
