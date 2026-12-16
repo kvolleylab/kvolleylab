@@ -782,7 +782,10 @@ def verify_candidate_ui(root, plan, output):
     candidate_root = Path(output).resolve() / "candidate-ui"
     for relative, candidate in plan["candidates"].items():
         write_json(candidate_root / relative, candidate)
-    environment = {**os.environ, "KVL_VLEAGUE_CANDIDATE_ROOT": str(candidate_root)}
+    # The renderer and its Python runtime reader only need tools and public candidate paths.
+    environment = {key: os.environ[key] for key in ("PATH", "KVL_JSDOM_PATH", "LANG", "LC_ALL", "TZ")
+                   if key in os.environ}
+    environment["KVL_VLEAGUE_CANDIDATE_ROOT"] = str(candidate_root)
     try:
         with (Path(output) / "candidate-ui.log").open("w", encoding="utf-8") as log:
             subprocess.run(["node", "--test", "tests/vleague-auto-update-ui.test.cjs"],
