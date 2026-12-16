@@ -143,6 +143,38 @@
       }
     },
     {
+      "id": "vnl-women-2026",
+      "title": "2026 VNL 여자부",
+      "brand": "VNL · WOMEN",
+      "family": "vnl",
+      "gender": "women",
+      "startDate": "2026-06-03",
+      "endDate": "2026-07-26",
+      "location": "글로벌 투어 · 파이널 마카오",
+      "href": "competition-engine.html?competition=vnl-women-2026",
+      "showInRecent": false,
+      "hero": {
+        "mode": "competition-config",
+        "config": "data/competitions/vnl-women-2026/config.json",
+        "data": "data/competitions/vnl-women-2026/data.json"
+      },
+      "card": {
+        "eyebrow": "INTERNATIONAL COMPETITION · WOMEN",
+        "title": "2026 VNL 여자부",
+        "subtitle": "Volleyball Nations League 2026 · Women",
+        "dateLabel": "2026-06-03 ~ 2026-07-26",
+        "locationLabel": "글로벌 투어 · 파이널 마카오",
+        "status": "대회 종료",
+        "teamCount": "18개국",
+        "accentStatus": "튀르키예 우승 · 파이널 종료",
+        "themeA": "#59233c",
+        "themeB": "#a64c70",
+        "eyebrowColor": "#f4d9e4",
+        "overlayPc": "linear-gradient(105deg,rgba(89,35,60,.52) 0%,rgba(89,35,60,.22) 48%,rgba(89,35,60,.04) 76%)",
+        "overlayMobile": "linear-gradient(90deg,rgba(89,35,60,.38) 0%,rgba(89,35,60,.10) 42%,rgba(89,35,60,.02) 68%,rgba(89,35,60,0) 82%)"
+      }
+    },
+    {
       "id": "vnl-men-2026",
       "title": "2026 VNL 남자부",
       "brand": "VNL · MEN",

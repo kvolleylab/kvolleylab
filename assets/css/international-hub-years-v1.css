@@ -108,3 +108,29 @@
 @media(prefers-reduced-motion:reduce){.international-years-hub *{transition:none!important;scroll-behavior:auto!important}}
 /* Preserve the existing gold result badge while keeping text legible over photographs. */
 .international-years-hub .senior-recent-status .is-accent{background:rgba(7,24,39,.78);border-color:rgba(230,196,108,.65);color:#f6e7b5}
+
+/* VNL filtered hub only: desktop uses the approved university three-column
+   card, mobile keeps existing independent men's/women's HERO cards. */
+.vnl-paired-grid>.vnl-paired-card{display:none}
+@media(min-width:901px){
+ .international-years-hub .senior-featured-grid.vnl-paired-grid{grid-template-columns:minmax(0,1fr)}
+ .vnl-paired-grid>.vnl-paired-card{display:block;min-width:0}
+ .vnl-paired-grid>.vnl-mobile-card{display:none}
+ .vnl-paired-card .vnl-tournament{background:#1b223a}
+ .vnl-paired-card .tourney-info{min-width:0;pointer-events:auto}
+ .vnl-paired-card .tourney-info h3{font-size:20px}
+ .vnl-paired-card .vnl-division-meta{display:grid;grid-template-columns:minmax(40px,auto) minmax(0,1fr);gap:2px 7px;align-items:start;width:100%;margin:3px 0;font-size:11px;color:#eef4fa;line-height:1.35}
+ .vnl-paired-card .vnl-division-meta>strong{grid-row:span 2;white-space:nowrap;color:#e3d4fb;font-size:11px}
+ .vnl-paired-card .vnl-division-meta.women>strong{color:#ffd3e1}
+ .vnl-paired-card .vnl-division-meta>span{grid-column:2;overflow-wrap:anywhere}
+ .vnl-paired-card .gender-links{margin-top:9px}
+ .vnl-paired-card .gender-links .cta.men{background:#f3effa;border-color:#d9c9ee;color:#5b3a8e!important}
+ .vnl-paired-card .rank-card.men{border-color:#e2d8f0}
+ .vnl-paired-card .rank-card.men .rank-head{background:#f3effa;color:#5b3a8e}
+ .vnl-paired-card .rank-card{text-decoration:none;min-width:0}
+ .vnl-paired-card a.rank-card:hover{border-color:#c9a44c}
+ .vnl-paired-card .rank-row .team{display:flex;align-items:center;gap:7px;min-width:0}
+ .vnl-paired-card .rank-row .team>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+ .vnl-paired-card .vnl-rank-flag{display:block;width:22px;height:15px;object-fit:cover;flex:none;border:1px solid #e3e8ef;border-radius:2px}
+ .vnl-paired-card .rank-empty{display:grid;place-items:center;min-height:144px;padding:12px;font-weight:600}
+}

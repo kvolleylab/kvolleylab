@@ -1,0 +1,59 @@
+name: KVL Senior Roadmap Gender QA v1
+on:
+  pull_request:
+    paths:
+      - 'olympic-roadmap.html'
+      - 'national-team-history-verification.html'
+      - 'national-team.html'
+      - 'assets/js/national-history-*'
+      - 'assets/js/national-team-home-v2.js'
+      - 'assets/js/olympic-qualification-summary-v1.js'
+      - 'assets/css/national-history-gender-v1.css'
+      - 'data/national/*-senior-history-v1.json'
+      - 'tests/national-history-*'
+      - 'tests/fixtures/olympic-roadmap-baseline-v1.json'
+      - '.github/workflows/kvl-senior-roadmap-gender-qa-v1.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  model:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Verify male baseline and both gender models
+        run: node --test tests/national-history-model-v1.test.mjs tests/national-history-women-v1.test.mjs tests/national-history-detail-v1.test.mjs tests/national-history-worldleague-v1.test.mjs tests/national-history-asian-results-v1.test.mjs tests/olympic-cycle-v1.test.mjs tests/olympic-host-v1.test.mjs
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install isolated Chromium
+        run: |
+          npm install --no-save --prefix "$RUNNER_TEMP/kvl-roadmap-browser" playwright@1.56.1
+          node "$RUNNER_TEMP/kvl-roadmap-browser/node_modules/playwright/cli.js" install --with-deps chromium
+      - name: Check actual branch files in desktop and mobile Chromium
+        env:
+          KVL_PLAYWRIGHT_PATH: ${{ runner.temp }}/kvl-roadmap-browser/node_modules/playwright
+        run: node tests/national-history-women-browser-v1.cjs
+      - name: Preserve verification evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: kvl-senior-roadmap-ui-${{ github.run_id }}
+          path: |
+            ${{ runner.temp }}/kvl-women-roadmap-browser-report.json
+            ${{ runner.temp }}/kvl-women-roadmap-*.png
+          retention-days: 14
+          if-no-files-found: ignore
