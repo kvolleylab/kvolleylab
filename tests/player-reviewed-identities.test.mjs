@@ -20,7 +20,18 @@ async function app(source=read){
  w.fetch=async input=>{const f=new URL(typeof input==='string'?input:input.url,w.location.href).pathname.slice(1);try{return new Response(source(f),{status:200})}catch{return new Response('',{status:404})}};
  for(const f of ['player-school-master-v2.js','player-school-master-compat-v2.js','player-search-v2.js'])w.eval(read('assets/js/'+f));
  const catalog=JSON.parse(JSON.stringify(await w.KVLPlayerCatalogReady)),modules=new Map();
- async function module(f){if(modules.has(f))return modules.get(f);const m=new vm.SourceTextModule(read(f),{context:dom.getInternalVMContext(),identifier:f});modules.set(f,m);await m.link((s,r)=>module(path.posix.normalize(path.posix.join(path.posix.dirname(r.identifier),s))));return m}
+ function load(file){
+  if(!modules.has(file)){
+   const source=read(file.split(/[?#]/,1)[0]);
+   modules.set(file,new vm.SourceTextModule(source,{context:dom.getInternalVMContext(),identifier:file}));
+  }
+  return modules.get(file);
+ }
+ async function module(file){
+  const m=load(file);
+  if(m.status==='unlinked')await m.link((spec,ref)=>load(path.posix.join(path.posix.dirname(ref.identifier),spec)));
+  return m;
+ }
  return {w,d:w.document,catalog,async run(f){await(await module(f)).evaluate()},close(){w.close()}};
 }
 test('six owner-reviewed names use the exact existing IDs and affiliations',()=>{

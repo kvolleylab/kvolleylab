@@ -7,6 +7,8 @@ import os
 from pathlib import Path
 import re
 import shutil
+import signal
+import time
 import subprocess
 import sys
 import tempfile
@@ -32,9 +34,32 @@ CORE_TESTS = [
 ]
 
 
-def execute(command, root, timeout=90):
-    return subprocess.run(command, cwd=root, env={**os.environ, 'PYTHONDONTWRITEBYTECODE': '1'},
-                          text=True, capture_output=True, timeout=timeout)
+def execute(command, root, timeout=90, *, stage='audit'):
+    # Log static identifiers only. Child output can contain source data.
+    started = time.monotonic()
+    print(f'[audit] start {stage}', file=sys.stderr, flush=True)
+    grouped = os.name == 'posix'
+    with subprocess.Popen(command, cwd=root, env={**os.environ, 'PYTHONDONTWRITEBYTECODE': '1'},
+                          text=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                          start_new_session=grouped) as child:
+        try:
+            stdout, stderr = child.communicate(timeout=timeout)
+        except subprocess.TimeoutExpired:
+            # Killing only the Node test coordinator leaves its workers running.
+            if grouped:
+                try:
+                    os.killpg(child.pid, signal.SIGKILL)
+                except ProcessLookupError:
+                    pass
+            else:
+                child.kill()
+            child.wait()
+            print(f'[audit] timeout {stage} after {timeout}s', file=sys.stderr, flush=True)
+            raise
+        elapsed = time.monotonic() - started
+        print(f'[audit] end {stage} exit={child.returncode} elapsed={elapsed:.1f}s',
+              file=sys.stderr, flush=True)
+        return subprocess.CompletedProcess(command, child.returncode, stdout, stderr)
 
 
 def implementation_digest(root):
@@ -90,7 +115,7 @@ def regression(root):
             try:
                 # The existing full catalog/profile sweep is CPU-heavy on hosted runners.
                 timeout = 240 if test == 'player-profile-coverage.test.mjs' else 90
-                run = execute(['node', '--experimental-vm-modules', '--test', '--test-reporter=tap', 'tests/' + test], checkout, timeout=timeout)
+                run = execute(['node', '--experimental-vm-modules', '--test', '--test-reporter=tap', 'tests/' + test], checkout, timeout=timeout, stage=scope)
                 if 'MODULE_NOT_FOUND' in run.stdout + run.stderr or 'fatal: path' in run.stdout + run.stderr:
                     results.append(check(scope, 'NOT VERIFIED', note='의존성 또는 과거 기준 commit 미접근; 회귀 실패와 구분', operational=True))
                     continue
@@ -105,7 +130,7 @@ def regression(root):
             except (OSError, subprocess.TimeoutExpired) as exc:
                 results.append(check(scope, 'NOT VERIFIED', note='실행 환경 실패: ' + type(exc).__name__, operational=True))
         try:
-            run = execute([sys.executable, '-B', '-m', 'unittest', 'discover', '-s', 'tests', '-p', 'test_*.py'], checkout)
+            run = execute([sys.executable, '-B', '-m', 'unittest', 'discover', '-s', 'tests', '-p', 'test_*.py'], checkout, stage='regression:python')
             n = re.search(r'Ran (\d+) tests', run.stderr)
             f = [] if run.returncode == 0 else [finding('REGRESSION_FAILED', 'regression:python', 'python', severity='P2')]
             c = assessed('regression:python', f, count=int(n[1]) if n else 0, covered=['python'],
@@ -157,7 +182,7 @@ def run(root, *, live=False, core_tests=False, ui=False, master_input=None, prev
     else:
         checks.append(check('competition-links', 'NOT VERIFIED', note='입력 오류가 있는 대회는 상호 연결 확정 보류'))
     try:
-        catalog = execute(['node', 'scripts/quality_audit/catalog.cjs', str(root)], root, timeout=30)
+        catalog = execute(['node', 'scripts/quality_audit/catalog.cjs', str(root)], root, timeout=30, stage='catalog')
         if catalog.returncode:
             raise ValueError('catalog unavailable')
         rows = json.loads(catalog.stdout)
@@ -190,7 +215,7 @@ def run(root, *, live=False, core_tests=False, ui=False, master_input=None, prev
     checks += regression(root) if core_tests else [check('regression', 'NOT RUN', note='--core-tests 미지정')]
     if ui:
         try:
-            r = execute(['node', 'scripts/quality_audit/ui.cjs', str(root)], root, timeout=360)
+            r = execute(['node', 'scripts/quality_audit/ui.cjs', str(root)], root, timeout=360, stage='ui')
             ui_rows = [json.loads(line) for line in r.stdout.splitlines() if line.strip()]
             checks += ui_rows
             if not any(c['id'] == 'ui:runner' for c in ui_rows):
