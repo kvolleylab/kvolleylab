@@ -35,6 +35,7 @@ Promise.all([
   const at=masterPlayers.findIndex(p=>p.system?.player_id===athlete.system.player_id);
   if(at>=0)masterPlayers[at]=athlete;else masterPlayers.push(athlete);
  }
+ masterPlayers=window.KVLProCurrentMasterV1?.build(masterPlayers,men,women,nationalLinks?.links,rookies,bridge).players||masterPlayers;
  const known=new Set(masterPlayers.map(x=>x.system?.player_id).filter(Boolean));
  const fallbackPlayers=(nationalLinks?.links||[]).map(nationalFallbackCanonical).filter(x=>x.system.player_id&&!known.has(x.system.player_id));
  const players=[...masterPlayers,...fallbackPlayers];

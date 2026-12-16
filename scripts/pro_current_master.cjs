@@ -1,0 +1,29 @@
+'use strict';
+const {build,clubs} = require('../assets/js/kvl-pro-current-master-v1.js');
+const league = require('../data/team-rosters/v-league/index.json');
+const season = league.seasons.find(s => s.season === league.currentSeason);
+if (season?.season !== '2026-27' || season.frozen || season.status !== 'active' ||
+    ['men','women'].some(g => season[g] !== 'data/competitions/v-league-'+g+'-2026-27/rosters.json'))
+  throw Error('Unverified season or roster paths');
+const api = require('../assets/js/kvl-vleague-draft-bridge-v1.js');
+const bridge = require('../data/kovo/official-notices/2026-27/draft_registration_bridge.json');
+const {links} = require('../data/national/player_id_links_v1.json');
+const source = ['229_v2','school_v1','international_v1','pro_vleague_2026_27_v1']
+  .flatMap(key => require('../data/master/player_master_'+key+'.json'));
+const [men,women] = ['men','women'].map(g => require('../data/competitions/v-league-'+g+'-2026-27/rosters.json'));
+if (!api.validBridge(bridge) || !links.length) throw Error('Missing identity registry');
+const rookies = api.activeProfiles(source,bridge,men,women);
+const players = source.filter(p => !rookies.some(r => p.system.player_id === r.system.player_id)).concat(rookies);
+const {rows} = build(players,men,women,links,rookies,bridge);
+const result = {};
+for (const [gender,data] of Object.entries({M:men,W:women})) {
+  if (Object.keys(data).length !== 7 || Object.keys(clubs[gender]).some(code => !data[code]?.players?.length))
+    throw Error('Incomplete league');
+  result[gender] = rows.filter(x => x.gender === gender).map(x => {
+    const {team,q,position,registration,source,playerId,reason,rookie} = x;
+    return ['2026-27',team,q.number,q.name,position,x.birth || q.dob,playerId,reason || (rookie?'신인 연결':'연결'),
+      registration,source,playerId && 'https://kvolleylab.com/player.html?id='+encodeURIComponent(playerId)]
+      .map(v => String(v ?? ''));
+  });
+}
+process.stdout.write(JSON.stringify(result));
