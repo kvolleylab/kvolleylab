@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 11,
+  "schemaVersion": 12,
   "recentPolicy": {
     "limit": 3,
     "excludeFuture": true,
@@ -177,6 +177,149 @@
         "eyebrowColor": "#e6c46c",
         "overlayPc": "linear-gradient(105deg,rgba(3,27,51,.42) 0%,rgba(3,27,51,.22) 48%,rgba(3,27,51,.04) 76%)",
         "overlayMobile": "linear-gradient(90deg,rgba(3,27,51,.20) 0%,rgba(3,27,51,.10) 42%,rgba(3,27,51,.02) 68%,rgba(3,27,51,0) 82%)"
+      }
+    },
+    {
+      "id": "fivb-world-cup-2027-men",
+      "title": "2027 FIVB 남자 월드컵",
+      "brand": "FIVB WORLD CUP · MEN",
+      "family": "world-championship",
+      "gender": "men",
+      "year": 2027,
+      "startDate": "2027-09-09",
+      "endDate": "2027-09-26",
+      "location": "폴란드",
+      "href": "competition-engine.html?competition=fivb-world-cup-2027-men",
+      "showInRecent": true,
+      "hero": {
+        "mode": "competition-config",
+        "config": "data/competitions/fivb-world-cup-2027-men/config.json",
+        "data": "data/competitions/fivb-world-cup-2027-men/data.json"
+      },
+      "sourceIds": [
+        "men-field",
+        "men-draw-results-20261203",
+        "men-draw-results-20261203"
+      ],
+      "sourceProjection": {
+        "path": "data/national/fivb-world-cup-2027-v1.json",
+        "eventId": "fivb-world-cup-2027-men"
+      },
+      "card": {
+        "title": "2027 FIVB 남자 월드컵",
+        "subtitle": "2027 FIVB Men’s Volleyball World Cup",
+        "dateLabel": "2027.09.09 – 2027.09.26",
+        "locationLabel": "폴란드 · 그단스크 · 카토비체 · 올슈틴 · 우치",
+        "status": "대회 예정",
+        "teamCount": "32개국",
+        "accentStatus": "조 편성 확정",
+        "themeA": "#432767",
+        "themeB": "#68449A"
+      }
+    },
+    {
+      "id": "fivb-world-cup-2027-women",
+      "title": "2027 FIVB 여자 월드컵",
+      "brand": "FIVB WORLD CUP · WOMEN",
+      "family": "world-championship",
+      "gender": "women",
+      "year": 2027,
+      "startDate": "2027-08-20",
+      "endDate": "2027-09-05",
+      "location": "미국 · 캐나다",
+      "href": "competition-engine.html?competition=fivb-world-cup-2027-women",
+      "showInRecent": true,
+      "hero": {
+        "mode": "competition-config",
+        "config": "data/competitions/fivb-world-cup-2027-women/config.json",
+        "data": "data/competitions/fivb-world-cup-2027-women/data.json"
+      },
+      "sourceIds": [
+        "women-field",
+        "women-draw"
+      ],
+      "sourceProjection": {
+        "path": "data/national/fivb-world-cup-2027-v1.json",
+        "eventId": "fivb-world-cup-2027-women"
+      },
+      "card": {
+        "title": "2027 FIVB 여자 월드컵",
+        "subtitle": "2027 FIVB Women’s Volleyball World Cup",
+        "dateLabel": "2027.08.20 – 2027.09.05",
+        "locationLabel": "미국 · 캐나다 · 오마하 · 올랜도 · 퀘벡시티 · 몬트리올",
+        "status": "대회 예정",
+        "teamCount": "32개국",
+        "accentStatus": "조 편성 확정",
+        "themeA": "#7F2F54",
+        "themeB": "#C95683"
+      }
+    },
+    {
+      "id": "la2028",
+      "title": "LA28 로스앤젤레스 올림픽",
+      "brand": "OLYMPIC GAMES",
+      "family": "olympic",
+      "gender": "all",
+      "year": 2028,
+      "href": "olympic-roadmap.html?cycle=la2028",
+      "linkLabel": "출전권·대표팀 로드맵 보기",
+      "showInRecent": false,
+      "sourceIds": [
+        "IOC-NEXT-SUMMER-GAMES-20261205"
+      ],
+      "sourceProjection": {
+        "path": "data/olympics/cycles_v1.json",
+        "cycleId": "la2028"
+      },
+      "sources": [
+        {
+          "id": "IOC-NEXT-SUMMER-GAMES-20261205",
+          "url": "https://www.olympics.com/ioc/faq/sports-programme-and-results/where-will-the-next-olympic-games-be-held",
+          "checkedAt": "2026-12-05"
+        }
+      ],
+      "card": {
+        "title": "LA28 로스앤젤레스 올림픽",
+        "subtitle": "Olympic Games · 출전권·대표팀 로드맵",
+        "dateLabel": "2028년 · 배구 세부 일정 확인 전",
+        "locationLabel": "로스앤젤레스",
+        "accentStatus": "출전권·대표팀 로드맵",
+        "themeA": "#17365d",
+        "themeB": "#345780"
+      }
+    },
+    {
+      "id": "brisbane2032",
+      "title": "2032 브리즈번 올림픽",
+      "brand": "OLYMPIC GAMES",
+      "family": "olympic",
+      "gender": "all",
+      "year": 2032,
+      "href": "olympic-roadmap.html?cycle=brisbane2032",
+      "linkLabel": "출전권·대표팀 로드맵 보기",
+      "showInRecent": false,
+      "sourceIds": [
+        "IOC-NEXT-SUMMER-GAMES-20261205"
+      ],
+      "sourceProjection": {
+        "path": "data/olympics/cycles_v1.json",
+        "cycleId": "brisbane2032"
+      },
+      "sources": [
+        {
+          "id": "IOC-NEXT-SUMMER-GAMES-20261205",
+          "url": "https://www.olympics.com/ioc/faq/sports-programme-and-results/where-will-the-next-olympic-games-be-held",
+          "checkedAt": "2026-12-05"
+        }
+      ],
+      "card": {
+        "title": "2032 브리즈번 올림픽",
+        "subtitle": "Olympic Games · 출전권·대표팀 로드맵",
+        "dateLabel": "2032년 · 배구 세부 일정 확인 전",
+        "locationLabel": "브리즈번",
+        "accentStatus": "공식 출전 규정 확인 전",
+        "themeA": "#17365d",
+        "themeB": "#345780"
       }
     }
   ]

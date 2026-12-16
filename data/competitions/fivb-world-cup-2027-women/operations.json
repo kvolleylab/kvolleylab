@@ -1,0 +1,94 @@
+{
+  "schemaVersion": 1,
+  "competition": {
+    "competitionId": "fivb-world-cup-2027-women",
+    "slug": "fivb-world-cup-2027-women",
+    "season": "2027",
+    "gender": "women"
+  },
+  "state": "DRAFT",
+  "owner": "K-Volley Lab",
+  "page": {
+    "route": "/competition-engine.html?competition=fivb-world-cup-2027-women",
+    "qa": {
+      "status": "VERIFIED",
+      "evidence": "docs/validation/world-cup-common-template-20261204.md",
+      "verifiedAt": "2026-12-04T23:12:42+09:00",
+      "verifiedBy": "KVL template QA"
+    }
+  },
+  "sources": [
+    {
+      "sourceId": "women-draw",
+      "issuer": "FIVB",
+      "url": "https://www.fivb.com/2027-fivb-womens-volleyball-world-cup-pools-revealed-during-global-draw/",
+      "format": "HTML",
+      "adapterPath": "",
+      "parserVersion": "",
+      "qualification": {
+        "status": "NOT_VERIFIED",
+        "evidence": "",
+        "verifiedAt": "",
+        "verifiedBy": ""
+      },
+      "permissionReview": {
+        "status": "NOT_VERIFIED",
+        "evidence": "",
+        "verifiedAt": "",
+        "verifiedBy": ""
+      }
+    }
+  ],
+  "master": {
+    "spreadsheetId": "",
+    "sheetId": null,
+    "tabTitle": "",
+    "writeRange": "",
+    "permissionReview": {
+      "status": "NOT_VERIFIED",
+      "evidence": "",
+      "verifiedAt": "",
+      "verifiedBy": ""
+    },
+    "writeReadback": {
+      "status": "NOT_VERIFIED",
+      "evidence": "",
+      "verifiedAt": "",
+      "verifiedBy": ""
+    }
+  },
+  "automation": {
+    "enabled": false,
+    "workflowPath": "",
+    "startDate": "",
+    "endDate": "",
+    "timezone": "Asia/Seoul",
+    "intervalMinutes": null,
+    "integration": {
+      "status": "NOT_VERIFIED",
+      "evidence": "",
+      "verifiedAt": "",
+      "verifiedBy": ""
+    },
+    "endGuard": {
+      "status": "NOT_VERIFIED",
+      "evidence": "",
+      "verifiedAt": "",
+      "verifiedBy": ""
+    }
+  },
+  "archive": {
+    "driveFolderId": "",
+    "metadataPath": "",
+    "procedurePath": "",
+    "graceDays": null,
+    "readOnlyAfterArchive": true,
+    "versionedCorrections": true,
+    "verification": {
+      "status": "NOT_VERIFIED",
+      "evidence": "",
+      "verifiedAt": "",
+      "verifiedBy": ""
+    }
+  }
+}

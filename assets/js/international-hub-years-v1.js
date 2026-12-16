@@ -1,23 +1,23 @@
-import {CATEGORIES,groupByYear,selectItems,hubUrl,displayCard,todayKST} from './international-hub-model-v1.js?v=20261104-3';
-import {resolveHeroSource,renderCard} from './international-hub-cards-v1.js';
+import {CATEGORIES,groupByYear,selectYear,selectItems,hubUrl,displayCard,todayKST} from './international-hub-model-v1.js?v=20261205-editions-v1';
+import {resolveHeroSource,renderCard} from './international-hub-cards-v1.js?v=20261205-editions-v1';
 import {categoryIcon} from './international-hub-icons-v1.js';
 const root=document.getElementById('hubContent');
 const params=new URLSearchParams(location.search);
-const selectedYear=/^\d{4}$/.test(params.get('year')||'')?Number(params.get('year')):2026;
+const requestedYear=/^\d{4}$/.test(params.get('year')||'')?Number(params.get('year')):undefined;
 const category=params.get('category')||'';
 const isList=params.get('view')==='all';
 const categoryLabel=CATEGORIES.find(([key])=>key===category)?.[1];
 const today=todayKST();
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const url=(year,category='',all=false)=>hubUrl(location.pathname,{year,category,all});
-function shortcuts(){
+function shortcuts(data){
  const links = CATEGORIES.map(([key, label, edition]) => {
    const active = category === key;
    const lines = [edition.nextLabel, edition.nextCompetitionName]
      .filter(Boolean)
      .map(line => `<span>${esc(line)}</span>`)
      .join('');
-   return `<a class="hub-shortcut" href="${url(undefined, active ? '' : key)}"
+   return `<a class="hub-shortcut" href="${active?url():url(selectYear(data,{category:key,today}),key)}"
        aria-label="${esc(active ? label + ' 선택 해제' : label)}" aria-describedby="edition-${key}"${active ? ' aria-current="true"' : ''}>
      <span class="hub-shortcut-icon">${categoryIcon(key)}</span>
      <span class="hub-shortcut-copy">
@@ -58,13 +58,19 @@ async function start(){
  try{
   const data=await fetchJSON('data/international/senior-competitions.json');
   if(!Array.isArray(data.competitions))throw Error('Invalid competition list');
+  const selectedYear=selectYear(data,{category,requestedYear,today});
+  if(requestedYear!==undefined&&requestedYear!==selectedYear)history.replaceState(null,'',url(selectedYear,category,isList));
+  if(selectedYear===undefined){
+   root.innerHTML=shortcuts(data)+'<div class="hub-filter-heading"><h2>'+esc(categoryLabel||'국제대회')+'</h2></div><p class="hub-empty">'+(category&&!categoryLabel?'등록된 대회 종류가 아닙니다. 위에서 대회 종류를 선택해 주세요.':'등록된 대회가 없습니다. 확인된 대회를 추가하면 해당 개최 연도에 표시됩니다.')+'</p>';
+   root.dataset.ready='true';return;
+  }
   if(isList){
    const items=category&&!categoryLabel?[]:selectItems(data,{year:selectedYear,category,all:true,today});
-   root.innerHTML=shortcuts()+'<section class="hub-list"><a class="hub-back" href="'+url(selectedYear,category)+'">← 연도별 '+esc(categoryLabel||'국제대회')+'</a><div class="hub-list-heading"><h2>'+selectedYear+'년 '+esc(categoryLabel||'전체 국제대회')+'</h2><span>'+items.length+'개 대회</span></div><div class="hub-list-controls"><p>예정 대회를 포함한 전체 등록 대회를 최신순으로 확인하세요.</p></div><div class="senior-featured-grid"></div></section>';
+   root.innerHTML=shortcuts(data)+'<section class="hub-list"><a class="hub-back" href="'+url(selectedYear,category)+'">← 연도별 '+esc(categoryLabel||'국제대회')+'</a><div class="hub-list-heading"><h2>'+selectedYear+'년 '+esc(categoryLabel||'전체 국제대회')+'</h2><span>'+items.length+'개 대회</span></div><div class="hub-list-controls"><p>예정 대회를 포함한 전체 등록 대회를 최신순으로 확인하세요.</p></div><div class="senior-featured-grid"></div></section>';
    await fillGrid(root.querySelector('.senior-featured-grid'),items,category&&!categoryLabel?'등록된 대회 종류가 아닙니다. 위에서 대회 종류를 선택해 주세요.':'등록된 대회가 없습니다.');
   }else{
-   const groups=groupByYear(data,{category,selectedYear,today});
-   root.innerHTML=shortcuts()+(category?'<div class="hub-filter-heading"><h2>'+esc(categoryLabel||'등록되지 않은 대회 종류')+'</h2><span>전체 연도 기록</span></div>':'')+'<div class="hub-years">'+groups.map(({year,count})=>yearBlock(year,year===selectedYear,count)).join('')+'</div>';
+   const groups=groupByYear(data,{category,today});
+   root.innerHTML=shortcuts(data)+(category?'<div class="hub-filter-heading"><h2>'+esc(categoryLabel||'등록되지 않은 대회 종류')+'</h2><span>등록된 대회 · 개최 연도별</span></div>':'')+'<div class="hub-years">'+groups.map(({year,count})=>yearBlock(year,year===selectedYear,count)).join('')+'</div>';
    const loadYear=async section=>{
     if(section.dataset.loaded)return;section.dataset.loaded='true';
     const group=groups.find(x=>x.year===Number(section.dataset.year));

@@ -4,8 +4,8 @@
   "cycleId": "la2028",
   "allocationId": "world-cup",
   "verificationScope": "개최 정보·참가국·조 추첨·올림픽 규정. 미래 결과·개별 경기·엔트리는 미확인 상태 보존.",
-  "checkedAt": "2026-11-18",
-  "updatedAt": "2026-11-18",
+  "checkedAt": "2026-12-04",
+  "updatedAt": "2026-12-04",
   "olympicHost": {
     "code": "USA",
     "verificationStatus": "official_verified",
@@ -82,6 +82,13 @@
       "url": "https://stillmed.olympics.com/media/Documents/Olympic-Games/LA28/VVO-LA28-Qualification-System.pdf",
       "publishedAt": "2026-05-12",
       "checkedAt": "2026-11-16"
+    },
+    {
+      "id": "men-draw-results-20261203",
+      "title": "FIVB · 남자 조 편성·개최 도시·변경된 대회 기간",
+      "url": "https://www.fivb.com/2027-fivb-mens-volleyball-world-cup-pools-revealed/",
+      "publishedAt": "2026-12-03",
+      "checkedAt": "2026-12-04"
     }
   ],
   "events": [
@@ -94,7 +101,7 @@
       "hosts": [
         "폴란드"
       ],
-      "startDate": "2027-09-10",
+      "startDate": "2027-09-09",
       "endDate": "2027-09-26",
       "datesVerification": "official_verified",
       "participantCount": 32,
@@ -552,7 +559,8 @@
         }
       ],
       "metadataSourceIds": [
-        "men-field"
+        "men-field",
+        "men-draw-results-20261203"
       ],
       "korea": {
         "country": "KOR",
@@ -583,16 +591,129 @@
         ]
       },
       "draw": {
-        "status": "scheduled",
+        "status": "completed",
         "date": "2026-12-03",
         "dateBasis": "official_local_date",
         "time": null,
         "verificationStatus": "official_verified",
         "sourceIds": [
-          "men-draw"
+          "men-draw-results-20261203"
         ]
       },
-      "pools": [],
+      "pools": [
+        {
+          "id": "A",
+          "city": "그단스크",
+          "venue": "ERGO ARENA",
+          "teams": [
+            "POL",
+            "TUR",
+            "ROU",
+            "ALG"
+          ],
+          "sourceIds": [
+            "men-draw-results-20261203"
+          ]
+        },
+        {
+          "id": "B",
+          "city": "그단스크",
+          "venue": "ERGO ARENA",
+          "teams": [
+            "ITA",
+            "CAN",
+            "CZE",
+            "EST"
+          ],
+          "sourceIds": [
+            "men-draw-results-20261203"
+          ]
+        },
+        {
+          "id": "C",
+          "city": "카토비체",
+          "venue": "Spodek",
+          "teams": [
+            "USA",
+            "BEL",
+            "MEX",
+            "DEN"
+          ],
+          "sourceIds": [
+            "men-draw-results-20261203"
+          ]
+        },
+        {
+          "id": "D",
+          "city": "올슈틴",
+          "venue": "Urania Hall",
+          "teams": [
+            "JPN",
+            "ARG",
+            "GRE",
+            "PUR"
+          ],
+          "sourceIds": [
+            "men-draw-results-20261203"
+          ]
+        },
+        {
+          "id": "E",
+          "city": "우치",
+          "venue": "Atlas Arena",
+          "teams": [
+            "BRA",
+            "CUB",
+            "SRB",
+            "TUN"
+          ],
+          "sourceIds": [
+            "men-draw-results-20261203"
+          ]
+        },
+        {
+          "id": "F",
+          "city": "우치",
+          "venue": "Atlas Arena",
+          "teams": [
+            "SLO",
+            "UKR",
+            "NED",
+            "CMR"
+          ],
+          "sourceIds": [
+            "men-draw-results-20261203"
+          ]
+        },
+        {
+          "id": "G",
+          "city": "올슈틴",
+          "venue": "Urania Hall",
+          "teams": [
+            "FRA",
+            "GER",
+            "KOR",
+            "EGY"
+          ],
+          "sourceIds": [
+            "men-draw-results-20261203"
+          ]
+        },
+        {
+          "id": "H",
+          "city": "카토비체",
+          "venue": "Spodek",
+          "teams": [
+            "BUL",
+            "FIN",
+            "IRI",
+            "CHI"
+          ],
+          "sourceIds": [
+            "men-draw-results-20261203"
+          ]
+        }
+      ],
       "schedule": {
         "status": "not_verified",
         "matches": [],
@@ -615,8 +736,8 @@
         "sourceIds": []
       },
       "officialUrl": "https://en.volleyballworld.com/volleyball/competitions/men-world-cup/",
-      "checkedAt": "2026-11-18",
-      "updatedAt": "2026-11-18"
+      "checkedAt": "2026-12-04",
+      "updatedAt": "2026-12-04"
     },
     {
       "id": "fivb-world-cup-2027-women",

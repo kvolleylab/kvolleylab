@@ -241,3 +241,23 @@ test('Whole-card action retains the original native destination for every team t
  assert.match(country,/data-ktd-country="JPN"/);
  assert.match(country,/role="button" tabindex="0"/);
 });
+
+test('Chinese league snapshot covers both divisions and uses the published foreign registration flag',()=>{
+ const pro=require('../assets/js/kvl-pro-league-roster-v1.js');
+ const clubs=require('../data/team-rosters/cvl/men-2026-27.json');
+ for(const club of clubs)assert.ok(pro.validateTeam(club));
+ const totals=division=>{
+  const list=clubs.filter(t=>t.division===division);
+  const players=list.flatMap(t=>t.players);
+  return [list.length,players.length,players.filter(p=>pro.leagueForeign('cvl',p)).length];
+ };
+ assert.deepEqual(totals('A'),[8,199,11]);
+ assert.deepEqual(totals('B'),[6,142,0]);
+ const players=clubs.flatMap(t=>t.players);
+ assert.equal(new Set(players.map(p=>p.sourceId)).size,341);
+ assert.ok(players.filter(p=>p.foreign).every(p=>p.volleybox));
+ assert.equal(pro.leagueForeign('vleague',{currentProjectionStatus:'foreign_or_asian_quota'}),true);
+ assert.equal(pro.leagueForeign('vleague',{currentProjectionStatus:'first_registration',nationalityCode:'USA'}),false);
+ assert.equal(pro.leagueForeign('sv',{}),false);
+ assert.equal(pro.leagueForeign('cvl',{iso2:'fr',foreign:false}),false);
+});
