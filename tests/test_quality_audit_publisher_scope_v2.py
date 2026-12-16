@@ -317,3 +317,23 @@ class VLeagueCredentialBoundary(unittest.TestCase):
                                         capture_output=True, text=True, timeout=5)
                 self.assertEqual(result.returncode == 0, not change)
                 self.assertEqual(result.stdout.strip(), '' if change else 'simulated')
+
+    def test_readonly_runner_has_no_publication_or_private_inputs(self):
+        data = yaml.safe_load((WORKFLOWS / 'kvl-workflow-safety-review.yml').read_bytes())
+        job = data['jobs']['vleague-readonly']
+        self.assertEqual(set(job), {'runs-on', 'timeout-minutes', 'steps'})
+        self.assertNotIn('env', data)
+        remote = [s for s in job['steps'] if 'ls-remote' in s.get('run', '')]
+        self.assertEqual(len(remote), 1)
+        self.assertIn('credential.helper=', remote[0]['run'])
+        self.assertEqual(remote[0]['env']['GIT_TERMINAL_PROMPT'], '0')
+        self.assertIn('verify_candidate_ui(', job['steps'][-1]['run'])
+        self.assertIn('CandidateEnvironment', str(job))
+        for step in job['steps']:
+            if 'uses' in step:
+                self.assertIn(step['uses'], ('actions/checkout@v4', 'actions/setup-node@v4', 'actions/setup-python@v5'))
+            else:
+                subprocess.run(['bash', '-n'], input=step['run'], text=True, check=True)
+            for forbidden in ('github.token', 'secrets.', '--publish', 'git push', 'google-auth',
+                              'GH_TOKEN', 'KVL_GOOGLE_ACCESS_TOKEN', 'continue-on-error'):
+                self.assertNotIn(forbidden, str(step))

@@ -5,6 +5,9 @@ on:
       - '.github/workflows/**'
       - '.github/archived-workflows/**'
       - 'scripts/kvl_publish_scope.py'
+      - 'scripts/kovo_vleague_update.py'
+      - 'tests/test_kovo_vleague_resilience.py'
+      - 'tests/vleague-auto-update-ui.test.cjs'
       - 'scripts/kvl_vleague_runtime.py'
       - 'scripts/quality_audit/runner.py'
       - 'tests/test_quality_audit_publisher_scope_v2.py'
@@ -30,3 +33,64 @@ jobs:
         run: python -B -m unittest discover -s tests -p test_quality_audit_publisher_scope_v2.py -v
       - name: Verify archives and isolated review branch behavior
         run: python -B -m unittest discover -s tests -p test_quality_audit_retired_writers_v2.py -v
+
+  vleague-readonly:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check public main without stored Git credentials
+        shell: bash
+        env:
+          GIT_TERMINAL_PROMPT: '0'
+        run: |
+          set -euo pipefail
+          origin="$(git remote get-url origin)"
+          test "${origin%.git}" = "https://github.com/kvolleylab/kvolleylab"
+          if git config --local --get-regexp '^http\..*\.extraheader$|^credential\..*helper$' >/dev/null; then
+            echo "Unexpected checkout authentication settings"
+            exit 1
+          fi
+          result="$(git -c credential.helper= ls-remote --exit-code origin refs/heads/main)"
+          [[ "$result" =~ ^[0-9a-f]{40}[[:space:]]refs/heads/main$ ]]
+          echo "Public main at ${result%%[[:space:]]*}"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Check renderer environment with synthetic values
+        run: PYTHONPATH=tests python -B -m unittest test_kovo_vleague_resilience.CandidateEnvironment -v
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Install the existing DOM dependency outside the checkout
+        run: npm install --ignore-scripts --prefix "$RUNNER_TEMP/kvl-review-dom" --no-audit --no-fund jsdom@26.1.0
+      - name: Render both checked-in V-League divisions without collecting or publishing
+        env:
+          KVL_JSDOM_PATH: ${{ runner.temp }}/kvl-review-dom/node_modules/jsdom
+        run: |
+          python -B - <<'PY'
+          import json, re, sys, tempfile
+          from pathlib import Path
+          sys.path.insert(0, 'scripts')
+          from kovo_vleague_update import DATA_PATHS, verify_candidate_ui
+          root = Path.cwd()
+          candidates = {p: json.loads((root / p).read_bytes()) for p in DATA_PATHS.values()}
+          if len(candidates) != 2:
+              raise SystemExit('Both divisions are required')
+          with tempfile.TemporaryDirectory() as temp:
+              verify_candidate_ui(root, {'candidates': candidates}, temp)
+              lines = (Path(temp) / 'candidate-ui.log').read_text().splitlines()
+              totals = dict(re.findall(r'(?:#|ℹ) (tests|pass|skipped|fail) (\d+)', '\n'.join(lines)))
+              if (int(totals.get('tests', 0)) < 1 or totals.get('pass') != totals['tests']
+                      or totals.get('skipped') != '0' or totals.get('fail') != '0'):
+                  raise SystemExit('Incomplete candidate UI checks')
+              for gender in ('men', 'women'):
+                  for width in (1180, 390, 360):
+                      name = f'{gender}: actual collector results, official standings and roster links at {width}px'
+                      if not any(name in line for line in lines):
+                          raise SystemExit(f'Missing render: {gender} {width}px')
+              print('Passed UI checks:', totals['pass'], 'including six division/viewport combinations')
+          PY
+          git diff --exit-code --quiet HEAD --
