@@ -29,6 +29,7 @@ CORE_TESTS = [
     # PR #199 is now on main. Reuse its existing invariants and DOM checks.
     'draft-board.test.mjs', 'draft-board-store.test.mjs', 'draft-board-ui.test.mjs',
     'draft-board-observed.test.mjs', 'draft-applicant-list.test.mjs', 'draft-women.test.mjs',
+    'inha-domestic-profiles.test.cjs',
 ]
 
 

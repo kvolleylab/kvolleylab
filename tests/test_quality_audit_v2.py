@@ -515,7 +515,13 @@ class CoveragePreservation(unittest.TestCase):
         self.assertTrue(all(s['profile_shard_count'] == 8 for s in profiles))
         security = next(stage for stage in stages if stage['id'] == 'security')
         self.assertCountEqual(security['check_ids'], ['security:json', 'security:legacy-classification', 'security:retirement'])
-        self.assertEqual(len(CORE_TESTS), 26)
+        self.assertEqual(len(CORE_TESTS), 27)
+        inha = 'inha-domestic-profiles.test.cjs'
+        self.assertIn(inha, CORE_TESTS)
+        owners = [s for s in stages if inha in s.get('tests', [])]
+        self.assertEqual(len(owners), 1)
+        self.assertEqual(owners[0]['kind'], 'node')
+        self.assertIn('regression:' + inha, owners[0]['check_ids'])
         self.assertCountEqual(node, CORE_TESTS + ['draft-audit-isolated-v2.test.mjs', 'player-source-corrections-v2.test.cjs',
             'player-dob-recovery.test.cjs', 'player-national-pro-identity-collision.test.mjs',
             'vleague-roster-profile-integration.test.cjs', 'player-dob-recovery-browser-v1.cjs'])
