@@ -67,3 +67,42 @@ class DeploymentPreparation(unittest.TestCase):
         with patch.dict(os.environ, {}, clear=True), self.assertRaisesRegex(ValueError, 'SOURCE_BINDINGS_MISSING'):
             prep.prepare(ROOT, self.sha)
         self.metadata.assert_not_called()
+
+    def test_detached_diagnostic_with_existing_vleague_writer(self):
+        from scripts.quality_audit import pages_receipt_v2 as link
+        import sys
+        with patch.object(sys, 'path', [str(ROOT / 'scripts'), *sys.path]):
+            import kovo_vleague_ops as ops
+        raw = json.dumps(prep.prepare(ROOT, self.sha)).encode()
+        build = dict(url=sync.BUILD_URL.replace('latest', '321'), status='built',
+                     commit=self.sha, error={'message': None}, created_at=prep.now(), updated_at=prep.now())
+        report = ops.deployment_receipt(ROOT, ops.expected_data(ROOT), self.sha, True)
+        latest = self.enterContext(patch.object(sync, 'github_build', return_value=build))
+        self.enterContext(patch.object(link, 'file_metadata', self.metadata))
+        public = {sync.ORIGIN + path: (ROOT / path).read_bytes() for path in sync.PATHS}
+        self.enterContext(patch.object(sync, 'public_bytes', side_effect=public.__getitem__))
+
+        def run(**changes):
+            return link.verify_pair(ROOT, self.sha, raw, json.dumps(dict(report, **changes)).encode())
+
+        result = run()
+        self.assertTrue(result['diagnostic_only'])
+        self.assertEqual(result['export_count'], 4)
+        self.assertEqual(result['pages_build_id'], 321)
+        self.assertNotIn('status', result)
+        for field, value in [('built_sha', '0'*40), ('expected_sha', '0'*40), ('verified_files', []),
+                             ('verified_file_sha256', {}), ('verified_payload_sha256', {}),
+                             ('status', 'FAILED'), ('verified_at', '2026-01-01T00:00:00Z')]:
+            with self.subTest(field=field), self.assertRaisesRegex(ValueError, 'RECEIPT_'):
+                run(**{field: value})
+        latest.side_effect = [build, dict(build, url=sync.BUILD_URL.replace('latest', '322'))]
+        with self.assertRaisesRegex(ValueError, 'BUILD_CHANGED_DURING_READ'):
+            run()
+        latest.side_effect = None
+        self.metadata.side_effect = [self.meta]*3 + [dict(self.meta, version='22')]
+        with self.assertRaisesRegex(ValueError, 'SOURCE_CHANGED_DURING_READ'):
+            run()
+        self.metadata.side_effect = None
+        public[next(url for url in public if '/kovo-cup-' in url)] += b' '
+        with self.assertRaisesRegex(ValueError, 'EXPORT_CONTENT_MISMATCH'):
+            run()
