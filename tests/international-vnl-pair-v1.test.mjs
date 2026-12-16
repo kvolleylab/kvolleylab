@@ -1,0 +1,12 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {vnlPairs,vnlRankRows,vnlRankMessage} from '../assets/js/international-vnl-pair-v1.mjs';
+const read=p=>JSON.parse(readFileSync(new URL('../'+p,import.meta.url),'utf8'));
+const entries=read('data/international/senior-competitions.json').competitions.filter(x=>x.family==='vnl'&&x.startDate.startsWith('2026')).map(item=>({item,detail:read(item.hero.data)}));
+const today='2026-11-29';
+const p=vnlPairs(entries,today)[0];
+test('2026 gender pair and exact official stored podiums',()=>{assert.equal(entries.length,2);assert.equal(p.year,2026);assert.deepEqual(vnlRankRows(p.men,today).map(x=>x.team),['폴란드','미국','슬로베니아','일본']);assert.deepEqual(vnlRankRows(p.women,today).map(x=>x.team),['튀르키예','브라질','이탈리아','중국']);});
+test('2027 stays empty even if stale prior results are supplied',()=>{const entry={item:{...p.men.item,startDate:'2027-06-09',endDate:'2027-08-01'},detail:p.men.detail};assert.equal(vnlRankRows(entry,today).length,0);assert.equal(vnlRankMessage(entry,today),'대회 종료 후 표시');assert.deepEqual(vnlPairs([...entries,entry],today).map(g=>g.year),[2027,2026]);});
+test('missing, non-final, incomplete, or duplicate rankings are not presented as final',()=>{assert.equal(vnlRankRows({...p.men,detail:null},today).length,0);assert.equal(vnlRankRows({...p.men,detail:{...p.men.detail,status:'active'}},today).length,0);assert.equal(vnlRankRows({...p.men,detail:{...p.men.detail,finalRanking:p.men.detail.finalRanking.slice(0,3)}},today).length,0);assert.equal(vnlRankRows({...p.men,detail:{...p.men.detail,finalRanking:[...p.men.detail.finalRanking.slice(0,3),p.men.detail.finalRanking[0]]}},today).length,0);assert.equal(vnlPairs([p.men,p.men],today)[0].men.duplicate,true);});
+test('category scope and recent exclusion',()=>{assert.equal(vnlPairs([{item:{...p.men.item,family:'games'}}],today).length,0);assert.equal(p.women.item.showInRecent,false);});
