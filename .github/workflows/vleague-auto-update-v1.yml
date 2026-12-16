@@ -207,12 +207,12 @@ jobs:
       id-token: write
     env:
       KVL_VLEAGUE_PUBLISH_APPROVED: 'true'
-      GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v4
         with:
           ref: ${{ github.sha }}
           fetch-depth: 1
+          persist-credentials: false
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
@@ -221,6 +221,8 @@ jobs:
         run: python -B scripts/kvl_competition_lifecycle.py --root . --report "$RUNNER_TEMP/kvl-vleague-publish/lifecycle.json" --github-output "$GITHUB_OUTPUT"
       - name: Verify current main and the existing Pages branch deployment
         if: steps.window.outputs.allow_update == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: python -B scripts/kovo_vleague_ops.py preflight --root . --report "$RUNNER_TEMP/kvl-vleague-publish/preflight.json"
       - name: Authenticate only the trusted publisher to the existing MASTER
         if: steps.window.outputs.allow_update == 'true'
@@ -245,6 +247,7 @@ jobs:
           KVL_JSDOM_PATH: ${{ runner.temp }}/kvl-vleague-publish-deps/node_modules/jsdom
         run: python -B scripts/kovo_vleague_update.py --root . --publish --isolate-divisions --verify-candidate-ui --output "$RUNNER_TEMP/kvl-vleague-publish"
       - name: Commit only approved V-League generated paths
+        id: commit
         if: steps.window.outputs.allow_update == 'true'
         shell: bash
         run: |
@@ -261,10 +264,30 @@ jobs:
           if ! git diff --cached --quiet; then
             git commit -m 'Update verified V-League results and standings'
             python -B scripts/kvl_competition_lifecycle.py --root . --require-open --report "$RUNNER_TEMP/kvl-vleague-publish/lifecycle.json"
-            git push origin HEAD:main
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+            echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
           fi
+      - name: Push the checked commit with a command-scoped credential helper
+        if: steps.commit.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EXPECTED_SHA: ${{ steps.commit.outputs.sha }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY" = "kvolleylab/kvolleylab"
+          test "$GITHUB_REF" = "refs/heads/main"
+          test "$(git rev-parse HEAD)" = "$EXPECTED_SHA"
+          remote="$(git remote get-url --push origin)"
+          test "${remote%.git}" = "https://github.com/$GITHUB_REPOSITORY"
+          GIT_CONFIG_COUNT=2 \
+            GIT_CONFIG_KEY_0=credential.helper GIT_CONFIG_VALUE_0='' \
+            GIT_CONFIG_KEY_1=credential.https://github.com.helper GIT_CONFIG_VALUE_1='!gh auth git-credential' \
+            git push origin HEAD:main
       - name: Request Pages build explicitly and verify published data
         if: steps.window.outputs.allow_update == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           python -B scripts/kvl_competition_lifecycle.py --root . --require-open --report "$RUNNER_TEMP/kvl-vleague-publish/lifecycle.json"
           python -B scripts/kovo_vleague_ops.py deploy --root . --sha "$(git rev-parse HEAD)" --report "$RUNNER_TEMP/kvl-vleague-publish/deploy.json"
@@ -319,13 +342,12 @@ jobs:
       contents: write
       pages: write
       id-token: write
-    env:
-      GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v4
         with:
           ref: main
           fetch-depth: 1
+          persist-credentials: false
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
@@ -369,6 +391,7 @@ jobs:
           KVL_GOOGLE_ACCESS_TOKEN: ${{ steps.player-google-auth.outputs.access_token }}
         run: python -B scripts/kvl_player_master_pilot.py --apply --root . --output "$RUNNER_TEMP/kvl-player-master-pilot"
       - name: Commit only verified current-season roster and event provenance files
+        id: commit
         if: steps.player-gate.outputs.ready == 'true'
         shell: bash
         run: |
@@ -392,10 +415,30 @@ jobs:
           if ! git diff --cached --quiet; then
             git commit -m 'Update verified player MASTER pilot export'
             python -B scripts/kvl_player_master_pilot.py --preflight --require-ready --root . --output "$RUNNER_TEMP/kvl-player-master-pilot/pre-push"
-            git push origin HEAD:main
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+            echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
           fi
+      - name: Push the checked commit with a command-scoped credential helper
+        if: steps.commit.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EXPECTED_SHA: ${{ steps.commit.outputs.sha }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY" = "kvolleylab/kvolleylab"
+          test "$GITHUB_REF" = "refs/heads/main"
+          test "$(git rev-parse HEAD)" = "$EXPECTED_SHA"
+          remote="$(git remote get-url --push origin)"
+          test "${remote%.git}" = "https://github.com/$GITHUB_REPOSITORY"
+          GIT_CONFIG_COUNT=2 \
+            GIT_CONFIG_KEY_0=credential.helper GIT_CONFIG_VALUE_0='' \
+            GIT_CONFIG_KEY_1=credential.https://github.com.helper GIT_CONFIG_VALUE_1='!gh auth git-credential' \
+            git push origin HEAD:main
       - name: Verify the Pages build commit and exact roster/provenance bytes
         if: steps.player-gate.outputs.ready == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: python -B scripts/kvl_player_master_publish.py --root . --sha "$(git rev-parse HEAD)" --output "$RUNNER_TEMP/kvl-player-master-pilot"
       - name: Keep only sanitized pilot decisions and verified receipts
         if: always()
@@ -571,7 +614,6 @@ jobs:
       issues: write
     env:
       KVL_VLEAGUE_PUBLISH_APPROVED: 'true'
-      GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -588,6 +630,8 @@ jobs:
           merge-multiple: false
       - name: Deduplicate failure Issue without raw MASTER or secret data
         shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           base="$RUNNER_TEMP/kvl-vleague-notify"
           publisher="$base/vleague-publish-$GITHUB_RUN_ID"

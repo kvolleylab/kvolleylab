@@ -346,5 +346,21 @@ class DivisionIsolationTests(unittest.TestCase):
         self.assertNotIn("SYNTHETIC_RESPONSE", (self.output / "report.json").read_text())
 
 
+class CandidateEnvironment(unittest.TestCase):
+    def test_render_uses_tool_paths_without_inheriting_publication_credentials(self):
+        import os
+        with tempfile.TemporaryDirectory() as directory, patch.dict(os.environ, {
+            "PATH": "/test/bin", "KVL_JSDOM_PATH": "/test/jsdom", "GH_TOKEN": "dummy",
+            "KVL_GOOGLE_ACCESS_TOKEN": "dummy", "ACTIONS_ID_TOKEN_REQUEST_TOKEN": "dummy",
+            "GITHUB_TOKEN": "dummy", "NODE_OPTIONS": "dummy",
+        }, clear=True), patch.object(update.subprocess, "run") as launch:
+            update.verify_candidate_ui(Path.cwd(), {"candidates": {"test.json": {"ok": True}}}, directory)
+            launch.assert_called_once()
+            self.assertEqual(launch.call_args.kwargs["env"], {
+                "PATH": "/test/bin", "KVL_JSDOM_PATH": "/test/jsdom",
+                "KVL_VLEAGUE_CANDIDATE_ROOT": str(Path(directory).resolve() / "candidate-ui"),
+            })
+
+
 if __name__ == "__main__":
     unittest.main()

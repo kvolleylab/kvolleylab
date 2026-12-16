@@ -23,13 +23,12 @@ def commit_script(name):
     file, job = STEPS[name]
     steps = yaml.safe_load((WORKFLOWS / (file + '.yml')).read_bytes())['jobs'][job]['steps']
     script, = [step['run'] for step in steps if 'git push origin HEAD:main' in step.get('run', '')]
-    if name == 'notices':
-        commit, = [step for step in steps if step.get('id') == 'commit']
-        push = next(step for step in steps if step.get('run') == script)
-        if steps.index(push) != steps.index(commit) + 1:
-            raise ValueError('Push must follow scope-checked commit')
-        return commit['run'] + '\n' + script
-    return script
+    commit, = [step for step in steps if step.get('id') == 'commit']
+    push = next(step for step in steps if step.get('run') == script)
+    if steps.index(push) != steps.index(commit) + 1:
+        raise ValueError('Push must follow scope-checked commit')
+    return commit['run'] + '\n' + script
+
 
 
 class ScheduledCommitTests(unittest.TestCase):
@@ -165,7 +164,7 @@ WRITERS = {
         'df57eaf15465c99b8fdd7cb52f2bef3b83e544ee23685b04c9c3500f1a8ce597',
         {'apply-reviewed': ['contents']}),
     'vleague-auto-update-v1.yml': (
-        'eef5a1f10897561635f46d5e2a3fe279cf9bcc6c4ce1d27abac8319b7137f8b0',
+        '3bc4f43ebf75913fd67b7de5061ce8e11dc88492f3f08522d35414a3450c722d',
         {'publish': ['contents', 'id-token', 'pages'],
          'player_master_pilot': ['contents', 'id-token', 'pages'],
          'player_current_value_check': ['id-token'],
@@ -262,3 +261,59 @@ class ReviewDriftTests(unittest.TestCase):
         for job in data['jobs'].values():
             self.assertNotIn('permissions', job)
             self.assertFalse(job['steps'][0]['with']['persist-credentials'])
+
+
+class VLeagueCredentialBoundary(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.workflow = yaml.safe_load((WORKFLOWS / 'vleague-auto-update-v1.yml').read_bytes())
+
+    def test_only_github_steps_receive_explicit_token(self):
+        self.assertNotIn('GH_TOKEN', self.workflow.get('env', {}))
+        for name, expected in {
+            'publish': ['kovo_vleague_ops.py preflight', 'git push origin HEAD:main', 'kovo_vleague_ops.py deploy'],
+            'player_master_pilot': ['git push origin HEAD:main', 'kvl_player_master_publish.py'],
+            'notify_failure': ['kovo_vleague_ops.py notify-failure'],
+        }.items():
+            job = self.workflow['jobs'][name]
+            self.assertNotIn('GH_TOKEN', job.get('env', {}))
+            checkout, = [s for s in job['steps'] if s.get('uses', '').startswith('actions/checkout@')]
+            self.assertIs(checkout['with']['persist-credentials'], False)
+            grants = [s for s in job['steps'] if 'github.token' in str(s)]
+            self.assertEqual(len(grants), len(expected))
+            for step, command in zip(grants, expected):
+                self.assertIn(command, step['run'])
+                self.assertEqual(step['env']['GH_TOKEN'], '${{ github.token }}')
+                self.assertNotIn('KVL_GOOGLE_ACCESS_TOKEN', step['env'])
+
+    def test_dry_run_push_requires_matching_destination_and_commit(self):
+        # A shell function intercepts every git operation. No origin or token is used.
+        mock = """
+        git() {
+          case "$*" in
+            'rev-parse HEAD') echo abc ;;
+            'remote get-url --push origin') echo "$MOCK_URL" ;;
+            'push origin HEAD:main')
+              test "$GIT_CONFIG_COUNT" = 2
+              test "$GIT_CONFIG_VALUE_1" = '!gh auth git-credential'
+              echo simulated ;;
+            *) exit 80 ;;
+          esac
+        }
+        """
+        normal = dict(GITHUB_REPOSITORY='kvolleylab/kvolleylab', GITHUB_REF='refs/heads/main',
+                      EXPECTED_SHA='abc', MOCK_URL='https://github.com/kvolleylab/kvolleylab.git')
+        for name in ('publish', 'player_master_pilot'):
+            steps = self.workflow['jobs'][name]['steps']
+            commit, = [s for s in steps if s.get('id') == 'commit']
+            push = steps[steps.index(commit) + 1]
+            self.assertEqual(push['if'], "steps.commit.outputs.changed == 'true'")
+            self.assertEqual(push['env']['EXPECTED_SHA'], '${{ steps.commit.outputs.sha }}')
+            self.assertIn('echo "changed=true" >> "$GITHUB_OUTPUT"', commit['run'])
+            self.assertIn('echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"', commit['run'])
+            for change in ({}, {'EXPECTED_SHA': 'different'}, {'GITHUB_REF': 'refs/heads/dev'},
+                           {'MOCK_URL': 'https://example.invalid/repo'}, {'GITHUB_REPOSITORY': 'other/repo'}):
+                result = subprocess.run(['bash', '-c', mock + push['run']], env={**normal, **change},
+                                        capture_output=True, text=True, timeout=5)
+                self.assertEqual(result.returncode == 0, not change)
+                self.assertEqual(result.stdout.strip(), '' if change else 'simulated')
