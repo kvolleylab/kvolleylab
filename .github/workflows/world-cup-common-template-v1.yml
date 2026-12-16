@@ -1,0 +1,41 @@
+name: World Cup common template
+on:
+  pull_request:
+    paths:
+      - 'data/national/fivb-world-cup-2027-v1.json'
+      - 'data/olympics/la2028*.json'
+      - 'data/competitions/fivb-world-cup-2027-*/**'
+      - 'assets/js/world-cup-*.mjs'
+      - 'assets/js/kvl-competition-*-v2.js'
+      - 'assets/js/kvl-domestic-home-v2.js'
+      - 'assets/css/kvl-competition-template-v2.css'
+      - 'fivb-world-cup-2027.html'
+      - 'competition-engine.html'
+      - 'scripts/build-world-cup-competition-v1.mjs'
+      - 'tests/world-cup-*.test.mjs'
+      - 'tests/competition-calendar-standard.test.cjs'
+      - '.github/workflows/world-cup-common-template-v1.yml'
+permissions:
+  contents: read
+jobs:
+  world-cup-template:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Install isolated DOM test dependency
+        run: npm install --prefix "$RUNNER_TEMP/kvl-world-cup-deps" --no-audit --no-fund jsdom@26.1.0
+      - name: Validate source projections and shared template regressions
+        env:
+          KVL_JSDOM_PATH: ${{ runner.temp }}/kvl-world-cup-deps/node_modules/jsdom
+        run: |
+          node scripts/build-world-cup-competition-v1.mjs --check
+          node scripts/scaffold-competition-v2.cjs --check data/competitions/fivb-world-cup-2027-men
+          node scripts/scaffold-competition-v2.cjs --check data/competitions/fivb-world-cup-2027-women
+          node --test tests/competition-calendar-standard.test.cjs
+          node --test tests/world-cup-common-template-v1.test.mjs tests/world-cup-v1.test.mjs tests/domestic-home-v2.test.cjs tests/competition-v2-config.test.cjs tests/competition-v2-production-starter.test.cjs tests/competition-operations-v1.test.cjs tests/competition-v2-data-contract.test.cjs tests/olympic-cycle-v1.test.mjs tests/national-history-detail-v1.test.mjs

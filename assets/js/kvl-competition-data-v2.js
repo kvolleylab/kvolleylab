@@ -58,10 +58,21 @@ function selectMatchSummary(matches,now=Date.now(),options={}){
  const future=records.filter(r=>!r.m.score&&['','scheduled','upcoming','예정'].includes(summaryStatus(r.m))&&(r.c.at===null?r.m.date>=today:r.c.at>=now)).sort(byTime)[0]?.m||null;
  return {recent,next:todayMatch||future,today,hasToday:!!todayMatch};
 }
+function officialVLeagueIdentity(m,requireSource=false){
+ const key=String(m.officialSourceKey||'').match(/^(\d{3}):001:(MALE|FEMALE):\d+$/);
+ if(!key)return false;
+ // Keep the existing 023 missing-observation behavior for archived fixtures.
+ // New seasons require the official source query to agree with their identity.
+ if(key[1]==='023'&&!requireSource)return true;
+ let source;try{source=new URL(m.source);}catch{return false;}
+ if(source.origin!=='https://user-api.kovo.co.kr'||source.pathname!=='/stat/game-schedule'||source.username||source.password)return false;
+ const q=source.searchParams;
+ if(key[1]==='023'&&!q.has('seasonCode'))return true;
+ return ['seasonCode','gcode','leagueCode','gender'].every(field=>q.getAll(field).length===1)&&q.get('seasonCode')===key[1]&&q.get('gcode')==='001'&&['201','204','202','203'].includes(q.get('leagueCode'))&&q.get('gender')===(key[2]==='MALE'?'1':'2');
+}
 function missingLiveObservation(m,c,now){
- // Limit the new delay rule to this official V-League season. updatedAt is
- // fixture metadata, never evidence that a live score was observed.
- const overdue=/^023:001:(MALE|FEMALE):\d+$/.test(m.officialSourceKey||'')&&c?.at!==null&&Number.isFinite(c?.at)&&now-c.at>=30*60000;
+ // updatedAt is fixture metadata, never evidence of a live score observation.
+ const overdue=officialVLeagueIdentity(m)&&c?.at!==null&&Number.isFinite(c?.at)&&now-c.at>=30*60000;
  return overdue?{kind:'stale',label:'갱신 지연',finished:false,score:null,sets:[],observedAt:null,historicalScore:null,
   detail:'최종 관측 없음 · 예정 시작 '+m.time+' KST 이후 경기 상태 미확인'}:null;
 }
@@ -71,7 +82,7 @@ function matchSummaryState(m,now=Date.now(),options={}){
  if(finished)return {kind:'final',label:isToday?'오늘 경기 종료':'경기 종료',finished:true,score:m.score,sets:list(m.score.sets),detail:''};
  if(summaryLive(m)){
   const p=m.liveScore,observed=Date.parse(p?.observedAt||'');let source;try{source=new URL(m.source);}catch{};
-  const valid=p&&p.sourceKey===m.officialSourceKey&&/^023:001:(MALE|FEMALE):\d+$/.test(p.sourceKey||'')&&source?.origin==='https://user-api.kovo.co.kr'&&source.pathname==='/stat/game-schedule'&&Number.isInteger(p.home)&&Number.isInteger(p.away)&&p.home>=0&&p.home<=3&&p.away>=0&&p.away<=3&&Math.min(p.home,p.away)<3&&(Math.max(p.home,p.away)<3?p.finalPending!==true:p.finalPending===true)&&Number.isFinite(observed)&&observed<=now+60000&&c&&observed>=c.day&&new Date(observed+9*3600000).toISOString().slice(0,10)===m.date;
+  const valid=p&&p.sourceKey===m.officialSourceKey&&officialVLeagueIdentity(m,true)&&source?.origin==='https://user-api.kovo.co.kr'&&source.pathname==='/stat/game-schedule'&&Number.isInteger(p.home)&&Number.isInteger(p.away)&&p.home>=0&&p.home<=3&&p.away>=0&&p.away<=3&&Math.min(p.home,p.away)<3&&(Math.max(p.home,p.away)<3?p.finalPending!==true:p.finalPending===true)&&Number.isFinite(observed)&&observed<=now+60000&&c&&observed>=c.day&&new Date(observed+9*3600000).toISOString().slice(0,10)===m.date;
   if(!valid){const missing=missingLiveObservation(m,c,now);if(missing)return missing;}
   const stale=!valid||now-observed>=30*60000;
   const stamp=valid?new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false}).format(new Date(observed)):'';

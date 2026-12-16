@@ -17,6 +17,7 @@ export default {async fetch(){
  const fetcher=async(url,options)=>{
   // Exercise workerd's real Request validation, which the Node mocks missed.
   new Request(url,options);calls.push(url);
+  if(url.includes('/config/automation/vleague-active-public.json'))return new Response(null,{status:404});
   if(url.includes('/runs?'))return Response.json({workflow_runs:[]});
   if(url.includes('/dispatches'))return new Response(null,{status:204});
   return Response.json({matches:Array.from({length:126},(_,i)=>({id:String(i),date:'2026-12-01',time:'19:00',status:'scheduled'}))});
@@ -27,8 +28,8 @@ export default {async fetch(){
  const mf=new Miniflare(convertV4MiniflareOptions({modules:true,compatibilityDate:'2026-11-06',script}));
  try{
   const result=await(await mf.dispatchFetch('http://localhost')).json();
-  if(broken){assert.equal(result.failure.stage,'GITHUB_RUNS');assert.equal(result.calls,0);}
-  else{assert.equal(result.result.dispatched,true);assert.equal(result.calls,4);}
+  if(broken){assert.equal(result.failure.stage,'SEASON_POLICY');assert.equal(result.calls,0);}
+  else{assert.equal(result.result.dispatched,true);assert.equal(result.calls,5);}
   console.log(JSON.stringify({case:broken?'original-mode-reproduces-pre-request-failure':'fixed-mode-reaches-mocked-dispatch',...result}));
  }finally{await mf.dispose();}
 }

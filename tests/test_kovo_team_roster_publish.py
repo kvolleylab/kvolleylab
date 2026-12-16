@@ -13,6 +13,34 @@ import kovo_team_roster_publish as roster_publish
 
 
 class TeamRosterPublishTests(unittest.TestCase):
+    def test_verified_training_transition_preserves_id_links_and_original_source(self):
+        old_source="https://kovo.co.kr/news/official-notices/158805"
+        new_source="https://kovo.co.kr/news/official-notices/160269"
+        existing={"number":22,"name":"이한샘","position":"S","playerId":"P-UNCHANGED",
+                  "dob":"2000-01-01","volleybox":"https://example.test/p1",
+                  "registrationSource":old_source,"lastChangeSource":old_source,
+                  "registrationNote":"수련선수","officialRegisteredName":"이한샘 (수련선수)"}
+        projected={"number":"22","name":"이한샘","position":"세터",
+                   "registration_source":old_source,"last_change_source":new_source,
+                   "last_status":"registration","training_registration_transition":{
+                       "previous_source":old_source,"source_url":new_source,
+                       "previous_name":"이한샘 (수련선수)"}}
+        updated=roster_publish.updated_player(existing,projected)
+        for key in ("playerId","dob","volleybox","registrationSource"):
+            self.assertEqual(updated[key],existing[key])
+        self.assertEqual(updated["lastChangeSource"],new_source)
+        self.assertNotIn("registrationNote",updated)
+        self.assertNotIn("officialRegisteredName",updated)
+        self.assertEqual(existing["registrationNote"],"수련선수")
+        projected.pop("training_registration_transition")
+        self.assertEqual(roster_publish.updated_player(existing,projected)["registrationNote"],"수련선수")
+
+    def test_real_different_player_at_same_number_still_fails(self):
+        with self.assertRaisesRegex(roster_publish.PublishError,"DUPLICATE_TEAM_NUMBER:KBI:22"):
+            roster_publish.validate_output({"KBI":{"players":[
+                {"name":"이한샘","number":22,"playerId":"P1"},
+                {"name":"다른선수","number":22,"playerId":"P2"}]}})
+
     def write_json(self, root, rel, payload):
         path=Path(root)/rel
         path.parent.mkdir(parents=True,exist_ok=True)

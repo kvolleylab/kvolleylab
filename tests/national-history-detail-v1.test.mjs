@@ -195,5 +195,5 @@ test('locations require matching event identity and official sources, with no gu
  mismatched.locations.find(l=>l.eventId===id).competitionId='unrelated-event';
  assert.equal(view(id,db,mismatched).location,'');
  assert.equal(view('olympics-2004-men').location,'');
- assert.equal(view('kor-m-2027-world-cup').location,'폴란드');
+ assert.equal(view('kor-m-2027-world-cup').location,'폴란드 · 조별리그 올슈틴 (Urania Hall)');
 });

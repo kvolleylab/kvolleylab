@@ -23,6 +23,82 @@ def normal(value):
     return re.sub(r"\s+", "", str(value or "")).casefold()
 
 
+def training_registration_prior(active, notices, notice, ev, as_of):
+    """Resolve only a documented trainee -> additional-registration transition.
+
+    This is not general name/number matching. Both immutable official notices,
+    their categories, chronology and a unique active registration must agree.
+    Any missing/contradictory evidence leaves the existing duplicate gate intact.
+    """
+    team, gender, name = ev.get("to_team"), ev.get("gender"), ev.get("player_name")
+    if not team or not name or "(" in name or ")" in name:
+        return None
+
+    def official_registration(doc, event, category):
+        source = f"https://kovo.co.kr/news/official-notices/{doc.get('id')}"
+        title = normal(doc.get("title")).removesuffix("공시")
+        return (doc.get("source_url") == source == event.get("source_url")
+                and title == normal(f"2026-2027시즌 {team} {category}")
+                and doc.get("kind") == event.get("kind") == "registration"
+                and doc.get("gender") == event.get("gender") == gender
+                and normal(doc.get("team")) == normal(event.get("to_team")) == normal(team)
+                and event.get("season") == "2026-27" and event.get("confidence") == "high"
+                and str(event.get("notice_id")) == str(doc.get("id")))
+
+    if not official_registration(notice, ev, "추가선수 등록"):
+        return None
+    if len([item for item in notice.get("events", [])
+            if normal(item.get("player_name")) == normal(name)]) != 1:
+        return None
+    candidates = [(key, row) for key, row in active.items()
+                  if row.get("gender") == gender and normal(row.get("team")) == normal(team)
+                  and normal(re.sub(r"\s*\(수련선수\)$", "", row.get("name", "").strip())) == normal(name)]
+    if len(candidates) != 1:
+        return None
+    key, prior = candidates[0]
+    if not re.fullmatch(r".+?\s*\(수련선수\)", prior.get("name", "").strip()):
+        return None
+    number = str(ev.get("jersey_number") or "")
+    if (not number.isdigit() or str(prior.get("number")) != number
+            or not normal(ev.get("position")) or normal(prior.get("position")) != normal(ev["position"])
+            or prior.get("last_status") != "registration"
+            or prior.get("registration_source") != prior.get("last_change_source")):
+        return None
+    same_number = [row for row in active.values() if row.get("gender") == gender
+                   and normal(row.get("team")) == normal(team) and str(row.get("number")) == number]
+    if len(same_number) != 1:
+        return None
+    sources = [doc for doc in notices if doc.get("source_url") == prior.get("registration_source")]
+    if len(sources) != 1:
+        return None
+    previous_notice = sources[0]
+    events = [item for item in previous_notice.get("events", [])
+              if normal(item.get("player_name")) == normal(prior.get("name"))]
+    if len(events) != 1 or not official_registration(previous_notice, events[0], "신인선수 등록"):
+        return None
+    previous = events[0]
+    if (str(previous.get("jersey_number")) != number
+            or normal(previous.get("position")) != normal(ev["position"])):
+        return None
+    try:
+        dates = [datetime.fromisoformat(str(item.get("effective_date") or item.get("notice_date"))).date()
+                 for item in (previous, ev)]
+        published = [datetime.fromisoformat(doc["published_at"]).date() for doc in (previous_notice, notice)]
+        if not (published[0] <= dates[0] < dates[1] <= datetime.fromisoformat(as_of).date()
+                and published[0] < published[1] <= dates[1]
+                and int(previous_notice["id"]) < int(notice["id"])):
+            return None
+    except (KeyError, TypeError, ValueError):
+        return None
+    for aliases in (("dob", "birth_date", "birthDate", "birthdate", "date_of_birth"),
+                    ("player_id", "playerId"), ("kovo_player_id", "kovoPlayerId")):
+        values = {normal(item[field]) for item in (prior, previous, ev)
+                  for field in aliases if item.get(field)}
+        if len(values) > 1:
+            return None
+    return key
+
+
 def base_rosters(notices):
     people, warnings = {}, []
     first = [n for n in notices if re.search(r"선수등록\s*\(1차\)", n.get("title", ""))]
@@ -86,6 +162,7 @@ def project(notices, as_of=None):
     active, warnings = base_rosters(notices)
     blocked = []
     applied = []
+    training_updates = []
     historical = 0
     for notice in sorted(notices, key=lambda n: n["id"]):
         for ev in notice.get("events", []):
@@ -113,6 +190,18 @@ def project(notices, as_of=None):
                     continue
                 destkey=(gender,normal(dest),normal(name))
                 old = active.get(destkey)
+                training_update = None
+                if old is None and kind == "registration":
+                    prior_key = training_registration_prior(active, notices, notice, ev, as_of)
+                    if prior_key is not None:
+                        old = active.pop(prior_key)
+                        training_update = {
+                            "event_id": ev["event_id"], "previous_name": old["name"],
+                            "name": name, "gender": gender, "team": dest,
+                            "number": old["number"], "previous_source": old["registration_source"],
+                            "source_url": ev["source_url"],
+                        }
+                        training_updates.append(training_update)
                 if kind == "transfer":
                     prev=ev.get("from_team")
                     if not prev or normal(prev)==normal(dest):
@@ -125,6 +214,8 @@ def project(notices, as_of=None):
                         # KOVO verified destination; prior team may predate first-registration.
                         warnings.append({"notice_id":notice["id"],"reason":"transfer_source_not_in_base","name":name,"from_team":prev})
                 active[destkey]=make_entry(ev,dest,old)
+                if training_update:
+                    active[destkey]["training_registration_transition"] = training_update
                 applied.append(ev["event_id"])
             elif kind in INACTIVE_EVENTS or kind=="loan":
                 if kind=="loan" and ev.get("loan_end") and ev["loan_end"] < as_of:
@@ -168,6 +259,7 @@ def project(notices, as_of=None):
         "audit":{
             "total":len(rows), "teams":[{"gender":k[0],"team":k[1],"total":v} for k,v in sorted(by_team.items())],
             "applied_events":len(applied), "applied_event_ids":applied,
+            "training_registration_updates":training_updates,
             "prior_season_events_ignored":historical,
             "blocked_events":blocked, "warnings":warnings,
             "salary_mismatches":invalid_money,"same_name_multi_team":duplicates

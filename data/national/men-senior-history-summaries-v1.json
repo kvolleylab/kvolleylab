@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "kind": "presentation_summary",
   "historyFile": "data/national/men-senior-history-v1.json",
-  "updatedAt": "2026-11-24",
+  "updatedAt": "2026-12-04",
   "scope": "기존 검증 역사 기록의 표현 요약과 공식 확인 개최지. 경기 결과·참가·출전권 상태는 변경하지 않음.",
   "entries": [
     {
@@ -1350,6 +1350,10 @@
       "eventId": "kor-m-2027-world-cup",
       "rows": [
         {
+          "label": "조 편성 · G조",
+          "text": "프랑스 · 독일 · 대한민국 · 이집트"
+        },
+        {
           "label": "LA28 출전 조건",
           "text": "이미 출전권을 확보한 팀을 제외한 최종 순위 상위 3팀"
         }
@@ -1358,7 +1362,8 @@
         "now-worldcup27_field",
         "now-worldcup27_fivb",
         "now-worldcup_rename",
-        "now-la28_system"
+        "now-la28_system",
+        "now-worldcup27-draw-20261203"
       ],
       "basis": [
         {
@@ -1408,18 +1413,36 @@
           "eventId": "kor-m-2027-world-cup",
           "field": "notes",
           "value": [
-            "개최 확정·한국 출전 확정·결과 미정. 조 편성·개별 경기 일정 미확인."
+            "조추첨 완료(2026.12.03 현지). G조: 프랑스·독일·대한민국·이집트.",
+            "대한민국 조별리그: 폴란드 올슈틴 · Urania Hall.",
+            "대회 기간 2027.09.09–09.26. 준결승·메달 결정전은 크라쿠프 · TAURON Arena.",
+            "한국 출전 확정·결과 미정. 개별 경기 날짜·시간은 확인 전."
           ]
         },
         {
           "eventId": "kor-m-2027-world-cup",
           "field": "verifiedAt",
-          "value": "2026-11-16"
+          "value": "2026-12-04"
         },
         {
           "eventId": "kor-m-2027-world-cup",
           "field": "updatedAt",
-          "value": "2026-11-16"
+          "value": "2026-12-04"
+        },
+        {
+          "eventId": "kor-m-2027-world-cup",
+          "field": "startDate",
+          "value": "2027-09-09"
+        },
+        {
+          "eventId": "kor-m-2027-world-cup",
+          "field": "endDate",
+          "value": "2027-09-26"
+        },
+        {
+          "eventId": "kor-m-2027-world-cup",
+          "field": "location",
+          "value": "폴란드 · 조별리그 올슈틴 (Urania Hall)"
         }
       ],
       "recordHref": "fivb-world-cup-2027.html?gender=men"
@@ -5291,6 +5314,17 @@
       "locator": "PDF p.1: 2017-06-17 The Hague Sportcampus Zuiderpark, CZE 0–3 KOR",
       "version": null,
       "publishedAt": null
+    },
+    {
+      "id": "now-worldcup27-draw-20261203",
+      "title": "FIVB · 2027 남자 월드컵 조 편성·기간·경기장",
+      "url": "https://www.fivb.com/2027-fivb-mens-volleyball-world-cup-pools-revealed/",
+      "publisher": "FIVB",
+      "verifiedAt": "2026-12-04",
+      "access": "official_source_reviewed",
+      "locator": "OFFICIAL POOL ASSIGNMENTS: G조 FRA/GER/KOR/EGY, Olsztyn/Urania Hall; 대회 기간 9–26 September 2027.",
+      "version": null,
+      "publishedAt": "2026-12-03"
     }
   ],
   "locations": [

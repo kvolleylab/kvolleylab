@@ -1,0 +1,929 @@
+{
+  "status": "upcoming",
+  "stageLabel": "조 편성 확정",
+  "dateLabel": "2027.08.20 – 2027.09.05",
+  "startDate": "2027-08-20",
+  "endDate": "2027-09-05",
+  "locationLabel": "미국 · 캐나다",
+  "venueLabel": "오마하 · 올랜도 · 퀘벡시티 · 몬트리올",
+  "teamCount": 32,
+  "groupCount": 8,
+  "matchCount": null,
+  "knockoutTeamCount": 16,
+  "focusTeamCode": "KOR",
+  "champion": null,
+  "finalRanking": [],
+  "matches": [],
+  "rosters": {},
+  "participants": [
+    {
+      "code": "CAN",
+      "countryId": null,
+      "name": "캐나다",
+      "en": "Canada",
+      "flag": "https://flagcdn.com/w80/ca.png",
+      "group": "G",
+      "qualificationRoute": "host",
+      "sourceIds": [
+        "women-field"
+      ]
+    },
+    {
+      "code": "USA",
+      "countryId": null,
+      "name": "미국",
+      "en": "USA",
+      "flag": "https://flagcdn.com/w80/us.png",
+      "group": "D",
+      "qualificationRoute": "host",
+      "sourceIds": [
+        "women-field"
+      ]
+    },
+    {
+      "code": "ITA",
+      "countryId": null,
+      "name": "이탈리아",
+      "en": "Italy",
+      "flag": "https://flagcdn.com/w80/it.png",
+      "group": "A",
+      "qualificationRoute": "defending_champion",
+      "sourceIds": [
+        "women-field"
+      ]
+    },
+    {
+      "code": "EGY",
+      "countryId": null,
+      "name": "이집트",
+      "en": "Egypt",
+      "flag": "https://flagcdn.com/w80/eg.png",
+      "group": "C",
+      "qualificationRoute": "continental",
+      "sourceIds": [
+        "women-field"
+      ]
+    },
+    {
+      "code": "KEN",
+      "countryId": null,
+      "name": "케냐",
+      "en": "Kenya",
+      "flag": "https://flagcdn.com/w80/ke.png",
+      "group": "B",
+      "qualificationRoute": "continental",
+      "sourceIds": [
+        "women-field"
+      ]
+    },
+    {
+      "code": "CMR",
+      "countryId": null,
+      "name": "카메룬",
+      "en": "Cameroon",
+      "flag": "https://flagcdn.com/w80/cm.png",
+      "group": "G",
+      "qualificationRoute": "continental",
+      "sourceIds": [
+        "women-field"
+      ]
+    },
+    {
+      "code": "THA",
+      "countryId": null,
+      "name": "태국",
+      "en": "Thailand",
+      "flag": "https://flagcdn.com/w80/th.png",
+      "group": "D",
+      "qualificationRoute": "continental",
+      "sourceIds": [
+        "women-field"
+      ]
+    },
+    {
+      "code": "CHN",
+      "countryId": null,
+      "name": "중국",
+      "en": "China",
+      "flag": "https://flagcdn.com/w80/cn.png",
+      "group": "H",
+      "qualificationRoute": "continental",
+      "sourceIds": [
+        "women-field"
+      ]
+    },
+    {
+      "code": "JPN",
+      "countryId": "KVL-CTY-JPN",
+      "name": "일본",
+      "en": "Japan",
+      "flag": "https://flagcdn.com/w80/jp.png",
+      "group": "F",
+      "qualificationRoute": "continental",
+      "sourceIds": [
+        "women-field"
+      ]
+    },
+    {
+      "code": "TUR",
+      "countryId": null,
+      "name": "튀르키예",
+      "en": "Türkiye",
+      "flag": "https://flagcdn.com/w80/tr.png",
+      "group": "C",
+      "qualificationRoute": "continental",
+      "sourceIds": [
+        "women-field"
+      ]
+    },
+    {
+      "code": "SRB",
+      "countryId": null,
+      "name": "세르비아",
+      "en": "Serbia",
+      "flag": "https://flagcdn.com/w80/rs.png",
+      "group": "G",
+      "qualificationRoute": "continental",
+      "sourceIds": [
+        "women-field"
+      ]
+    },
+    {
+      "code": "POL",
+      "countryId": "KVL-CTY-POL",
+      "name": "폴란드",
+      "en": "Poland",
+      "flag": "https://flagcdn.com/w80/pl.png",
+      "group": "E",
+      "qualificationRoute": "continental",
+      "sourceIds": [
+        "women-field"
+      ]
+    },
+    {
+      "code": "CUB",
+      "countryId": null,
+      "name": "쿠바",
+      "en": "Cuba",
+      "flag": "https://flagcdn.com/w80/cu.png",
+      "group": "E",
+      "qualificationRoute": "continental",
+      "sourceIds": [
+        "women-field"
+      ]
+    },
+    {
+      "code": "DOM",
+      "countryId": null,
+      "name": "도미니카공화국",
+      "en": "Dominican Republic",
+      "flag": "https://flagcdn.com/w80/do.png",
+      "group": "C",
+      "qualificationRoute": "continental",
+      "sourceIds": [
+        "women-field"
+      ]
+    },
+    {
+      "code": "PUR",
+      "countryId": null,
+      "name": "푸에르토리코",
+      "en": "Puerto Rico",
+      "flag": "https://flagcdn.com/w80/pr.png",
+      "group": "A",
+      "qualificationRoute": "continental",
+      "sourceIds": [
+        "women-field"
+      ]
+    },
+    {
+      "code": "BRA",
+      "countryId": "KVL-CTY-BRA",
+      "name": "브라질",
+      "en": "Brazil",
+      "flag": "https://flagcdn.com/w80/br.png",
+      "group": "B",
+      "qualificationRoute": "continental",
+      "sourceIds": [
+        "women-field"
+      ]
+    },
+    {
+      "code": "ARG",
+      "countryId": null,
+      "name": "아르헨티나",
+      "en": "Argentina",
+      "flag": "https://flagcdn.com/w80/ar.png",
+      "group": "F",
+      "qualificationRoute": "continental",
+      "sourceIds": [
+        "women-field"
+      ]
+    },
+    {
+      "code": "COL",
+      "countryId": null,
+      "name": "콜롬비아",
+      "en": "Colombia",
+      "flag": "https://flagcdn.com/w80/co.png",
+      "group": "A",
+      "qualificationRoute": "continental",
+      "sourceIds": [
+        "women-field"
+      ]
+    },
+    {
+      "code": "NED",
+      "countryId": null,
+      "name": "네덜란드",
+      "en": "Netherlands",
+      "flag": "https://flagcdn.com/w80/nl.png",
+      "group": "H",
+      "qualificationRoute": "ranking",
+      "sourceIds": [
+        "women-field"
+      ]
+    },
+    {
+      "code": "RUS",
+      "countryId": null,
+      "name": "러시아",
+      "en": "Russia",
+      "flag": "https://flagcdn.com/w80/ru.png",
+      "group": "F",
+      "qualificationRoute": "ranking",
+      "sourceIds": [
+        "women-field"
+      ]
+    },
+    {
+      "code": "GER",
+      "countryId": null,
+      "name": "독일",
+      "en": "Germany",
+      "flag": "https://flagcdn.com/w80/de.png",
+      "group": "E",
+      "qualificationRoute": "ranking",
+      "sourceIds": [
+        "women-field"
+      ]
+    },
+    {
+      "code": "CZE",
+      "countryId": null,
+      "name": "체코",
+      "en": "Czechia",
+      "flag": "https://flagcdn.com/w80/cz.png",
+      "group": "B",
+      "qualificationRoute": "ranking",
+      "sourceIds": [
+        "women-field"
+      ]
+    },
+    {
+      "code": "BEL",
+      "countryId": null,
+      "name": "벨기에",
+      "en": "Belgium",
+      "flag": "https://flagcdn.com/w80/be.png",
+      "group": "A",
+      "qualificationRoute": "ranking",
+      "sourceIds": [
+        "women-field"
+      ]
+    },
+    {
+      "code": "FRA",
+      "countryId": null,
+      "name": "프랑스",
+      "en": "France",
+      "flag": "https://flagcdn.com/w80/fr.png",
+      "group": "C",
+      "qualificationRoute": "ranking",
+      "sourceIds": [
+        "women-field"
+      ]
+    },
+    {
+      "code": "SLO",
+      "countryId": null,
+      "name": "슬로베니아",
+      "en": "Slovenia",
+      "flag": "https://flagcdn.com/w80/si.png",
+      "group": "E",
+      "qualificationRoute": "ranking",
+      "sourceIds": [
+        "women-field"
+      ]
+    },
+    {
+      "code": "SWE",
+      "countryId": null,
+      "name": "스웨덴",
+      "en": "Sweden",
+      "flag": "https://flagcdn.com/w80/se.png",
+      "group": "H",
+      "qualificationRoute": "ranking",
+      "sourceIds": [
+        "women-field"
+      ]
+    },
+    {
+      "code": "MEX",
+      "countryId": null,
+      "name": "멕시코",
+      "en": "Mexico",
+      "flag": "https://flagcdn.com/w80/mx.png",
+      "group": "D",
+      "qualificationRoute": "ranking",
+      "sourceIds": [
+        "women-field"
+      ]
+    },
+    {
+      "code": "UKR",
+      "countryId": null,
+      "name": "우크라이나",
+      "en": "Ukraine",
+      "flag": "https://flagcdn.com/w80/ua.png",
+      "group": "G",
+      "qualificationRoute": "ranking",
+      "sourceIds": [
+        "women-field"
+      ]
+    },
+    {
+      "code": "GRE",
+      "countryId": null,
+      "name": "그리스",
+      "en": "Greece",
+      "flag": "https://flagcdn.com/w80/gr.png",
+      "group": "D",
+      "qualificationRoute": "ranking",
+      "sourceIds": [
+        "women-field"
+      ]
+    },
+    {
+      "code": "KOR",
+      "countryId": "KVL-CTY-KOR",
+      "name": "대한민국",
+      "en": "Korea",
+      "flag": "https://flagcdn.com/w80/kr.png",
+      "group": "B",
+      "qualificationRoute": "ranking",
+      "sourceIds": [
+        "women-field"
+      ]
+    },
+    {
+      "code": "BUL",
+      "countryId": null,
+      "name": "불가리아",
+      "en": "Bulgaria",
+      "flag": "https://flagcdn.com/w80/bg.png",
+      "group": "F",
+      "qualificationRoute": "ranking",
+      "sourceIds": [
+        "women-field"
+      ]
+    },
+    {
+      "code": "SUI",
+      "countryId": null,
+      "name": "스위스",
+      "en": "Switzerland",
+      "flag": "https://flagcdn.com/w80/ch.png",
+      "group": "H",
+      "qualificationRoute": "ranking",
+      "sourceIds": [
+        "women-field"
+      ]
+    }
+  ],
+  "meaning": {
+    "eyebrow": "FIVB WORLD CUP · ROAD TO LA28",
+    "title": "대회 방식 · 올림픽 출전권",
+    "note": "2027년부터 기존 FIVB 세계선수권의 공식 명칭이 FIVB 월드컵으로 변경됩니다."
+  },
+  "qualifications": [
+    {
+      "id": "format",
+      "className": "is-wc",
+      "brand": "대회 방식",
+      "pill": "조 편성 확정",
+      "title": "32개국 · 8개 조",
+      "description": "8개 조 · 각 4개국. 조별 상위 2개국이 16강에 진출한 뒤 토너먼트를 진행합니다.",
+      "foot": "조추첨 2026.10.26 · 경기별 일정 확인 전",
+      "resultTeams": []
+    },
+    {
+      "id": "la28",
+      "className": "is-la",
+      "brand": "LA28 출전권",
+      "pill": "3장",
+      "title": "기확보국 제외 상위 3개국",
+      "description": "LA28 출전권을 이미 확보한 팀을 제외하고, 월드컵 최종 순위가 높은 3개국에 배정합니다. 월드컵 전체 1~3위로 한정하지 않습니다.",
+      "foot": "기확보국: 캐나다 · 미국 · 이집트 · 태국 · 튀르키예 · 브라질",
+      "resultTeams": []
+    },
+    {
+      "id": "korea",
+      "className": "is-wr",
+      "brand": "대한민국 여자대표팀",
+      "pill": "B조",
+      "title": "월드컵 출전 확정",
+      "description": "브라질 · 체코 · 케냐 · 대한민국",
+      "foot": "올랜도 · Kia Center / FIVB 세계랭킹 경로 · 2026.10.02 기준 · LA28 출전권 아직 미확보",
+      "resultTeams": []
+    }
+  ],
+  "standings": {
+    "pools": [
+      {
+        "id": "A",
+        "title": "A조",
+        "venueLabel": "오마하 · CHI Health Center Arena",
+        "sourceIds": [
+          "women-draw"
+        ],
+        "rows": [
+          {
+            "team": {
+              "code": "ITA"
+            },
+            "rank": null,
+            "wins": null,
+            "losses": null,
+            "points": null,
+            "setRatio": null,
+            "pointRatio": null
+          },
+          {
+            "team": {
+              "code": "BEL"
+            },
+            "rank": null,
+            "wins": null,
+            "losses": null,
+            "points": null,
+            "setRatio": null,
+            "pointRatio": null
+          },
+          {
+            "team": {
+              "code": "COL"
+            },
+            "rank": null,
+            "wins": null,
+            "losses": null,
+            "points": null,
+            "setRatio": null,
+            "pointRatio": null
+          },
+          {
+            "team": {
+              "code": "PUR"
+            },
+            "rank": null,
+            "wins": null,
+            "losses": null,
+            "points": null,
+            "setRatio": null,
+            "pointRatio": null
+          }
+        ]
+      },
+      {
+        "id": "B",
+        "title": "B조 · 대한민국",
+        "venueLabel": "올랜도 · Kia Center",
+        "sourceIds": [
+          "women-draw"
+        ],
+        "rows": [
+          {
+            "team": {
+              "code": "BRA"
+            },
+            "rank": null,
+            "wins": null,
+            "losses": null,
+            "points": null,
+            "setRatio": null,
+            "pointRatio": null
+          },
+          {
+            "team": {
+              "code": "CZE"
+            },
+            "rank": null,
+            "wins": null,
+            "losses": null,
+            "points": null,
+            "setRatio": null,
+            "pointRatio": null
+          },
+          {
+            "team": {
+              "code": "KEN"
+            },
+            "rank": null,
+            "wins": null,
+            "losses": null,
+            "points": null,
+            "setRatio": null,
+            "pointRatio": null
+          },
+          {
+            "team": {
+              "code": "KOR"
+            },
+            "rank": null,
+            "wins": null,
+            "losses": null,
+            "points": null,
+            "setRatio": null,
+            "pointRatio": null
+          }
+        ]
+      },
+      {
+        "id": "C",
+        "title": "C조",
+        "venueLabel": "퀘벡시티 · Centre Videotron",
+        "sourceIds": [
+          "women-draw"
+        ],
+        "rows": [
+          {
+            "team": {
+              "code": "TUR"
+            },
+            "rank": null,
+            "wins": null,
+            "losses": null,
+            "points": null,
+            "setRatio": null,
+            "pointRatio": null
+          },
+          {
+            "team": {
+              "code": "DOM"
+            },
+            "rank": null,
+            "wins": null,
+            "losses": null,
+            "points": null,
+            "setRatio": null,
+            "pointRatio": null
+          },
+          {
+            "team": {
+              "code": "FRA"
+            },
+            "rank": null,
+            "wins": null,
+            "losses": null,
+            "points": null,
+            "setRatio": null,
+            "pointRatio": null
+          },
+          {
+            "team": {
+              "code": "EGY"
+            },
+            "rank": null,
+            "wins": null,
+            "losses": null,
+            "points": null,
+            "setRatio": null,
+            "pointRatio": null
+          }
+        ]
+      },
+      {
+        "id": "D",
+        "title": "D조",
+        "venueLabel": "올랜도 · Kia Center",
+        "sourceIds": [
+          "women-draw"
+        ],
+        "rows": [
+          {
+            "team": {
+              "code": "USA"
+            },
+            "rank": null,
+            "wins": null,
+            "losses": null,
+            "points": null,
+            "setRatio": null,
+            "pointRatio": null
+          },
+          {
+            "team": {
+              "code": "THA"
+            },
+            "rank": null,
+            "wins": null,
+            "losses": null,
+            "points": null,
+            "setRatio": null,
+            "pointRatio": null
+          },
+          {
+            "team": {
+              "code": "MEX"
+            },
+            "rank": null,
+            "wins": null,
+            "losses": null,
+            "points": null,
+            "setRatio": null,
+            "pointRatio": null
+          },
+          {
+            "team": {
+              "code": "GRE"
+            },
+            "rank": null,
+            "wins": null,
+            "losses": null,
+            "points": null,
+            "setRatio": null,
+            "pointRatio": null
+          }
+        ]
+      },
+      {
+        "id": "E",
+        "title": "E조",
+        "venueLabel": "몬트리올 · Centre Bell",
+        "sourceIds": [
+          "women-draw"
+        ],
+        "rows": [
+          {
+            "team": {
+              "code": "POL"
+            },
+            "rank": null,
+            "wins": null,
+            "losses": null,
+            "points": null,
+            "setRatio": null,
+            "pointRatio": null
+          },
+          {
+            "team": {
+              "code": "GER"
+            },
+            "rank": null,
+            "wins": null,
+            "losses": null,
+            "points": null,
+            "setRatio": null,
+            "pointRatio": null
+          },
+          {
+            "team": {
+              "code": "SLO"
+            },
+            "rank": null,
+            "wins": null,
+            "losses": null,
+            "points": null,
+            "setRatio": null,
+            "pointRatio": null
+          },
+          {
+            "team": {
+              "code": "CUB"
+            },
+            "rank": null,
+            "wins": null,
+            "losses": null,
+            "points": null,
+            "setRatio": null,
+            "pointRatio": null
+          }
+        ]
+      },
+      {
+        "id": "F",
+        "title": "F조",
+        "venueLabel": "오마하 · CHI Health Center Arena",
+        "sourceIds": [
+          "women-draw"
+        ],
+        "rows": [
+          {
+            "team": {
+              "code": "JPN"
+            },
+            "rank": null,
+            "wins": null,
+            "losses": null,
+            "points": null,
+            "setRatio": null,
+            "pointRatio": null
+          },
+          {
+            "team": {
+              "code": "RUS"
+            },
+            "rank": null,
+            "wins": null,
+            "losses": null,
+            "points": null,
+            "setRatio": null,
+            "pointRatio": null
+          },
+          {
+            "team": {
+              "code": "ARG"
+            },
+            "rank": null,
+            "wins": null,
+            "losses": null,
+            "points": null,
+            "setRatio": null,
+            "pointRatio": null
+          },
+          {
+            "team": {
+              "code": "BUL"
+            },
+            "rank": null,
+            "wins": null,
+            "losses": null,
+            "points": null,
+            "setRatio": null,
+            "pointRatio": null
+          }
+        ]
+      },
+      {
+        "id": "G",
+        "title": "G조",
+        "venueLabel": "몬트리올 · Centre Bell",
+        "sourceIds": [
+          "women-draw"
+        ],
+        "rows": [
+          {
+            "team": {
+              "code": "CAN"
+            },
+            "rank": null,
+            "wins": null,
+            "losses": null,
+            "points": null,
+            "setRatio": null,
+            "pointRatio": null
+          },
+          {
+            "team": {
+              "code": "SRB"
+            },
+            "rank": null,
+            "wins": null,
+            "losses": null,
+            "points": null,
+            "setRatio": null,
+            "pointRatio": null
+          },
+          {
+            "team": {
+              "code": "UKR"
+            },
+            "rank": null,
+            "wins": null,
+            "losses": null,
+            "points": null,
+            "setRatio": null,
+            "pointRatio": null
+          },
+          {
+            "team": {
+              "code": "CMR"
+            },
+            "rank": null,
+            "wins": null,
+            "losses": null,
+            "points": null,
+            "setRatio": null,
+            "pointRatio": null
+          }
+        ]
+      },
+      {
+        "id": "H",
+        "title": "H조",
+        "venueLabel": "퀘벡시티 · Centre Videotron",
+        "sourceIds": [
+          "women-draw"
+        ],
+        "rows": [
+          {
+            "team": {
+              "code": "CHN"
+            },
+            "rank": null,
+            "wins": null,
+            "losses": null,
+            "points": null,
+            "setRatio": null,
+            "pointRatio": null
+          },
+          {
+            "team": {
+              "code": "NED"
+            },
+            "rank": null,
+            "wins": null,
+            "losses": null,
+            "points": null,
+            "setRatio": null,
+            "pointRatio": null
+          },
+          {
+            "team": {
+              "code": "SWE"
+            },
+            "rank": null,
+            "wins": null,
+            "losses": null,
+            "points": null,
+            "setRatio": null,
+            "pointRatio": null
+          },
+          {
+            "team": {
+              "code": "SUI"
+            },
+            "rank": null,
+            "wins": null,
+            "losses": null,
+            "points": null,
+            "setRatio": null,
+            "pointRatio": null
+          }
+        ]
+      }
+    ]
+  },
+  "standingsStatus": "조 편성 확정 · 대회 시작 전",
+  "standingsNote": "조추첨 순서로 표시합니다. 경기 전 순위·승패·승점은 미정입니다.",
+  "standingsRule": "각 조 상위 2개국이 16강에 진출합니다. 경기 전에는 순위를 산출하지 않습니다.",
+  "scheduleNote": "개별 경기 날짜·시간은 아직 수록하지 않았습니다. 공식 일정 확인 후 한국시간과 현지시간을 함께 표시합니다.",
+  "rosterNote": "대회별 공식 엔트리 미수록. 기존 대표팀 명단을 대회 최종 명단으로 사용하지 않습니다.",
+  "rosterStatus": "공식 엔트리 확인 전",
+  "rosterPendingLabel": "대회별 공식 엔트리 미수록. 기존 대표팀 명단을 대회 최종 명단으로 사용하지 않습니다.",
+  "recordNote": "대한민국 B조 · 올랜도 · Kia Center. 개별 경기 날짜·시간은 아직 수록하지 않았습니다. 공식 일정 확인 후 한국시간과 현지시간을 함께 표시합니다.",
+  "resources": [
+    {
+      "title": "Volleyball World · 여자 참가 32개국·기간·참가 경로",
+      "url": "https://en.volleyballworld.com/news/qualified-teams-confirmed-for-the-2027-fivb-volleyball-women-s-world-cup"
+    },
+    {
+      "title": "FIVB · 여자 조 편성 공식 발표",
+      "url": "https://www.fivb.com/2027-fivb-womens-volleyball-world-cup-pools-revealed-during-global-draw/"
+    },
+    {
+      "title": "FIVB · LA28 출전자격 체계",
+      "url": "https://www.fivb.com/volleyball-and-beach-volleyball-qualification-systems-for-la28-olympic-games-confirmed/"
+    },
+    {
+      "title": "IOC · FIVB LA28 공식 출전자격 문서",
+      "url": "https://stillmed.olympics.com/media/Documents/Olympic-Games/LA28/VVO-LA28-Qualification-System.pdf"
+    },
+    {
+      "title": "Volleyball World · 여자 LA28 기확보 6개국",
+      "url": "https://en.volleyballworld.com/news/la-2028-women-s-volleyball-six-down-six-to-go"
+    },
+    {
+      "title": "FIVB · World Cup 명칭 변경 발표",
+      "url": "https://www.fivb.com/the-fivb-volleyball-world-cup-takes-the-sport-into-a-new-era/"
+    },
+    {
+      "title": "LA28 출전권·대표팀 로드맵",
+      "url": "https://kvolleylab.com/olympic-roadmap.html?cycle=la2028&worldcup=women"
+    }
+  ],
+  "sourceIds": [
+    "women-field",
+    "women-draw",
+    "qualification-system",
+    "qualification-pdf",
+    "la28-women",
+    "rename"
+  ],
+  "sourceProjection": {
+    "path": "data/national/fivb-world-cup-2027-v1.json",
+    "eventId": "fivb-world-cup-2027-women",
+    "checkedAt": "2026-11-18"
+  },
+  "updatedAt": "2026-11-18"
+}

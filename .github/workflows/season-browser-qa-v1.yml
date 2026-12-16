@@ -1,0 +1,62 @@
+name: KVL Season Preparation Browser QA
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'index.html'
+      - 'v-league.html'
+      - 'competition-engine.html'
+      - 'assets/js/kvl-vleague-season-v1.js'
+      - 'assets/js/kvl-competition-*.js'
+      - 'assets/js/kvl-domestic-home-v2.js'
+      - 'assets/js/kvl-global-sidebar-v1.js'
+      - 'assets/js/unified-nav.js'
+      - 'assets/css/kvl-domestic-home-v2.css'
+      - 'assets/css/kvl-competition-*.css'
+      - 'scripts/kvl_season_prepare.py'
+      - 'scripts/kvl_season_discovery.py'
+      - 'tests/test_kvl_season_prepare.py'
+      - 'tests/test_kvl_season_discovery.py'
+      - 'tests/season-browser-qa-v1.cjs'
+      - '.github/workflows/season-browser-qa-v1.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: kvl-season-browser-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  chromium:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Check browser test syntax
+        run: node --check tests/season-browser-qa-v1.cjs
+      - name: Install isolated Chromium using the existing browser QA version
+        run: |
+          npm install --prefix "$RUNNER_TEMP/kvl-season-playwright" --no-audit --no-fund playwright@1.56.1
+          node "$RUNNER_TEMP/kvl-season-playwright/node_modules/playwright/cli.js" install --with-deps chromium
+      - name: Render real desktop and mobile pages from read-only branch files
+        env:
+          KVL_PLAYWRIGHT_PATH: ${{ runner.temp }}/kvl-season-playwright/node_modules/playwright
+        run: node tests/season-browser-qa-v1.cjs
+      - name: Preserve screenshots and distinguish frozen current data from synthetic future QA
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: kvl-season-browser-${{ github.run_id }}
+          path: ${{ runner.temp }}/kvl-season-browser-qa/
+          retention-days: 14
+          if-no-files-found: warn

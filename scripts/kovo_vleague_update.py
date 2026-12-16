@@ -29,10 +29,12 @@ from kovo_vleague_standings import (calculate_standings, validate_final_match, S
 from kovo_vleague_master import build_update_plan, apply_update_plan, SheetsClient
 from kvl_competition_lifecycle import LifecycleError, require_update_window, postseason_status
 
-SEASON = "2026-27"
+from kvl_vleague_runtime import CONTEXT
+
+SEASON = CONTEXT.season
 DIVISIONS = {"MALE": "men", "FEMALE": "women"}
 EXPECTED_GAMES = 126
-STATE_PATH = "data/kovo/vleague/2026-27/state_v1.json"
+STATE_PATH = CONTEXT.state_path
 DATA_PATHS = {g: f"data/competitions/v-league-{v}-{SEASON}/data.json" for g, v in DIVISIONS.items()}
 ALLOWED_OUTPUTS = set(DATA_PATHS.values()) | {STATE_PATH}
 KST = timezone(timedelta(hours=9))
@@ -84,12 +86,12 @@ def record_round(match):
 
 
 def expected_source(record):
-    require(record.get("season_id") == "023" and record.get("match_type") == "001"
+    require(record.get("season_id") == CONTEXT.season_id and record.get("match_type") == "001"
             and record.get("phase_id") in {"201", *POSTSEASON_PHASES} and record.get("gender") in DIVISIONS,
             "Unexpected source competition")
     require(type(record.get("number")) is int and 1 <= record["number"] <= 1000,
             "Invalid official game number")
-    require(record.get("source_key") == f"023:001:{record['gender']}:{record['number']}",
+    require(record.get("source_key") == f"{CONTEXT.season_id}:001:{record['gender']}:{record['number']}",
             "Official identity does not match source fields")
     validate_request_url(record["source_url"])
     params = parse_qs(urlsplit(record["source_url"]).query)
@@ -272,7 +274,7 @@ def join_records(originals, snapshot, previous_state=None):
                     "One local team has multiple official provider identities")
         post = POSTSEASON_PHASES.get(source["phase_id"])
         if post:
-            local_id = f"VL2627-{'M' if gender == 'MALE' else 'W'}-{post['code']}-{source['series_game']:03d}"
+            local_id = f"{CONTEXT.match_prefix}-{'M' if gender == 'MALE' else 'W'}-{post['code']}-{source['series_game']:03d}"
             candidates = [m for m in data["matches"] if m.get("id") == local_id]
             require(len(candidates) <= 1, "Duplicate local postseason identity")
             local = candidates[0] if candidates else {"id": local_id, "stage": post["stage"]}
@@ -695,7 +697,7 @@ def prepare_isolated_update(root, originals, previous_state, master_values, coll
     old_links = previous.get("links", {})
     require(isinstance(old_links, dict) and all(
         isinstance(link, dict) and link.get("gender") in DIVISIONS
-        and isinstance(key, str) and re.fullmatch(rf"023:001:{link['gender']}:(?:[1-9]\d{{0,2}}|1000)", key)
+        and isinstance(key, str) and re.fullmatch(rf"{CONTEXT.season_id}:001:{link['gender']}:(?:[1-9]\d{{0,2}}|1000)", key)
         for key, link in old_links.items()), "Invalid persisted division identity")
     plans, failures = {}, {}
     observed_numbers = set()

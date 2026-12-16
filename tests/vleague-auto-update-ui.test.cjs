@@ -12,18 +12,24 @@ const candidateRoot=process.env.KVL_VLEAGUE_CANDIDATE_ROOT;
 
 // Independent candidate contract: do not obtain expected values from the
 // production matchSummaryState being tested, or accept both VS and — blindly.
-function expectedSummary(match,now){
+function expectedSummary(match,now,seasonId='023'){
  assert(Number.isFinite(now),'summary clock must be the candidate observation time');
  if(match.status==='final')return {kind:'final',label:'종료',score:match.score,sets:match.score.sets};
  const kickoff=match.time?Date.parse(`${match.date}T${match.time}:00+09:00`):null;
  assert(kickoff===null||Number.isFinite(kickoff),'candidate kickoff must be valid');
- const regular=/^023:001:(MALE|FEMALE):\d+$/.test(match.officialSourceKey||'');
+ const regular=new RegExp('^'+seasonId+':001:(MALE|FEMALE):\\d+$').test(match.officialSourceKey||'');
  if(match.status==='live'){
   const score=match.liveScore,observed=Date.parse(score?.observedAt||'');
   assert(regular&&score&&score.sourceKey===match.officialSourceKey,'live candidate must identify the same official game');
   const source=new URL(match.source);
   assert.equal(source.origin,'https://user-api.kovo.co.kr');
   assert.equal(source.pathname,'/stat/game-schedule');
+  if(seasonId!=='023'){
+   assert.equal(source.searchParams.get('seasonCode'),seasonId);
+   assert.equal(source.searchParams.get('gcode'),'001');
+   assert(['201','204','202','203'].includes(source.searchParams.get('leagueCode')));
+   assert.equal(source.searchParams.get('gender'),match.officialSourceKey.includes(':MALE:')?'1':'2');
+  }
   assert(Number.isFinite(observed)&&observed<=now+60000,'live candidate must have a valid observation time');
   assert.equal(new Date(observed+9*3600000).toISOString().slice(0,10),match.date,'observation must belong to the match day');
   assert([score.home,score.away].every(n=>Number.isInteger(n)&&n>=0&&n<=3)&&Math.min(score.home,score.away)<3,'live counters must be valid');
@@ -42,8 +48,8 @@ function expectedSummary(match,now){
  return {kind:'scheduled',label:'예정',score:null,sets:[]};
 }
 
-function assertSummary(anchor,match,now,kind){
- const expected=expectedSummary(match,now);
+function assertSummary(anchor,match,now,kind,seasonId='023'){
+ const expected=expectedSummary(match,now,seasonId);
  assert.equal(anchor.querySelector('.dv2-summary-score').textContent,
   expected.score?`${expected.score.home} : ${expected.score.away}`:expected.kind==='scheduled'?'VS':'—');
  if(kind==='next'){
@@ -121,6 +127,10 @@ for(const [name,edit] of [
 if(!candidateRoot){
  test('V-league automatic-update candidate UI integration',{skip:'KVL_VLEAGUE_CANDIDATE_ROOT is not set; no collector candidate was supplied'},()=>{});
 }else{
+ // Reuse the trusted Python loader, including approval/hash checks. Do not
+ // accept an unvalidated year or source code from an environment override.
+ const {execFileSync}=require('node:child_process');
+ const runtime=JSON.parse(execFileSync('python3',[path.join(root,'scripts/kvl_vleague_runtime.py'),'--root',root,'--json'],{encoding:'utf8'}));
  const {JSDOM}=require(process.env.KVL_JSDOM_PATH||'jsdom');
  const configApi=require('../assets/js/kvl-competition-config-v2.js');
  const modules=require('../assets/js/kvl-competition-modules-v2.js');
@@ -129,7 +139,7 @@ if(!candidateRoot){
  const repoJson=relative=>JSON.parse(read(relative));
  const configs={},sources={},assembled={};
  for(const gender of ['men','women']){
-  const slug=`v-league-${gender}-2026-27`,base=`data/competitions/${slug}/`;
+  const slug=`v-league-${gender}-${runtime.season}`,base=`data/competitions/${slug}/`;
   configs[gender]=repoJson(base+'config.json');
   sources[gender]=JSON.parse(fs.readFileSync(path.join(path.resolve(candidateRoot),base+'data.json'),'utf8'));
   assert.equal(sources[gender].automation?.source,'KOVO_PUBLIC_STAT_API','candidate must come from the verified official collector');
@@ -153,7 +163,7 @@ if(!candidateRoot){
 
  async function render(gender,width){
   const dom=new JSDOM('<body class="kvl1180-prototype kvl-competition-template-v2"><main data-kvl-shell></main></body>',{
-   url:`https://kvolleylab.com/competition-engine.html?competition=v-league-${gender}-2026-27&view=overview`,
+   url:`https://kvolleylab.com/competition-engine.html?competition=v-league-${gender}-${runtime.season}&view=overview`,
    runScripts:'outside-only',pretendToBeVisual:true});
   const w=dom.window,errors=[],requests=[];
   Object.defineProperty(w,'innerWidth',{value:width,configurable:true});
@@ -165,7 +175,7 @@ if(!candidateRoot){
   w.addEventListener('error',event=>errors.push(event.error?.message||String(event.error)));
   w.KVL_COMPETITION_PAGE_V2={deferRender:true,production:true,collectionRoot:'/data/competitions/'};
   w.fetch=async input=>{
-   const url=new URL(input,w.location.href),matched=url.pathname.match(/^\/data\/competitions\/v-league-(men|women)-2026-27\/(config|data)\.json$/);
+   const url=new URL(input,w.location.href),matched=url.pathname.match(new RegExp('^/data/competitions/v-league-(men|women)-'+runtime.season+'/(config|data)\\.json$'));
    assert.equal(url.origin,'https://kvolleylab.com');assert(matched,`unexpected UI fetch: ${url.pathname}`);
    requests.push(url.pathname);
    return {ok:true,json:async()=>structuredClone(matched[2]==='config'?configs[matched[1]]:sources[matched[1]])};
@@ -186,7 +196,8 @@ if(!candidateRoot){
     const regular=sources[gender].matches.filter(m=>/^[1-6]라운드$/.test(m.stage));
     const postseason=sources[gender].matches.filter(m=>['준플레이오프','플레이오프','챔피언결정전'].includes(m.stage));
     const finals=sources[gender].matches.filter(m=>m.status==='final'&&m.notRequired!==true);
-    assert(finals.length>0,'a real completed match must be present for this integration test');
+    if(runtime.legacy)assert(finals.length>0,'the existing season must retain its actual completed matches');
+    else if(!finals.length)assert.equal(sources[gender].automation.completedMatches,0,'a new season must not invent past results');
     assert.equal(regular.length,126,'postseason additions must preserve all regular-season fixtures');
     assert.equal(sources[gender].matches.length,regular.length+postseason.length);
     assert.equal(sources[gender].automation.completedMatches,regular.filter(m=>m.status==='final').length);
@@ -235,23 +246,30 @@ if(!candidateRoot){
       assert.equal(anchor.dataset.matchId,match.id);
       if(kind==='next'&&match.date===new Date(observedAt+9*3600000).toISOString().slice(0,10))assert.match(anchor.parentElement.querySelector('h4').textContent,/오늘 경기/);
       const href=new URL(anchor.href);
-      assert.equal(href.searchParams.get('competition'),`v-league-${division}-2026-27`);
+      assert.equal(href.searchParams.get('competition'),`v-league-${division}-${runtime.season}`);
       assert.equal(href.searchParams.get('date'),match.date);assert.equal(href.searchParams.get('view'),'schedule');
-      assertSummary(anchor,match,observedAt,kind);
+      assertSummary(anchor,match,observedAt,kind,runtime.season_id);
      }
     }
     const peer=gender==='men'?'women':'men';
-    assert.deepEqual(requests,[`/data/competitions/v-league-${peer}-2026-27/config.json`,`/data/competitions/v-league-${peer}-2026-27/data.json`]);
+    assert.deepEqual(requests,[`/data/competitions/v-league-${peer}-${runtime.season}/config.json`,`/data/competitions/v-league-${peer}-${runtime.season}/data.json`]);
 
     const tiles=[...doc.querySelectorAll('.dv2-team-tile')];
     assert.equal(tiles.length,7);
-    assert.deepEqual(tiles.map(a=>new URL(a.href).searchParams.get('team')),Array.from(d.previousSeasonRanking.rows,r=>r.teamCode));
+    const previous=d.structure.overviewTeamOrder==='previous-season-rank'?d.previousSeasonRanking:null;
+    const ranks=new Map((previous?.rows||[]).map(r=>[r.teamCode,r.rank]));
+    const expectedTeams=[...d.participants].sort((a,b)=>(ranks.get(a.code)??Infinity)-(ranks.get(b.code)??Infinity)||a.name.localeCompare(b.name,'ko'));
+    assert.deepEqual(tiles.map(a=>new URL(a.href).searchParams.get('team')),expectedTeams.map(t=>t.code));
     for(const tile of tiles){
      const href=new URL(tile.href);
      assert.equal(href.origin,'https://kvolleylab.com');assert.equal(href.pathname,'/competition-engine.html');
-     assert.equal(href.searchParams.get('competition'),`v-league-${gender}-2026-27`);
+     assert.equal(href.searchParams.get('competition'),`v-league-${gender}-${runtime.season}`);
      assert.equal(href.searchParams.get('view'),'rosters');assert.equal(href.hash,'#team-roster');
     }
+    if(!runtime.legacy&&d.structure.roster.mode==='none'){
+     assert.equal(Object.values(d.rosters||{}).flatMap(roster=>roster.players||[]).length,0,'new-season pages must not copy previous rosters');
+     assert(d.participants.every(team=>!dataApi.rosterTarget(d,team).available));
+    }else{
     doc.querySelector('.kvl1180-tabs [data-view="rosters"]').click();
     for(const team of d.participants){
      assert(dataApi.rosterTarget(d,team).available);
@@ -264,6 +282,7 @@ if(!candidateRoot){
       assert.equal(href.origin,'https://kvolleylab.com');assert.equal(href.pathname,'/player.html');
       assert(d.rosters[team.code].players.some(p=>p.playerId===id),'profile ID stays attached to this roster');
      }
+    }
     }
     assert.deepEqual(errors,[]);
     assert.equal(JSON.stringify(sources),originalCandidate,'UI rendering must not mutate either candidate division');

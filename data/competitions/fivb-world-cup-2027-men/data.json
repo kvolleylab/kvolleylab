@@ -1,0 +1,929 @@
+{
+  "status": "upcoming",
+  "stageLabel": "조 편성 확정",
+  "dateLabel": "2027.09.09 – 2027.09.26",
+  "startDate": "2027-09-09",
+  "endDate": "2027-09-26",
+  "locationLabel": "폴란드",
+  "venueLabel": "그단스크 · 카토비체 · 올슈틴 · 우치",
+  "teamCount": 32,
+  "groupCount": 8,
+  "matchCount": null,
+  "knockoutTeamCount": 16,
+  "focusTeamCode": "KOR",
+  "champion": null,
+  "finalRanking": [],
+  "matches": [],
+  "rosters": {},
+  "participants": [
+    {
+      "code": "POL",
+      "countryId": "KVL-CTY-POL",
+      "name": "폴란드",
+      "en": "Poland",
+      "flag": "https://flagcdn.com/w80/pl.png",
+      "group": "A",
+      "qualificationRoute": "host",
+      "sourceIds": [
+        "men-field"
+      ]
+    },
+    {
+      "code": "ITA",
+      "countryId": null,
+      "name": "이탈리아",
+      "en": "Italy",
+      "flag": "https://flagcdn.com/w80/it.png",
+      "group": "B",
+      "qualificationRoute": "defending_champion",
+      "sourceIds": [
+        "men-field"
+      ]
+    },
+    {
+      "code": "JPN",
+      "countryId": "KVL-CTY-JPN",
+      "name": "일본",
+      "en": "Japan",
+      "flag": "https://flagcdn.com/w80/jp.png",
+      "group": "D",
+      "qualificationRoute": "continental",
+      "sourceIds": [
+        "men-field"
+      ]
+    },
+    {
+      "code": "IRI",
+      "countryId": null,
+      "name": "이란",
+      "en": "Iran",
+      "flag": "https://flagcdn.com/w80/ir.png",
+      "group": "H",
+      "qualificationRoute": "continental",
+      "sourceIds": [
+        "men-field"
+      ]
+    },
+    {
+      "code": "KOR",
+      "countryId": "KVL-CTY-KOR",
+      "name": "대한민국",
+      "en": "Korea",
+      "flag": "https://flagcdn.com/w80/kr.png",
+      "group": "G",
+      "qualificationRoute": "continental",
+      "sourceIds": [
+        "men-field"
+      ]
+    },
+    {
+      "code": "TUN",
+      "countryId": null,
+      "name": "튀니지",
+      "en": "Tunisia",
+      "flag": "https://flagcdn.com/w80/tn.png",
+      "group": "E",
+      "qualificationRoute": "continental",
+      "sourceIds": [
+        "men-field"
+      ]
+    },
+    {
+      "code": "CMR",
+      "countryId": null,
+      "name": "카메룬",
+      "en": "Cameroon",
+      "flag": "https://flagcdn.com/w80/cm.png",
+      "group": "F",
+      "qualificationRoute": "continental",
+      "sourceIds": [
+        "men-field"
+      ]
+    },
+    {
+      "code": "ALG",
+      "countryId": null,
+      "name": "알제리",
+      "en": "Algeria",
+      "flag": "https://flagcdn.com/w80/dz.png",
+      "group": "A",
+      "qualificationRoute": "continental",
+      "sourceIds": [
+        "men-field"
+      ]
+    },
+    {
+      "code": "FRA",
+      "countryId": null,
+      "name": "프랑스",
+      "en": "France",
+      "flag": "https://flagcdn.com/w80/fr.png",
+      "group": "G",
+      "qualificationRoute": "continental",
+      "sourceIds": [
+        "men-field"
+      ]
+    },
+    {
+      "code": "FIN",
+      "countryId": null,
+      "name": "핀란드",
+      "en": "Finland",
+      "flag": "https://flagcdn.com/w80/fi.png",
+      "group": "H",
+      "qualificationRoute": "continental",
+      "sourceIds": [
+        "men-field"
+      ]
+    },
+    {
+      "code": "SLO",
+      "countryId": null,
+      "name": "슬로베니아",
+      "en": "Slovenia",
+      "flag": "https://flagcdn.com/w80/si.png",
+      "group": "F",
+      "qualificationRoute": "continental",
+      "sourceIds": [
+        "men-field"
+      ]
+    },
+    {
+      "code": "BRA",
+      "countryId": "KVL-CTY-BRA",
+      "name": "브라질",
+      "en": "Brazil",
+      "flag": "https://flagcdn.com/w80/br.png",
+      "group": "E",
+      "qualificationRoute": "continental",
+      "sourceIds": [
+        "men-field"
+      ]
+    },
+    {
+      "code": "ARG",
+      "countryId": null,
+      "name": "아르헨티나",
+      "en": "Argentina",
+      "flag": "https://flagcdn.com/w80/ar.png",
+      "group": "D",
+      "qualificationRoute": "continental",
+      "sourceIds": [
+        "men-field"
+      ]
+    },
+    {
+      "code": "CHI",
+      "countryId": null,
+      "name": "칠레",
+      "en": "Chile",
+      "flag": "https://flagcdn.com/w80/cl.png",
+      "group": "H",
+      "qualificationRoute": "continental",
+      "sourceIds": [
+        "men-field"
+      ]
+    },
+    {
+      "code": "USA",
+      "countryId": null,
+      "name": "미국",
+      "en": "USA",
+      "flag": "https://flagcdn.com/w80/us.png",
+      "group": "C",
+      "qualificationRoute": "continental",
+      "sourceIds": [
+        "men-field"
+      ]
+    },
+    {
+      "code": "CAN",
+      "countryId": null,
+      "name": "캐나다",
+      "en": "Canada",
+      "flag": "https://flagcdn.com/w80/ca.png",
+      "group": "B",
+      "qualificationRoute": "continental",
+      "sourceIds": [
+        "men-field"
+      ]
+    },
+    {
+      "code": "CUB",
+      "countryId": null,
+      "name": "쿠바",
+      "en": "Cuba",
+      "flag": "https://flagcdn.com/w80/cu.png",
+      "group": "E",
+      "qualificationRoute": "continental",
+      "sourceIds": [
+        "men-field"
+      ]
+    },
+    {
+      "code": "BUL",
+      "countryId": null,
+      "name": "불가리아",
+      "en": "Bulgaria",
+      "flag": "https://flagcdn.com/w80/bg.png",
+      "group": "H",
+      "qualificationRoute": "ranking",
+      "sourceIds": [
+        "men-field"
+      ]
+    },
+    {
+      "code": "GER",
+      "countryId": null,
+      "name": "독일",
+      "en": "Germany",
+      "flag": "https://flagcdn.com/w80/de.png",
+      "group": "G",
+      "qualificationRoute": "ranking",
+      "sourceIds": [
+        "men-field"
+      ]
+    },
+    {
+      "code": "UKR",
+      "countryId": null,
+      "name": "우크라이나",
+      "en": "Ukraine",
+      "flag": "https://flagcdn.com/w80/ua.png",
+      "group": "F",
+      "qualificationRoute": "ranking",
+      "sourceIds": [
+        "men-field"
+      ]
+    },
+    {
+      "code": "BEL",
+      "countryId": null,
+      "name": "벨기에",
+      "en": "Belgium",
+      "flag": "https://flagcdn.com/w80/be.png",
+      "group": "C",
+      "qualificationRoute": "ranking",
+      "sourceIds": [
+        "men-field"
+      ]
+    },
+    {
+      "code": "TUR",
+      "countryId": null,
+      "name": "튀르키예",
+      "en": "Türkiye",
+      "flag": "https://flagcdn.com/w80/tr.png",
+      "group": "A",
+      "qualificationRoute": "ranking",
+      "sourceIds": [
+        "men-field"
+      ]
+    },
+    {
+      "code": "SRB",
+      "countryId": null,
+      "name": "세르비아",
+      "en": "Serbia",
+      "flag": "https://flagcdn.com/w80/rs.png",
+      "group": "E",
+      "qualificationRoute": "ranking",
+      "sourceIds": [
+        "men-field"
+      ]
+    },
+    {
+      "code": "CZE",
+      "countryId": null,
+      "name": "체코",
+      "en": "Czechia",
+      "flag": "https://flagcdn.com/w80/cz.png",
+      "group": "B",
+      "qualificationRoute": "ranking",
+      "sourceIds": [
+        "men-field"
+      ]
+    },
+    {
+      "code": "GRE",
+      "countryId": null,
+      "name": "그리스",
+      "en": "Greece",
+      "flag": "https://flagcdn.com/w80/gr.png",
+      "group": "D",
+      "qualificationRoute": "ranking",
+      "sourceIds": [
+        "men-field"
+      ]
+    },
+    {
+      "code": "ROU",
+      "countryId": null,
+      "name": "루마니아",
+      "en": "Romania",
+      "flag": "https://flagcdn.com/w80/ro.png",
+      "group": "A",
+      "qualificationRoute": "ranking",
+      "sourceIds": [
+        "men-field"
+      ]
+    },
+    {
+      "code": "NED",
+      "countryId": null,
+      "name": "네덜란드",
+      "en": "Netherlands",
+      "flag": "https://flagcdn.com/w80/nl.png",
+      "group": "F",
+      "qualificationRoute": "ranking",
+      "sourceIds": [
+        "men-field"
+      ]
+    },
+    {
+      "code": "MEX",
+      "countryId": null,
+      "name": "멕시코",
+      "en": "Mexico",
+      "flag": "https://flagcdn.com/w80/mx.png",
+      "group": "C",
+      "qualificationRoute": "ranking",
+      "sourceIds": [
+        "men-field"
+      ]
+    },
+    {
+      "code": "PUR",
+      "countryId": null,
+      "name": "푸에르토리코",
+      "en": "Puerto Rico",
+      "flag": "https://flagcdn.com/w80/pr.png",
+      "group": "D",
+      "qualificationRoute": "ranking",
+      "sourceIds": [
+        "men-field"
+      ]
+    },
+    {
+      "code": "DEN",
+      "countryId": null,
+      "name": "덴마크",
+      "en": "Denmark",
+      "flag": "https://flagcdn.com/w80/dk.png",
+      "group": "C",
+      "qualificationRoute": "ranking",
+      "sourceIds": [
+        "men-field"
+      ]
+    },
+    {
+      "code": "EGY",
+      "countryId": null,
+      "name": "이집트",
+      "en": "Egypt",
+      "flag": "https://flagcdn.com/w80/eg.png",
+      "group": "G",
+      "qualificationRoute": "ranking",
+      "sourceIds": [
+        "men-field"
+      ]
+    },
+    {
+      "code": "EST",
+      "countryId": null,
+      "name": "에스토니아",
+      "en": "Estonia",
+      "flag": "https://flagcdn.com/w80/ee.png",
+      "group": "B",
+      "qualificationRoute": "ranking",
+      "sourceIds": [
+        "men-field"
+      ]
+    }
+  ],
+  "meaning": {
+    "eyebrow": "FIVB WORLD CUP · ROAD TO LA28",
+    "title": "대회 방식 · 올림픽 출전권",
+    "note": "2027년부터 기존 FIVB 세계선수권의 공식 명칭이 FIVB 월드컵으로 변경됩니다."
+  },
+  "qualifications": [
+    {
+      "id": "format",
+      "className": "is-wc",
+      "brand": "대회 방식",
+      "pill": "조 편성 확정",
+      "title": "32개국 · 8개 조",
+      "description": "8개 조 · 각 4개국. 조별 상위 2개국이 16강에 진출한 뒤 토너먼트를 진행합니다.",
+      "foot": "조추첨 2026.12.03 · 경기별 일정 확인 전",
+      "resultTeams": []
+    },
+    {
+      "id": "la28",
+      "className": "is-la",
+      "brand": "LA28 출전권",
+      "pill": "3장",
+      "title": "기확보국 제외 상위 3개국",
+      "description": "LA28 출전권을 이미 확보한 팀을 제외하고, 월드컵 최종 순위가 높은 3개국에 배정합니다. 월드컵 전체 1~3위로 한정하지 않습니다.",
+      "foot": "기확보국: 폴란드 · 일본 · 튀니지 · 브라질 · 미국 · 쿠바",
+      "resultTeams": []
+    },
+    {
+      "id": "korea",
+      "className": "is-wr",
+      "brand": "대한민국 남자대표팀",
+      "pill": "G조",
+      "title": "월드컵 출전 확정",
+      "description": "프랑스 · 독일 · 대한민국 · 이집트",
+      "foot": "올슈틴 · Urania Hall / 2026 아시아선수권 3위 · LA28 출전권 아직 미확보",
+      "resultTeams": []
+    }
+  ],
+  "standings": {
+    "pools": [
+      {
+        "id": "A",
+        "title": "A조",
+        "venueLabel": "그단스크 · ERGO ARENA",
+        "sourceIds": [
+          "men-draw-results-20261203"
+        ],
+        "rows": [
+          {
+            "team": {
+              "code": "POL"
+            },
+            "rank": null,
+            "wins": null,
+            "losses": null,
+            "points": null,
+            "setRatio": null,
+            "pointRatio": null
+          },
+          {
+            "team": {
+              "code": "TUR"
+            },
+            "rank": null,
+            "wins": null,
+            "losses": null,
+            "points": null,
+            "setRatio": null,
+            "pointRatio": null
+          },
+          {
+            "team": {
+              "code": "ROU"
+            },
+            "rank": null,
+            "wins": null,
+            "losses": null,
+            "points": null,
+            "setRatio": null,
+            "pointRatio": null
+          },
+          {
+            "team": {
+              "code": "ALG"
+            },
+            "rank": null,
+            "wins": null,
+            "losses": null,
+            "points": null,
+            "setRatio": null,
+            "pointRatio": null
+          }
+        ]
+      },
+      {
+        "id": "B",
+        "title": "B조",
+        "venueLabel": "그단스크 · ERGO ARENA",
+        "sourceIds": [
+          "men-draw-results-20261203"
+        ],
+        "rows": [
+          {
+            "team": {
+              "code": "ITA"
+            },
+            "rank": null,
+            "wins": null,
+            "losses": null,
+            "points": null,
+            "setRatio": null,
+            "pointRatio": null
+          },
+          {
+            "team": {
+              "code": "CAN"
+            },
+            "rank": null,
+            "wins": null,
+            "losses": null,
+            "points": null,
+            "setRatio": null,
+            "pointRatio": null
+          },
+          {
+            "team": {
+              "code": "CZE"
+            },
+            "rank": null,
+            "wins": null,
+            "losses": null,
+            "points": null,
+            "setRatio": null,
+            "pointRatio": null
+          },
+          {
+            "team": {
+              "code": "EST"
+            },
+            "rank": null,
+            "wins": null,
+            "losses": null,
+            "points": null,
+            "setRatio": null,
+            "pointRatio": null
+          }
+        ]
+      },
+      {
+        "id": "C",
+        "title": "C조",
+        "venueLabel": "카토비체 · Spodek",
+        "sourceIds": [
+          "men-draw-results-20261203"
+        ],
+        "rows": [
+          {
+            "team": {
+              "code": "USA"
+            },
+            "rank": null,
+            "wins": null,
+            "losses": null,
+            "points": null,
+            "setRatio": null,
+            "pointRatio": null
+          },
+          {
+            "team": {
+              "code": "BEL"
+            },
+            "rank": null,
+            "wins": null,
+            "losses": null,
+            "points": null,
+            "setRatio": null,
+            "pointRatio": null
+          },
+          {
+            "team": {
+              "code": "MEX"
+            },
+            "rank": null,
+            "wins": null,
+            "losses": null,
+            "points": null,
+            "setRatio": null,
+            "pointRatio": null
+          },
+          {
+            "team": {
+              "code": "DEN"
+            },
+            "rank": null,
+            "wins": null,
+            "losses": null,
+            "points": null,
+            "setRatio": null,
+            "pointRatio": null
+          }
+        ]
+      },
+      {
+        "id": "D",
+        "title": "D조",
+        "venueLabel": "올슈틴 · Urania Hall",
+        "sourceIds": [
+          "men-draw-results-20261203"
+        ],
+        "rows": [
+          {
+            "team": {
+              "code": "JPN"
+            },
+            "rank": null,
+            "wins": null,
+            "losses": null,
+            "points": null,
+            "setRatio": null,
+            "pointRatio": null
+          },
+          {
+            "team": {
+              "code": "ARG"
+            },
+            "rank": null,
+            "wins": null,
+            "losses": null,
+            "points": null,
+            "setRatio": null,
+            "pointRatio": null
+          },
+          {
+            "team": {
+              "code": "GRE"
+            },
+            "rank": null,
+            "wins": null,
+            "losses": null,
+            "points": null,
+            "setRatio": null,
+            "pointRatio": null
+          },
+          {
+            "team": {
+              "code": "PUR"
+            },
+            "rank": null,
+            "wins": null,
+            "losses": null,
+            "points": null,
+            "setRatio": null,
+            "pointRatio": null
+          }
+        ]
+      },
+      {
+        "id": "E",
+        "title": "E조",
+        "venueLabel": "우치 · Atlas Arena",
+        "sourceIds": [
+          "men-draw-results-20261203"
+        ],
+        "rows": [
+          {
+            "team": {
+              "code": "BRA"
+            },
+            "rank": null,
+            "wins": null,
+            "losses": null,
+            "points": null,
+            "setRatio": null,
+            "pointRatio": null
+          },
+          {
+            "team": {
+              "code": "CUB"
+            },
+            "rank": null,
+            "wins": null,
+            "losses": null,
+            "points": null,
+            "setRatio": null,
+            "pointRatio": null
+          },
+          {
+            "team": {
+              "code": "SRB"
+            },
+            "rank": null,
+            "wins": null,
+            "losses": null,
+            "points": null,
+            "setRatio": null,
+            "pointRatio": null
+          },
+          {
+            "team": {
+              "code": "TUN"
+            },
+            "rank": null,
+            "wins": null,
+            "losses": null,
+            "points": null,
+            "setRatio": null,
+            "pointRatio": null
+          }
+        ]
+      },
+      {
+        "id": "F",
+        "title": "F조",
+        "venueLabel": "우치 · Atlas Arena",
+        "sourceIds": [
+          "men-draw-results-20261203"
+        ],
+        "rows": [
+          {
+            "team": {
+              "code": "SLO"
+            },
+            "rank": null,
+            "wins": null,
+            "losses": null,
+            "points": null,
+            "setRatio": null,
+            "pointRatio": null
+          },
+          {
+            "team": {
+              "code": "UKR"
+            },
+            "rank": null,
+            "wins": null,
+            "losses": null,
+            "points": null,
+            "setRatio": null,
+            "pointRatio": null
+          },
+          {
+            "team": {
+              "code": "NED"
+            },
+            "rank": null,
+            "wins": null,
+            "losses": null,
+            "points": null,
+            "setRatio": null,
+            "pointRatio": null
+          },
+          {
+            "team": {
+              "code": "CMR"
+            },
+            "rank": null,
+            "wins": null,
+            "losses": null,
+            "points": null,
+            "setRatio": null,
+            "pointRatio": null
+          }
+        ]
+      },
+      {
+        "id": "G",
+        "title": "G조 · 대한민국",
+        "venueLabel": "올슈틴 · Urania Hall",
+        "sourceIds": [
+          "men-draw-results-20261203"
+        ],
+        "rows": [
+          {
+            "team": {
+              "code": "FRA"
+            },
+            "rank": null,
+            "wins": null,
+            "losses": null,
+            "points": null,
+            "setRatio": null,
+            "pointRatio": null
+          },
+          {
+            "team": {
+              "code": "GER"
+            },
+            "rank": null,
+            "wins": null,
+            "losses": null,
+            "points": null,
+            "setRatio": null,
+            "pointRatio": null
+          },
+          {
+            "team": {
+              "code": "KOR"
+            },
+            "rank": null,
+            "wins": null,
+            "losses": null,
+            "points": null,
+            "setRatio": null,
+            "pointRatio": null
+          },
+          {
+            "team": {
+              "code": "EGY"
+            },
+            "rank": null,
+            "wins": null,
+            "losses": null,
+            "points": null,
+            "setRatio": null,
+            "pointRatio": null
+          }
+        ]
+      },
+      {
+        "id": "H",
+        "title": "H조",
+        "venueLabel": "카토비체 · Spodek",
+        "sourceIds": [
+          "men-draw-results-20261203"
+        ],
+        "rows": [
+          {
+            "team": {
+              "code": "BUL"
+            },
+            "rank": null,
+            "wins": null,
+            "losses": null,
+            "points": null,
+            "setRatio": null,
+            "pointRatio": null
+          },
+          {
+            "team": {
+              "code": "FIN"
+            },
+            "rank": null,
+            "wins": null,
+            "losses": null,
+            "points": null,
+            "setRatio": null,
+            "pointRatio": null
+          },
+          {
+            "team": {
+              "code": "IRI"
+            },
+            "rank": null,
+            "wins": null,
+            "losses": null,
+            "points": null,
+            "setRatio": null,
+            "pointRatio": null
+          },
+          {
+            "team": {
+              "code": "CHI"
+            },
+            "rank": null,
+            "wins": null,
+            "losses": null,
+            "points": null,
+            "setRatio": null,
+            "pointRatio": null
+          }
+        ]
+      }
+    ]
+  },
+  "standingsStatus": "조 편성 확정 · 대회 시작 전",
+  "standingsNote": "조추첨 순서로 표시합니다. 경기 전 순위·승패·승점은 미정입니다.",
+  "standingsRule": "각 조 상위 2개국이 16강에 진출합니다. 경기 전에는 순위를 산출하지 않습니다.",
+  "scheduleNote": "개별 경기 날짜·시간은 아직 수록하지 않았습니다. 공식 일정 확인 후 한국시간과 현지시간을 함께 표시합니다.",
+  "rosterNote": "대회별 공식 엔트리 미수록. 기존 대표팀 명단을 대회 최종 명단으로 사용하지 않습니다.",
+  "rosterStatus": "공식 엔트리 확인 전",
+  "rosterPendingLabel": "대회별 공식 엔트리 미수록. 기존 대표팀 명단을 대회 최종 명단으로 사용하지 않습니다.",
+  "recordNote": "대한민국 G조 · 올슈틴 · Urania Hall. 개별 경기 날짜·시간은 아직 수록하지 않았습니다. 공식 일정 확인 후 한국시간과 현지시간을 함께 표시합니다.",
+  "resources": [
+    {
+      "title": "Volleyball World · 남자 참가 32개국·기간·대회 방식",
+      "url": "https://en.volleyballworld.com/news/the-field-is-set-32-teams-bound-for-the-2027-fivb-men-s-volleyball-world-cup-in-poland"
+    },
+    {
+      "title": "FIVB · 남자 조 편성·개최 도시·변경된 대회 기간",
+      "url": "https://www.fivb.com/2027-fivb-mens-volleyball-world-cup-pools-revealed/"
+    },
+    {
+      "title": "FIVB · LA28 출전자격 체계",
+      "url": "https://www.fivb.com/volleyball-and-beach-volleyball-qualification-systems-for-la28-olympic-games-confirmed/"
+    },
+    {
+      "title": "IOC · FIVB LA28 공식 출전자격 문서",
+      "url": "https://stillmed.olympics.com/media/Documents/Olympic-Games/LA28/VVO-LA28-Qualification-System.pdf"
+    },
+    {
+      "title": "Volleyball World · 남자 LA28 기확보 6개국",
+      "url": "https://en.volleyballworld.com/news/la-2028-men-s-volleyball-who-qualified-so-far"
+    },
+    {
+      "title": "FIVB · World Cup 명칭 변경 발표",
+      "url": "https://www.fivb.com/the-fivb-volleyball-world-cup-takes-the-sport-into-a-new-era/"
+    },
+    {
+      "title": "LA28 출전권·대표팀 로드맵",
+      "url": "https://kvolleylab.com/olympic-roadmap.html?cycle=la2028&worldcup=men"
+    }
+  ],
+  "sourceIds": [
+    "men-field",
+    "men-draw-results-20261203",
+    "qualification-system",
+    "qualification-pdf",
+    "la28-men",
+    "rename"
+  ],
+  "sourceProjection": {
+    "path": "data/national/fivb-world-cup-2027-v1.json",
+    "eventId": "fivb-world-cup-2027-men",
+    "checkedAt": "2026-12-04"
+  },
+  "updatedAt": "2026-12-04"
+}

@@ -1,4 +1,5 @@
 import importlib.util
+from copy import deepcopy
 import pathlib
 import unittest
 
@@ -83,6 +84,139 @@ class TestProjection(unittest.TestCase):
         result=module.project(docs)
         self.assertEqual(result["audit"]["total"],2)
         self.assertEqual(len(result["audit"]["same_name_multi_team"]),1)
+
+
+class TestTrainingRegistration(unittest.TestCase):
+    def notices(self):
+        # Minimal factual fields from official notices; no HTML/PDF or MASTER copy.
+        docs=[]
+        for nid, name, date, category in (
+                (158805,"이한샘 (수련선수)","2026-11-06","신인선수 등록"),
+                (160269,"이한샘","2026-11-26","추가선수 등록")):
+            ev=event(nid,name,"registration",to_team="KB손해보험",notice_id=nid,
+                     jersey_number="22",position="세터",notice_date=date,effective_date=date)
+            doc=notice(nid,"남","KB손해보험",f"2026-2027시즌 KB손해보험 {category}",events=[ev],date=date)
+            doc["kind"]="registration"
+            docs.append(doc)
+        return docs
+
+    def project(self, docs):
+        return module.project(docs,as_of="2026-11-29")
+
+    def test_official_training_annotation_is_one_registration_with_both_sources(self):
+        docs=self.notices(); before=deepcopy(docs)
+        result=self.project(docs)
+        self.assertEqual(docs,before)
+        self.assertEqual(result["audit"]["applied_events"],2)
+        self.assertEqual(len(result["active_players"]),1)
+        row=result["active_players"][0]
+        self.assertEqual((row["name"],row["number"],row["position"]),("이한샘","22","세터"))
+        self.assertEqual(row["registration_source"],docs[0]["source_url"])
+        self.assertEqual(row["last_change_source"],docs[1]["source_url"])
+        self.assertEqual(row["latest_change_date"],"2026-11-26")
+        self.assertEqual(result["audit"]["training_registration_updates"][0]["previous_name"],"이한샘 (수련선수)")
+        self.assertEqual(self.project(list(reversed(docs))),result)
+
+    def test_different_number_position_name_team_or_gender_never_normalizes(self):
+        for field,value in (("jersey_number","23"),("position","리베로"),("player_name","다른선수"),
+                            ("to_team","우리카드"),("gender","여")):
+            with self.subTest(field=field):
+                docs=self.notices(); docs[1]["events"][0][field]=value
+                result=self.project(docs)
+                self.assertEqual(result["audit"]["training_registration_updates"],[])
+                self.assertEqual(len(result["active_players"]),2)
+
+    def test_only_exact_supported_annotation_and_categories(self):
+        for old_name,old_title,new_title in (
+                ("이한샘 (수련)",None,None),
+                ("이한샘 (외국인)",None,None),
+                ("이한샘",None,None),
+                (None,"2026-2027시즌 KB손해보험 추가선수 등록",None),
+                (None,None,"2026-2027시즌 KB손해보험 이적선수 등록"),
+                (None,None,"2025-2026시즌 KB손해보험 추가선수 등록")):
+            with self.subTest(old_name=old_name,old_title=old_title,new_title=new_title):
+                docs=self.notices()
+                if old_name: docs[0]["events"][0]["player_name"]=old_name
+                if old_title: docs[0]["title"]=old_title
+                if new_title: docs[1]["title"]=new_title
+                self.assertEqual(self.project(docs)["audit"]["training_registration_updates"],[])
+
+    def test_missing_or_untrusted_source_and_evidence_do_not_merge(self):
+        for index,where,field,value in (
+                (0,"notice","source_url","https://example.com/158805"),
+                (1,"event","source_url","https://example.com/160269"),
+                (0,"event","notice_id",1),(1,"event","notice_id",1),
+                (0,"notice","kind","transfer"),(1,"notice","kind","transfer"),
+                (0,"event","position",""),(1,"event","position",""),
+                (1,"event","position","   "),
+                (0,"event","jersey_number",""),(1,"event","jersey_number",""),
+                (1,"event","confidence","review"),(1,"event","season","2025-26")):
+            with self.subTest(index=index,where=where,field=field):
+                docs=self.notices(); target=docs[index] if where=="notice" else docs[index]["events"][0]
+                target[field]=value
+                self.assertEqual(self.project(docs)["audit"]["training_registration_updates"],[])
+
+    def test_nonchronological_future_or_invalid_dates_do_not_merge(self):
+        for date in ("2026-11-05","2026-11-06","2026-12-01","not-a-date",""):
+            with self.subTest(date=date):
+                docs=self.notices()
+                docs[1]["events"][0].update(effective_date=date,notice_date=date)
+                self.assertEqual(self.project(docs)["audit"]["training_registration_updates"],[])
+        docs=self.notices(); docs[1]["published_at"]="2026-11-27"
+        self.assertEqual(self.project(docs)["audit"]["training_registration_updates"],[])
+
+    def test_identity_conflict_dob_or_player_id_does_not_merge(self):
+        for a,b in (("dob","birth_date"),("playerId","player_id"),("kovoPlayerId","kovo_player_id")):
+            with self.subTest(field=a):
+                docs=self.notices()
+                docs[0]["events"][0][a]="2000-01-01" if a=="dob" else "P1"
+                docs[1]["events"][0][b]="2001-01-01" if a=="dob" else "P2"
+                result=self.project(docs)
+                self.assertEqual(result["audit"]["training_registration_updates"],[])
+                self.assertEqual(len(result["active_players"]),2)
+
+    def test_duplicate_source_or_original_event_does_not_merge(self):
+        docs=self.notices(); docs[0]["events"].append(deepcopy(docs[0]["events"][0]))
+        self.assertEqual(self.project(docs)["audit"]["training_registration_updates"],[])
+        docs=self.notices(); docs.append(deepcopy(docs[0]))
+        self.assertEqual(self.project(docs)["audit"]["training_registration_updates"],[])
+
+    def test_current_notice_multiple_same_name_dob_candidates_do_not_merge(self):
+        docs=self.notices()
+        first=docs[1]["events"][0]
+        first["dob"]="2000-01-01"
+        other=deepcopy(first); other.update(event_id="160269-02",dob="2001-01-01")
+        docs[1]["events"].append(other)
+        result=self.project(docs)
+        self.assertEqual(result["audit"]["training_registration_updates"],[])
+        self.assertEqual(len(result["active_players"]),2)
+
+    def test_prior_notice_spacing_variant_dob_candidates_do_not_merge(self):
+        docs=self.notices()
+        first=docs[0]["events"][0]
+        first["dob"]="2000-01-01"
+        other=deepcopy(first)
+        other.update(event_id="158805-02",player_name="이한샘(수련선수)",dob="2001-01-01")
+        docs[0]["events"].append(other)
+        result=self.project(docs)
+        self.assertEqual(result["audit"]["training_registration_updates"],[])
+        self.assertEqual(len(result["active_players"]),2)
+
+    def test_same_ids_in_distinct_namespaces_are_not_false_conflicts(self):
+        docs=self.notices()
+        for doc in docs:
+            doc["events"][0].update(playerId="KVL-P-EXAMPLE",kovoPlayerId="12345")
+        self.assertEqual(len(self.project(docs)["audit"]["training_registration_updates"]),1)
+
+    def test_ambiguous_same_name_or_occupied_number_stays_blocked(self):
+        for name,number in (("이한샘","23"),("다른선수","22")):
+            with self.subTest(name=name):
+                docs=self.notices()
+                ev=event(159000,name,"registration",to_team="KB손해보험",jersey_number=number)
+                docs.append(notice(159000,"남","KB손해보험","추가선수 등록",events=[ev]))
+                result=self.project(docs)
+                self.assertEqual(result["audit"]["training_registration_updates"],[])
+                self.assertGreaterEqual(len(result["active_players"]),2)
 
 if __name__=="__main__":
     unittest.main()

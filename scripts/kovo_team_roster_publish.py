@@ -275,6 +275,16 @@ def updated_player(existing, projected):
     if projected.get("last_change_source"):
         player["lastChangeSource"] = projected["last_change_source"]
     player["currentProjectionStatus"] = projected.get("last_status") or ""
+    transition = projected.get("training_registration_transition") or {}
+    if (transition.get("previous_source") in source_set(existing)
+            and transition.get("source_url") == projected.get("last_change_source")
+            and transition.get("previous_name") == existing.get("officialRegisteredName")
+            and normalize_name(existing.get("name")) == normalize_name(projected.get("name"))
+            and existing.get("registrationNote") == "수련선수"):
+        # The prior official name remains in the notice ledger and transition
+        # evidence. Do not continue describing the latest registration as trainee.
+        player.pop("registrationNote", None)
+        player.pop("officialRegisteredName", None)
     return player
 
 

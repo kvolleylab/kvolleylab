@@ -31,6 +31,21 @@
       "url": "https://www.newsis.com/view/NISX20261103_0003853473"
     },
     {
+      "candidate_id": "KVL-NEWS-0998e2b056b7ad8a0f6bbf05",
+      "feed_url": "https://www.newsis.com/RSS/sports.xml",
+      "first_seen_at": "2026-12-10T04:13:21.680119+00:00",
+      "may_update_player_master": false,
+      "published_at": "2026-12-09T21:06:00+09:00",
+      "published_at_raw": "Wed, 09 Dec 2026 21:06:00 +0900",
+      "publisher": "뉴시스",
+      "revision_id": "e20a35999a493e0cd0ffe6cdf05c188aa56a1a6500d58262bec226e7b3e39a9b",
+      "source_id": "KVL-SRC-RSS-NEWSIS-SPORTS",
+      "source_type": "publisher_rss",
+      "status": "unverified_report",
+      "title": "여자배구 신생팀 SOOP, 정관장 꺾고 원정 첫 승…정관장 5연패",
+      "url": "https://www.newsis.com/view/NISX20261209_0003902674"
+    },
+    {
       "candidate_id": "KVL-NEWS-13a8d94e51303284b7c2c0a7",
       "feed_url": "https://www.mk.co.kr/rss/71000001/",
       "first_seen_at": "2026-11-20T18:40:54.843918+00:00",
@@ -44,6 +59,21 @@
       "status": "unverified_report",
       "title": "V-리그 뒤흔드는 ‘빅 스톰’...한국전력, 현대캐피탈 꺾고 1R 1위로 마무리 [MK현장]",
       "url": "https://www.mk.co.kr/news/sports/12214975"
+    },
+    {
+      "candidate_id": "KVL-NEWS-1ac80cf7bb20788a3fab52e0",
+      "feed_url": "https://www.newsis.com/RSS/sports.xml",
+      "first_seen_at": "2026-12-13T09:10:26.495955+00:00",
+      "may_update_player_master": false,
+      "published_at": "2026-12-13T16:31:35+09:00",
+      "published_at_raw": "Sun, 13 Dec 2026 16:31:35 +0900",
+      "publisher": "뉴시스",
+      "revision_id": "5a37d72324709f92a76fb60e0087188167c3da8df54d4d24d7635ec710dffb27",
+      "source_id": "KVL-SRC-RSS-NEWSIS-SPORTS",
+      "source_type": "publisher_rss",
+      "status": "unverified_report",
+      "title": "이호진 배구연맹 총재 \"유소년 육성, 장기 성장 위한 투자\"",
+      "url": "https://www.newsis.com/view/NISX20261213_0003906882"
     },
     {
       "candidate_id": "KVL-NEWS-21c8d85f3ab141360a4edb53",
@@ -74,6 +104,21 @@
       "status": "unverified_report",
       "title": "“7~8점 리드도 안심할 수 없네” 마나베 감독은 오늘도 V-리그를 배웠다 [현장인터뷰]",
       "url": "https://www.mk.co.kr/news/sports/12208414"
+    },
+    {
+      "candidate_id": "KVL-NEWS-2a5118f7791d623aa52c722b",
+      "feed_url": "https://www.newsis.com/RSS/sports.xml",
+      "first_seen_at": "2026-11-29T15:26:52.193255+00:00",
+      "may_update_player_master": false,
+      "published_at": "2026-11-29T18:01:36+09:00",
+      "published_at_raw": "Sun, 29 Nov 2026 18:01:36 +0900",
+      "publisher": "뉴시스",
+      "revision_id": "f011999f034e29d35ba33756d0b17424bf218294ea4d8876694aa71e16ebbfd8",
+      "source_id": "KVL-SRC-RSS-NEWSIS-SPORTS",
+      "source_type": "publisher_rss",
+      "status": "unverified_report",
+      "title": "여자배구 신생팀 SOOP, 도로공사 7연승 저지하고 창단 첫 승(종합)",
+      "url": "https://www.newsis.com/view/NISX20261129_0003887757"
     },
     {
       "candidate_id": "KVL-NEWS-2b8f350bdb6ac544047e8cd8",
@@ -166,6 +211,21 @@
       "url": "https://www.newsis.com/view/NISX20261102_0003851298"
     },
     {
+      "candidate_id": "KVL-NEWS-68d9dea7c690994a52e164c3",
+      "feed_url": "https://www.newsis.com/RSS/sports.xml",
+      "first_seen_at": "2026-12-11T10:19:49.913744+00:00",
+      "may_update_player_master": false,
+      "published_at": "2026-12-11T16:15:21+09:00",
+      "published_at_raw": "Fri, 11 Dec 2026 16:15:21 +0900",
+      "publisher": "뉴시스",
+      "revision_id": "74b7b3cc270579722bfb2a22fce9eae3e5c16cb37de592f271775ebb9f37ddb0",
+      "source_id": "KVL-SRC-RSS-NEWSIS-SPORTS",
+      "source_type": "publisher_rss",
+      "status": "unverified_report",
+      "title": "프로배구 올스타전 팬 투표 12일 시작…총 40명 선정",
+      "url": "https://www.newsis.com/view/NISX20261211_0003905696"
+    },
+    {
       "candidate_id": "KVL-NEWS-696306faa4a72c7836550b59",
       "feed_url": "https://www.newsis.com/RSS/sports.xml",
       "first_seen_at": "2026-11-20T18:40:54.843918+00:00",
@@ -179,6 +239,21 @@
       "status": "unverified_report",
       "title": "'레전드 리베로' 임명옥, 프로배구 최다 626경기 출전 신기록",
       "url": "https://www.newsis.com/view/NISX20261120_0003877459"
+    },
+    {
+      "candidate_id": "KVL-NEWS-6d8e9a0d2c8108d66b2d3285",
+      "feed_url": "https://www.newsis.com/RSS/sports.xml",
+      "first_seen_at": "2026-12-01T19:22:47.886082+00:00",
+      "may_update_player_master": false,
+      "published_at": "2026-12-01T13:41:33+09:00",
+      "published_at_raw": "Tue, 01 Dec 2026 13:41:33 +0900",
+      "publisher": "뉴시스",
+      "revision_id": "a3f3770cf1c33e91b85afea75b4e1e9477b19fc7577b29b5e4e359ff0b92c4ce",
+      "source_id": "KVL-SRC-RSS-NEWSIS-SPORTS",
+      "source_type": "publisher_rss",
+      "status": "unverified_report",
+      "title": "유니폼 바꿔 입은 비예나-아히, 친정팀 상대로 V-리그 복귀전 눈앞",
+      "url": "https://www.newsis.com/view/NISX20261201_0003890356"
     },
     {
       "candidate_id": "KVL-NEWS-7324794c3c031f25d72bb04f",
@@ -211,6 +286,21 @@
       "url": "https://www.newsis.com/view/NISX20261104_0003853774"
     },
     {
+      "candidate_id": "KVL-NEWS-795dbc7c528204d9832f9b2c",
+      "feed_url": "https://www.mk.co.kr/rss/71000001/",
+      "first_seen_at": "2026-12-13T09:10:26.495955+00:00",
+      "may_update_player_master": false,
+      "published_at": "",
+      "published_at_raw": "Sun, 13 Dec 2026 11:00:00 +09:00",
+      "publisher": "매일경제",
+      "revision_id": "cd25bd01162c00e18ab54fb835f0fc954250ea116c7c0f9ea1ce57d3b5df01be",
+      "source_id": "KVL-SRC-RSS-MK-SPORTS",
+      "source_type": "publisher_rss",
+      "status": "unverified_report",
+      "title": "“공격을 많이하니 감각도 올라오는 중” IBK 전력의 핵심 이주아는 지금 배구가 즐겁다 [현장인터뷰]",
+      "url": "https://www.mk.co.kr/news/sports/12232791"
+    },
+    {
       "candidate_id": "KVL-NEWS-79bb40bed6a1dfd548ebe872",
       "feed_url": "https://www.newsis.com/RSS/sports.xml",
       "first_seen_at": "2026-11-17T05:05:00.953294+00:00",
@@ -239,6 +329,36 @@
       "status": "unverified_report",
       "title": "남자배구 우리카드, 아라우조 대체자로 득점왕 출신 비예나 영입",
       "url": "https://www.newsis.com/view/NISX20261124_0003880928"
+    },
+    {
+      "candidate_id": "KVL-NEWS-7e0d56640b96f0b1895c3c8b",
+      "feed_url": "https://www.mk.co.kr/rss/71000001/",
+      "first_seen_at": "2026-12-11T10:19:49.913744+00:00",
+      "may_update_player_master": false,
+      "published_at": "",
+      "published_at_raw": "Fri, 11 Dec 2026 18:26:16 +09:00",
+      "publisher": "매일경제",
+      "revision_id": "7498a4c56ed50f9e959e87250296cd90fd1b3728b5656f7d0c4561d07a384d41",
+      "source_id": "KVL-SRC-RSS-MK-SPORTS",
+      "source_type": "publisher_rss",
+      "status": "unverified_report",
+      "title": "“목소리가 너무 컸어...감독관님께 사과드렸다” 김영래 감독이 말하는 ‘배구 안 했어요?’ 그 이후 [현장인터뷰]",
+      "url": "https://www.mk.co.kr/news/sports/12232304"
+    },
+    {
+      "candidate_id": "KVL-NEWS-8129f57b2b5ea221ff66d7c3",
+      "feed_url": "https://www.newsis.com/RSS/sports.xml",
+      "first_seen_at": "2026-12-01T19:22:47.886082+00:00",
+      "may_update_player_master": false,
+      "published_at": "2026-12-01T21:37:39+09:00",
+      "published_at_raw": "Tue, 01 Dec 2026 21:37:39 +0900",
+      "publisher": "뉴시스",
+      "revision_id": "37f0f5fec2dc7aac938cca6b65bc8d56838bf66d06cb473044a184b3494460e5",
+      "source_id": "KVL-SRC-RSS-NEWSIS-SPORTS",
+      "source_type": "publisher_rss",
+      "status": "unverified_report",
+      "title": "비예나, 친정팀 KB손보전 32점…남자배구 우리카드 완승",
+      "url": "https://www.newsis.com/view/NISX20261201_0003891397"
     },
     {
       "candidate_id": "KVL-NEWS-81f728bc1933821297486e51",
@@ -271,6 +391,21 @@
       "url": "https://www.newsis.com/view/NISX20261122_0003878152"
     },
     {
+      "candidate_id": "KVL-NEWS-892d083ed9f035eb172c8e35",
+      "feed_url": "https://www.newsis.com/RSS/sports.xml",
+      "first_seen_at": "2026-12-02T16:11:05.155597+00:00",
+      "may_update_player_master": false,
+      "published_at": "2026-12-02T16:43:57+09:00",
+      "published_at_raw": "Wed, 02 Dec 2026 16:43:57 +0900",
+      "publisher": "뉴시스",
+      "revision_id": "f0e9dd79bf99ea80b5118a90aae3b9671686a5e05d444d5833352e79c0b63f16",
+      "source_id": "KVL-SRC-RSS-NEWSIS-SPORTS",
+      "source_type": "publisher_rss",
+      "status": "unverified_report",
+      "title": "2026~2027시즌 프로배구 올스타전 제천서 개최",
+      "url": "https://www.newsis.com/view/NISX20261202_0003892818"
+    },
+    {
       "candidate_id": "KVL-NEWS-91ddc23ef5073473cb448e67",
       "feed_url": "https://www.newsis.com/RSS/sports.xml",
       "first_seen_at": "2026-11-19T19:33:01.352863+00:00",
@@ -299,6 +434,21 @@
       "status": "unverified_report",
       "title": "여자배구 IBK기업은행, SOOP 3-1 꺾고 개막 3연승 선두",
       "url": "https://www.newsis.com/view/NISX20261110_0003862848"
+    },
+    {
+      "candidate_id": "KVL-NEWS-973efeed7f18e8f59feb8d10",
+      "feed_url": "https://www.mk.co.kr/rss/71000001/",
+      "first_seen_at": "2026-12-01T19:22:47.886082+00:00",
+      "may_update_player_master": false,
+      "published_at": "",
+      "published_at_raw": "Tue, 01 Dec 2026 23:40:24 +09:00",
+      "publisher": "매일경제",
+      "revision_id": "53ff2cbd2747068ec06d8d8714f54ef76a1962caf3eeae0207ce37e18212fdd5",
+      "source_id": "KVL-SRC-RSS-MK-SPORTS",
+      "source_type": "publisher_rss",
+      "status": "unverified_report",
+      "title": "‘V리그 복귀’ 32점 폭격 비예나, 친정팀에 비수 꽂다…우리카드, KB손해보험 꺾고 4연패 탈출",
+      "url": "https://www.mk.co.kr/news/sports/12223371"
     },
     {
       "candidate_id": "KVL-NEWS-ac08dee959ea85fdab5faa9a",

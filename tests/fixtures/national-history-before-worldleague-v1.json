@@ -64,7 +64,7 @@
     "kor-m-2028-world-ranking",
     "kor-m-2028-olympics"
   ],
-  "eventsSha256": "d9c054040c1a17c0ca8fba4a28b82588e0ea69f85225532cf062c69ca89c1df4",
+  "eventsSha256": "df5c7810e27ffa171c857c5714133c327c7a22e3647e86ca372bf33f1490ca58",
   "summaryEventIds": [
     "olympics-2004-men",
     "olympics-2008-men",
@@ -92,7 +92,19 @@
     "kor-m-asian-championship-2021",
     "kor-m-asian-championship-2023"
   ],
-  "summariesSha256": "90b2ac3d6eb4f99a63885e0d4f2d8dd12d917e34e59b1cfdbf79d5908d340b80",
+  "summariesSha256": "6b2b1bd787530e346e53199782a938e69a4936f5cae23585fffb20190afc4376",
   "locationsSha256": "8b6d87e3ac77430b2fea59486275074acc9777d2244357a22773a745474eaf13",
-  "previousLocationCount": 7
+  "previousLocationCount": 7,
+  "reviewedAmendments": [
+    {
+      "date": "2026-12-04",
+      "eventId": "kor-m-2027-world-cup",
+      "reason": "Official draw and revised dates; all other pre-World-League records and locations preserved.",
+      "previousHashes": {
+        "eventsSha256": "d9c054040c1a17c0ca8fba4a28b82588e0ea69f85225532cf062c69ca89c1df4",
+        "summariesSha256": "90b2ac3d6eb4f99a63885e0d4f2d8dd12d917e34e59b1cfdbf79d5908d340b80"
+      },
+      "evidence": "docs/validation/world-cup-men-draw-20261204.md"
+    }
+  ]
 }

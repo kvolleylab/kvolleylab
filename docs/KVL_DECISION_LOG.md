@@ -1,5 +1,16 @@
 # K-Volley Lab — Decision Log & Session Handoff
 
+
+## 2026-11-29 · 공식 새 시즌 준비 및 소유자 승인 전환 v1
+
+Status: USER REQUESTED / IMPLEMENTED ON FEATURE BRANCH / NOT DEPLOYED.
+사용자는 현재 V-리그 복구 구조를 다른 자동화에 재사용하고, 공식 새 시즌 일정·참가팀 감지 → 설정·페이지·MASTER 연결안 준비 → 과거 기록/ID/규칙 검사 → 한 번 승인 후 시즌 갱신 → 정상 시 무알림/복구 불가 시 알림을 진행하도록 요청했다.
+기준 main `a3d58d25e8e34d1cf7cffa9ce95cd7540cae7221`, 브랜치 `feature/season-preparation-20261129`.
+공식 시즌 목록 기반 읽기 준비, 해시로 묶은 검토/승인, 이전 시즌 archive 검증, 새 MASTER 탭 초기화/readback, 새 시즌 런타임/홈 진입, Worker 기간 선택을 구현한다. 현재 2026–27 활성 설정·원장·점수·순위·선수명단·ID·국제대회·Cup은 불변이다. 새 팀/규칙 변경은 자동 승인하지 않는다. 선수 공시 수집과 명단 게시, 선수 MASTER, 신인 드래프트 수집은 서로 다른 운영 단계임을 기록했다.
+2026-11-29 실제 공식 목록에 다음 시즌 없음. 현재 시즌 공식 자료로 탐색 계약을 검증했지만 합성 다음 시즌 테스트나 개막 전 배포는 실제 연속 라이브 검증이 아니다. GitHub 코드 병합/Pages와 Worker 재배포는 별도 승인 후, 미래 시즌 활성화는 준비안별 소유자 승인 이후다. [운영 기준](KVL_SEASON_AUTOMATION_v1.md), [검증 기록](validation/season-automation-v1-20261129.md).
+
+후속 진행 지시로 PR #447의 승인·실행 정책 범위를 공통 검증하고 archive/운영기간 불일치를 MASTER 생성 전에 차단했다. 동일 승인 Pages 실패 재개와 준비 장애 복구 후 재발 알림을 보완했으며 PR 전용 실제 Chromium 1440/390/360 검사를 추가했다. 새 시즌 91/runtime9/lifecycle53 로컬 회귀 통과, 실제 브라우저·GitHub 최종 증거는 PR에 누적한다. 별도 선수 공시의 수련선수 추가등록 중복 문제는 독립 수정 브랜치에서 검증하며 이 PR의 운영 승인 범위에 섞지 않는다.
+
 ## 2026-11-27 · 연령별 대표팀 남녀 버튼 공통화와 여자 로즈 테마 v1
 
 Status: USER REQUESTED / IMPLEMENTED ON FIX BRANCH / PENDING QA / NOT DEPLOYED.
@@ -1208,6 +1219,40 @@ Status: IMPLEMENTED IN DRAFT / PARTIAL QA / NOT DEPLOYED. 최신 main c5455085ed
 
 Status: IMPLEMENTED IN DRAFT / QA PENDING / NOT DEPLOYED. 사용자 요청에 따라 팀 찾기의 네이비 헤더/520px PC 팝업/정보 행 디자인을 선수 찾기에 적용하고 iframe 제거. 확인된 기본정보, 등번호·시즌, 학교, 드래프트, 소속·대표팀·수상 이력, 공식 링크를 직접 표시. 팀 모바일의 기존 인라인 상세 유지, 선수 모바일의 동일 콘텐츠 팝업 유지. 공통 신원 연결 및 메모 권한·기존 보호 ID 정책 유지. 실제 Chromium 실행 46018947108에서 닫기 버튼 15/16px 불일치 검출, 국제 46018947073에서 VB 접근성 라벨 누락, 팀 46018947061에서 공통 카탈로그 초기 요청과 팀 메타데이터 재시도 경쟁 확인. 16px 공통 적용, 기존 VB 링크 접근성 라벨 보존, 팀 카탈로그 지연 로드 및 검수 데이터 요청 공유로 수정. 기존 V리그 연동/선수 드래프트/관리자 인증 QA는 해당 이전 head에서 통과했으나 최신 head로 재검증 필요. 최신 main의 국가대표 메뉴 변경은 병합하되 운영 main에는 쓰지 않음. 실제 브라우저 최종 성공, 실계정 검수 및 별도 운영 승인 전 병합 금지. PR #442 Draft 유지.
 
+
+## 2026-12-04 · 2027 남자 월드컵 공식 조추첨 반영
+
+Status: USER REQUESTED / RELEASE AUTHORIZED / IMPLEMENTED / LOCAL QA VERIFIED. 사용자 운영 반영 요청에 따라 FIVB 2026-12-03 공식 조추첨 결과 A–H 32개국과 조별 개최 도시·경기장, 변경된 기간 2027.09.09–09.26을 기존 월드컵 상세·로드맵 공통 데이터에 반영한다. 대한민국 G조는 프랑스·독일·대한민국·이집트, 올슈틴 Urania Hall. 남자 로드맵의 해당 대회 1건·요약만 맞추고 64개 다른 역사·여자 월드컵·참가국·경기결과·선수·자동화 및 기존 UI는 보존한다. 경기별 일정·결과·LA28 획득국은 미확정 유지. Node 60/60 및 PC/390/360 브라우저 검증 통과. Drive 출전권 MASTER는 오래된 상태로 읽기 대조, 전용 월드컵 MASTER는 미확인. Base b2dde8668eaf7a275f07339b66e58db420c22b98. 별도 브랜치·PR에서 공개 JSON gate/CI 및 Pages·운영 화면 검증 후 완료 처리. 복구는 본 PR revert. [검증 기록](validation/world-cup-men-draw-20261204.md).
+
+
+## 2026-12-04 · 월드컵 대회 페이지를 기존 공통 양식으로 통일
+
+Status: USER CORRECTION / RELEASE AUTHORIZED / IMPLEMENTED / LOCAL QA VERIFIED. 사용자가 월드컵도 기존 대회 페이지 양식을 사용하도록 정정했다. 남녀 모두 Competition Engine V2 + international-home-v2에 연결하며 독립 월드컵 안내 화면의 표시 방식을 대체한다. 기존 조추첨·참가국·LA28 규정·역사 원본은 보존하고, 검수된 원본에서 재생성 가능한 config/data와 DRAFT/자동화OFF 운영 계약을 둔다. 기존 URL·성별·조편성 바로가기 및 로드맵 왕복은 유지한다. 공통 Hero/6개 메뉴/한눈에/달력/조별표/참가국 검색/공식자료를 재사용한다. 미확인 일정은 확인 전, 경기 전 순위·결과는 미정으로 표시한다. 별도 MASTER/수집 자동화 활성화는 포함하지 않는다. Base 94ca037e73c5e360dcdadb8261fc7fc8d4f0fcc0. 검증·범위·복구는 [기록](validation/world-cup-common-template-20261204.md), 실제 배포 증거는 release PR에 남긴다.
+
+## 2026-12-05 · 시니어 국제대회 월드컵 연결 및 실제 개최 연도 표시
+
+Status: USER CORRECTION / RELEASE AUTHORIZED / IMPLEMENTED / LOCAL QA VERIFIED. 시니어 국가대표 → 세계선수권에서 2027 남녀 월드컵 공통 대회 페이지로 연결한다. 모든 분류에서 빈 연도를 고정 생성하던 기존 동작을 대체하고, 해당 분류에 등록된 개최 연도만 표시한다. 현재/다음/최근 과거 순서로 기본 연도를 선택하며 유효한 명시적 연도는 보존한다. 올림픽은 기존 2028 LA·2032 브리즈번 cycle과 로드맵을 연결하며 새 경기/출전 규정은 추정하지 않는다. 기존 2026 대회 5건·최근 3개·6개 분류·Hero·카드 양식·전체대회보기·선택 해제를 유지한다. 원본/MASTER/자동화/선수/엔진 불변. Node 32/32와 PC·390/360px 실제 이동/연도 펼침 검증 통과. Base f84520a4da5a03aa35fc8ed97be714d5f9067831. [검증과 복구](validation/international-hub-editions-20261205.md), CI·Pages·운영 확인은 release PR에 기록한다.
+
+## 2026-12-08 · 중국 남자 슈퍼리그 및 리그 전체 용병 조회
+
+개발 브랜치 구현 및 격리 Chromium 1440/390px 검증. 중국배구협회 2026–27 남자 구단 명단과 선수 상세에서 A급 8구단 199명, B급 6구단 142명을 확인했다. 선수별 CVA ID 중복 없음. 등번호, 포지션, 신장, 생년월일, 국적과 외국인 등록 여부는 협회 기준이며 한글명·병음은 검색용 표기다. 11명의 용병은 전원 직접 Volleybox 링크를 제공한다. 일반 등록 선수는 기존 KVL 이름과 생년월일을 대조해 직접 프로필을 연결했다. CVA와 외부 프로필의 생년월일 차이(사다트 등)는 시즌 등록값을 유지했다. Drive의 전용 시즌 MASTER는 확인하지 못했다. 모든 구단에는 협회 원문 링크를 남겼다.
+
+공식 구단 목록은 https://league.volleyballchina.com/2026-2027/teamList 이다. 같은 사이트의 공개 구단 목록 및 선수 상세는 각각 `/lsweb-website/team/queryTeamList?teamSex=man`, `/lsweb-website/team/queryTeamDetails/{teamId}`, `/lsweb-website/team/queryAthleteDetails/{teamId}/{sourceId}`이다. 2026-12-08 확인한 구단 명단 기준이며 경기별 엔트리와 구분한다.
+
+팀 찾기의 리그 전체 용병 조회는 중국은 공식 외국인 표시, 일본은 일본 외 국적, V-리그는 공시 등록 구분(아시아쿼터 포함)을 우선한다. 시즌 구단 명단을 기준으로 조회하며 계약 교체·출전 가능성의 별도 검증은 포함하지 않는다. 기준 main da8fe71395b94a9a73eb99750bf211fffb4807ae. 복구는 해당 PR revert. 운영 승인 대기.
+
+## 2026-12-08 · 리그 전체 용병 명단 양식과 왕빈 소속 표기
+
+팀 찾기의 4열 용병 표를 각 리그 팀 명단과 같은 선수 행과 상세 프로필로 교체했다. 소속팀 이름으로 팀 명단을 열 수 있으며 용병 목록의 검색과 포지션 선택은 유지된다. 중국배구협회의 저장 전더 #15 등록 행에는 12월 8일 기준 삼성화재 #23 활동 설명을 별도로 표시한다. 상세에서 중국배구협회 명단과 KOVO 공시 157636으로 연결한다. 원본 시즌 명단 및 용병 판정 기준은 그대로다.
+
+기준 main c32904b565837d178a3cb79eb2e29dde94c02703. 개발 브랜치 구현 및 Chromium 1440/390px 검증. V-리그 남 16명·여 14명, 일본 남 49명, 중국 남 11명을 확인했다. 운영 배포 전이며 복구는 이 변경 PR을 revert한다.
+
+## 2026-12-09 · 리그 전체 용병 목록의 양방향 스크롤
+
+PC에서 V-리그 용병 목록의 수직 overscroll 제한을 해제했다. 중국·일본 리그 용병 표에도 내부 스크롤을 적용했다. 목록 중간에서는 선수 행을 스크롤하고, 위·아래 끝에서 같은 방향으로 계속 조작하면 페이지가 움직인다. 1440px 마우스 휠과 390px 터치 회귀 검사에 한국 남녀·일본 남자·중국 남자 용병 목록을 포함했다. 기준 main 6eecc1ee215c090f8a3d356cadfde5ba1daf6b18. 수정 범위는 팀 찾기의 리그 전체 용병 화면이다.
+
+## 2026-12-09 · 2027 FIVB 남녀 월드컵 히어로
+사용자 지정 이미지로 시니어 대회 카드와 대회 상세의 공통 설정을 변경한다. 남자는 스파이크, 여자는 리시브 장면이며 PC 2108×406 및 모바일 1258×406 WebP를 사용한다. 재생성 스크립트에도 같은 경로를 적용한다.
 ## 2026-11-29 · VNL 연도별 남녀 최종순위 카드
 
 Status: USER REQUESTED / IMPLEMENTED IN ISOLATED BRANCH / MODEL CHECKS PASSED / BROWSER QA PENDING / NOT DEPLOYED. 사용자는 국제대회 VNL 필터의 PC 목록에서 대학대회와 같은 좌측 대회 정보·남자부 최종순위·여자부 최종순위의 한 줄 구성을 요청했다. 기존 대학 CSS/트로피 규격 재사용, 남자 FIVB 보라/여자 로즈 유지, 기존 모바일 개별 카드 유지. 누락된 2026 여자부 registry 항목을 기존 검수 완료 detail에서 연결하되 최근 홈 제외. 각 시즌 finalRanking을 읽고 종료 및 고유 1~4위 검증 후 표시; 미래는 종료 후 표시 안내, 이전 결과 복제 금지. 2027 이후에도 동일 구조이며 #445는 별도 운영 준비 상태로 유지. 대회 원본·대학 화면·MASTER·자동화 불변. Base a3d58d25e8e34d1cf7cffa9ce95cd7540cae7221. [검증·복구](validation/vnl-hub-paired-rankings-20261129.md).
