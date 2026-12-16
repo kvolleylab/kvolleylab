@@ -3,6 +3,47 @@
     {
       "events": [
         {
+          "confidence": "high",
+          "destination": "",
+          "effective_date": "2026-12-15",
+          "effective_date_basis": "notice_date_fallback",
+          "event_id": "161588-01",
+          "from_team": "",
+          "gender": "여",
+          "jersey_number": "",
+          "kind": "voluntary_termination",
+          "loan_end": "",
+          "loan_start": "",
+          "new_number": "",
+          "new_position": "",
+          "notes": "이후 해지취소 및 재등록 공시 검토 필요",
+          "notice_date": "2026-12-15",
+          "notice_id": 161588,
+          "option_krw": null,
+          "player_name": "강유정",
+          "position": "",
+          "previous_number": "",
+          "previous_position": "",
+          "registered_name": "",
+          "salary_krw": null,
+          "season": "2026-27",
+          "source_url": "https://kovo.co.kr/news/official-notices/161588",
+          "to_team": ""
+        }
+      ],
+      "gender": "여",
+      "html_sha256": "c0a071c5fe28fbfb971931ab9cedc444b375c49173cdcfdc6f86adcce01b668f",
+      "id": 161588,
+      "kind": "voluntary_termination",
+      "players": [],
+      "published_at": "2026-12-15T14:29:03.203984",
+      "source_url": "https://kovo.co.kr/news/official-notices/161588",
+      "team": "IBK기업은행",
+      "title": "2026-2027시즌 IBK기업은행 임의해지 선수 공시"
+    },
+    {
+      "events": [
+        {
           "confidence": "review",
           "destination": "",
           "effective_date": "2026-12-01",
