@@ -1,0 +1,9 @@
+/* Match existing national-team segmented control; keep timeline semantic colors. */
+.roadmap-gender-switch{display:flex;width:max-content;max-width:100%;margin:0 0 16px auto;gap:4px;background:#edf4fb;border:1px solid #dce5ef;border-radius:12px;padding:4px;}
+.roadmap-gender-switch a{display:flex;align-items:center;justify-content:center;min-height:42px;padding:0 22px;border-radius:8px;text-decoration:none;font-size:14px;font-weight:700;white-space:nowrap;color:#50647c;background:transparent;}
+.roadmap-gender-switch a[aria-current="page"]{background:#234e83;color:#fff;}
+body[data-roadmap-gender="women"] .roadmap-gender-switch{background:#fff1f6;border-color:#ead5df;}
+body[data-roadmap-gender="women"] .roadmap-gender-switch a[aria-current="page"]{background:#8e315e;color:#fff;}
+body[data-roadmap-gender="women"] .national-journey-title{color:#8e315e;}
+.roadmap-gender-switch a:focus-visible{outline:2px solid #234e83;outline-offset:2px;}
+@media(max-width:640px){.roadmap-gender-switch{width:100%;margin:0 0 12px;}.roadmap-gender-switch a{flex:1;min-height:39px;font-size:12px;padding:0 12px;}}
