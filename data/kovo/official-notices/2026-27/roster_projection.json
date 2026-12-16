@@ -2981,22 +2981,6 @@
       "total_krw": 50000000
     },
     {
-      "contract_source": "https://kovo.co.kr/news/official-notices/155574",
-      "gender": "여",
-      "last_change_source": "https://kovo.co.kr/news/official-notices/155574",
-      "last_status": "first_registration",
-      "latest_change_date": "2026-06-30",
-      "name": "강유정",
-      "number": "18",
-      "option_krw": 0,
-      "position": "아웃사이드히터",
-      "registration_source": "https://kovo.co.kr/news/official-notices/155574",
-      "salary_date": "2026-06-30",
-      "salary_krw": 38000000,
-      "team": "IBK기업은행",
-      "total_krw": 38000000
-    },
-    {
       "contract_source": "",
       "gender": "여",
       "last_change_source": "https://kovo.co.kr/news/official-notices/157266",
@@ -4760,9 +4744,10 @@
       "160269-01",
       "160339-01",
       "160524-01",
-      "160546-01"
+      "160546-01",
+      "161588-01"
     ],
-    "applied_events": 98,
+    "applied_events": 99,
     "blocked_events": [
       {
         "event_id": "157686-01",
@@ -4961,7 +4946,7 @@
       {
         "gender": "여",
         "team": "IBK기업은행",
-        "total": 20
+        "total": 19
       },
       {
         "gender": "여",
@@ -4989,7 +4974,7 @@
         "total": 23
       }
     ],
-    "total": 290,
+    "total": 289,
     "training_registration_updates": [
       {
         "event_id": "160137-01",
