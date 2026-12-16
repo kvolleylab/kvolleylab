@@ -1,5 +1,5 @@
 name: V-League Auto Update v1
-run-name: ${{ (github.event_name == 'schedule' || (inputs.publish && !inputs.player_master_access_check && !inputs.player_current_value_check)) && 'V-League live publisher' || 'V-League validation' }}
+run-name: ${{ github.event.schedule == '27 * * * *' && 'V-League pro master tabs' || (github.event_name == 'schedule' || (inputs.publish && !inputs.player_master_access_check && !inputs.player_current_value_check)) && 'V-League live publisher' || 'V-League validation' }}
 
 on:
   workflow_dispatch:
@@ -61,17 +61,20 @@ on:
     # 12:07-23:52 KST, every 15 minutes, away from the top of the hour.
     # No fixed-latency guarantee: reconcile regular season + QPO/PO/championship.
     - cron: '7,22,37,52 3-14 * * *'
+    # Dedicated current rosters only, after the KOVO collector at :13.
+    - cron: '27 * * * *'
 
 permissions:
   contents: read
 
 concurrency:
-  group: kvl-vleague-${{ github.event.pull_request.number || github.ref }}
+  group: kvl-vleague-${{ github.event.schedule == '27 * * * *' && 'pro-tabs-' || '' }}${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: false
 
 jobs:
   lifecycle:
     if: >-
+      github.event.schedule != '27 * * * *' &&
       inputs.player_current_value_check != true &&
       inputs.player_master_access_check != true &&
       github.repository == 'kvolleylab/kvolleylab' &&
@@ -110,6 +113,7 @@ jobs:
   check:
     needs: lifecycle
     if: >-
+      github.event.schedule != '27 * * * *' &&
       inputs.player_current_value_check != true &&
       inputs.player_master_access_check != true &&
       always() && !cancelled() &&
@@ -193,6 +197,7 @@ jobs:
   publish:
     needs: [lifecycle, check]
     if: >-
+      github.event.schedule != '27 * * * *' &&
       inputs.player_current_value_check != true &&
       inputs.player_master_access_check != true &&
       needs.lifecycle.result == 'success' && needs.lifecycle.outputs.allow_update == 'true' && needs.check.result == 'success' &&
@@ -556,6 +561,7 @@ jobs:
   notify_failure:
     needs: [lifecycle, check, publish]
     if: >-
+      github.event.schedule != '27 * * * *' &&
       inputs.player_current_value_check != true &&
       inputs.player_master_access_check != true &&
       always() && github.ref == 'refs/heads/main' && github.repository == 'kvolleylab/kvolleylab' &&
@@ -604,3 +610,71 @@ jobs:
             ops="$publisher/lifecycle.json"
           fi
           python -B scripts/kovo_vleague_ops.py notify-failure --report "$report" --ops-report "$ops" --run-url "https://github.com/kvolleylab/kvolleylab/actions/runs/$GITHUB_RUN_ID"
+
+  # Owner approved the two dedicated 2026-27 tabs on 2026-12-17 KST.
+  # An explicit false disables updates. preflight is read-only.
+  pro_master_tabs:
+    if: >-
+      github.repository == 'kvolleylab/kvolleylab' && github.ref == 'refs/heads/main' &&
+      github.event_name == 'schedule' && github.event.schedule == '27 * * * *' &&
+      (vars.KVL_PRO_MASTER_SYNC_ENABLED == '' || vars.KVL_PRO_MASTER_SYNC_ENABLED == 'true' || vars.KVL_PRO_MASTER_SYNC_ENABLED == 'preflight')
+    permissions:
+      contents: read
+      id-token: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    env:
+      KVL_PRO_MASTER_SYNC_ENABLED: ${{ vars.KVL_PRO_MASTER_SYNC_ENABLED || 'true' }}
+      VERIFIED_SHA: ${{ github.sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Check approved season window in Korea
+        id: season
+        run: |
+          python -B - <<'PYTHON'
+          import datetime, json, os, zoneinfo
+          with open('data/team-rosters/v-league/index.json') as f:
+              index = json.load(f)
+          season = next(s for s in index['seasons'] if s['season'] == index['currentSeason'])
+          today = datetime.datetime.now(zoneinfo.ZoneInfo('Asia/Seoul')).date().isoformat()
+          active = (season['season'] == '2026-27' and not season['frozen'] and
+                    season['status'] == 'active' and season['startsOn'] <= today <= season['endsOn'])
+          with open(os.environ['GITHUB_OUTPUT'], 'a') as output:
+              print('active=' + str(active).lower(), file=output)
+          PYTHON
+      - name: Prepare both tabs from verified public rosters
+        if: steps.season.outputs.active == 'true'
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$VERIFIED_SHA"
+          python -B scripts/kovo_team_roster_public_verify.py --root . --sha "$VERIFIED_SHA"
+          node --test tests/pro-current-master.test.cjs
+          python -B -m unittest discover -s tests -p test_pro_master_tabs.py
+          node scripts/pro_current_master.cjs > "$RUNNER_TEMP/pro-current.json"
+          python -B scripts/pro_master_tabs.py < "$RUNNER_TEMP/pro-current.json"
+      - name: Authenticate for the two dedicated tabs
+        if: steps.season.outputs.active == 'true'
+        id: sheets
+        uses: google-github-actions/auth@v3
+        with:
+          workload_identity_provider: ${{ vars.KVL_GOOGLE_WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ vars.KVL_GOOGLE_SERVICE_ACCOUNT }}
+          token_format: access_token
+          access_token_scopes: ${{ env.KVL_PRO_MASTER_SYNC_ENABLED == 'true' && 'https://www.googleapis.com/auth/spreadsheets' || 'https://www.googleapis.com/auth/spreadsheets.readonly' }}
+          create_credentials_file: false
+          export_environment_variables: false
+      - name: Refresh managed tabs and verify each by readback
+        if: steps.season.outputs.active == 'true'
+        env:
+          SHEETS_ACCESS_TOKEN: ${{ steps.sheets.outputs.access_token }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" = "$VERIFIED_SHA"
+          KVL_PRO_MASTER_SYNC_ENABLED=preflight python -B scripts/pro_master_tabs.py --preflight < "$RUNNER_TEMP/pro-current.json"
+          if [ "$KVL_PRO_MASTER_SYNC_ENABLED" = true ]; then
+            python -B scripts/pro_master_tabs.py --write < "$RUNNER_TEMP/pro-current.json"
+          fi

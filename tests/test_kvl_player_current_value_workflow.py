@@ -125,7 +125,7 @@ class CurrentValueWorkflowTests(unittest.TestCase):
             **{'inputs.player_current_value_check': True, '_cancelled': True})))
 
     def test_current_value_mode_suppresses_every_other_job_even_with_publish_and_access_selected(self):
-        self.assertEqual(set(self.jobs), OLD_JOBS | {NEW_JOB})
+        self.assertEqual(set(self.jobs), OLD_JOBS | {NEW_JOB, 'pro_master_tabs'})
         for publish, access, result in product((False, True), (False, True), ('success', 'failure')):
             context = trusted_context(**{'inputs.player_current_value_check': True,
                                          'inputs.publish': publish, 'inputs.player_master_access_check': access,
@@ -227,14 +227,26 @@ class CurrentValueWorkflowTests(unittest.TestCase):
         self.assertIn('scripts/kvl_player_master_pilot.py --apply', self.jobs['player_master_pilot'])
         self.assertNotIn('scripts/kvl_player_master_pilot.py', self.current)
 
-    def test_existing_schedules_and_concurrency_are_preserved_without_new_automatic_trigger(self):
+    def test_existing_schedules_and_concurrency_are_separate_from_pro_tabs(self):
         events = self.text.split('\non:\n', 1)[1].split('\npermissions:\n', 1)[0]
         self.assertEqual(set(re.findall(r'^  ([a-z_]+):', events, re.MULTILINE)),
                          {'workflow_dispatch', 'pull_request', 'schedule'})
         self.assertEqual(re.findall(r"- cron: '([^']+)'", events),
-                         ['17 0 * * *', '7,22,37,52 3-14 * * *'])
-        self.assertIn('group: kvl-vleague-${{ github.event.pull_request.number || github.ref }}', self.text)
+                         ['17 0 * * *', '7,22,37,52 3-14 * * *', '27 * * * *'])
+        self.assertIn("group: kvl-vleague-${{ github.event.schedule == '27 * * * *' && 'pro-tabs-' || '' }}${{ github.event.pull_request.number || github.ref }}", self.text)
         self.assertIn('cancel-in-progress: false', self.text)
+
+
+    def test_dedicated_schedule_only_and_production_guards(self):
+        ctx = trusted_context(**{'github.event_name':'schedule','github.event.schedule':'27 * * * *'})
+        self.assertEqual(self.active(ctx), {'pro_master_tabs'})
+        for key,value in [('github.ref','refs/heads/dev'),('github.repository','fork/repo'),
+                          ('vars.KVL_PRO_MASTER_SYNC_ENABLED','false'),('vars.KVL_PRO_MASTER_SYNC_ENABLED','typo')]:
+            self.assertEqual(self.active({**ctx,key:value}),set())
+        job = self.jobs['pro_master_tabs']
+        self.assertLess(job.index('kovo_team_roster_public_verify.py'),job.index('google-github-actions/auth'))
+        self.assertLess(job.index('pro_master_tabs.py --preflight'),job.index('pro_master_tabs.py --write'))
+        self.assertNotIn('contents: write', job)
 
 
 if __name__ == '__main__':
