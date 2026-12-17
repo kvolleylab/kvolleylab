@@ -1783,40 +1783,29 @@
       },
       "venueLabel": "숲 스타디움",
       "localTimeLabel": "한국 현지 19:00 KST",
-      "status": "live",
+      "status": "final",
       "officialSourceKey": "023:001:FEMALE:82",
       "source": "https://user-api.kovo.co.kr/stat/game-schedule?gcode=001&seasonCode=023&leagueCode=201&gender=2&page=0&size=200",
-      "updatedAt": "2026-12-17T11:34:36+00:00",
-      "liveScore": {
+      "updatedAt": "2026-12-17T11:54:27+00:00",
+      "score": {
         "home": 0,
         "away": 3,
-        "sourceKey": "023:001:FEMALE:82",
-        "observedAt": "2026-12-17T11:34:36+00:00",
-        "finalPending": true
+        "sets": [
+          {
+            "home": 21,
+            "away": 25
+          },
+          {
+            "home": 16,
+            "away": 25
+          },
+          {
+            "home": 17,
+            "away": 25
+          }
+        ]
       },
-      "liveSets": [
-        {
-          "home": 21,
-          "away": 25,
-          "status": "completed",
-          "observedAt": "2026-12-17T11:34:36+00:00",
-          "sourceUrl": "https://user-api.kovo.co.kr/stat/real-time?season=023&round=2&gnum=82&gcode=001&hcode=2008&acode=2005&page=0&size=1"
-        },
-        {
-          "home": 16,
-          "away": 25,
-          "status": "completed",
-          "observedAt": "2026-12-17T11:34:36+00:00",
-          "sourceUrl": "https://user-api.kovo.co.kr/stat/real-time?season=023&round=2&gnum=82&gcode=001&hcode=2008&acode=2005&page=0&size=1"
-        },
-        {
-          "home": 17,
-          "away": 25,
-          "status": "completed",
-          "observedAt": "2026-12-17T11:34:36+00:00",
-          "sourceUrl": "https://user-api.kovo.co.kr/stat/real-time?season=023&round=2&gnum=82&gcode=001&hcode=2008&acode=2005&page=0&size=1"
-        }
-      ]
+      "scoreVerification": true
     },
     {
       "id": "VL2627-W-042",
@@ -3524,6 +3513,27 @@
       {
         "rank": 1,
         "team": {
+          "code": "GSC",
+          "name": "GS칼텍스",
+          "fullName": "GS칼텍스",
+          "en": "GSC"
+        },
+        "poolId": "LEAGUE",
+        "games": 12,
+        "wins": 9,
+        "losses": 3,
+        "points": 26,
+        "setWins": 29,
+        "setLosses": 14,
+        "pointsFor": 1017,
+        "pointsAgainst": 950,
+        "setRatio": "2.071",
+        "pointRatio": "1.071",
+        "statusLabel": "1위"
+      },
+      {
+        "rank": 2,
+        "team": {
           "code": "KEX",
           "name": "한국도로공사",
           "fullName": "한국도로공사",
@@ -3540,27 +3550,6 @@
         "pointsAgainst": 959,
         "setRatio": "1.588",
         "pointRatio": "1.056",
-        "statusLabel": "1위"
-      },
-      {
-        "rank": 2,
-        "team": {
-          "code": "GSC",
-          "name": "GS칼텍스",
-          "fullName": "GS칼텍스",
-          "en": "GSC"
-        },
-        "poolId": "LEAGUE",
-        "games": 11,
-        "wins": 8,
-        "losses": 3,
-        "points": 23,
-        "setWins": 26,
-        "setLosses": 14,
-        "pointsFor": 942,
-        "pointsAgainst": 896,
-        "setRatio": "1.857",
-        "pointRatio": "1.051",
         "statusLabel": "2위"
       },
       {
@@ -3656,16 +3645,16 @@
           "en": "SOO"
         },
         "poolId": "LEAGUE",
-        "games": 11,
+        "games": 12,
         "wins": 2,
-        "losses": 9,
+        "losses": 10,
         "points": 7,
         "setWins": 13,
-        "setLosses": 28,
-        "pointsFor": 883,
-        "pointsAgainst": 959,
-        "setRatio": "0.464",
-        "pointRatio": "0.921",
+        "setLosses": 31,
+        "pointsFor": 937,
+        "pointsAgainst": 1034,
+        "setRatio": "0.419",
+        "pointRatio": "0.906",
         "statusLabel": "7위"
       }
     ]
@@ -3738,14 +3727,14 @@
   },
   "activeOverviewNote": "KOVO 공식 경기 결과와 순위를 대조해 반영합니다.",
   "regularSeasonComplete": false,
-  "standingsNote": "KOVO 공식 결과·순위 대조 · 40/126경기 종료 · 2026-12-17 20:34 KST 반영",
-  "updatedAt": "2026-12-17T11:34:36+00:00",
+  "standingsNote": "KOVO 공식 결과·순위 대조 · 41/126경기 종료 · 2026-12-17 20:54 KST 반영",
+  "updatedAt": "2026-12-17T11:54:27+00:00",
   "automation": {
     "version": 2,
     "source": "KOVO_PUBLIC_STAT_API",
     "standingsSource": "https://user-api.kovo.co.kr/stat/league/team-rank?seasonCode=023&leagueCode=201&gender=2&round=0&page=0&size=30",
     "regularSeasonOnly": false,
-    "completedMatches": 40,
+    "completedMatches": 41,
     "postseason": {
       "matched": 0,
       "completed": 0,
