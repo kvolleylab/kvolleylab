@@ -451,6 +451,21 @@
       "url": "https://www.mk.co.kr/news/sports/12223371"
     },
     {
+      "candidate_id": "KVL-NEWS-a6304d16531116e3207d8bb1",
+      "feed_url": "https://www.newsis.com/RSS/sports.xml",
+      "first_seen_at": "2026-12-17T05:57:29.881481+00:00",
+      "may_update_player_master": false,
+      "published_at": "2026-12-17T10:44:47+09:00",
+      "published_at_raw": "Thu, 17 Dec 2026 10:44:47 +0900",
+      "publisher": "뉴시스",
+      "revision_id": "38916d50978e8bf952ffa72e7732e4772ab177c41a2dce56e47b350cb6f3eb3a",
+      "source_id": "KVL-SRC-RSS-NEWSIS-SPORTS",
+      "source_type": "publisher_rss",
+      "status": "unverified_report",
+      "title": "여자배구, 샐러리캡 3억원 삭감…개인 보수 상한은 남자부 절반 이하",
+      "url": "https://www.newsis.com/view/NISX20261217_0003912662"
+    },
+    {
       "candidate_id": "KVL-NEWS-ac08dee959ea85fdab5faa9a",
       "feed_url": "https://www.newsis.com/RSS/sports.xml",
       "first_seen_at": "2026-11-22T11:30:34.691918+00:00",
