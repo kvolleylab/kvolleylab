@@ -157,6 +157,39 @@ def make_entry(ev, team, existing=None):
     return entry
 
 
+def reviewed_kal_event(notice, ev, active, as_of):
+    """Exact 2026-10-28 reviewed notices only. Keep raw events and money untouched."""
+    key = notice['id']
+    if key not in (157686, 158242) or len(notice.get('events', [])) != 1:
+        return ev
+    url = f'https://kovo.co.kr/news/official-notices/{key}'
+    if (notice.get('team') != '대한항공' or notice.get('gender') != '남'
+            or ev.get('gender') != '남' or ev.get('notice_id') != key
+            or ev.get('event_id') != f'{key}-01' or ev.get('source_url') != url
+            or notice.get('source_url') != url or ev.get('to_team') or ev.get('from_team')):
+        return ev
+    if key == 158242:
+        if (notice.get('html_sha256') == 'ddf5b573756128c4e4f8bc7aa930ed2d0c3b3ace93cffb5c806aa96499954a54'
+                and ev.get('kind') == 'other_player_notice' and ev.get('player_name') == '이 준'
+                and ev.get('effective_date') == '2026-10-27' <= as_of
+                and ev.get('jersey_number') == '13' and ev.get('position') == '아웃사이드히터'
+                and not any(k[:2] == ('남','대한항공') and
+                            (k[2] == '이준' or str(v['number']) == '13') for k,v in active.items())):
+            # Review covers registration only, not contract data.
+            return dict(ev, player_name='이준', kind='registration', confidence='high',
+                        salary_krw=None, option_krw=None)
+    else:
+        old = active.get(('남','대한항공','김영태'), {})
+        if (notice.get('html_sha256') == '23baf6661184bbc3697b2a56d1b863c5d2b67ec6f8724431a0cd24811cfe04e7'
+                and ev.get('kind') == 'position_change' and ev.get('player_name') == '김영태 (수련선수)'
+                and ev.get('effective_date') == '2026-10-17' <= as_of
+                and ev.get('previous_position') == old.get('position') == '아웃사이드히터'
+                and str(old.get('number')) == '27' and ev.get('new_position') == '미들블로커'
+                and old.get('registration_source') == 'https://kovo.co.kr/news/official-notices/155577'):
+            return dict(ev, player_name='김영태')
+    return ev
+
+
 def project(notices, as_of=None):
     as_of = as_of or datetime.now(ZoneInfo("Asia/Seoul")).date().isoformat()
     active, warnings = base_rosters(notices)
@@ -164,12 +197,15 @@ def project(notices, as_of=None):
     applied = []
     training_updates = []
     historical = 0
+    counts = Counter(n['id'] for n in notices)
     for notice in sorted(notices, key=lambda n: n["id"]):
         for ev in notice.get("events", []):
             if ev.get("season") != "2026-27":
                 historical += 1
                 continue
             ev = dict(ev)
+            if counts[notice['id']] == 1:
+                ev = reviewed_kal_event(notice, ev, active, as_of)
             ev["source_url"] = ev.get("source_url") or notice["source_url"]
             gender, name, kind = ev.get("gender"), ev.get("player_name"), ev.get("kind")
             if ev.get("confidence") != "high" or not gender or not name or name in ("없음", "해당없음"):

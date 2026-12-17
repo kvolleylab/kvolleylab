@@ -261,8 +261,21 @@ def new_player(projected, team_source_id):
     return payload
 
 
+HOLD_NOTE = "최신 공시가 검토 대기 상태여서 마지막 검증 명단을 유지합니다."
+
+
+def without_hold_note(player):
+    return str(player.get("sourceNote") or "").replace(HOLD_NOTE, "").strip()
+
+
 def updated_player(existing, projected):
     player = deepcopy(existing)
+    if (player.get("recordStatus") == "review-hold" and player.get("playerId") == "KVL-P-001542"
+            and projected.get("last_change_source") == "https://kovo.co.kr/news/official-notices/158242"
+            and projected.get("name") == "이준" and projected.get("team") == "대한항공"
+            and projected.get("last_status") == "registration" and str(projected.get("number")) == "13"):
+        player["recordStatus"] = "reviewed-notice-snapshot"
+        player["sourceNote"] = without_hold_note(player)
     number = projected.get("number")
     if str(number or "").isdigit():
         number = int(number)
@@ -382,9 +395,7 @@ def publish(root: Path, write: bool, today: date | None = None):
         if player_sources.intersection(blocked_sources):
             held = deepcopy(player)
             held["recordStatus"] = "review-hold"
-            note = str(held.get("sourceNote") or "").strip()
-            suffix = " 최신 공시가 검토 대기 상태여서 마지막 검증 명단을 유지합니다."
-            held["sourceNote"] = (note + suffix).strip()
+            held["sourceNote"] = (without_hold_note(held) + " " + HOLD_NOTE).strip()
             output[existing["gender"]][existing["code"]]["players"].append(held)
             holds.append({
                 "gender": existing["gender"], "team": existing["team"],
