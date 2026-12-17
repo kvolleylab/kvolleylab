@@ -1338,6 +1338,45 @@
       "sha256": "a9b2dddad5a8b7f65908aa97a94fec0751eb89efb4a30f2ba922ef0e9c7fe431",
       "evidence": "docs/validation/women-senior-roadmap-v1-20261130.md",
       "review_note": "공개 국제대회 결과 및 출전 경로 선별 기록. 확인된 표시 결과 범위만 검수, 미확인 날짜/경기/MASTER 상태 및 미래 결과 구분. 기존 원본과 자동화 미변경."
+    },
+    "data/competitions/v-league-men-2026-27/rosters.json": {
+      "access_level": "PUBLIC",
+      "record_status": "VERIFIED",
+      "source_ids": [
+        "KVL-SRC-VLEAGUE-2026-27-ROSTER-20261028",
+        "KOVO-158242",
+        "KOVO-157686"
+      ],
+      "verified_at": "2026-12-18",
+      "sha256": "4da527ed459566a7cc99e6c3d16bbcb4d249b63df59ae72bfb3f0f6f9204a8a3",
+      "evidence": "data/sources/v-league-2026-27/reviewed-notices-20261028.json",
+      "review_note": "#494 이준 전역 등록 상태와 중복 안내문을 정리하고 김영태 포지션을 MB로 복원했다. 선수 ID와 다른 선수 값은 유지했다."
+    },
+    "data/kovo/official-notices/2026-27/roster_projection.json": {
+      "access_level": "PUBLIC",
+      "record_status": "VERIFIED",
+      "source_ids": [
+        "KVL-SRC-VLEAGUE-2026-27-ROSTER-20261028",
+        "KOVO-158242",
+        "KOVO-157686"
+      ],
+      "verified_at": "2026-12-18",
+      "sha256": "675b4e633a72c4f11b065dc2cbfd598a9219ea40926a19ac1a5dab1ebd98711f",
+      "evidence": "data/sources/v-league-2026-27/reviewed-notices-20261028.json",
+      "review_note": "#494 이준 13번 OH 등록과 김영태 27번 MB 변경을 반영했다. 신규 계약 금액은 비워 두고 기존 계약과 연봉을 보존했다."
+    },
+    "data/kovo/official-notices/2026-27/roster_review_queue.json": {
+      "access_level": "PUBLIC",
+      "record_status": "VERIFIED",
+      "source_ids": [
+        "KVL-SRC-VLEAGUE-2026-27-ROSTER-20261028",
+        "KOVO-158242",
+        "KOVO-157686"
+      ],
+      "verified_at": "2026-12-18",
+      "sha256": "8e7a955a8abf32bf3959eb56aebfc1c969f8a4cedaa2a7c8f1f728ef601df833",
+      "evidence": "data/sources/v-league-2026-27/reviewed-notices-20261028.json",
+      "review_note": "#494 검수 완료한 158242-01과 157686-01만 대기 목록에서 제외했다."
     }
   }
 }
