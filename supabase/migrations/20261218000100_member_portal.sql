@@ -4,7 +4,9 @@ revoke all on schema kvl_portal from public, anon, authenticated;
 create table kvl_portal.players (
  id text primary key, name text not null, team text, position text, height integer,
  nationality text, domestic_reviewed boolean not null default false,
- check (not domestic_reviewed or nationality is not distinct from 'KOR')
+ vleague_reviewed boolean not null default false,
+ check (not domestic_reviewed or nationality is not distinct from 'KOR'),
+ check (not vleague_reviewed or (team is not null and nationality is not null and nationality ~ '^[A-Z]{3}$'))
 );
 create table kvl_portal.tickets (
  id bigint generated always as identity primary key,
@@ -58,7 +60,7 @@ begin
    if length(term)>60 then return '"invalid"'::jsonb; end if;
    select jsonb_agg(x) into items from (
      select id,name,team,position,height,nationality from players
-     where (admin_ok or (domestic_reviewed and nationality='KOR'))
+     where (admin_ok or (domestic_reviewed and nationality='KOR') or vleague_reviewed)
        and (term='' or strpos(lower(name),lower(term))>0 or strpos(lower(team),lower(term))>0)
      order by name,id limit 100
    ) x;

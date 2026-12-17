@@ -1278,3 +1278,6 @@ Status: USER REQUESTED / IMPLEMENTED IN ISOLATED BRANCH / MODEL CHECKS PASSED / 
 
 ## 2026-12-18 | Member portal and player visibility
 USER REQUESTED · IMPLEMENTED IN DEVELOPMENT · NOT DEPLOYED. Base 12fc1c0980d9c1c909b475bdcb06575693db72f6, feature/member-portal-v2. Replace external requests with authenticated private tickets. Members may read reviewed domestic players only. International players remain admin only with no scheduled unlock. Conservative implementation defaults include foreign players on domestic rosters, unresolved identities and changes pending re-review in the admin scope. Existing source data unchanged. See docs/member-portal-v2.md for tests and cutover blockers. Earlier member-wide access to mixed catalogs must not be enabled.
+
+## 2026-12-18 | V-League exception and private snapshots
+USER APPROVED / PARTIAL MIGRATION. Current V-League foreign players may be shown to members using reviewed league fields only. Supersedes the earlier foreign-player exclusion for this league. International catalog, scouting and unresolved records remain admin only. Separate restricted snapshots verified against nine Git blobs at 12fc1c0980d9c1c909b475bdcb06575693db72f6. Original public copies still accessible. No production route, Pages source or automation switch.

@@ -6,13 +6,17 @@ declare
  answer jsonb;
 begin
  insert into kvl_admin_private.admin_accounts values(a,true);
- insert into kvl_portal.players values ('1','A','T','OH',190,'KOR',true),('2','B','T','OH',190,'USA',false),('3','C','T','OH',190,null,false),('4','D','T','OH',190,'KOR',false);
+ insert into kvl_portal.players(id,name,team,position,height,nationality,domestic_reviewed) values ('1','A','T','OH',190,'KOR',true),('2','B','T','OH',190,'USA',false),('3','C','T','OH',190,null,false),('4','D','T','OH',190,'KOR',false);
  assert kvl_portal.handle(null,'{"action":"players"}')='"login"';
  assert kvl_portal.handle(b,'{"action":"join"}')='"denied"';
  assert kvl_portal.handle(b,'{"action":"join"}',true)='{"admin":false}';
  assert kvl_portal.handle(c,'{"action":"join"}',true)='{"admin":false}';
  assert jsonb_array_length(kvl_portal.handle(b,'{"action":"players","admin":true}')->'items')=1;
  assert jsonb_array_length(kvl_portal.handle(a,'{"action":"players"}')->'items')=4;
+ insert into kvl_portal.players values ('5','E','V','OH',192,'USA',false,true);
+ assert jsonb_array_length(kvl_portal.handle(b,'{"action":"players"}')->'items')=2;
+ assert kvl_portal.handle(b,'{"action":"players","q":"E"}')->'items'->0->>'id'='5';
+ assert kvl_portal.handle(b,'{"action":"players","q":"B"}')->'items'='[]';
  assert kvl_portal.handle(b,ask)->>'id'='1';
  assert kvl_portal.handle(b,ask||'{"body":"SCOREupdate!"}')='"duplicate"';
  assert kvl_portal.handle(b,ask||'{"body":"test2"}')='"wait"';

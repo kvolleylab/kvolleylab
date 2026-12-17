@@ -53,7 +53,7 @@ function compose(player){
 }
 function directory(){
  const section=add(view,'section','');
- add(section,'h1',admin?'전체 선수 검색':'국내 선수 검색');
+ add(section,'h1',admin?'전체 선수 검색':'국내·V-리그 선수 검색');
  const form=add(section,'form','',{className:'row'});
  add(form,'input','',{name:'q',maxLength:60,placeholder:'선수명 또는 팀명',ariaLabel:'선수명 또는 팀명'});
  add(form,'button','검색');
@@ -111,7 +111,7 @@ async function init(){
  view.replaceChildren();
  if(!data.user){
   const s=add(view,'section','');add(s,'h1','로그인이 필요합니다');
-  add(s,'p','국내 선수 검색과 문의 및 제안은 회원만 이용할 수 있습니다.');
+  add(s,'p','국내·V-리그 선수 검색과 문의 및 제안은 회원만 이용할 수 있습니다.');
   add(s,'a','로그인',{className:'btn',href:'member-login.html?next='+encodeURIComponent('member-portal.html'+location.search)});return;
  }
  $('#logout').hidden=false;
