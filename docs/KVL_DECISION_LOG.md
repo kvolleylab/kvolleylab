@@ -1275,3 +1275,6 @@ Status: USER REQUESTED / IMPLEMENTED IN ISOLATED BRANCH / MODEL CHECKS PASSED / 
 선수 원장, V-리그 경기 결과, 기존 VNL 결과 및 명단, #445의 2027 VNL 자료, 감사 실행 코드, 자동 등록과 배포 작업은 변경하지 않는다. 두 기능을 철회하면 기존 main 기준으로 복구할 수 있다.
 
 #490 후속 검수에서 기준을 6c315b79로 갱신했다. 운영 공시와 명단 7개 파일은 해당 커밋과 동일하다. 최초 실행 49864349193에서 실행기 종료 신호와 코드 143을 확인했다. #489의 테스트 변경 중 선수 목록 전체 차이를 출력하지 않는 비교 방식 한 곳만 적용했다. 동일한 두 배열을 엄격하게 비교하고 불일치 시 계속 실패한다. 감사 실행 코드와 통과 기준은 그대로다. 이 보완은 운영 기능 변경과 구분한다.
+
+## 2026-12-18 | Member portal and player visibility
+USER REQUESTED · IMPLEMENTED IN DEVELOPMENT · NOT DEPLOYED. Base 12fc1c0980d9c1c909b475bdcb06575693db72f6, feature/member-portal-v2. Replace external requests with authenticated private tickets. Members may read reviewed domestic players only. International players remain admin only with no scheduled unlock. Conservative implementation defaults include foreign players on domestic rosters, unresolved identities and changes pending re-review in the admin scope. Existing source data unchanged. See docs/member-portal-v2.md for tests and cutover blockers. Earlier member-wide access to mixed catalogs must not be enabled.

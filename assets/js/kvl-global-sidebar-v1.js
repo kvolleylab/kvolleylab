@@ -100,7 +100,7 @@
     ]),
 
     {type:'divider'},
-    link('request','https://forms.gle/MFNYhJX6Bq5zeNmp8',icon.request,'요청하기','external')
+    link('request','member-portal.html?tab=submit',icon.request,'문의 및 제안')
   ];
 
   const isChildActive=(item)=>{

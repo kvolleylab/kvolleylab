@@ -21,5 +21,8 @@
   "signupEnabled": false,
   "kakaoEnabled": false,
   "identityVerificationEnabled": false,
-  "note": "선수·팀 로그인 게이트 운영 ON. 회원가입은 비활성, 현재 허용된 관리자 계정만 실제 접근 가능"
+  "note": "일반 가입 기본 닫힘. 기존 통합 원장 화면은 관리자 전용. 일반 회원은 member-portal.html 이용",
+  "googleEnabled": false,
+  "privateOrigin": false,
+  "turnstileSiteKey": ""
 }

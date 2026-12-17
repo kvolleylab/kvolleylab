@@ -42,7 +42,7 @@ function showGate(config,kind='login'){
       <a class="kvl-member-gate-login" href="${loginHref(config)}">${enrolled?'로그인 계정 확인':'로그인'}</a>
       <a class="kvl-member-gate-home" href="index.html">홈으로</a>
     </div>
-    <div class="kvl-member-gate-state">회원가입은 아직 공개하지 않았습니다.</div>
+    <div class="kvl-member-gate-state">국내 선수 정보는 로그인 후 회원 공간에서 확인하세요.</div>
   </div>`;
   document.body.appendChild(box);document.documentElement.dataset.memberAccess='blocked';
 }
@@ -57,6 +57,7 @@ async function init(){
     if(error||!data.user){showGate(config,'login');return}
     const {data:access,error:fnError}=await supabase.functions.invoke(FUNCTION_NAME,{body:{action:'status'}});
     if(fnError||access?.access!==true){showGate(config,access?.account_status==='not_enrolled'?'not_enrolled':'login');return}
+    if(access.role!=='admin'){location.replace('member-portal.html');return}
     document.documentElement.dataset.memberAccess=access.role||'member';
     window.KVLMemberAccess=Object.freeze({authenticated:true,role:access.role||'member',accountStatus:access.account_status||'active'});
   }catch{showGate(config,'login')}
