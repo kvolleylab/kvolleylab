@@ -421,6 +421,21 @@
       "url": "https://www.newsis.com/view/NISX20261120_0003875926"
     },
     {
+      "candidate_id": "KVL-NEWS-95b1d69aed8d6b73ee55b764",
+      "feed_url": "https://www.newsis.com/RSS/sports.xml",
+      "first_seen_at": "2026-12-18T02:23:57.051318+00:00",
+      "may_update_player_master": false,
+      "published_at": "2026-12-17T16:57:36+09:00",
+      "published_at_raw": "Thu, 17 Dec 2026 16:57:36 +0900",
+      "publisher": "뉴시스",
+      "revision_id": "be006aa5230fc29e66494cb682dc3c05bd99c3a878dc1b513bae2a5e08b79bf3",
+      "source_id": "KVL-SRC-RSS-NEWSIS-SPORTS",
+      "source_type": "publisher_rss",
+      "status": "unverified_report",
+      "title": "연봉 삭감·FA 기준 강화에 김연경도 우려…\"韓배구 발전 위한 방향 맞나\"",
+      "url": "https://www.newsis.com/view/NISX20261217_0003913631"
+    },
+    {
       "candidate_id": "KVL-NEWS-9702001b39ee4ec5ca81022e",
       "feed_url": "https://www.newsis.com/RSS/sports.xml",
       "first_seen_at": "2026-11-11T02:46:50.251371+00:00",
@@ -509,6 +524,21 @@
       "status": "unverified_report",
       "title": "22일 여자배구 현대건설-흥국생명전, 시작 시간 오후 2시로 변경",
       "url": "https://www.newsis.com/view/NISX20261111_0003864299"
+    },
+    {
+      "candidate_id": "KVL-NEWS-cab87799439a184b0351fdb0",
+      "feed_url": "https://www.mk.co.kr/rss/71000001/",
+      "first_seen_at": "2026-12-18T02:23:57.051318+00:00",
+      "may_update_player_master": false,
+      "published_at": "",
+      "published_at_raw": "Thu, 17 Dec 2026 21:55:10 +09:00",
+      "publisher": "매일경제",
+      "revision_id": "fed33108a5a45a181240a1529635db4cbf381fcbe1f7fbaedbcbe43dc5bad907",
+      "source_id": "KVL-SRC-RSS-MK-SPORTS",
+      "source_type": "publisher_rss",
+      "status": "unverified_report",
+      "title": "“도대체 어디까지 낮추려는 것인가?” 여자부 샐러리캡 삭감에 우려 표명한 ‘배구 여제’",
+      "url": "https://www.mk.co.kr/news/sports/12237188"
     },
     {
       "candidate_id": "KVL-NEWS-ce1eac523dc54e02c49af3b4",
