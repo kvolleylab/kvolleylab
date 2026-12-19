@@ -68,6 +68,57 @@
           r.registration_source_url === registration && r.birth_year === 2006 && !r.player_id).length !== 1)) return;
     return p;
   }
+  // Permanent assignments, 2026-12-19. Never derive an ID from list order.
+  // The last field identifies the draft application, not a player ID.
+  const issued = [
+    ['KVL-P-001817','WRC',13,'안드레스 비예나','OP',160339,'2026-11-27'],
+    ['KVL-P-001818','KBI',6,'미힐 아이테비 아히','OP',160546,'2026-11-30'],
+    ['KVL-P-001819','KBI',13,'보이 아라네즈 아라비','OH',160524,'2026-11-30'],
+    ['KVL-P-001820','KEP',15,'이율리','MB',159206,'2026-11-11','KVL-DA-2026-27-M-3e3f381a6c05cb'],
+    ['KVL-P-001821','OKF',2,'곽명우','S',159134,'2026-11-10'],
+    ['KVL-P-001822','GSC',16,'오해솔','OH',158701,'2026-11-05','KVL-DA-2026-27-W-6d00c71e57cbb6'],
+    ['KVL-P-001823','HHC',23,'김윤우','S',158492,'2026-11-02'],
+    ['KVL-P-001824','IBK',10,'오드리 박','S',158327,'2026-10-30'],
+    ['KVL-P-001825','RSP',2,'김아중','L',158552,'2026-11-03','KVL-DA-2026-27-W-d14a553bfbd037'],
+    ['KVL-P-001826','RSP',11,'김다솔','S',159854,'2026-11-20']
+  ];
+  function applyIssued(rows,players,school,national,bridge) {
+    if (!Array.isArray(bridge?.registered)) return;
+    for (const [id,club,no,name,pos,noticeId,date,app] of issued) {
+      const gender = Object.hasOwn(clubs.M,club) ? 'M' : 'W';
+      const matches = rows.filter(r => r.gender === gender && r.q.name === name);
+      if (matches.length !== 1 || national.has(id) || rows.some(r => r.id === id)) continue;
+      const item = matches[0], {q,code,registration,source,position} = item;
+      const status = club === 'OKF' ? 'reinstatement' :
+        ['KBI','WRC'].includes(club) ? 'foreign_or_asian_quota' : 'registration';
+      if (item.id || code !== club || no !== q.number || pos !== position || q.dob ||
+          q.registrationDate !== date || q.currentProjectionStatus !== status ||
+          q.recordStatus !== 'official-notice-current-unlinked' || source !== registration ||
+          registration !== 'https://kovo.co.kr/news/official-notices/'+noticeId) continue;
+      const picks = bridge.registered.filter(r => r.player_id === id ||
+        (r.gender === gender && r.name === name) || (app && r.applicant_id === app));
+      if (app ? picks.length !== 1 || picks[0].applicant_id !== app || picks[0].player_id ||
+          picks[0].gender !== gender || picks[0].name !== name || picks[0].number !== no ||
+          picks[0].team_code !== club || picks[0].position !== pos ||
+          picks[0].registration_source_url !== registration : picks.length) continue;
+      const old = school.get(id);
+      if (school.has(id) && (!old || old.source_ref?.issued_notice !== noticeId ||
+          old.identity?.name_ko !== name || old.identity.gender !== gender)) continue;
+      if (players.some(p => p !== old && p.identity?.name_ko === name && p.identity.gender === gender) ||
+          [...national.values()].some(n => n?.name_ko === name)) continue;
+      item.id = id;
+      item.issued = old || {
+        system:{player_id:id,competition_level:'professional',status:'active',data_scope:'domestic',
+          id_status:'permanent',created_at:'2026-12-19',updated_at:'2026-12-19'},
+        identity:{name_ko:name,gender,birth_date:''}, physical:{}, links:{}, roster_history:[],
+        volleyball:{level:'professional',league:'V-League'},
+        current_roster:{season:'2026-27',team_code:code,jersey_number:no,position},
+        source_ref:{file:'data/competitions/v-league-'+(gender==='M'?'men':'women')+'-2026-27/rosters.json',
+          registration_source:registration,last_change_source:source,issued_notice:noticeId,
+          ...(app ? {applicant_id:app} : {})}
+      };
+    }
+  }
   function build(players, men, women, links, rookies = [], bridge) {
     const profiles = index(players.filter(p => p.system?.competition_level === 'professional'), p => p.system.player_id);
     for (const p of players) {
@@ -102,6 +153,8 @@
       item.student = student;
       item.id = student.system.player_id;
     }
+    applyIssued(rows,players,school,national,bridge);
+    const additions = [];
     const ids = index(rows, x => x.id);
     const slot = x => x.code + ':' + Number(x.q.number);
     const numbers = index(rows, slot);
@@ -109,7 +162,7 @@
     for (const item of rows) {
       const {q,id,gender,code,team,registration,source,position,rookie} = item;
       const n = national.get(id), student = item.student;
-      const p = student || profiles.get(id);
+      const p = item.issued || student || profiles.get(id);
       const reviewedDate = reviewedBirth(item,p,n);
       const birth = reviewedDate || p?.identity?.birth_date;
       const scoped = guard?.isConflict(id);
@@ -134,7 +187,7 @@
         item.reason = '공시 또는 등번호 확인';
       else if ((!student && (p.system.competition_level !== 'professional' || current?.season !== '2026-27')) ||
         person?.gender !== gender || personName !== q.name ||
-        (q.dob ? q.dob !== birth : !rookie && !student && !reviewedDate) ||
+        (q.dob ? q.dob !== birth : !rookie && !student && !item.issued && !reviewedDate) ||
         (rookie && rookie.player_id !== id) || (active.has(id) && !rookie))
         item.reason = '인적사항 확인';
       else if (!student && ((code !== current.team_code && status !== 'transfer') ||
@@ -168,12 +221,13 @@
           next.source_ref = {file:'data/competitions/v-league-men-2026-27/rosters.json',
             registration_source:registration,last_change_source:source};
         }
-        updates.set(p,next);
+        if (item.issued && !school.has(id)) additions.push(next);
+        else updates.set(p,next);
         item.playerId = id;
         item.profilePath = guard.profileUrl(id,'pro');
       }
     }
-    return {players:players.map(p => updates.get(p) || p), rows};
+    return {players:players.map(p => updates.get(p) || p).concat(additions), rows};
   }
   return {build,clubs};
 });

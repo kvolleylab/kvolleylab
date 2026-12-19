@@ -123,3 +123,39 @@ test('isolated professional links never grant a global ID or accept an unrelated
     assert.ok(!evaluate(m).rows.find(x=>x.q===conflict).profilePath);
   }
 });
+
+test('December IDs stay unique across source masters, national links, export and reprojection',()=>{
+  const expected=['안드레스 비예나','미힐 아이테비 아히','보이 아라네즈 아라비','이율리','곽명우',
+    '오해솔','김윤우','오드리 박','김아중','김다솔'];
+  const current=evaluate();
+  const again=evaluate(men,women,links,current.players);
+  const output=Object.values(JSON.parse(require('node:child_process').execFileSync(process.execPath,
+    [require.resolve('../scripts/pro_current_master.cjs')]))).flat();
+  for(const [i,name] of expected.entries()){
+    const id='KVL-P-00'+(1817+i);
+    assert.ok(!source.some(p=>p.system.player_id===id) && !links.some(n=>n.player_id===id));
+    const row=current.rows.find(r=>r.q.name===name);
+    if(!row || row.source!==row.registration || row.q.playerId) continue;
+    assert.equal(row.playerId,id);
+    assert.deepEqual(output.filter(r=>r[6]===id).map(r=>r[3]),[name]);
+    for(const view of [current,again]){
+      assert.deepEqual(view.players.filter(p=>p.system.player_id===id).map(p=>p.identity.name_ko),[name]);
+      assert.equal(view.rows.find(r=>r.q===row.q).playerId,id);
+    }
+  }
+});
+test('unlinked registration requires original notice, draft evidence and an unused ID',()=>{
+  const q=men.KEP.players.find(r=>r.name==='이율리');
+  if(!q || q.lastChangeSource!==url+'159206') return;
+  const linked=v=>v.rows.find(r=>r.q.name==='이율리')?.playerId;
+  for(const patch of [{number:12},{registrationDate:''},{position:'S'},{lastChangeSource:url+'999999'}]){
+    const m=structuredClone(men);
+    Object.assign(m.KEP.players.find(r=>r.name===q.name),patch);
+    assert.ok(!linked(evaluate(m)));
+  }
+  assert.ok(!linked(build(source,men,women,links,[],{registered:[]})));
+  assert.ok(!linked(evaluate(men,women,links.concat({player_id:'KVL-P-001820'}))));
+  assert.ok(!linked(evaluate(men,women,links,source.concat({system:{player_id:'KVL-P-001820'}}))));
+  assert.ok(!linked(evaluate(men,women,links,source.concat({system:{player_id:'KVL-P-009999'},
+    identity:{gender:'M',name_ko:q.name}}))));
+});
