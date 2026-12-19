@@ -47,10 +47,18 @@ test('six owner-reviewed names use the exact existing IDs and affiliations',()=>
  assert.deepEqual(current.slice(0,old.length),old);assert.equal(current.length-old.length,6);
  for(const c of approved){const entry=current.find(x=>x.player_id===c.player_id&&x.changed_at==='2026-10-24');assert.equal(entry.before,c.before);assert.equal(entry.after,c.after);assert.equal(entry.review_status,'approved_by_project_owner');assert.equal(entry.source_urls.length,2)}
 });
-test('all active source records retain every field except six names and explicit review timestamps',()=>{
+test('all active source records retain every field except the six names, reviewed Inha spelling and explicit timestamps',()=>{
  for(const f of ['data/master/player_master.json','data/master/player_master_229_v2.json']){
   const before=JSON.parse(original(f)),after=json(f);assert.equal(after.length,before.length);
-  for(let i=0;i<before.length;i++){const b=before[i],a=structuredClone(after[i]),c=byId.get(b.system.player_id);if(c){assert.equal(a.identity.name_ko,c.after);assert.equal(a.system.updated_at,'2026-10-24');a.identity.name_ko=b.identity.name_ko;if('name_native'in b.identity){assert.equal(a.identity.name_native,c.after);a.identity.name_native=b.identity.name_native}a.system.updated_at=b.system.updated_at}assert.deepEqual(a,b,`${f} ${i}`)}
+  for(let i=0;i<before.length;i++){const b=before[i],a=structuredClone(after[i]),c=byId.get(b.system.player_id);
+   if(b.system.player_id==='KVL-P-000009'){
+    assert.equal(b.identity.birth_date,'2006-03-11');
+    for(const key of ['name_ko','name_native']){
+     assert.equal(b.identity[key],'이관우');assert.equal(a.identity[key],'여광우');
+     a.identity[key]=b.identity[key];
+    }
+   }
+   if(c){assert.equal(a.identity.name_ko,c.after);assert.equal(a.system.updated_at,'2026-10-24');a.identity.name_ko=b.identity.name_ko;if('name_native'in b.identity){assert.equal(a.identity.name_native,c.after);a.identity.name_native=b.identity.name_native}a.system.updated_at=b.system.updated_at}assert.deepEqual(a,b,`${f} ${i}`)}
  }
  for(const f of ['data/domestic/university-u-league-women-2026.json','data/domestic/university-danyang-women-2026.json']){
   const before=JSON.parse(original(f)),after=json(f);assert.equal(after.players.length,before.players.length);for(let i=0;i<before.players.length;i++){const b=before.players[i],a=after.players[i];if(b.id==='KVL-P-001462'){assert.equal(a.name,'이소민');a.name=b.name}}assert.deepEqual(after,before,f)
@@ -74,7 +82,8 @@ test('only six reviewed applicant links change; original 99 links and remaining 
 test('actual combined catalog changes exactly six names and preserves all 1842 IDs and other identity/history fields',async()=>{
  // Keep the historical 1,842-player source list and normalization identical
  // on both sides. The live workspace is exercised independently below.
- const b=await app(original,original),a=await app(read,original);try{
+ const historical=f=>f==='data/national/player_id_links_v1.json'?original(f):read(f);
+ const b=await app(original,original),a=await app(historical,original);try{
   assert.equal(a.catalog.length,1842);assert.equal(new Set(a.catalog.map(p=>p.playerId)).size,1842);assert.equal(a.catalog.length,b.catalog.length);let changed=0;
   for(let i=0;i<b.catalog.length;i++){const old=b.catalog[i],now=structuredClone(a.catalog[i]),c=byId.get(old.playerId);if(c){assert.equal(old.nameKo,c.before);assert.equal(now.nameKo,c.after);assert.equal(now.school,c.school);now.nameKo=old.nameKo;changed++}assert.deepEqual(now,old,old.playerId)}assert.equal(changed,6);
  }finally{a.close();b.close()}
@@ -112,6 +121,31 @@ test('unrelated namesakes, rejected candidate IDs and historical source snapshot
   const links=json('data/draft-applicants/2026-27/player-links.json').links;
   assert.ok(!approved.some(c=>['KVL-P-000188','KVL-P-000753'].includes(c.player_id)));
   for(const c of approved)assert.equal(links.find(x=>x.applicant_id===c.applicant_id).player_id,c.player_id);
-  for(const f of ['data/master/player_master_229_v1.json','data/national/player_id_links_v1.json','data/national/national_team_history_v1.json','data/timeline/player_timeline_v1.json'])assert.equal(read(f),original(f));
+  for(const f of ['data/master/player_master_229_v1.json','data/national/national_team_history_v1.json'])assert.equal(read(f),original(f));
  }finally{a.close()}
+});
+
+test('only the two approved birth dates and international timeline owners changed',()=>{
+ const path='data/national/player_id_links_v1.json';
+ const before=JSON.parse(original(path));
+ for(const [id,name,old,dob] of [['KVL-P-001608','최민호','1988-04-28','1988-04-19'],
+   ['KVL-P-001513','배준솔','2006-04-25','2006-04-24']]){
+  const person=before.links.find(x=>x.player_id===id);
+  assert.equal(person.name_ko,name);assert.equal(person.birth_date,old);
+  person.birth_date=dob;
+ }
+ assert.deepEqual(json(path),before);
+ const timeline='data/timeline/player_timeline_v1.json',rows=JSON.parse(original(timeline));
+ const master=json('data/master/player_master_international_v1.json');
+ const ids=new Map(master.map(p=>[p.system.legacy_player_id,p.system.player_id]));
+ assert.equal(ids.size,221);
+ let count=0;
+ for(const row of rows){
+  if(!ids.has(row.player_id))continue;
+  assert.ok(row.events.every(e=>e.source_ids[0].startsWith('SRC-INT-VNL-')));
+  assert.equal(ids.get(row.player_id),row.player_id.replace('KVL-P-','KVL-I-'));
+  row.player_id=ids.get(row.player_id);count++;
+ }
+ assert.equal(count,221);
+ assert.deepEqual(json(timeline),rows);
 });

@@ -118,13 +118,16 @@ function normalizePlayer(p){
 function verifiedProfileLink(p,gender,country,master,collision){
  const id=p?.source_player_id;
  if(!ID.test(String(id||''))||collision?.isConflict?.(id)||!Array.isArray(master))return'';
- const matches=master.filter(x=>x?.system?.player_id===id);
+ // Older VNL sources use the domestic prefix. Resolve only a verified
+ // international cross-reference, never the same-number school profile.
+ const canonical=id.replace(/^KVL-P-/,'KVL-I-');
+ const matches=master.filter(x=>x?.system?.player_id===canonical&&x.system.legacy_player_id===id);
  if(matches.length!==1)return'';
  const m=matches[0],identity=m.identity||{};
  if(String(identity.gender||'').toUpperCase()!==(gender==='men'?'M':'W')||norm(identity.nationality)!==norm(country.name_en)
     ||!p.dob||p.dob!==identity.birth_date)return'';
  if(!(p.en&&norm(p.en)===norm(identity.name_en)||p.name&&norm(p.name)===norm(identity.name_ko)))return'';
- return 'player.html?id='+encodeURIComponent(id);
+ return 'player.html?id='+encodeURIComponent(canonical);
 }
 /* No cut/withdrawal claims from missing names or unmatched identities. */
 function compareSelection(candidate,finalSet){

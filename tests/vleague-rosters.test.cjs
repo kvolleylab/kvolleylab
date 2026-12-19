@@ -62,7 +62,7 @@ test('latest reviewed changes supersede older MASTER and Cup membership',()=>{
  const linked=all.filter(p=>p.playerId);
  assert.equal(new Set(linked.map(p=>p.playerId)).size,linked.length);
  assert.equal(linked.filter(p=>p.nationalityCode!=='KOR').length,27);
- assert.equal(all.filter(p=>p.dobStatus).length,6);
+ assert.equal(all.filter(p=>p.dobStatus).length,5);
  // Check the actual export independently of the immutable registration snapshot.
  const exportData=JSON.parse(require('node:child_process').execFileSync(process.execPath,[require.resolve('../scripts/pro_current_master.cjs')]));
  const rows=[...exportData.M,...exportData.W];
@@ -72,6 +72,8 @@ test('latest reviewed changes supersede older MASTER and Cup membership',()=>{
   assert.match(r[6],/^KVL-P-\d{6}$/);
   assert.equal(r[10],'https://kvolleylab.com/player.html?id='+r[6]);
  }
+ const choi=all.find(p=>p.playerId==='KVL-P-001608');
+ assert.equal(choi.dob,'1988-04-19');assert.equal(choi.sourceDob,choi.dob);
  const text=JSON.stringify(all);assert(!/drive.google|docs.google|salary|관찰메모|예상 연봉/.test(text));
 });
 
@@ -93,4 +95,34 @@ test('canonical Player IDs never identify different people across MASTER sources
   for(const p of Array.isArray(raw)?raw:raw.players)record(p.system.player_id,p.identity.name_ko,p.identity.birth_date,source);
  }
  assert.deepEqual(conflicts,[],'Player identity conflicts require a reviewed migration; match publication cannot repair or reassign these IDs');
+});
+
+test('full school IDs, VNL cross-references and international timeline owners remain distinct',()=>{
+ const {gunzipSync}=require('node:zlib');
+ const meta=json('data/master/school_v2/meta.json');
+ const school=JSON.parse(gunzipSync(Buffer.from(meta.files.map(read).join(''),'base64')));
+ const domestic=new Set(school.map(r=>r[0]));
+ assert.equal(domestic.size,meta.count);
+ assert.equal(school.find(r=>r[0]==='KVL-P-000230')[1],'강노연');
+ const master=json('data/master/player_master_international_v1.json');
+ const byLegacy=new Map(master.map(p=>[p.system.legacy_player_id,p]));
+ assert.equal(byLegacy.size,221);
+ const timeline=json('data/timeline/player_timeline_v1.json');
+ const intl=timeline.filter(x=>x.events.some(e=>e.source_ids?.some(s=>s.startsWith('SRC-INT-VNL-'))));
+ assert.equal(intl.length,master.length);
+ for(const p of master){
+  const {player_id:id,legacy_player_id:old}=p.system;
+  assert.match(id,/^KVL-I-\d{6}$/);
+  assert.equal(id,old.replace('KVL-P-','KVL-I-'));
+  assert.ok(!domestic.has(id));
+  assert.equal(intl.filter(e=>e.player_id===id).length,1);
+ }
+ const teams=json('data/competitions/vnl-men-2026/data.json').rosters;
+ const linked=Object.values(teams).flatMap(t=>t.players||[]).filter(p=>p.playerId?.startsWith('KVL-P-'));
+ assert.equal(linked.length,178);
+ for(const p of linked){
+  const {identity}=byLegacy.get(p.playerId);
+  assert.equal(identity.birth_date,p.dob);
+  assert.ok(identity.name_ko===p.name||identity.name_en===p.en);
+ }
 });

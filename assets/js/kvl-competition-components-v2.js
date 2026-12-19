@@ -580,8 +580,11 @@ function sortedRosterPlayers(r){
  });
 }
 function rosterProfileName(p){
- const profile=/^KVL-P-\d+$/.test(p.playerId||'')?`player.html?id=${encodeURIComponent(p.playerId)}`:'';
- return profile?`<a href="${esc(profile)}" data-player-id="${esc(p.playerId)}" aria-label="${esc(p.name)} 선수 프로필">${esc(p.name)} <span aria-hidden="true">↗</span></a>`:esc(p.name||'미확인');
+ // The 2026 men's VNL snapshot predates the international ID namespace.
+ const id=data().competitionId==='KVL-COMP-000001'&&/^KVL-P-000(?:2[3-9]\d|3\d{2}|4[0-4]\d|450)$/.test(p.playerId)
+  ?p.playerId.replace('KVL-P-','KVL-I-'):p.playerId;
+ const profile=/^KVL-[PI]-\d{6}$/.test(id||'')?`player.html?id=${encodeURIComponent(id)}`:'';
+ return profile?`<a href="${esc(profile)}" data-player-id="${esc(id)}" aria-label="${esc(p.name)} 선수 프로필">${esc(p.name)} <span aria-hidden="true">↗</span></a>`:esc(p.name||'미확인');
 }
 function rosterVolleybox(p){
  try{const u=new URL(p.volleybox||p.volleyboxUrl);return u.protocol==='https:'&&(u.hostname==='volleybox.net'||u.hostname.endsWith('.volleybox.net'))?u.href:'';}catch{return '';}

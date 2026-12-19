@@ -137,7 +137,7 @@ function build(sourceSets,{country,gender,year,clubRegistry=null,playerClubRegis
         }else if(changed)g.clubVariants.push({club,source:proof});
       }
       const profile=typeof profileResolver==='function'?profileResolver(raw,snapshot,p):'';
-      if(/^player\.html\?id=KVL-P-\d{6}(?:&scope=national)?$/.test(profile||''))g.KVLProfile=profile;
+      if(/^player\.html\?id=KVL-[PI]-\d{6}(?:&scope=national)?$/.test(profile||''))g.KVLProfile=profile;
       g.matches.push({id:snapshot.snapshot_id,slug:snapshot.competition_slug,title:snapshot.competition_title,
         number:p.number,position:p.position,height:p.height,status:p.entryStatus||snapshot.source_status_label,
         sourceUrl:snapshot.source_url||'',club:p.club});

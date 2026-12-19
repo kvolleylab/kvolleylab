@@ -149,7 +149,7 @@ test('only verified KVL permanent identity resolves to an internal player profil
  const p=roster.find(x=>x.source_player_id==='KVL-P-000340');
  assert.ok(p);
  const good=api.verifiedProfileLink(p,'men',jp,master,{isConflict:()=>false});
- assert.equal(good,'player.html?id=KVL-P-000340');
+ assert.equal(good,'player.html?id=KVL-I-000340');
  assert.equal(api.verifiedProfileLink({...p,dob:'1990-01-01'},'men',jp,master,{}),'');
  assert.equal(api.verifiedProfileLink(p,'women',jp,master,{}),'');
  assert.equal(api.verifiedProfileLink(p,'men',jp,master,{isConflict:()=>true}),'');
