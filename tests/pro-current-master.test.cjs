@@ -202,3 +202,28 @@ test('target conflicts and changed national evidence keep legacy identities sepa
   const changed=links.map(n=>n.player_id==='KVL-P-001608'?{...n,birth_date:'1980-01-01'}:n);
   assert.ok(!evaluate(men,women,changed).aliases.has('KVL-P-001635'));
 });
+
+// This verifies the current profile layer independently of the strict raw
+// source check before pilot writes. No changes to that gate are implied.
+test('current profiles preserve a single identity per national and domestic ID',()=>{
+  const {players,canonicalLinks,rows}=evaluate();
+  const known=new Map();
+  function record(id,name,dob){
+    assert.ok(id&&name);
+    const identity=[name,dob||null];
+    if(known.has(id))assert.deepEqual(identity,known.get(id),id);
+    else known.set(id,identity);
+  }
+  for(const n of canonicalLinks)record(n.player_id,n.name_ko,n.birth_date);
+  // International legacy records do not consistently carry competition_level.
+  const international=new Set(require('../data/master/player_master_international_v1.json'));
+  const internationalIds=new Set([...international].map(p=>p.system.player_id));
+  for(const p of players){
+    if(!international.has(p))record(p.system.player_id,p.identity.name_ko,p.identity.birth_date);
+  }
+  for(const r of rows){
+    if(!r.playerId){assert.ok(r.reason,r.q.name);continue;}
+    assert.ok(!internationalIds.has(r.playerId),r.q.name);
+    assert.deepEqual(known.get(r.playerId),[r.q.name,r.birth||null],r.q.name);
+  }
+});
