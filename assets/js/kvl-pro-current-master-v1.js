@@ -119,7 +119,58 @@
       };
     }
   }
+  // 2026-12-19 approved professional identities. The old key remains national.
+  // Target, pro name, birth, original national owner, club, original notice, prior national date.
+  const split = {
+    'KVL-P-001620':['KVL-P-001827', '김규민', '1990-12-28', '임시형', 'KAL', 155577],
+    'KVL-P-001621':['KVL-P-001828', '한선수', '1985-12-16', '박성률', 'KAL', 155577],
+    'KVL-P-001622':['KVL-P-001829', '류', '2000-09-23', '황동일', 'KAL', 157539],
+    'KVL-P-001623':['KVL-P-001830', '케트진스키', '2000-01-27', '이종화', 'KAL', 157538],
+    'KVL-P-001624':['KVL-P-001831', '조재영', '1991-08-21', '홍정표', 'KAL', 155577],
+    'KVL-P-001625':['KVL-P-001832', '서현일', '2003-04-02', '김동근', 'KAL', 155577],
+    'KVL-P-001626':['KVL-P-001833', '최준혁', '2004-03-25', '한기호', 'KAL', 155577],
+    'KVL-P-001627':['KVL-P-001834', '정의영', '2007-07-05', '김요한', 'KAL', 155577],
+    'KVL-P-001628':['KVL-P-001835', '김민재', '2003-04-04', '이영준', 'KAL', 155577],
+    'KVL-P-001629':['KVL-P-001836', '김영태', '2002-06-04', '김태진', 'KAL', 155577],
+    'KVL-P-001630':['KVL-P-001837', '이준호', '2007-05-22', '조용욱', 'KAL', 155577],
+    'KVL-P-001631':['KVL-P-001838', '임재영', '1998-03-29', '강동진', 'KAL', 155577],
+    'KVL-P-001632':['KVL-P-001839', '장추안', '1994-08-09', '송병일', 'HDC', 157527],
+    'KVL-P-001633':['KVL-P-001840', '황승빈', '1992-08-26', '김학민', 'HDC', 155578],
+    'KVL-P-001634':['KVL-P-001841', '김진영', '2002-08-21', '임동규', 'HDC', 155578],
+    'KVL-P-001635':['KVL-P-001608', '최민호', '1988-04-19', '곽동혁', 'HDC', 155578, '1988-04-28'],
+    'KVL-P-001636':['KVL-P-001842', '레오', '1990-03-23', '최성범', 'HDC', 157526],
+    'KVL-P-001637':['KVL-P-001843', '이재현', '2002-10-21', '진현우', 'HDC', 155578],
+    'KVL-P-001638':['KVL-P-001844', '이준협', '2001-04-27', '임도헌', 'HDC', 155578],
+    'KVL-P-001639':['KVL-P-001845', '이승준', '2000-11-30', '이병용', 'HDC', 155578],
+    'KVL-P-001640':['KVL-P-001513', '배준솔', '2006-04-24', '서남원', 'HDC', 155578, '2006-04-25'],
+    'KVL-P-001641':['KVL-P-001846', '이시우', '1994-04-07', '강호인', 'HDC', 155578],
+    'KVL-P-001642':['KVL-P-001847', '장아성', '2002-06-07', '어창선', 'HDC', 155578],
+    'KVL-P-001643':['KVL-P-001848', '송원근', '1997-01-23', '이성희', 'HDC', 155578],
+    'KVL-P-001644':['KVL-P-001849', '이시몬', '1992-11-09', '하종화', 'WRC', 155579],
+    'KVL-P-001645':['KVL-P-001850', '한태준', '2004-04-05', '박삼룡', 'WRC', 155579],
+  };
+  function separate(item,p,n,school,national,ids,bridge) {
+    const rule = split[item.id];
+    if (!rule || !p || !n || item.gender !== 'M') return;
+    const [target,name,birth,owner,club,noticeId,prior] = rule;
+    if (n.name_ko !== owner || item.q.name !== name || item.birth !== birth ||
+        item.code !== club || item.registration !== 'https://kovo.co.kr/news/official-notices/'+noticeId ||
+        school.has(target) || ids.has(target) || guard.isConflict(target) ||
+        bridge?.registered?.some(r => r.player_id === target)) return;
+    const existing = national.get(target);
+    if (prior ? existing?.name_ko !== name || ![prior,birth].includes(existing.birth_date)
+              : national.has(target)) return;
+    return target;
+  }
+
   function build(players, men, women, links, rookies = [], bridge) {
+    // Reprojecting a previous result must not allocate a second identity.
+    players = players.map(p => {
+      const old = p.system?.legacy_pro_id;
+      if (!old || split[old]?.[0] !== p.system.player_id) return p;
+      const {legacy_pro_id,...system} = p.system;
+      return {...p,system:{...system,player_id:old}};
+    });
     const profiles = index(players.filter(p => p.system?.competition_level === 'professional'), p => p.system.player_id);
     for (const p of players) {
       const id = p.system?.player_id, pro = profiles.get(id);
@@ -154,7 +205,7 @@
       item.id = student.system.player_id;
     }
     applyIssued(rows,players,school,national,bridge);
-    const additions = [];
+    const additions = [], aliases = new Map(), confirmed = new Map();
     const ids = index(rows, x => x.id);
     const slot = x => x.code + ':' + Number(x.q.number);
     const numbers = index(rows, slot);
@@ -202,7 +253,8 @@
           identity.birth_year = Number(reviewedDate.slice(0,4));
         }
         item.birth = birth;
-        if (scoped) {
+        const target = scoped && separate(item,p,n,school,national,ids,bridge);
+        if (scoped && !target) {
           // Never export an ambiguous global ID. Only allow the existing isolated view.
           item.reason = '프로 전용 · 통합 ID 보류';
           item.profilePath = guard.profileUrl(id,'pro');
@@ -211,6 +263,12 @@
         }
         const next = {...p,identity, volleyball:{...p.volleyball,...fields},
           current_roster:{...current,...fields,jersey_number:Number(q.number),last_change_source:source}};
+        if (target) {
+          next.system = {...p.system,player_id:target,legacy_pro_id:id};
+          aliases.set(id,target);
+          if (national.has(target)) confirmed.set(target,birth);
+          item.id = target;
+        }
         if (student) {
           next.system = {...p.system,competition_level:'professional'};
           next.volleyball = {...fields,level:'professional',league:'V-League'};
@@ -223,11 +281,13 @@
         }
         if (item.issued && !school.has(id)) additions.push(next);
         else updates.set(p,next);
-        item.playerId = id;
-        item.profilePath = guard.profileUrl(id,'pro');
+        item.playerId = item.id;
+        item.profilePath = guard.profileUrl(item.id,'pro');
       }
     }
-    return {players:players.map(p => updates.get(p) || p).concat(additions), rows};
+    const canonicalLinks = (links || []).map(n => confirmed.has(n.player_id)
+      ? {...n,birth_date:confirmed.get(n.player_id)} : n);
+    return {players:players.map(p => updates.get(p) || p).concat(additions), rows, aliases, canonicalLinks};
   }
   return {build,clubs};
 });
