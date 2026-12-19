@@ -13,14 +13,31 @@ const read=f=>fs.readFileSync(path.join(root,f),'utf8'),json=f=>JSON.parse(read(
 const original=f=>execFileSync('git',['show',`${base}:${f}`],{cwd:root,encoding:'utf8',maxBuffer:8*1024*1024});
 const approved=json('docs/validation/player-identity-20261024/approved.json').corrections,byId=new Map(approved.map(x=>[x.player_id,x]));
 const expected={'KVL-P-000083':'옹민혁','KVL-P-000050':'염시원','KVL-P-000107':'전유석','KVL-P-000192':'장승호','KVL-P-000034':'송건환','KVL-P-001462':'이소민'};
-async function app(source=read){
+async function app(source=read,scripts=read){
  const dom=new JSDOM(read('players.html'),{url:'https://kvolleylab.com/players.html',runScripts:'outside-only',virtualConsole:new VirtualConsole()}),w=dom.window;
  w.Blob=Blob;w.Response=Response;w.DecompressionStream=DecompressionStream;w.scrollTo=()=>{};w.HTMLElement.prototype.scrollIntoView=()=>{};
  w.HTMLDialogElement.prototype.showModal=function(){this.open=true};w.HTMLDialogElement.prototype.close=function(){this.open=false};
  w.fetch=async input=>{const f=new URL(typeof input==='string'?input:input.url,w.location.href).pathname.slice(1);try{return new Response(source(f),{status:200})}catch{return new Response('',{status:404})}};
- for(const f of ['player-school-master-v2.js','player-school-master-compat-v2.js','player-search-v2.js'])w.eval(read('assets/js/'+f));
+ const files=scripts===original
+  ? ['player-school-master-v2.js','player-school-master-compat-v2.js','player-search-v2.js']
+  : ['player-school-master-v2.js','player-school-master-compat-v2.js','player-id-collision-quarantine-v1.js',
+     'kvl-pro-current-master-v1.js','kvl-vleague-draft-bridge-v1.js','kvl-common-player-profile-v1.js',
+     'kvl-vleague-profile-enrichment-v1.js','player-search-v2.js'];
+ for(const f of files)w.eval(scripts('assets/js/'+f));
  const catalog=JSON.parse(JSON.stringify(await w.KVLPlayerCatalogReady)),modules=new Map();
- async function module(f){if(modules.has(f))return modules.get(f);const m=new vm.SourceTextModule(read(f),{context:dom.getInternalVMContext(),identifier:f});modules.set(f,m);await m.link((s,r)=>module(path.posix.normalize(path.posix.join(path.posix.dirname(r.identifier),s))));return m}
+ // A module query versions the URL, not the underlying file. Keep it in
+ // the VM cache key. Use an anonymous session without contacting Supabase.
+ async function module(f){
+  if(modules.has(f))return modules.get(f);
+  const file=f.split(/[?#]/,1)[0];
+  const code=file==='assets/js/kvl-supabase-browser-v1.mjs'
+   ? 'export const supabase={auth:{onAuthStateChange(){},getSession:async()=>({data:{session:null}})},functions:{invoke:async()=>({data:null,error:{message:"anonymous"}})}}'
+   : read(file);
+  const m=new vm.SourceTextModule(code,{context:dom.getInternalVMContext(),identifier:f});
+  modules.set(f,m);
+  await m.link((s,r)=>module(path.posix.normalize(path.posix.join(path.posix.dirname(r.identifier),s))));
+  return m;
+ }
  return {w,d:w.document,catalog,async run(f){await(await module(f)).evaluate()},close(){w.close()}};
 }
 test('six owner-reviewed names use the exact existing IDs and affiliations',()=>{
@@ -55,17 +72,40 @@ test('only six reviewed applicant links change; original 99 links and remaining 
  for(let i=0;i<rows.length;i++){const {selection,application_status,application_update,...facts}=joined[i],{selection:oldSelection,application_status:oldStatus,...originalFacts}=rows[i];assert.deepEqual(facts,originalFacts);}
 });
 test('actual combined catalog changes exactly six names and preserves all 1842 IDs and other identity/history fields',async()=>{
- const b=await app(original),a=await app();try{
+ // Keep the historical 1,842-player source list and normalization identical
+ // on both sides. The live workspace is exercised independently below.
+ const b=await app(original,original),a=await app(read,original);try{
   assert.equal(a.catalog.length,1842);assert.equal(new Set(a.catalog.map(p=>p.playerId)).size,1842);assert.equal(a.catalog.length,b.catalog.length);let changed=0;
   for(let i=0;i<b.catalog.length;i++){const old=b.catalog[i],now=structuredClone(a.catalog[i]),c=byId.get(old.playerId);if(c){assert.equal(old.nameKo,c.before);assert.equal(now.nameKo,c.after);assert.equal(now.school,c.school);now.nameKo=old.nameKo;changed++}assert.deepEqual(now,old,old.playerId)}assert.equal(changed,6);
  }finally{a.close();b.close()}
 });
-test('approved names remain searchable by school and official-draft filter with canonical profile URLs',async()=>{
- const a=await app();try{await a.run('assets/js/player-workspace-v1.mjs');const change=(selector,value,type='change')=>{const e=a.d.querySelector(selector);e.value=value;e.dispatchEvent(new a.w.Event(type,{bubbles:true}))};
-  change('[name="level"]','university');change('#draftSeason','2026-27');
-  for(const c of approved){change('#schoolFilter',c.school);change('#playerSearch',c.after,'input');await new Promise(r=>setTimeout(r,220));assert.match(a.d.querySelector('#resultCount').textContent,/1명/);const profile=a.d.querySelector('[data-profile]');assert.equal(new URL(profile.href).searchParams.get('id'),c.player_id);assert.ok(profile.textContent||a.d.body.textContent.includes(c.after))}
- }finally{a.close()}
-});
+for(const historical of [true,false]){
+ test((historical?'school snapshot':'current clubs and schools')+' retain six reviewed draft profile links',async()=>{
+  const a=historical?await app(read,original):await app();
+  try{
+   await a.run('assets/js/player-workspace-v1.mjs');
+   const change=(selector,value,type='change')=>{
+    const e=a.d.querySelector(selector);
+    e.value=value;
+    assert.equal(e.value,value,selector);
+    e.dispatchEvent(new a.w.Event(type,{bubbles:true}));
+   };
+   const clubs=new Map([['옹민혁','한국전력'],['전유석','우리카드']]);
+   change('#draftSeason','2026-27');
+   for(const c of approved){
+    const team=!historical&&clubs.get(c.after);
+    change('[name="level"]',team?'professional':'university');
+    change('#schoolFilter',team||c.school);
+    change('#playerSearch',c.after,'input');
+    await new Promise(r=>setTimeout(r,220));
+    assert.equal(a.d.querySelector('#resultCount').textContent,'검색 결과 1명',c.after);
+    const profile=a.d.querySelector('[data-profile]');
+    assert.equal(new URL(profile.href).searchParams.get('id'),c.player_id);
+    assert.ok(profile.textContent.includes(c.after));
+   }
+  }finally{a.close()}
+ });
+}
 test('unrelated namesakes, rejected candidate IDs and historical source snapshots are untouched',async()=>{
  const a=await app();try{
   for(const [id,name]of [['KVL-P-000188','김관응'],['KVL-P-000753','이소민'],['KVL-P-000049','이수민'],['KVL-P-000131','이수민']])assert.equal(a.catalog.find(x=>x.playerId===id)?.nameKo,name);

@@ -159,3 +159,71 @@ test('unlinked registration requires original notice, draft evidence and an unus
   assert.ok(!linked(evaluate(men,women,links,source.concat({system:{player_id:'KVL-P-009999'},
     identity:{gender:'M',name_ko:q.name}}))));
 });
+
+test('reviewed pro split keeps original national owners and canonical birth dates',()=>{
+  const result=evaluate();
+  const again=evaluate(men,women,links,result.players);
+  assert.deepEqual(again.aliases,result.aliases);
+  const dates=new Map([['KVL-P-001608','1988-04-19'],['KVL-P-001513','2006-04-24']]);
+  const unique=new Set();
+  for(const [old,id] of result.aliases){
+    assert.ok(!unique.has(id));
+    unique.add(id);
+    const original=links.find(n=>n.player_id===old);
+    const row=result.rows.find(r=>r.q.playerId===old);
+    assert.equal(row.playerId,id);
+    assert.equal(row.profilePath,'player.html?id='+id);
+    assert.notEqual(original.name_ko,row.q.name);
+    assert.deepEqual(result.canonicalLinks.find(n=>n.player_id===old),original);
+    assert.ok(!result.players.some(p=>p.system.player_id===old));
+    const profiles=result.players.filter(p=>p.system.player_id===id);
+    assert.equal(profiles.length,1);
+    assert.equal(profiles[0].identity.name_ko,row.q.name);
+    const national=result.canonicalLinks.find(n=>n.player_id===id);
+    if(dates.has(id)){
+      assert.equal(national.name_ko,row.q.name);
+      assert.equal(national.birth_date,dates.get(id));
+      assert.equal(row.birth,dates.get(id));
+    }else{
+      assert.ok(!national);
+      assert.match(id,/^KVL-P-0018(2[789]|[34]\d|50)$/);
+    }
+  }
+  for(const row of result.rows.filter(r=>require('../assets/js/player-id-collision-quarantine-v1.js').isConflict(r.q.playerId))){
+    if(row.profilePath)assert.ok(result.aliases.has(row.q.playerId));
+  }
+});
+test('target conflicts and changed national evidence keep legacy identities separate',()=>{
+  const row=v=>v.rows.find(r=>r.q.playerId==='KVL-P-001620');
+  if(!row(evaluate()))return;
+  const other={player_id:'KVL-P-001827',name_ko:'Other'};
+  assert.ok(!row(evaluate(men,women,links.concat(other))).playerId);
+  assert.ok(!row(evaluate(men,women,links,source.concat({system:{player_id:other.player_id}}))).playerId);
+  const changed=links.map(n=>n.player_id==='KVL-P-001608'?{...n,birth_date:'1980-01-01'}:n);
+  assert.ok(!evaluate(men,women,changed).aliases.has('KVL-P-001635'));
+});
+
+// This verifies the current profile layer independently of the strict raw
+// source check before pilot writes. No changes to that gate are implied.
+test('current profiles preserve a single identity per national and domestic ID',()=>{
+  const {players,canonicalLinks,rows}=evaluate();
+  const known=new Map();
+  function record(id,name,dob){
+    assert.ok(id&&name);
+    const identity=[name,dob||null];
+    if(known.has(id))assert.deepEqual(identity,known.get(id),id);
+    else known.set(id,identity);
+  }
+  for(const n of canonicalLinks)record(n.player_id,n.name_ko,n.birth_date);
+  // International legacy records do not consistently carry competition_level.
+  const international=new Set(require('../data/master/player_master_international_v1.json'));
+  const internationalIds=new Set([...international].map(p=>p.system.player_id));
+  for(const p of players){
+    if(!international.has(p))record(p.system.player_id,p.identity.name_ko,p.identity.birth_date);
+  }
+  for(const r of rows){
+    if(!r.playerId){assert.ok(r.reason,r.q.name);continue;}
+    assert.ok(!internationalIds.has(r.playerId),r.q.name);
+    assert.deepEqual(known.get(r.playerId),[r.q.name,r.birth||null],r.q.name);
+  }
+});
