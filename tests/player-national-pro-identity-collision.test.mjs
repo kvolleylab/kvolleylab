@@ -34,10 +34,13 @@ test('professional names and birth dates stay authoritative despite legacy natio
   const old=byId.get(p.system.player_id);
   return old && (old.name_ko!==p.identity.name_ko||old.birth_date!==p.identity.birth_date);
  });
- assert.ok(clashes.length>=20,'source collision is a known and separately tracked registry issue');
- for(const p of clashes.slice(0,3)){
+ assert.deepEqual(clashes,[]);
+ const migrated=pro.filter(p=>p.system.legacy_pro_id);
+ assert.equal(migrated.length,26);
+ for(const p of migrated)assert.notEqual(byId.get(p.system.legacy_pro_id).name_ko,p.identity.name_ko);
+ for(const p of migrated.slice(0,3)){
   const original={name:p.identity.name_ko,birth:p.identity.birth_date,crumb:p.identity.name_ko};
-  assert.deepEqual(await paint(p.system.player_id,original.name,original.birth,'professional'),original);
+  assert.deepEqual(await paint(p.system.legacy_pro_id,original.name,original.birth,'professional'),original);
  }
 });
 

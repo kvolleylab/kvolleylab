@@ -27,7 +27,6 @@
     'KVL-P-001758':['HPS',17,'정호영','MB',155573,'2001-08-23'],
     'KVL-P-001760':['HPS',19,'표승주','OH',155573,'1992-08-07'],
     'KVL-P-001775':['IBK',14,'김채원','L',155574,'1997-08-15'],
-    'KVL-P-001635':['HDC',11,'최민호','MB',155578,'1988-04-19'],
     'KVL-P-001527':['OKF',4,'배하준','MB',158550,'2001-07-31']
   };
   function reviewedBirth(item,p,n) {
@@ -149,28 +148,25 @@
     'KVL-P-001644':['KVL-P-001849', '이시몬', '1992-11-09', '하종화', 'WRC', 155579],
     'KVL-P-001645':['KVL-P-001850', '한태준', '2004-04-05', '박삼룡', 'WRC', 155579],
   };
-  function separate(item,p,n,school,national,ids,bridge) {
-    const rule = split[item.id];
-    if (!rule || !p || !n || item.gender !== 'M') return;
-    const [target,name,birth,owner,club,noticeId,prior] = rule;
-    if (n.name_ko !== owner || item.q.name !== name || item.birth !== birth ||
-        item.code !== club || item.registration !== 'https://kovo.co.kr/news/official-notices/'+noticeId ||
-        school.has(target) || ids.has(target) || guard.isConflict(target) ||
-        bridge?.registered?.some(r => r.player_id === target)) return;
-    const existing = national.get(target);
-    if (prior ? existing?.name_ko !== name || ![prior,birth].includes(existing.birth_date)
-              : national.has(target)) return;
-    return target;
+  const oldById = new Map(Object.entries(split).map(([old,[id]]) => [id,old]));
+  function matchesMigration(item,p,national,school,bridge) {
+    const old = oldById.get(item.id);
+    if (!old) return !p.system.legacy_pro_id;
+    const [id,name,birth,owner,club,noticeId,prior] = split[old];
+    const n = national.get(id);
+    return p.system.legacy_pro_id === old && p.identity?.gender === 'M' &&
+      p.identity.name_ko === name && p.identity.birth_date === birth &&
+      national.get(old)?.name_ko === owner && school.get(id) === p &&
+      (prior ? n?.name_ko === name && n.birth_date === birth : !national.has(id)) &&
+      !bridge?.registered?.some(r => r.player_id === id) &&
+      p.source_ref?.registration_source === 'https://kovo.co.kr/news/official-notices/'+noticeId &&
+      (item.q.currentProjectionStatus === 'transfer' ||
+        (item.code === club && item.registration === p.source_ref.registration_source)) &&
+      (item.source === p.source_ref.last_change_source ||
+        ['transfer','position_change','number_change'].includes(item.q.currentProjectionStatus));
   }
 
   function build(players, men, women, links, rookies = [], bridge) {
-    // Reprojecting a previous result must not allocate a second identity.
-    players = players.map(p => {
-      const old = p.system?.legacy_pro_id;
-      if (!old || split[old]?.[0] !== p.system.player_id) return p;
-      const {legacy_pro_id,...system} = p.system;
-      return {...p,system:{...system,player_id:old}};
-    });
     const profiles = index(players.filter(p => p.system?.competition_level === 'professional'), p => p.system.player_id);
     for (const p of players) {
       const id = p.system?.player_id, pro = profiles.get(id);
@@ -205,7 +201,7 @@
       item.id = student.system.player_id;
     }
     applyIssued(rows,players,school,national,bridge);
-    const additions = [], aliases = new Map(), confirmed = new Map();
+    const additions = [], aliases = new Map();
     const ids = index(rows, x => x.id);
     const slot = x => x.code + ':' + Number(x.q.number);
     const numbers = index(rows, slot);
@@ -224,11 +220,7 @@
       else if (!id) item.reason = 'ID 미연결';
       else if (!links?.length || !guard || !ids.get(id) || !p)
         item.reason = 'ID 충돌 또는 원장 누락';
-      else if (scoped && (!n || !n.name_ko || n.name_ko === q.name ||
-        p.source_ref?.registration_source !== registration ||
-        p.source_ref?.last_change_source !== source ||
-        p.current_roster?.team_code !== code || p.current_roster?.jersey_number !== q.number ||
-        p.current_roster?.position !== position))
+      else if (scoped || !matchesMigration(item,p,national,school,bridge))
         item.reason = 'ID 충돌 검수';
       else if (!scoped &&
         (national.has(id) && (!n || n.name_ko !== q.name || !n.birth_date || n.birth_date !== birth)))
@@ -253,22 +245,9 @@
           identity.birth_year = Number(reviewedDate.slice(0,4));
         }
         item.birth = birth;
-        const target = scoped && separate(item,p,n,school,national,ids,bridge);
-        if (scoped && !target) {
-          // Never export an ambiguous global ID. Only allow the existing isolated view.
-          item.reason = '프로 전용 · 통합 ID 보류';
-          item.profilePath = guard.profileUrl(id,'pro');
-          if (reviewedDate) updates.set(p,{...p,identity});
-          continue;
-        }
         const next = {...p,identity, volleyball:{...p.volleyball,...fields},
           current_roster:{...current,...fields,jersey_number:Number(q.number),last_change_source:source}};
-        if (target) {
-          next.system = {...p.system,player_id:target,legacy_pro_id:id};
-          aliases.set(id,target);
-          if (national.has(target)) confirmed.set(target,birth);
-          item.id = target;
-        }
+        if (oldById.has(id)) aliases.set(oldById.get(id),id);
         if (student) {
           next.system = {...p.system,competition_level:'professional'};
           next.volleyball = {...fields,level:'professional',league:'V-League'};
@@ -285,8 +264,7 @@
         item.profilePath = guard.profileUrl(item.id,'pro');
       }
     }
-    const canonicalLinks = (links || []).map(n => confirmed.has(n.player_id)
-      ? {...n,birth_date:confirmed.get(n.player_id)} : n);
+    const canonicalLinks = links || [];
     return {players:players.map(p => updates.get(p) || p).concat(additions), rows, aliases, canonicalLinks};
   }
   return {build,clubs};

@@ -128,12 +128,14 @@ test('filters and roster selection keep current list; non-V-League is untouched'
   assert.equal(view.render(host,{competitionId:'OTHER'},null,[]),false);
  }finally{dom.window.close();delete global.window}
 });
-test('existing linked veteran uses explicit pro scope to avoid national-ID collision',()=>{
+test('migrated veteran links directly to his unique pro ID',()=>{
  const {dom,host}=mount(men,'KAL');
  try{
   const player=[...host.querySelectorAll('[data-choice]')].find(x=>x.textContent.includes('김규민'));
   assert.ok(player);player.click();
-  assert.match(host.querySelector('.kvlrv2-profile-link').href,/scope=pro/);
+  const url=new URL(host.querySelector('.kvlrv2-profile-link').href);
+  assert.equal(url.searchParams.get('id'),'KVL-P-001827');
+  assert.equal(url.searchParams.has('scope'),false);
   assert.equal(host.querySelector('.kvlrv2-schools'),null);
  }finally{dom.window.close();delete global.window}
 });
