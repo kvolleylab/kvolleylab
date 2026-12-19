@@ -18,7 +18,7 @@ function apply(state){
   document.querySelectorAll('[data-kvl-auth-link]').forEach(link=>{
     const signedIn=state.authenticated&&state.access;
     const label=signedIn?(state.role==='admin'?'관리자':'내 계정'):'로그인';
-    const href=signedIn?(state.role==='admin'?'admin-player-workspace.html':'players.html'):loginHref();
+    const href=signedIn?(state.role==='admin'?'admin-player-workspace.html':'member-portal.html?tab=list'):loginHref();
     const labelEl=link.querySelector('[data-kvl-auth-label]');
     if(labelEl){if(labelEl.textContent!==label)labelEl.textContent=label}
     else if(link.textContent!==label)link.textContent=label;
@@ -54,7 +54,7 @@ async function resolve(){
 document.addEventListener('click',async ev=>{
   const button=ev.target.closest('[data-kvl-auth-logout]');if(!button)return;
   button.disabled=true;
-  try{await supabase.auth.signOut({scope:'local'});apply({authenticated:false,role:null,email:'',access:false});location.href='index.html'}
+  try{await fetch('/portal-session',{method:'POST',redirect:'error'}).catch(()=>{});await supabase.auth.signOut({scope:'local'});apply({authenticated:false,role:null,email:'',access:false});location.href='index.html'}
   finally{button.disabled=false}
 });
 new MutationObserver(()=>apply(current)).observe(document.documentElement,{childList:true,subtree:true});

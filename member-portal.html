@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="ko"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+<title>회원 공간 | K-Volley Lab</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2f5f9;color:#132f4c;font:15px/1.6 Arial,sans-serif}
+header{background:#102c4b;color:white}header div,main{max-width:880px;margin:auto;padding:20px}
+header div,nav,.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header a{margin-right:auto;font:bold 21px Arial;color:white;text-decoration:none}
+nav{padding:6px 0 20px}button,a.btn{cursor:pointer;border:none;background:#173e67;color:white;padding:12px 16px;border-radius:9px;font:bold 14px Arial;text-decoration:none}
+button:disabled{opacity:.55}nav button,header button,.light{background:white;color:#173e67}
+nav .active{background:#163859;color:white}section,details{padding:22px;background:white;border-radius:14px;border:1px solid #dae2eb;margin-bottom:14px}
+h1{font-size:24px;margin:0 0 8px}p{white-space:pre-wrap;overflow-wrap:anywhere}small,.hint{color:#526980}
+input,select,textarea{width:100%;border:1px solid #c5d0dd;border-radius:8px;padding:11px;font:16px Arial;color:inherit;background:white}
+label{font-weight:bold;display:block;margin:14px 0}textarea{min-height:125px;resize:vertical}
+summary{cursor:pointer;font-weight:bold;overflow-wrap:anywhere}#notice:empty{display:none}
+#notice{padding:12px;background:#fff6de;border-left:4px solid #bd9029;margin-bottom:14px}
+.row input{flex:1;min-width:100px}.player{display:grid;grid-template-columns:1fr 2fr auto;align-items:center;gap:10px;border-top:1px solid #e1e7ee;padding:14px 0;overflow-wrap:anywhere}
+@media(max-width:530px){main,header div{padding:14px}section,details{padding:14px}button{padding:11px}nav{gap:6px}.player{grid-template-columns:1fr 1.6fr}.player button{grid-column:1/-1}}
+</style>
+<script type="module" src="assets/js/member-portal.mjs"></script></head>
+<body><header><div><a href="index.html">K-Volley Lab</a><span id="role"></span><button id="logout" hidden>로그아웃</button></div></header>
+<main><nav aria-label="회원 메뉴"></nav><div role="status" id="notice"></div><div id="view">회원 권한을 확인하고 있습니다.</div></main></body></html>

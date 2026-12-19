@@ -12,3 +12,6 @@
 .member-signed-actions a{display:flex;align-items:center;justify-content:center;border:1px solid #ced9e2;border-radius:10px;padding:12px 14px;color:#34516c;text-decoration:none;font-size:13px;font-weight:900}
 #memberLoginMessage.error{color:#8f2f2f;background:#fff1f1;border-color:#efcaca;font-weight:800}input[aria-invalid="true"]{border-color:#c95b5b;background:#fff8f8;box-shadow:0 0 0 3px rgba(201,91,91,.10)}
 @media(max-width:520px){.member-signed-actions{grid-template-columns:1fr}}
+#social[hidden],#social button[hidden],#future[hidden]{display:none}
+#social button{display:block;width:100%;padding:13px;margin:10px 0;border:1px solid #ccd7e1;border-radius:10px;background:white;color:#122e4c;font:700 15px Arial;cursor:pointer}
+#social button[data-provider=kakao]{background:#fee500;border-color:#fee500}
