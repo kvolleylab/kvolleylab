@@ -1146,12 +1146,26 @@
         "https://m.pinkspiders.co.kr/team/player_view.php?idx=170",
         "https://m.pinkspiders.co.kr/team/player_view.php?idx=188",
         "https://m.pinkspiders.co.kr/team/player_view.php?idx=198",
-        "https://m.pinkspiders.co.kr/team/player_view.php?idx=169"
+        "https://m.pinkspiders.co.kr/team/player_view.php?idx=169",
+        "KVL-SRC-KOVO-NOTICE-158324",
+        "KVL-SRC-KOVO-NOTICE-158325",
+        "KVL-SRC-KOVO-NOTICE-158326",
+        "KVL-SRC-KOVO-NOTICE-158550",
+        "KVL-SRC-KOVO-NOTICE-158722",
+        "KVL-SRC-KOVO-NOTICE-158805",
+        "KVL-SRC-KOVO-NOTICE-158821",
+        "SRC-DOM-UNIV-2026-HANYANG-001",
+        "SRC-DOM-UNIV-2026-INHA-001",
+        "SRC-DOM-UNIV-2026-JOONGBU-001",
+        "SRC-DOM-UNIV-2026-KYUNGIL-001",
+        "SRC-DOM-UNIV-2026-SKKU-001",
+        "https://github.com/kvolleylab/kvolleylab/pull/498/commits/446b3bff59e50f1004871bc2086e64c8023ebbf9"
       ],
-      "verified_at": "2026-11-26",
-      "sha256": "2a4e3bb309fc24e521376d88a202d909f0d3b8e7e4950bdfca0c411fc95e15b6",
+      "verified_at": "2026-12-20",
+      "sha256": "188ccfebcbd113fad7a325421c1bd6c173ef6101975599b105a4a5d5ef9ac640",
       "evidence": "docs/validation/vleague-player-profile-enrichment-v1-20261126.json",
-      "review_note": "188명 공개 선수 정보 보완 파일. 기존 KOVO 공식 등록 자료 및 신인 브리지, 기존 원문확인/두 시즌 일치 미디어가이드 추출, 구단 공식 선수 프로필 29명 재대조. 71개 단일 미검수 추출 및 불일치 항목 보류. 원본 PDF 재전사 또는 신규 시즌 전체 원문 검증으로 승격하지 않음. 기존 ID/등록·확정값 보호 검증 통과. 공개 스포츠 기본 사실·학교·드래프트·출처만 포함. 비공개 메모·인증정보 없음. 파일 해시 검증이며 운영 배포 승인/CI와 별개."
+      "review_note": "188명 공개 선수 정보 보완 파일. 기존 KOVO 공식 등록 자료 및 신인 브리지, 기존 원문확인/두 시즌 일치 미디어가이드 추출, 구단 공식 선수 프로필 29명 재대조. 71개 단일 미검수 추출 및 불일치 항목 보류. 원본 PDF 재전사 또는 신규 시즌 전체 원문 검증으로 승격하지 않음. 기존 ID/등록·확정값 보호 검증 통과. 공개 스포츠 기본 사실·학교·드래프트·출처만 포함. 비공개 메모·인증정보 없음. 파일 해시 검증이며 운영 배포 승인/CI와 별개. #498 공개 검수 승인. 구단 보충자료의 프로 ID 참조 10개 대조.",
+      "reviewed_commit": "446b3bff59e50f1004871bc2086e64c8023ebbf9"
     },
     "data/competitions/fivb-world-cup-2027-men/data.json": {
       "access_level": "PUBLIC",
@@ -1338,6 +1352,189 @@
       "sha256": "a9b2dddad5a8b7f65908aa97a94fec0751eb89efb4a30f2ba922ef0e9c7fe431",
       "evidence": "docs/validation/women-senior-roadmap-v1-20261130.md",
       "review_note": "공개 국제대회 결과 및 출전 경로 선별 기록. 확인된 표시 결과 범위만 검수, 미확인 날짜/경기/MASTER 상태 및 미래 결과 구분. 기존 원본과 자동화 미변경."
+    },
+    "data/competitions/v-league-men-2026-27/rosters.json": {
+      "access_level": "PUBLIC",
+      "record_status": "VERIFIED",
+      "source_ids": [
+        "KVL-SRC-VLEAGUE-2026-27-ROSTER-20261028",
+        "KOVO-158242",
+        "KOVO-157686",
+        "https://github.com/kvolleylab/kvolleylab/pull/498/commits/446b3bff59e50f1004871bc2086e64c8023ebbf9"
+      ],
+      "verified_at": "2026-12-20",
+      "sha256": "9d00f6d6ca8e69289b9f7602ff2bee25bbd7fe333e9e6aba71439cf491798c18",
+      "evidence": "data/sources/v-league-2026-27/reviewed-notices-20261028.json",
+      "review_note": "#494 이준 전역 등록 상태와 중복 안내문을 정리하고 김영태 포지션을 MB로 복원했다. 선수 ID와 다른 선수 값은 유지했다. #498 공개 검수 승인. 남자 프로 26명 통합 ID 연결 및 최민호 생년월일 정정.",
+      "reviewed_commit": "446b3bff59e50f1004871bc2086e64c8023ebbf9"
+    },
+    "data/kovo/official-notices/2026-27/roster_projection.json": {
+      "access_level": "PUBLIC",
+      "record_status": "VERIFIED",
+      "source_ids": [
+        "KVL-SRC-VLEAGUE-2026-27-ROSTER-20261028",
+        "KOVO-158242",
+        "KOVO-157686"
+      ],
+      "verified_at": "2026-12-18",
+      "sha256": "675b4e633a72c4f11b065dc2cbfd598a9219ea40926a19ac1a5dab1ebd98711f",
+      "evidence": "data/sources/v-league-2026-27/reviewed-notices-20261028.json",
+      "review_note": "#494 이준 13번 OH 등록과 김영태 27번 MB 변경을 반영했다. 신규 계약 금액은 비워 두고 기존 계약과 연봉을 보존했다."
+    },
+    "data/kovo/official-notices/2026-27/roster_review_queue.json": {
+      "access_level": "PUBLIC",
+      "record_status": "VERIFIED",
+      "source_ids": [
+        "KVL-SRC-VLEAGUE-2026-27-ROSTER-20261028",
+        "KOVO-158242",
+        "KOVO-157686"
+      ],
+      "verified_at": "2026-12-18",
+      "sha256": "8e7a955a8abf32bf3959eb56aebfc1c969f8a4cedaa2a7c8f1f728ef601df833",
+      "evidence": "data/sources/v-league-2026-27/reviewed-notices-20261028.json",
+      "review_note": "#494 검수 완료한 158242-01과 157686-01만 대기 목록에서 제외했다."
+    },
+    "data/master/player_link_index_v1.json": {
+      "access_level": "PUBLIC",
+      "record_status": "VERIFIED",
+      "source_ids": [
+        "data/master/player_master_international_v1.json",
+        "data/master/player_master_pro_vleague_2026_27_v1.json",
+        "https://github.com/kvolleylab/kvolleylab/pull/498/commits/446b3bff59e50f1004871bc2086e64c8023ebbf9"
+      ],
+      "verified_at": "2026-12-20",
+      "sha256": "e0ed65bcc47de0ff5c9dcd0af9dce4b73fd57c334a035d553656a8ddd08c7470",
+      "review_note": "#498 공개 검수 승인. 프로 26명과 국제 221명 이름 색인의 연결 대상 대조.",
+      "reviewed_commit": "446b3bff59e50f1004871bc2086e64c8023ebbf9"
+    },
+    "data/master/player_master.json": {
+      "access_level": "PUBLIC",
+      "record_status": "VERIFIED",
+      "source_ids": [
+        "SRC-DOM-UNIV-2026-HONAM-001",
+        "SRC-DOM-UNIV-2026-HONGIK-001",
+        "SRC-DOM-UNIV-2026-INHA-001",
+        "SRC-DOM-UNIV-2026-JOONGBU-001",
+        "SRC-DOM-UNIV-2026-KYUNGHEE-001",
+        "SRC-DOM-UNIV-2026-KYUNGIL-001",
+        "SRC-DOM-UNIV-2026-MYONGJI-001",
+        "SRC-DOM-UNIV-2026-SKKU-001",
+        "https://github.com/kvolleylab/kvolleylab/pull/498/commits/446b3bff59e50f1004871bc2086e64c8023ebbf9"
+      ],
+      "verified_at": "2026-12-20",
+      "sha256": "ccfd05929791f9c74174573b84af0ad7432708c85441be0b761239dd694d82a6",
+      "review_note": "#498 공개 검수 승인. 인하대 여광우 한글명 정정. 기존 000009 유지.",
+      "reviewed_commit": "446b3bff59e50f1004871bc2086e64c8023ebbf9"
+    },
+    "data/master/player_master_229_v2.json": {
+      "access_level": "PUBLIC",
+      "record_status": "VERIFIED",
+      "source_ids": [
+        "SRC-DOM-UNIV-2026-CHOSUN-001",
+        "SRC-DOM-UNIV-2026-CHUNGNAM-001",
+        "SRC-DOM-UNIV-2026-GYEONGSANG-001",
+        "SRC-DOM-UNIV-2026-HANYANG-001",
+        "SRC-DOM-UNIV-2026-HONAM-001",
+        "SRC-DOM-UNIV-2026-HONGIK-001",
+        "SRC-DOM-UNIV-2026-INHA-001",
+        "SRC-DOM-UNIV-2026-JOONGBU-001",
+        "SRC-DOM-UNIV-2026-KYONGGI-001",
+        "SRC-DOM-UNIV-2026-KYUNGHEE-001",
+        "SRC-DOM-UNIV-2026-KYUNGIL-001",
+        "SRC-DOM-UNIV-2026-MOKPO-001",
+        "SRC-DOM-UNIV-2026-MYONGJI-001",
+        "SRC-DOM-UNIV-2026-SKKU-001",
+        "SRC-DOM-UNIV-2026-WOOSUK-001",
+        "https://github.com/kvolleylab/kvolleylab/pull/498/commits/446b3bff59e50f1004871bc2086e64c8023ebbf9"
+      ],
+      "verified_at": "2026-12-20",
+      "sha256": "91de1d29e6af628a703ec308e4fb0f647dba94f8b8fd54857da15878b26d90be",
+      "review_note": "#498 공개 검수 승인. 대학 원장 여광우 한글명 정정. 기존 000009 유지.",
+      "reviewed_commit": "446b3bff59e50f1004871bc2086e64c8023ebbf9"
+    },
+    "data/master/player_master_international_v1.json": {
+      "access_level": "PUBLIC",
+      "record_status": "VERIFIED",
+      "source_ids": [
+        "SRC-INT-VNL-2026-ARGENTINA-V25",
+        "SRC-INT-VNL-2026-BELGIUM-V25",
+        "SRC-INT-VNL-2026-BRAZIL-V25",
+        "SRC-INT-VNL-2026-GERMANY-V25",
+        "SRC-INT-VNL-2026-IRAN-V25",
+        "SRC-INT-VNL-2026-JAPAN-V25",
+        "SRC-INT-VNL-2026-POLAND-V25",
+        "SRC-INT-VNL-2026-SERBIA-V25",
+        "SRC-INT-VNL-2026-SLOVENIA-V25",
+        "SRC-INT-VNL-2026-TÜRKIYE-V25",
+        "SRC-INT-VNL-2026-USA-V25",
+        "https://github.com/kvolleylab/kvolleylab/pull/498/commits/446b3bff59e50f1004871bc2086e64c8023ebbf9"
+      ],
+      "verified_at": "2026-12-20",
+      "sha256": "581c4f440871af1ce116d9380ea7a1b0c8068dd4b2a1241d6c006cb518b62df5",
+      "review_note": "#498 공개 검수 승인. 국제선수 221명의 기존 화면 ID를 원장에 적용하고 과거 번호 보존.",
+      "reviewed_commit": "446b3bff59e50f1004871bc2086e64c8023ebbf9"
+    },
+    "data/master/player_master_pro_vleague_2026_27_v1.json": {
+      "access_level": "PUBLIC",
+      "record_status": "VERIFIED",
+      "source_ids": [
+        "KVL-SRC-VLEAGUE-2026-27-ROSTER-20261028",
+        "https://github.com/kvolleylab/kvolleylab/pull/498/commits/446b3bff59e50f1004871bc2086e64c8023ebbf9"
+      ],
+      "verified_at": "2026-12-20",
+      "sha256": "5682369f7d3520f9a4c882f1ec75d1f7a49eb556181b285528583803d77268ff",
+      "review_note": "#498 공개 검수 승인. 기존 대표팀 2명 통합 및 프로 24명 분리. 이전 프로 번호 보존.",
+      "reviewed_commit": "446b3bff59e50f1004871bc2086e64c8023ebbf9"
+    },
+    "data/national/player_id_links_v1.json": {
+      "access_level": "PUBLIC",
+      "record_status": "VERIFIED",
+      "source_ids": [
+        "KVL-NT-KOR-M-U20-2006-AVC",
+        "KVL-SRC-KVA-2023-BU19-ROSTER",
+        "https://github.com/kvolleylab/kvolleylab/pull/498/commits/446b3bff59e50f1004871bc2086e64c8023ebbf9"
+      ],
+      "verified_at": "2026-12-20",
+      "sha256": "323613ef820c8bc7f36b4cb1c2ca1c75401d6a5cea451b595cbac22aabba0b2a",
+      "review_note": "#498 공개 검수 승인. 최민호·배준솔 확인 생년월일 적용. 대표팀 번호 및 대회 기록 유지.",
+      "reviewed_commit": "446b3bff59e50f1004871bc2086e64c8023ebbf9"
+    },
+    "data/timeline/player_timeline_v1.json": {
+      "access_level": "PUBLIC",
+      "record_status": "VERIFIED",
+      "source_ids": [
+        "SRC-DOM-UNIV-2026-CHOSUN-001",
+        "SRC-DOM-UNIV-2026-CHUNGNAM-001",
+        "SRC-DOM-UNIV-2026-GYEONGSANG-001",
+        "SRC-DOM-UNIV-2026-HANYANG-001",
+        "SRC-DOM-UNIV-2026-HONAM-001",
+        "SRC-DOM-UNIV-2026-HONGIK-001",
+        "SRC-DOM-UNIV-2026-INHA-001",
+        "SRC-DOM-UNIV-2026-JOONGBU-001",
+        "SRC-DOM-UNIV-2026-KYONGGI-001",
+        "SRC-DOM-UNIV-2026-KYUNGHEE-001",
+        "SRC-DOM-UNIV-2026-KYUNGIL-001",
+        "SRC-DOM-UNIV-2026-MOKPO-001",
+        "SRC-DOM-UNIV-2026-MYONGJI-001",
+        "SRC-DOM-UNIV-2026-SKKU-001",
+        "SRC-DOM-UNIV-2026-WOOSUK-001",
+        "SRC-INT-VNL-2026-ARGENTINA-V25",
+        "SRC-INT-VNL-2026-BELGIUM-V25",
+        "SRC-INT-VNL-2026-BRAZIL-V25",
+        "SRC-INT-VNL-2026-GERMANY-V25",
+        "SRC-INT-VNL-2026-IRAN-V25",
+        "SRC-INT-VNL-2026-JAPAN-V25",
+        "SRC-INT-VNL-2026-POLAND-V25",
+        "SRC-INT-VNL-2026-SERBIA-V25",
+        "SRC-INT-VNL-2026-SLOVENIA-V25",
+        "SRC-INT-VNL-2026-TÜRKIYE-V25",
+        "SRC-INT-VNL-2026-USA-V25",
+        "https://github.com/kvolleylab/kvolleylab/pull/498/commits/446b3bff59e50f1004871bc2086e64c8023ebbf9"
+      ],
+      "verified_at": "2026-12-20",
+      "sha256": "bc24fe2a190a96a0fb52d88089335d693d48f194d62264d4a86d9d50e83f1d0a",
+      "review_note": "#498 공개 검수 승인. 국제선수 221명 이력 연결 ID 분리. 기존 사건 번호와 내용 보존.",
+      "reviewed_commit": "446b3bff59e50f1004871bc2086e64c8023ebbf9"
     }
   }
 }

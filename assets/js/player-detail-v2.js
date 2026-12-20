@@ -35,16 +35,25 @@ Promise.all([
   const at=masterPlayers.findIndex(p=>p.system?.player_id===athlete.system.player_id);
   if(at>=0)masterPlayers[at]=athlete;else masterPlayers.push(athlete);
  }
- masterPlayers=window.KVLProCurrentMasterV1?.build(masterPlayers,men,women,nationalLinks?.links,rookies,bridge).players||masterPlayers;
+ const projection=window.KVLProCurrentMasterV1?.build(masterPlayers,men,women,nationalLinks?.links,rookies,bridge);
+ masterPlayers=projection?.players||masterPlayers;
  const known=new Set(masterPlayers.map(x=>x.system?.player_id).filter(Boolean));
  const fallbackPlayers=(nationalLinks?.links||[]).map(nationalFallbackCanonical).filter(x=>x.system.player_id&&!known.has(x.system.player_id));
  const players=[...masterPlayers,...fallbackPlayers];
  const q=new URLSearchParams(location.search),id=q.get('id'),name=q.get('name'),scope=q.get('scope')||'';
  const conflicting=window.KVLPlayerIdCollisionV1?.isConflict(id)===true;
- const pro=conflicting?masterPlayers.find(x=>x.system?.player_id===id&&x.system?.competition_level==='professional'):null;
+ const target=projection?.aliases.get(id);
+ if(target&&scope==='pro'){
+  const url=new URL(location.href);
+  url.searchParams.set('id',target);
+  url.searchParams.delete('scope');
+  location.replace(url.href);
+  return;
+ }
+ const pro=conflicting?masterPlayers.find(x=>x.system?.player_id===(target||id)&&x.system?.competition_level==='professional'):null;
  const national=conflicting?(nationalLinks?.links||[]).find(x=>x.player_id===id):null;
  if(conflicting&&pro&&national&&!['pro','national'].includes(scope)){
-  area.innerHTML='<section class="pd-card pd-identity-choice"><h1>선수 기록을 구분해 주세요</h1><p>서로 다른 선수에게 같은 과거 식별번호가 연결되어 있습니다. 기록을 자동으로 합치지 않습니다.</p><div class="pd-identity-options"><a href="player.html?id='+encodeURIComponent(id)+'&scope=pro">'+esc(pro.identity.name_ko)+' · 프로 선수 정보</a><a href="player.html?id='+encodeURIComponent(id)+'&scope=national">'+esc(national.name_ko)+' · 대표팀 기록</a></div></section>';
+  area.innerHTML='<section class="pd-card pd-identity-choice"><h1>선수 기록을 구분해 주세요</h1><p>서로 다른 선수에게 같은 과거 식별번호가 연결되어 있습니다. 기록을 자동으로 합치지 않습니다.</p><div class="pd-identity-options"><a href="player.html?id='+encodeURIComponent(target||id)+(target?'':'&scope=pro')+'">'+esc(pro.identity.name_ko)+' · 프로 선수 정보</a><a href="player.html?id='+encodeURIComponent(id)+'&scope=national">'+esc(national.name_ko)+' · 대표팀 기록</a></div></section>';
   window.KVL_PROFILE_CONTEXT={id,level:'ambiguous'};return;
  }
  const p=conflicting?(scope==='pro'?pro:scope==='national'&&national?nationalFallbackCanonical(national):null)

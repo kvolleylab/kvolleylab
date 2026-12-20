@@ -218,5 +218,31 @@ class TestTrainingRegistration(unittest.TestCase):
                 self.assertEqual(result["audit"]["training_registration_updates"],[])
                 self.assertGreaterEqual(len(result["active_players"]),2)
 
+
+
+class ReviewedNotices(unittest.TestCase):
+    def test_original_events_and_review_boundary(self):
+        import json
+        data = TARGET.parents[1] / 'data/kovo/official-notices/2026-27/index.json'
+        notices = json.loads(data.read_text(encoding='utf-8'))['notices']
+        docs = [n for n in notices if n['id'] in (155577,157686,158242)]
+        original = deepcopy(docs)
+        result = module.project(docs, as_of='2026-10-28')
+        self.assertEqual(docs, original)
+        kal = {x['name']: x for x in result['active_players'] if x['team']=='대한항공'}
+        self.assertEqual(kal['이준']['number'],'13')
+        self.assertIsNone(kal['이준']['salary_krw'])
+        self.assertIsNone(kal['이준']['option_krw'])
+        self.assertEqual(kal['김영태']['position'],'미들블로커')
+        self.assertTrue(kal['김영태']['last_change_source'].endswith('/157686'))
+        for key in ('html_sha256','team','source_url'):
+            altered=deepcopy(docs)
+            for n in altered:
+                if n['id'] != 155577:
+                    n[key]='different'
+            rejected = module.project(altered,as_of='2026-10-28')['audit']['blocked_events']
+            self.assertEqual({x['notice_id'] for x in rejected},{158242,157686})
+
+
 if __name__=="__main__":
     unittest.main()

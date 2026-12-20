@@ -21,8 +21,8 @@ for (const [gender,data] of Object.entries({M:men,W:women})) {
     throw Error('Incomplete league');
   result[gender] = rows.filter(x => x.gender === gender).map(x => {
     const {team,q,position,registration,source,playerId,reason,rookie} = x;
-    return ['2026-27',team,q.number,q.name,position,x.birth || q.dob,playerId,reason || (rookie?'신인 연결':'연결'),
-      registration,source,playerId && 'https://kvolleylab.com/player.html?id='+encodeURIComponent(playerId)]
+    return ['2026-27',team,q.number,q.name,position,x.birth || q.dob,playerId,reason || (x.student || rookie?'신인 연결':playerId==='KVL-P-001775'?'연결 · KOVO 생일 표기':'연결'),
+      registration,source,x.profilePath && 'https://kvolleylab.com/'+x.profilePath]
       .map(v => String(v ?? ''));
   });
 }

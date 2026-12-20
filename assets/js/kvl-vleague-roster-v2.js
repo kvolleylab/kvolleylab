@@ -91,7 +91,19 @@ function render(host,d,team,players){
    if(api.mountSummary(detail,ref,'.kvlrv2-profile-head')){
     detail.querySelector('.kvlrv2-facts')?.remove();
     detail.querySelector('.kvlrv2-profile-content > h4')?.remove();
-    api.attach(detail,ref);
+    if(window.KVLPlayerIdCollisionV1?.isConflict(ref.id)&&ref.gender==='M'){
+     // Resolve only the reviewed professional row. Never translate a bare legacy ID.
+     const panel=detail.querySelector('.kvl-cpp-summary');
+     Promise.resolve(window.KVLPlayerCatalogReady).then(catalog=>{
+      if(!panel?.isConnected)return;
+      const matches=(catalog||[]).filter(x=>x.legacyProId===ref.id&&x.nameKo===ref.name&&
+       x.gender===ref.gender&&x.clubTeam===ref.affiliation&&x.jersey===ref.number&&
+       x.season==='2026-27'&&x.birthDate&&(!ref.dob||x.birthDate===ref.dob));
+      if(matches.length!==1)return api.attach(detail,ref);
+      const person=matches[0];
+      api.attach(detail,{...ref,id:person.playerId,dob:person.birthDate});
+     }).catch(()=>{if(panel?.isConnected)api.attach(detail,ref)});
+    }else api.attach(detail,ref);
    }
   }
   popup?.sync();

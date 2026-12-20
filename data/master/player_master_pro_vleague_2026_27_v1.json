@@ -1,7 +1,7 @@
 [
   {
     "system": {
-      "player_id": "KVL-P-001620",
+      "player_id": "KVL-P-001827",
       "display_code": "",
       "created_at": "2026-11-11",
       "updated_at": "2026-11-11",
@@ -9,7 +9,8 @@
       "data_confidence": "reviewed",
       "id_status": "permanent",
       "data_scope": "domestic",
-      "competition_level": "professional"
+      "competition_level": "professional",
+      "legacy_pro_id": "KVL-P-001620"
     },
     "identity": {
       "name_ko": "김규민",
@@ -69,7 +70,7 @@
   },
   {
     "system": {
-      "player_id": "KVL-P-001621",
+      "player_id": "KVL-P-001828",
       "display_code": "",
       "created_at": "2026-11-11",
       "updated_at": "2026-11-11",
@@ -77,7 +78,8 @@
       "data_confidence": "reviewed",
       "id_status": "permanent",
       "data_scope": "domestic",
-      "competition_level": "professional"
+      "competition_level": "professional",
+      "legacy_pro_id": "KVL-P-001621"
     },
     "identity": {
       "name_ko": "한선수",
@@ -137,7 +139,7 @@
   },
   {
     "system": {
-      "player_id": "KVL-P-001622",
+      "player_id": "KVL-P-001829",
       "display_code": "",
       "created_at": "2026-11-11",
       "updated_at": "2026-11-11",
@@ -145,7 +147,8 @@
       "data_confidence": "reviewed",
       "id_status": "permanent",
       "data_scope": "domestic",
-      "competition_level": "professional"
+      "competition_level": "professional",
+      "legacy_pro_id": "KVL-P-001622"
     },
     "identity": {
       "name_ko": "류",
@@ -273,7 +276,7 @@
   },
   {
     "system": {
-      "player_id": "KVL-P-001623",
+      "player_id": "KVL-P-001830",
       "display_code": "",
       "created_at": "2026-11-11",
       "updated_at": "2026-11-11",
@@ -281,7 +284,8 @@
       "data_confidence": "reviewed",
       "id_status": "permanent",
       "data_scope": "domestic",
-      "competition_level": "professional"
+      "competition_level": "professional",
+      "legacy_pro_id": "KVL-P-001623"
     },
     "identity": {
       "name_ko": "케트진스키",
@@ -477,7 +481,7 @@
   },
   {
     "system": {
-      "player_id": "KVL-P-001624",
+      "player_id": "KVL-P-001831",
       "display_code": "",
       "created_at": "2026-11-11",
       "updated_at": "2026-11-11",
@@ -485,7 +489,8 @@
       "data_confidence": "reviewed",
       "id_status": "permanent",
       "data_scope": "domestic",
-      "competition_level": "professional"
+      "competition_level": "professional",
+      "legacy_pro_id": "KVL-P-001624"
     },
     "identity": {
       "name_ko": "조재영",
@@ -613,7 +618,7 @@
   },
   {
     "system": {
-      "player_id": "KVL-P-001625",
+      "player_id": "KVL-P-001832",
       "display_code": "",
       "created_at": "2026-11-11",
       "updated_at": "2026-11-11",
@@ -621,7 +626,8 @@
       "data_confidence": "reviewed",
       "id_status": "permanent",
       "data_scope": "domestic",
-      "competition_level": "professional"
+      "competition_level": "professional",
+      "legacy_pro_id": "KVL-P-001625"
     },
     "identity": {
       "name_ko": "서현일",
@@ -885,7 +891,7 @@
   },
   {
     "system": {
-      "player_id": "KVL-P-001626",
+      "player_id": "KVL-P-001833",
       "display_code": "",
       "created_at": "2026-11-11",
       "updated_at": "2026-11-11",
@@ -893,7 +899,8 @@
       "data_confidence": "reviewed",
       "id_status": "permanent",
       "data_scope": "domestic",
-      "competition_level": "professional"
+      "competition_level": "professional",
+      "legacy_pro_id": "KVL-P-001626"
     },
     "identity": {
       "name_ko": "최준혁",
@@ -953,7 +960,7 @@
   },
   {
     "system": {
-      "player_id": "KVL-P-001627",
+      "player_id": "KVL-P-001834",
       "display_code": "",
       "created_at": "2026-11-11",
       "updated_at": "2026-11-11",
@@ -961,7 +968,8 @@
       "data_confidence": "reviewed",
       "id_status": "permanent",
       "data_scope": "domestic",
-      "competition_level": "professional"
+      "competition_level": "professional",
+      "legacy_pro_id": "KVL-P-001627"
     },
     "identity": {
       "name_ko": "정의영",
@@ -1021,7 +1029,7 @@
   },
   {
     "system": {
-      "player_id": "KVL-P-001628",
+      "player_id": "KVL-P-001835",
       "display_code": "",
       "created_at": "2026-11-11",
       "updated_at": "2026-11-11",
@@ -1029,7 +1037,8 @@
       "data_confidence": "reviewed",
       "id_status": "permanent",
       "data_scope": "domestic",
-      "competition_level": "professional"
+      "competition_level": "professional",
+      "legacy_pro_id": "KVL-P-001628"
     },
     "identity": {
       "name_ko": "김민재",
@@ -1089,7 +1098,7 @@
   },
   {
     "system": {
-      "player_id": "KVL-P-001629",
+      "player_id": "KVL-P-001836",
       "display_code": "",
       "created_at": "2026-11-11",
       "updated_at": "2026-11-11",
@@ -1097,7 +1106,8 @@
       "data_confidence": "reviewed",
       "id_status": "permanent",
       "data_scope": "domestic",
-      "competition_level": "professional"
+      "competition_level": "professional",
+      "legacy_pro_id": "KVL-P-001629"
     },
     "identity": {
       "name_ko": "김영태",
@@ -1157,7 +1167,7 @@
   },
   {
     "system": {
-      "player_id": "KVL-P-001630",
+      "player_id": "KVL-P-001837",
       "display_code": "",
       "created_at": "2026-11-11",
       "updated_at": "2026-11-11",
@@ -1165,7 +1175,8 @@
       "data_confidence": "reviewed",
       "id_status": "permanent",
       "data_scope": "domestic",
-      "competition_level": "professional"
+      "competition_level": "professional",
+      "legacy_pro_id": "KVL-P-001630"
     },
     "identity": {
       "name_ko": "이준호",
@@ -1225,7 +1236,7 @@
   },
   {
     "system": {
-      "player_id": "KVL-P-001631",
+      "player_id": "KVL-P-001838",
       "display_code": "",
       "created_at": "2026-11-11",
       "updated_at": "2026-11-11",
@@ -1233,7 +1244,8 @@
       "data_confidence": "reviewed",
       "id_status": "permanent",
       "data_scope": "domestic",
-      "competition_level": "professional"
+      "competition_level": "professional",
+      "legacy_pro_id": "KVL-P-001631"
     },
     "identity": {
       "name_ko": "임재영",
@@ -1293,7 +1305,7 @@
   },
   {
     "system": {
-      "player_id": "KVL-P-001632",
+      "player_id": "KVL-P-001839",
       "display_code": "",
       "created_at": "2026-11-11",
       "updated_at": "2026-11-11",
@@ -1301,7 +1313,8 @@
       "data_confidence": "reviewed",
       "id_status": "permanent",
       "data_scope": "domestic",
-      "competition_level": "professional"
+      "competition_level": "professional",
+      "legacy_pro_id": "KVL-P-001632"
     },
     "identity": {
       "name_ko": "장추안",
@@ -1361,7 +1374,7 @@
   },
   {
     "system": {
-      "player_id": "KVL-P-001633",
+      "player_id": "KVL-P-001840",
       "display_code": "",
       "created_at": "2026-11-11",
       "updated_at": "2026-11-11",
@@ -1369,7 +1382,8 @@
       "data_confidence": "reviewed",
       "id_status": "permanent",
       "data_scope": "domestic",
-      "competition_level": "professional"
+      "competition_level": "professional",
+      "legacy_pro_id": "KVL-P-001633"
     },
     "identity": {
       "name_ko": "황승빈",
@@ -1633,7 +1647,7 @@
   },
   {
     "system": {
-      "player_id": "KVL-P-001634",
+      "player_id": "KVL-P-001841",
       "display_code": "",
       "created_at": "2026-11-11",
       "updated_at": "2026-11-11",
@@ -1641,7 +1655,8 @@
       "data_confidence": "reviewed",
       "id_status": "permanent",
       "data_scope": "domestic",
-      "competition_level": "professional"
+      "competition_level": "professional",
+      "legacy_pro_id": "KVL-P-001634"
     },
     "identity": {
       "name_ko": "김진영",
@@ -1701,7 +1716,7 @@
   },
   {
     "system": {
-      "player_id": "KVL-P-001635",
+      "player_id": "KVL-P-001608",
       "display_code": "",
       "created_at": "2026-11-11",
       "updated_at": "2026-11-11",
@@ -1709,7 +1724,8 @@
       "data_confidence": "reviewed",
       "id_status": "permanent",
       "data_scope": "domestic",
-      "competition_level": "professional"
+      "competition_level": "professional",
+      "legacy_pro_id": "KVL-P-001635"
     },
     "identity": {
       "name_ko": "최민호",
@@ -1717,8 +1733,8 @@
       "name_native": "CHOI MIN HO",
       "gender": "M",
       "nationality": "KOR",
-      "birth_date": "",
-      "birth_year": null,
+      "birth_date": "1988-04-19",
+      "birth_year": 1988,
       "birth_place": "",
       "hand": "Unknown"
     },
@@ -1837,7 +1853,7 @@
   },
   {
     "system": {
-      "player_id": "KVL-P-001636",
+      "player_id": "KVL-P-001842",
       "display_code": "",
       "created_at": "2026-11-11",
       "updated_at": "2026-11-11",
@@ -1845,7 +1861,8 @@
       "data_confidence": "reviewed",
       "id_status": "permanent",
       "data_scope": "domestic",
-      "competition_level": "professional"
+      "competition_level": "professional",
+      "legacy_pro_id": "KVL-P-001636"
     },
     "identity": {
       "name_ko": "레오",
@@ -1905,7 +1922,7 @@
   },
   {
     "system": {
-      "player_id": "KVL-P-001637",
+      "player_id": "KVL-P-001843",
       "display_code": "",
       "created_at": "2026-11-11",
       "updated_at": "2026-11-11",
@@ -1913,7 +1930,8 @@
       "data_confidence": "reviewed",
       "id_status": "permanent",
       "data_scope": "domestic",
-      "competition_level": "professional"
+      "competition_level": "professional",
+      "legacy_pro_id": "KVL-P-001637"
     },
     "identity": {
       "name_ko": "이재현",
@@ -1973,7 +1991,7 @@
   },
   {
     "system": {
-      "player_id": "KVL-P-001638",
+      "player_id": "KVL-P-001844",
       "display_code": "",
       "created_at": "2026-11-11",
       "updated_at": "2026-11-11",
@@ -1981,7 +1999,8 @@
       "data_confidence": "reviewed",
       "id_status": "permanent",
       "data_scope": "domestic",
-      "competition_level": "professional"
+      "competition_level": "professional",
+      "legacy_pro_id": "KVL-P-001638"
     },
     "identity": {
       "name_ko": "이준협",
@@ -2041,7 +2060,7 @@
   },
   {
     "system": {
-      "player_id": "KVL-P-001639",
+      "player_id": "KVL-P-001845",
       "display_code": "",
       "created_at": "2026-11-11",
       "updated_at": "2026-11-11",
@@ -2049,7 +2068,8 @@
       "data_confidence": "reviewed",
       "id_status": "permanent",
       "data_scope": "domestic",
-      "competition_level": "professional"
+      "competition_level": "professional",
+      "legacy_pro_id": "KVL-P-001639"
     },
     "identity": {
       "name_ko": "이승준",
@@ -2245,7 +2265,7 @@
   },
   {
     "system": {
-      "player_id": "KVL-P-001640",
+      "player_id": "KVL-P-001513",
       "display_code": "",
       "created_at": "2026-11-11",
       "updated_at": "2026-11-11",
@@ -2253,7 +2273,8 @@
       "data_confidence": "reviewed",
       "id_status": "permanent",
       "data_scope": "domestic",
-      "competition_level": "professional"
+      "competition_level": "professional",
+      "legacy_pro_id": "KVL-P-001640"
     },
     "identity": {
       "name_ko": "배준솔",
@@ -2313,7 +2334,7 @@
   },
   {
     "system": {
-      "player_id": "KVL-P-001641",
+      "player_id": "KVL-P-001846",
       "display_code": "",
       "created_at": "2026-11-11",
       "updated_at": "2026-11-11",
@@ -2321,7 +2342,8 @@
       "data_confidence": "reviewed",
       "id_status": "permanent",
       "data_scope": "domestic",
-      "competition_level": "professional"
+      "competition_level": "professional",
+      "legacy_pro_id": "KVL-P-001641"
     },
     "identity": {
       "name_ko": "이시우",
@@ -2381,7 +2403,7 @@
   },
   {
     "system": {
-      "player_id": "KVL-P-001642",
+      "player_id": "KVL-P-001847",
       "display_code": "",
       "created_at": "2026-11-11",
       "updated_at": "2026-11-11",
@@ -2389,7 +2411,8 @@
       "data_confidence": "reviewed",
       "id_status": "permanent",
       "data_scope": "domestic",
-      "competition_level": "professional"
+      "competition_level": "professional",
+      "legacy_pro_id": "KVL-P-001642"
     },
     "identity": {
       "name_ko": "장아성",
@@ -2449,7 +2472,7 @@
   },
   {
     "system": {
-      "player_id": "KVL-P-001643",
+      "player_id": "KVL-P-001848",
       "display_code": "",
       "created_at": "2026-11-11",
       "updated_at": "2026-11-11",
@@ -2457,7 +2480,8 @@
       "data_confidence": "reviewed",
       "id_status": "permanent",
       "data_scope": "domestic",
-      "competition_level": "professional"
+      "competition_level": "professional",
+      "legacy_pro_id": "KVL-P-001643"
     },
     "identity": {
       "name_ko": "송원근",
@@ -2517,7 +2541,7 @@
   },
   {
     "system": {
-      "player_id": "KVL-P-001644",
+      "player_id": "KVL-P-001849",
       "display_code": "",
       "created_at": "2026-11-11",
       "updated_at": "2026-11-11",
@@ -2525,7 +2549,8 @@
       "data_confidence": "reviewed",
       "id_status": "permanent",
       "data_scope": "domestic",
-      "competition_level": "professional"
+      "competition_level": "professional",
+      "legacy_pro_id": "KVL-P-001644"
     },
     "identity": {
       "name_ko": "이시몬",
@@ -2585,7 +2610,7 @@
   },
   {
     "system": {
-      "player_id": "KVL-P-001645",
+      "player_id": "KVL-P-001850",
       "display_code": "",
       "created_at": "2026-11-11",
       "updated_at": "2026-11-11",
@@ -2593,7 +2618,8 @@
       "data_confidence": "reviewed",
       "id_status": "permanent",
       "data_scope": "domestic",
-      "competition_level": "professional"
+      "competition_level": "professional",
+      "legacy_pro_id": "KVL-P-001645"
     },
     "identity": {
       "name_ko": "한태준",
