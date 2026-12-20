@@ -1,13 +1,14 @@
 [
   {
     "system": {
-      "player_id": "KVL-P-000248",
+      "player_id": "KVL-I-000248",
       "display_code": "Argentina-19971012",
       "created_at": "2026-07-13",
       "updated_at": "2026-07-13",
       "status": "active",
       "data_confidence": "reviewed",
-      "id_status": "permanent"
+      "id_status": "permanent",
+      "legacy_player_id": "KVL-P-000248"
     },
     "identity": {
       "name_ko": "아구스틴 로세르",
@@ -45,13 +46,14 @@
   },
   {
     "system": {
-      "player_id": "KVL-P-000249",
+      "player_id": "KVL-I-000249",
       "display_code": "Argentina-20060411",
       "created_at": "2026-07-13",
       "updated_at": "2026-07-13",
       "status": "active",
       "data_confidence": "reviewed",
-      "id_status": "permanent"
+      "id_status": "permanent",
+      "legacy_player_id": "KVL-P-000249"
     },
     "identity": {
       "name_ko": "파우스토 디아스",
@@ -89,13 +91,14 @@
   },
   {
     "system": {
-      "player_id": "KVL-P-000250",
+      "player_id": "KVL-I-000250",
       "display_code": "Argentina-19880523",
       "created_at": "2026-07-13",
       "updated_at": "2026-07-13",
       "status": "active",
       "data_confidence": "reviewed",
-      "id_status": "permanent"
+      "id_status": "permanent",
+      "legacy_player_id": "KVL-P-000250"
     },
     "identity": {
       "name_ko": "프랑코 마시미노",
@@ -133,13 +136,14 @@
   },
   {
     "system": {
-      "player_id": "KVL-P-000251",
+      "player_id": "KVL-I-000251",
       "display_code": "Argentina-20030419",
       "created_at": "2026-07-13",
       "updated_at": "2026-07-13",
       "status": "active",
       "data_confidence": "reviewed",
-      "id_status": "permanent"
+      "id_status": "permanent",
+      "legacy_player_id": "KVL-P-000251"
     },
     "identity": {
       "name_ko": "헤르만 알프레도 고메스",
@@ -177,13 +181,14 @@
   },
   {
     "system": {
-      "player_id": "KVL-P-000252",
+      "player_id": "KVL-I-000252",
       "display_code": "Argentina-19980128",
       "created_at": "2026-07-13",
       "updated_at": "2026-07-13",
       "status": "active",
       "data_confidence": "reviewed",
-      "id_status": "permanent"
+      "id_status": "permanent",
+      "legacy_player_id": "KVL-P-000252"
     },
     "identity": {
       "name_ko": "얀 마르티네스 프란키",
@@ -221,13 +226,14 @@
   },
   {
     "system": {
-      "player_id": "KVL-P-000253",
+      "player_id": "KVL-I-000253",
       "display_code": "Argentina-19961121",
       "created_at": "2026-07-13",
       "updated_at": "2026-07-13",
       "status": "active",
       "data_confidence": "reviewed",
-      "id_status": "permanent"
+      "id_status": "permanent",
+      "legacy_player_id": "KVL-P-000253"
     },
     "identity": {
       "name_ko": "호아킨 가예고",
@@ -265,13 +271,14 @@
   },
   {
     "system": {
-      "player_id": "KVL-P-000254",
+      "player_id": "KVL-I-000254",
       "display_code": "Argentina-20041006",
       "created_at": "2026-07-13",
       "updated_at": "2026-07-13",
       "status": "active",
       "data_confidence": "reviewed",
-      "id_status": "permanent"
+      "id_status": "permanent",
+      "legacy_player_id": "KVL-P-000254"
     },
     "identity": {
       "name_ko": "루카스 콘데",
@@ -309,13 +316,14 @@
   },
   {
     "system": {
-      "player_id": "KVL-P-000255",
+      "player_id": "KVL-I-000255",
       "display_code": "Argentina-19880602",
       "created_at": "2026-07-13",
       "updated_at": "2026-07-13",
       "status": "active",
       "data_confidence": "reviewed",
-      "id_status": "permanent"
+      "id_status": "permanent",
+      "legacy_player_id": "KVL-P-000255"
     },
     "identity": {
       "name_ko": "루시아노 데 체코",
@@ -353,13 +361,14 @@
   },
   {
     "system": {
-      "player_id": "KVL-P-000256",
+      "player_id": "KVL-I-000256",
       "display_code": "Argentina-19990708",
       "created_at": "2026-07-13",
       "updated_at": "2026-07-13",
       "status": "active",
       "data_confidence": "reviewed",
-      "id_status": "permanent"
+      "id_status": "permanent",
+      "legacy_player_id": "KVL-P-000256"
     },
     "identity": {
       "name_ko": "루시아노 팔론스키",
@@ -397,13 +406,14 @@
   },
   {
     "system": {
-      "player_id": "KVL-P-000257",
+      "player_id": "KVL-I-000257",
       "display_code": "Argentina-20000404",
       "created_at": "2026-07-13",
       "updated_at": "2026-07-13",
       "status": "active",
       "data_confidence": "reviewed",
-      "id_status": "permanent"
+      "id_status": "permanent",
+      "legacy_player_id": "KVL-P-000257"
     },
     "identity": {
       "name_ko": "루시아노 비센틴",
@@ -441,13 +451,14 @@
   },
   {
     "system": {
-      "player_id": "KVL-P-000258",
+      "player_id": "KVL-I-000258",
       "display_code": "Argentina-20021201",
       "created_at": "2026-07-13",
       "updated_at": "2026-07-13",
       "status": "active",
       "data_confidence": "reviewed",
-      "id_status": "permanent"
+      "id_status": "permanent",
+      "legacy_player_id": "KVL-P-000258"
     },
     "identity": {
       "name_ko": "마누엘 아르모아",
@@ -485,13 +496,14 @@
   },
   {
     "system": {
-      "player_id": "KVL-P-000259",
+      "player_id": "KVL-I-000259",
       "display_code": "Argentina-19910826",
       "created_at": "2026-07-13",
       "updated_at": "2026-07-13",
       "status": "active",
       "data_confidence": "reviewed",
-      "id_status": "permanent"
+      "id_status": "permanent",
+      "legacy_player_id": "KVL-P-000259"
     },
     "identity": {
       "name_ko": "마르틴 라모스",
@@ -529,13 +541,14 @@
   },
   {
     "system": {
-      "player_id": "KVL-P-000260",
+      "player_id": "KVL-I-000260",
       "display_code": "Argentina-19980313",
       "created_at": "2026-07-13",
       "updated_at": "2026-07-13",
       "status": "active",
       "data_confidence": "reviewed",
-      "id_status": "permanent"
+      "id_status": "permanent",
+      "legacy_player_id": "KVL-P-000260"
     },
     "identity": {
       "name_ko": "마티아스 지라우도",
@@ -573,13 +586,14 @@
   },
   {
     "system": {
-      "player_id": "KVL-P-000261",
+      "player_id": "KVL-I-000261",
       "display_code": "Argentina-19960920",
       "created_at": "2026-07-13",
       "updated_at": "2026-07-13",
       "status": "active",
       "data_confidence": "reviewed",
-      "id_status": "permanent"
+      "id_status": "permanent",
+      "legacy_player_id": "KVL-P-000261"
     },
     "identity": {
       "name_ko": "마티아스 산체스 파헤스",
@@ -617,13 +631,14 @@
   },
   {
     "system": {
-      "player_id": "KVL-P-000262",
+      "player_id": "KVL-I-000262",
       "display_code": "Argentina-19990613",
       "created_at": "2026-07-13",
       "updated_at": "2026-07-13",
       "status": "active",
       "data_confidence": "reviewed",
-      "id_status": "permanent"
+      "id_status": "permanent",
+      "legacy_player_id": "KVL-P-000262"
     },
     "identity": {
       "name_ko": "니콜라스 세르바",
@@ -661,13 +676,14 @@
   },
   {
     "system": {
-      "player_id": "KVL-P-000263",
+      "player_id": "KVL-I-000263",
       "display_code": "Argentina-19930325",
       "created_at": "2026-07-13",
       "updated_at": "2026-07-13",
       "status": "active",
       "data_confidence": "reviewed",
-      "id_status": "permanent"
+      "id_status": "permanent",
+      "legacy_player_id": "KVL-P-000263"
     },
     "identity": {
       "name_ko": "파블로 세르히오 쿠카르체프",
@@ -705,13 +721,14 @@
   },
   {
     "system": {
-      "player_id": "KVL-P-000264",
+      "player_id": "KVL-I-000264",
       "display_code": "Belgium-20030718",
       "created_at": "2026-07-13",
       "updated_at": "2026-07-13",
       "status": "active",
       "data_confidence": "reviewed",
-      "id_status": "permanent"
+      "id_status": "permanent",
+      "legacy_player_id": "KVL-P-000264"
     },
     "identity": {
       "name_ko": "페레 레거스",
@@ -749,13 +766,14 @@
   },
   {
     "system": {
-      "player_id": "KVL-P-000265",
+      "player_id": "KVL-I-000265",
       "display_code": "Belgium-20051209",
       "created_at": "2026-07-13",
       "updated_at": "2026-07-13",
       "status": "active",
       "data_confidence": "reviewed",
-      "id_status": "permanent"
+      "id_status": "permanent",
+      "legacy_player_id": "KVL-P-000265"
     },
     "identity": {
       "name_ko": "고릭 란츠호흐트",
@@ -793,13 +811,14 @@
   },
   {
     "system": {
-      "player_id": "KVL-P-000266",
+      "player_id": "KVL-I-000266",
       "display_code": "Belgium-20050113",
       "created_at": "2026-07-13",
       "updated_at": "2026-07-13",
       "status": "active",
       "data_confidence": "reviewed",
-      "id_status": "permanent"
+      "id_status": "permanent",
+      "legacy_player_id": "KVL-P-000266"
     },
     "identity": {
       "name_ko": "코베 베르빔프",
@@ -837,13 +856,14 @@
   },
   {
     "system": {
-      "player_id": "KVL-P-000267",
+      "player_id": "KVL-I-000267",
       "display_code": "Belgium-20041018",
       "created_at": "2026-07-13",
       "updated_at": "2026-07-13",
       "status": "active",
       "data_confidence": "reviewed",
-      "id_status": "permanent"
+      "id_status": "permanent",
+      "legacy_player_id": "KVL-P-000267"
     },
     "identity": {
       "name_ko": "라세 반 헤네흐턴",
@@ -881,13 +901,14 @@
   },
   {
     "system": {
-      "player_id": "KVL-P-000268",
+      "player_id": "KVL-I-000268",
       "display_code": "Belgium-19940408",
       "created_at": "2026-07-13",
       "updated_at": "2026-07-13",
       "status": "active",
       "data_confidence": "reviewed",
-      "id_status": "permanent"
+      "id_status": "permanent",
+      "legacy_player_id": "KVL-P-000268"
     },
     "identity": {
       "name_ko": "마르타인 콜손",
@@ -925,13 +946,14 @@
   },
   {
     "system": {
-      "player_id": "KVL-P-000269",
+      "player_id": "KVL-I-000269",
       "display_code": "Belgium-19900408",
       "created_at": "2026-07-13",
       "updated_at": "2026-07-13",
       "status": "active",
       "data_confidence": "reviewed",
-      "id_status": "permanent"
+      "id_status": "permanent",
+      "legacy_player_id": "KVL-P-000269"
     },
     "identity": {
       "name_ko": "마티아스 발키어스",
@@ -969,13 +991,14 @@
   },
   {
     "system": {
-      "player_id": "KVL-P-000270",
+      "player_id": "KVL-I-000270",
       "display_code": "Belgium-20021029",
       "created_at": "2026-07-13",
       "updated_at": "2026-07-13",
       "status": "active",
       "data_confidence": "reviewed",
-      "id_status": "permanent"
+      "id_status": "permanent",
+      "legacy_player_id": "KVL-P-000270"
     },
     "identity": {
       "name_ko": "미힐 프란센",
@@ -1013,13 +1036,14 @@
   },
   {
     "system": {
-      "player_id": "KVL-P-000271",
+      "player_id": "KVL-I-000271",
       "display_code": "Belgium-20080218",
       "created_at": "2026-07-13",
       "updated_at": "2026-07-13",
       "status": "active",
       "data_confidence": "reviewed",
-      "id_status": "permanent"
+      "id_status": "permanent",
+      "legacy_player_id": "KVL-P-000271"
     },
     "identity": {
       "name_ko": "닐스 코피터스",
@@ -1057,13 +1081,14 @@
   },
   {
     "system": {
-      "player_id": "KVL-P-000272",
+      "player_id": "KVL-I-000272",
       "display_code": "Belgium-20040220",
       "created_at": "2026-07-13",
       "updated_at": "2026-07-13",
       "status": "active",
       "data_confidence": "reviewed",
-      "id_status": "permanent"
+      "id_status": "permanent",
+      "legacy_player_id": "KVL-P-000272"
     },
     "identity": {
       "name_ko": "피에르 페랭",
@@ -1101,13 +1126,14 @@
   },
   {
     "system": {
-      "player_id": "KVL-P-000273",
+      "player_id": "KVL-I-000273",
       "display_code": "Belgium-20010203",
       "created_at": "2026-07-13",
       "updated_at": "2026-07-13",
       "status": "active",
       "data_confidence": "reviewed",
-      "id_status": "permanent"
+      "id_status": "permanent",
+      "legacy_player_id": "KVL-P-000273"
     },
     "identity": {
       "name_ko": "사뮈엘 파프샹",
@@ -1145,13 +1171,14 @@
   },
   {
     "system": {
-      "player_id": "KVL-P-000274",
+      "player_id": "KVL-I-000274",
       "display_code": "Belgium-19890213",
       "created_at": "2026-07-13",
       "updated_at": "2026-07-13",
       "status": "active",
       "data_confidence": "reviewed",
-      "id_status": "permanent"
+      "id_status": "permanent",
+      "legacy_player_id": "KVL-P-000274"
     },
     "identity": {
       "name_ko": "세페 바에턴스",
@@ -1189,13 +1216,14 @@
   },
   {
     "system": {
-      "player_id": "KVL-P-000275",
+      "player_id": "KVL-I-000275",
       "display_code": "Belgium-20010312",
       "created_at": "2026-07-13",
       "updated_at": "2026-07-13",
       "status": "active",
       "data_confidence": "reviewed",
-      "id_status": "permanent"
+      "id_status": "permanent",
+      "legacy_player_id": "KVL-P-000275"
     },
     "identity": {
       "name_ko": "세페 로티",
@@ -1233,13 +1261,14 @@
   },
   {
     "system": {
-      "player_id": "KVL-P-000276",
+      "player_id": "KVL-I-000276",
       "display_code": "Belgium-20001007",
       "created_at": "2026-07-13",
       "updated_at": "2026-07-13",
       "status": "active",
       "data_confidence": "reviewed",
-      "id_status": "permanent"
+      "id_status": "permanent",
+      "legacy_player_id": "KVL-P-000276"
     },
     "identity": {
       "name_ko": "세페 반 호이베헌",
@@ -1277,13 +1306,14 @@
   },
   {
     "system": {
-      "player_id": "KVL-P-000277",
+      "player_id": "KVL-I-000277",
       "display_code": "Belgium-20031024",
       "created_at": "2026-07-13",
       "updated_at": "2026-07-13",
       "status": "active",
       "data_confidence": "reviewed",
-      "id_status": "permanent"
+      "id_status": "permanent",
+      "legacy_player_id": "KVL-P-000277"
     },
     "identity": {
       "name_ko": "시몬 루카 블라호비치",
@@ -1321,13 +1351,14 @@
   },
   {
     "system": {
-      "player_id": "KVL-P-000278",
+      "player_id": "KVL-I-000278",
       "display_code": "Belgium-20010310",
       "created_at": "2026-07-13",
       "updated_at": "2026-07-13",
       "status": "active",
       "data_confidence": "reviewed",
-      "id_status": "permanent"
+      "id_status": "permanent",
+      "legacy_player_id": "KVL-P-000278"
     },
     "identity": {
       "name_ko": "시몬 플라스키",
@@ -1365,13 +1396,14 @@
   },
   {
     "system": {
-      "player_id": "KVL-P-000279",
+      "player_id": "KVL-I-000279",
       "display_code": "Belgium-19910424",
       "created_at": "2026-07-13",
       "updated_at": "2026-07-13",
       "status": "active",
       "data_confidence": "reviewed",
-      "id_status": "permanent"
+      "id_status": "permanent",
+      "legacy_player_id": "KVL-P-000279"
     },
     "identity": {
       "name_ko": "스테인 덜스트",
@@ -1409,13 +1441,14 @@
   },
   {
     "system": {
-      "player_id": "KVL-P-000280",
+      "player_id": "KVL-I-000280",
       "display_code": "Belgium-20060323",
       "created_at": "2026-07-13",
       "updated_at": "2026-07-13",
       "status": "active",
       "data_confidence": "reviewed",
-      "id_status": "permanent"
+      "id_status": "permanent",
+      "legacy_player_id": "KVL-P-000280"
     },
     "identity": {
       "name_ko": "바레 반데크라위스",
@@ -1453,13 +1486,14 @@
   },
   {
     "system": {
-      "player_id": "KVL-P-000281",
+      "player_id": "KVL-I-000281",
       "display_code": "Belgium-20010426",
       "created_at": "2026-07-13",
       "updated_at": "2026-07-13",
       "status": "active",
       "data_confidence": "reviewed",
-      "id_status": "permanent"
+      "id_status": "permanent",
+      "legacy_player_id": "KVL-P-000281"
     },
     "identity": {
       "name_ko": "바우트 디어",
@@ -1497,13 +1531,14 @@
   },
   {
     "system": {
-      "player_id": "KVL-P-000282",
+      "player_id": "KVL-I-000282",
       "display_code": "Brazil-20020206",
       "created_at": "2026-07-13",
       "updated_at": "2026-07-13",
       "status": "active",
       "data_confidence": "reviewed",
-      "id_status": "permanent"
+      "id_status": "permanent",
+      "legacy_player_id": "KVL-P-000282"
     },
     "identity": {
       "name_ko": "아드리아노 페르난데스 P.X. 카발칸치",
@@ -1541,13 +1576,14 @@
   },
   {
     "system": {
-      "player_id": "KVL-P-000283",
+      "player_id": "KVL-I-000283",
       "display_code": "Brazil-19970930",
       "created_at": "2026-07-13",
       "updated_at": "2026-07-13",
       "status": "active",
       "data_confidence": "reviewed",
-      "id_status": "permanent"
+      "id_status": "permanent",
+      "legacy_player_id": "KVL-P-000283"
     },
     "identity": {
       "name_ko": "알렉산드리 피게이레두 엘리아스",
@@ -1585,13 +1621,14 @@
   },
   {
     "system": {
-      "player_id": "KVL-P-000284",
+      "player_id": "KVL-I-000284",
       "display_code": "Brazil-20040608",
       "created_at": "2026-07-13",
       "updated_at": "2026-07-13",
       "status": "active",
       "data_confidence": "reviewed",
-      "id_status": "permanent"
+      "id_status": "permanent",
+      "legacy_player_id": "KVL-P-000284"
     },
     "identity": {
       "name_ko": "아르투르 벤투 부치미에주크",
@@ -1629,13 +1666,14 @@
   },
   {
     "system": {
-      "player_id": "KVL-P-000285",
+      "player_id": "KVL-I-000285",
       "display_code": "Brazil-20051101",
       "created_at": "2026-07-13",
       "updated_at": "2026-07-13",
       "status": "active",
       "data_confidence": "reviewed",
-      "id_status": "permanent"
+      "id_status": "permanent",
+      "legacy_player_id": "KVL-P-000285"
     },
     "identity": {
       "name_ko": "브라이언 루카스 알베스 다 실바",
@@ -1673,13 +1711,14 @@
   },
   {
     "system": {
-      "player_id": "KVL-P-000286",
+      "player_id": "KVL-I-000286",
       "display_code": "Brazil-19970725",
       "created_at": "2026-07-13",
       "updated_at": "2026-07-13",
       "status": "active",
       "data_confidence": "reviewed",
-      "id_status": "permanent"
+      "id_status": "permanent",
+      "legacy_player_id": "KVL-P-000286"
     },
     "identity": {
       "name_ko": "치조바 에두아르두 네베스 아투",
@@ -1717,13 +1756,14 @@
   },
   {
     "system": {
-      "player_id": "KVL-P-000287",
+      "player_id": "KVL-I-000287",
       "display_code": "Brazil-20020624",
       "created_at": "2026-07-13",
       "updated_at": "2026-07-13",
       "status": "active",
       "data_confidence": "reviewed",
-      "id_status": "permanent"
+      "id_status": "permanent",
+      "legacy_player_id": "KVL-P-000287"
     },
     "identity": {
       "name_ko": "다를란 페헤이라 소우자",
@@ -1761,13 +1801,14 @@
   },
   {
     "system": {
-      "player_id": "KVL-P-000288",
+      "player_id": "KVL-I-000288",
       "display_code": "Brazil-19950820",
       "created_at": "2026-07-13",
       "updated_at": "2026-07-13",
       "status": "active",
       "data_confidence": "reviewed",
-      "id_status": "permanent"
+      "id_status": "permanent",
+      "legacy_player_id": "KVL-P-000288"
     },
     "identity": {
       "name_ko": "더글라스 코헤이아 지 소우자",
@@ -1805,13 +1846,14 @@
   },
   {
     "system": {
-      "player_id": "KVL-P-000289",
+      "player_id": "KVL-I-000289",
       "display_code": "Brazil-19961116",
       "created_at": "2026-07-13",
       "updated_at": "2026-07-13",
       "status": "active",
       "data_confidence": "reviewed",
-      "id_status": "permanent"
+      "id_status": "permanent",
+      "legacy_player_id": "KVL-P-000289"
     },
     "identity": {
       "name_ko": "더글라스 푸레자",
@@ -1849,13 +1891,14 @@
   },
   {
     "system": {
-      "player_id": "KVL-P-000290",
+      "player_id": "KVL-I-000290",
       "display_code": "Brazil-19960113",
       "created_at": "2026-07-13",
       "updated_at": "2026-07-13",
       "status": "active",
       "data_confidence": "reviewed",
-      "id_status": "permanent"
+      "id_status": "permanent",
+      "legacy_player_id": "KVL-P-000290"
     },
     "identity": {
       "name_ko": "페르난두 지우 크렐링",
@@ -1893,13 +1936,14 @@
   },
   {
     "system": {
-      "player_id": "KVL-P-000291",
+      "player_id": "KVL-I-000291",
       "display_code": "Brazil-19920715",
       "created_at": "2026-07-13",
       "updated_at": "2026-07-13",
       "status": "active",
       "data_confidence": "reviewed",
-      "id_status": "permanent"
+      "id_status": "permanent",
+      "legacy_player_id": "KVL-P-000291"
     },
     "identity": {
       "name_ko": "필리페 스톨베르그 테이셰이라 지 카르발류 바르보자",
@@ -1937,13 +1981,14 @@
   },
   {
     "system": {
-      "player_id": "KVL-P-000292",
+      "player_id": "KVL-I-000292",
       "display_code": "Brazil-19930422",
       "created_at": "2026-07-13",
       "updated_at": "2026-07-13",
       "status": "active",
       "data_confidence": "reviewed",
-      "id_status": "permanent"
+      "id_status": "permanent",
+      "legacy_player_id": "KVL-P-000292"
     },
     "identity": {
       "name_ko": "플라비우 헤젠지 구알베르투",
@@ -1981,13 +2026,14 @@
   },
   {
     "system": {
-      "player_id": "KVL-P-000293",
+      "player_id": "KVL-I-000293",
       "display_code": "Brazil-20021015",
       "created_at": "2026-07-13",
       "updated_at": "2026-07-13",
       "status": "active",
       "data_confidence": "reviewed",
-      "id_status": "permanent"
+      "id_status": "permanent",
+      "legacy_player_id": "KVL-P-000293"
     },
     "identity": {
       "name_ko": "가브리엘 비엘러 실바 비리아투 메데이루스",
@@ -2025,13 +2071,14 @@
   },
   {
     "system": {
-      "player_id": "KVL-P-000294",
+      "player_id": "KVL-I-000294",
       "display_code": "Brazil-20020318",
       "created_at": "2026-07-13",
       "updated_at": "2026-07-13",
       "status": "active",
       "data_confidence": "reviewed",
-      "id_status": "permanent"
+      "id_status": "permanent",
+      "legacy_player_id": "KVL-P-000294"
     },
     "identity": {
       "name_ko": "길레르미 사비노 알렉산드리",
@@ -2069,13 +2116,14 @@
   },
   {
     "system": {
-      "player_id": "KVL-P-000295",
+      "player_id": "KVL-I-000295",
       "display_code": "Brazil-20000414",
       "created_at": "2026-07-13",
       "updated_at": "2026-07-13",
       "status": "active",
       "data_confidence": "reviewed",
-      "id_status": "permanent"
+      "id_status": "permanent",
+      "legacy_player_id": "KVL-P-000295"
     },
     "identity": {
       "name_ko": "길레르미 보스 메시아스 두스 산투스",
@@ -2113,13 +2161,14 @@
   },
   {
     "system": {
-      "player_id": "KVL-P-000296",
+      "player_id": "KVL-I-000296",
       "display_code": "Brazil-19970318",
       "created_at": "2026-07-13",
       "updated_at": "2026-07-13",
       "status": "active",
       "data_confidence": "reviewed",
-      "id_status": "permanent"
+      "id_status": "permanent",
+      "legacy_player_id": "KVL-P-000296"
     },
     "identity": {
       "name_ko": "엔히키 단타스 노브레가 오노라투",
@@ -2157,13 +2206,14 @@
   },
   {
     "system": {
-      "player_id": "KVL-P-000297",
+      "player_id": "KVL-I-000297",
       "display_code": "Brazil-19981205",
       "created_at": "2026-07-13",
       "updated_at": "2026-07-13",
       "status": "active",
       "data_confidence": "reviewed",
-      "id_status": "permanent"
+      "id_status": "permanent",
+      "legacy_player_id": "KVL-P-000297"
     },
     "identity": {
       "name_ko": "주드송 아마벨 누네스 다 쿠냐 주니어",
@@ -2201,13 +2251,14 @@
   },
   {
     "system": {
-      "player_id": "KVL-P-000298",
+      "player_id": "KVL-I-000298",
       "display_code": "Brazil-20020809",
       "created_at": "2026-07-13",
       "updated_at": "2026-07-13",
       "status": "active",
       "data_confidence": "reviewed",
-      "id_status": "permanent"
+      "id_status": "permanent",
+      "legacy_player_id": "KVL-P-000298"
     },
     "identity": {
       "name_ko": "레오나르두 루카스 지 올리베이라 레오돌터",
@@ -2245,13 +2296,14 @@
   },
   {
     "system": {
-      "player_id": "KVL-P-000299",
+      "player_id": "KVL-I-000299",
       "display_code": "Brazil-19970624",
       "created_at": "2026-07-13",
       "updated_at": "2026-07-13",
       "status": "active",
       "data_confidence": "reviewed",
-      "id_status": "permanent"
+      "id_status": "permanent",
+      "legacy_player_id": "KVL-P-000299"
     },
     "identity": {
       "name_ko": "루카스 아드리아노 아라우주 바헤투",
@@ -2289,13 +2341,14 @@
   },
   {
     "system": {
-      "player_id": "KVL-P-000300",
+      "player_id": "KVL-I-000300",
       "display_code": "Brazil-20040325",
       "created_at": "2026-07-13",
       "updated_at": "2026-07-13",
       "status": "active",
       "data_confidence": "reviewed",
-      "id_status": "permanent"
+      "id_status": "permanent",
+      "legacy_player_id": "KVL-P-000300"
     },
     "identity": {
       "name_ko": "루카스 펠리페 베르그만",
@@ -2333,13 +2386,14 @@
   },
   {
     "system": {
-      "player_id": "KVL-P-000301",
+      "player_id": "KVL-I-000301",
       "display_code": "Brazil-20040427",
       "created_at": "2026-07-13",
       "updated_at": "2026-07-13",
       "status": "active",
       "data_confidence": "reviewed",
-      "id_status": "permanent"
+      "id_status": "permanent",
+      "legacy_player_id": "KVL-P-000301"
     },
     "identity": {
       "name_ko": "마이콘 두스 산투스 프란사",
@@ -2377,13 +2431,14 @@
   },
   {
     "system": {
-      "player_id": "KVL-P-000302",
+      "player_id": "KVL-I-000302",
       "display_code": "Brazil-19970716",
       "created_at": "2026-07-13",
       "updated_at": "2026-07-13",
       "status": "active",
       "data_confidence": "reviewed",
-      "id_status": "permanent"
+      "id_status": "permanent",
+      "legacy_player_id": "KVL-P-000302"
     },
     "identity": {
       "name_ko": "마이키 헤이스 나시멘투",
@@ -2421,13 +2476,14 @@
   },
   {
     "system": {
-      "player_id": "KVL-P-000303",
+      "player_id": "KVL-I-000303",
       "display_code": "Brazil-19960423",
       "created_at": "2026-07-13",
       "updated_at": "2026-07-13",
       "status": "active",
       "data_confidence": "reviewed",
-      "id_status": "permanent"
+      "id_status": "permanent",
+      "legacy_player_id": "KVL-P-000303"
     },
     "identity": {
       "name_ko": "마테우스 비스포 두스 산투스",
@@ -2465,13 +2521,14 @@
   },
   {
     "system": {
-      "player_id": "KVL-P-000304",
+      "player_id": "KVL-I-000304",
       "display_code": "Brazil-19970401",
       "created_at": "2026-07-13",
       "updated_at": "2026-07-13",
       "status": "active",
       "data_confidence": "reviewed",
-      "id_status": "permanent"
+      "id_status": "permanent",
+      "legacy_player_id": "KVL-P-000304"
     },
     "identity": {
       "name_ko": "마테우스 실바 곤살베스",
@@ -2509,13 +2566,14 @@
   },
   {
     "system": {
-      "player_id": "KVL-P-000305",
+      "player_id": "KVL-I-000305",
       "display_code": "Brazil-20010823",
       "created_at": "2026-07-13",
       "updated_at": "2026-07-13",
       "status": "active",
       "data_confidence": "reviewed",
-      "id_status": "permanent"
+      "id_status": "permanent",
+      "legacy_player_id": "KVL-P-000305"
     },
     "identity": {
       "name_ko": "파울루 비니시우스 페헤이라 다 실바",
@@ -2553,13 +2611,14 @@
   },
   {
     "system": {
-      "player_id": "KVL-P-000306",
+      "player_id": "KVL-I-000306",
       "display_code": "Brazil-19990211",
       "created_at": "2026-07-13",
       "updated_at": "2026-07-13",
       "status": "active",
       "data_confidence": "reviewed",
-      "id_status": "permanent"
+      "id_status": "permanent",
+      "legacy_player_id": "KVL-P-000306"
     },
     "identity": {
       "name_ko": "헨드릭 헤슬리 호자",
@@ -2597,13 +2656,14 @@
   },
   {
     "system": {
-      "player_id": "KVL-P-000307",
+      "player_id": "KVL-I-000307",
       "display_code": "Brazil-19920214",
       "created_at": "2026-07-13",
       "updated_at": "2026-07-13",
       "status": "active",
       "data_confidence": "reviewed",
-      "id_status": "permanent"
+      "id_status": "permanent",
+      "legacy_player_id": "KVL-P-000307"
     },
     "identity": {
       "name_ko": "히카르두 루카렐리 소우자",
@@ -2641,13 +2701,14 @@
   },
   {
     "system": {
-      "player_id": "KVL-P-000308",
+      "player_id": "KVL-I-000308",
       "display_code": "Brazil-20040818",
       "created_at": "2026-07-13",
       "updated_at": "2026-07-13",
       "status": "active",
       "data_confidence": "reviewed",
-      "id_status": "permanent"
+      "id_status": "permanent",
+      "legacy_player_id": "KVL-P-000308"
     },
     "identity": {
       "name_ko": "사무엘 카라자이 지 모라이스 노이펠드",
@@ -2685,13 +2746,14 @@
   },
   {
     "system": {
-      "player_id": "KVL-P-000309",
+      "player_id": "KVL-I-000309",
       "display_code": "Brazil-20030602",
       "created_at": "2026-07-13",
       "updated_at": "2026-07-13",
       "status": "active",
       "data_confidence": "reviewed",
-      "id_status": "permanent"
+      "id_status": "permanent",
+      "legacy_player_id": "KVL-P-000309"
     },
     "identity": {
       "name_ko": "티에리 펠리페 올리베이라 모라이스 두 나시멘투",
@@ -2729,13 +2791,14 @@
   },
   {
     "system": {
-      "player_id": "KVL-P-000310",
+      "player_id": "KVL-I-000310",
       "display_code": "Brazil-20000328",
       "created_at": "2026-07-13",
       "updated_at": "2026-07-13",
       "status": "active",
       "data_confidence": "reviewed",
-      "id_status": "permanent"
+      "id_status": "permanent",
+      "legacy_player_id": "KVL-P-000310"
     },
     "identity": {
       "name_ko": "웰린통 오펜코스키",
@@ -2773,13 +2836,14 @@
   },
   {
     "system": {
-      "player_id": "KVL-P-000311",
+      "player_id": "KVL-I-000311",
       "display_code": "Germany-19990310",
       "created_at": "2026-07-13",
       "updated_at": "2026-07-13",
       "status": "active",
       "data_confidence": "reviewed",
-      "id_status": "permanent"
+      "id_status": "permanent",
+      "legacy_player_id": "KVL-P-000311"
     },
     "identity": {
       "name_ko": "에릭 부르그그레프",
@@ -2817,13 +2881,14 @@
   },
   {
     "system": {
-      "player_id": "KVL-P-000312",
+      "player_id": "KVL-I-000312",
       "display_code": "Germany-20010424",
       "created_at": "2026-07-13",
       "updated_at": "2026-07-13",
       "status": "active",
       "data_confidence": "reviewed",
-      "id_status": "permanent"
+      "id_status": "permanent",
+      "legacy_player_id": "KVL-P-000312"
     },
     "identity": {
       "name_ko": "에릭 뢰르스",
@@ -2861,13 +2926,14 @@
   },
   {
     "system": {
-      "player_id": "KVL-P-000313",
+      "player_id": "KVL-I-000313",
       "display_code": "Germany-20010801",
       "created_at": "2026-07-13",
       "updated_at": "2026-07-13",
       "status": "active",
       "data_confidence": "reviewed",
-      "id_status": "permanent"
+      "id_status": "permanent",
+      "legacy_player_id": "KVL-P-000313"
     },
     "identity": {
       "name_ko": "필립 존",
@@ -2905,13 +2971,14 @@
   },
   {
     "system": {
-      "player_id": "KVL-P-000314",
+      "player_id": "KVL-I-000314",
       "display_code": "Germany-19970111",
       "created_at": "2026-07-13",
       "updated_at": "2026-07-13",
       "status": "active",
       "data_confidence": "reviewed",
-      "id_status": "permanent"
+      "id_status": "permanent",
+      "legacy_player_id": "KVL-P-000314"
     },
     "identity": {
       "name_ko": "플로리안 크라게-브레비츠",
@@ -2949,13 +3016,14 @@
   },
   {
     "system": {
-      "player_id": "KVL-P-000315",
+      "player_id": "KVL-I-000315",
       "display_code": "Germany-19930212",
       "created_at": "2026-07-13",
       "updated_at": "2026-07-13",
       "status": "active",
       "data_confidence": "reviewed",
-      "id_status": "permanent"
+      "id_status": "permanent",
+      "legacy_player_id": "KVL-P-000315"
     },
     "identity": {
       "name_ko": "얀 치머만",
@@ -2993,13 +3061,14 @@
   },
   {
     "system": {
-      "player_id": "KVL-P-000316",
+      "player_id": "KVL-I-000316",
       "display_code": "Germany-20040422",
       "created_at": "2026-07-13",
       "updated_at": "2026-07-13",
       "status": "active",
       "data_confidence": "reviewed",
-      "id_status": "permanent"
+      "id_status": "permanent",
+      "legacy_player_id": "KVL-P-000316"
     },
     "identity": {
       "name_ko": "레오나르트 그라벤",
@@ -3037,13 +3106,14 @@
   },
   {
     "system": {
-      "player_id": "KVL-P-000317",
+      "player_id": "KVL-I-000317",
       "display_code": "Germany-19950315",
       "created_at": "2026-07-13",
       "updated_at": "2026-07-13",
       "status": "active",
       "data_confidence": "reviewed",
-      "id_status": "permanent"
+      "id_status": "permanent",
+      "legacy_player_id": "KVL-P-000317"
     },
     "identity": {
       "name_ko": "모리츠 라이헤르트",
@@ -3081,13 +3151,14 @@
   },
   {
     "system": {
-      "player_id": "KVL-P-000318",
+      "player_id": "KVL-I-000318",
       "display_code": "Germany-19940708",
       "created_at": "2026-07-13",
       "updated_at": "2026-07-13",
       "status": "active",
       "data_confidence": "reviewed",
-      "id_status": "permanent"
+      "id_status": "permanent",
+      "legacy_player_id": "KVL-P-000318"
     },
     "identity": {
       "name_ko": "루벤 쇼트",
@@ -3125,13 +3196,14 @@
   },
   {
     "system": {
-      "player_id": "KVL-P-000319",
+      "player_id": "KVL-I-000319",
       "display_code": "Germany-20011101",
       "created_at": "2026-07-13",
       "updated_at": "2026-07-13",
       "status": "active",
       "data_confidence": "reviewed",
-      "id_status": "permanent"
+      "id_status": "permanent",
+      "legacy_player_id": "KVL-P-000319"
     },
     "identity": {
       "name_ko": "지몬 발렌틴 토르비에",
@@ -3169,13 +3241,14 @@
   },
   {
     "system": {
-      "player_id": "KVL-P-000320",
+      "player_id": "KVL-I-000320",
       "display_code": "Germany-20021122",
       "created_at": "2026-07-13",
       "updated_at": "2026-07-13",
       "status": "active",
       "data_confidence": "reviewed",
-      "id_status": "permanent"
+      "id_status": "permanent",
+      "legacy_player_id": "KVL-P-000320"
     },
     "identity": {
       "name_ko": "테오 모빈켈",
@@ -3213,13 +3286,14 @@
   },
   {
     "system": {
-      "player_id": "KVL-P-000321",
+      "player_id": "KVL-I-000321",
       "display_code": "Germany-19970908",
       "created_at": "2026-07-13",
       "updated_at": "2026-07-13",
       "status": "active",
       "data_confidence": "reviewed",
-      "id_status": "permanent"
+      "id_status": "permanent",
+      "legacy_player_id": "KVL-P-000321"
     },
     "identity": {
       "name_ko": "팀 페터",
@@ -3257,13 +3331,14 @@
   },
   {
     "system": {
-      "player_id": "KVL-P-000322",
+      "player_id": "KVL-I-000322",
       "display_code": "Germany-19980709",
       "created_at": "2026-07-13",
       "updated_at": "2026-07-13",
       "status": "active",
       "data_confidence": "reviewed",
-      "id_status": "permanent"
+      "id_status": "permanent",
+      "legacy_player_id": "KVL-P-000322"
     },
     "identity": {
       "name_ko": "토비아스 브란트",
@@ -3301,13 +3376,14 @@
   },
   {
     "system": {
-      "player_id": "KVL-P-000323",
+      "player_id": "KVL-I-000323",
       "display_code": "Germany-19981022",
       "created_at": "2026-07-13",
       "updated_at": "2026-07-13",
       "status": "active",
       "data_confidence": "reviewed",
-      "id_status": "permanent"
+      "id_status": "permanent",
+      "legacy_player_id": "KVL-P-000323"
     },
     "identity": {
       "name_ko": "토비아스 크릭",
@@ -3345,13 +3421,14 @@
   },
   {
     "system": {
-      "player_id": "KVL-P-000324",
+      "player_id": "KVL-I-000324",
       "display_code": "Germany-19970802",
       "created_at": "2026-07-13",
       "updated_at": "2026-07-13",
       "status": "active",
       "data_confidence": "reviewed",
-      "id_status": "permanent"
+      "id_status": "permanent",
+      "legacy_player_id": "KVL-P-000324"
     },
     "identity": {
       "name_ko": "얀 뵈메",
@@ -3389,13 +3466,14 @@
   },
   {
     "system": {
-      "player_id": "KVL-P-000325",
+      "player_id": "KVL-I-000325",
       "display_code": "Iran-20041216",
       "created_at": "2026-07-13",
       "updated_at": "2026-07-13",
       "status": "active",
       "data_confidence": "reviewed",
-      "id_status": "permanent"
+      "id_status": "permanent",
+      "legacy_player_id": "KVL-P-000325"
     },
     "identity": {
       "name_ko": "알리 하그파라스트",
@@ -3433,13 +3511,14 @@
   },
   {
     "system": {
-      "player_id": "KVL-P-000326",
+      "player_id": "KVL-I-000326",
       "display_code": "Iran-20010701",
       "created_at": "2026-07-13",
       "updated_at": "2026-07-13",
       "status": "active",
       "data_confidence": "reviewed",
-      "id_status": "permanent"
+      "id_status": "permanent",
+      "legacy_player_id": "KVL-P-000326"
     },
     "identity": {
       "name_ko": "알리 하지푸르 모가담 파로지",
@@ -3477,13 +3556,14 @@
   },
   {
     "system": {
-      "player_id": "KVL-P-000327",
+      "player_id": "KVL-I-000327",
       "display_code": "Iran-20030804",
       "created_at": "2026-07-13",
       "updated_at": "2026-07-13",
       "status": "active",
       "data_confidence": "reviewed",
-      "id_status": "permanent"
+      "id_status": "permanent",
+      "legacy_player_id": "KVL-P-000327"
     },
     "identity": {
       "name_ko": "아르시아 베흐네자드",
@@ -3521,13 +3601,14 @@
   },
   {
     "system": {
-      "player_id": "KVL-P-000328",
+      "player_id": "KVL-I-000328",
       "display_code": "Iran-20041201",
       "created_at": "2026-07-13",
       "updated_at": "2026-07-13",
       "status": "active",
       "data_confidence": "reviewed",
-      "id_status": "permanent"
+      "id_status": "permanent",
+      "legacy_player_id": "KVL-P-000328"
     },
     "identity": {
       "name_ko": "호세인 하지 칼라테",
@@ -3565,13 +3646,14 @@
   },
   {
     "system": {
-      "player_id": "KVL-P-000329",
+      "player_id": "KVL-I-000329",
       "display_code": "Iran-20030107",
       "created_at": "2026-07-13",
       "updated_at": "2026-07-13",
       "status": "active",
       "data_confidence": "reviewed",
-      "id_status": "permanent"
+      "id_status": "permanent",
+      "legacy_player_id": "KVL-P-000329"
     },
     "identity": {
       "name_ko": "모빈 나스리 마스타나바드",
@@ -3609,13 +3691,14 @@
   },
   {
     "system": {
-      "player_id": "KVL-P-000330",
+      "player_id": "KVL-I-000330",
       "display_code": "Iran-20010531",
       "created_at": "2026-07-13",
       "updated_at": "2026-07-13",
       "status": "active",
       "data_confidence": "reviewed",
-      "id_status": "permanent"
+      "id_status": "permanent",
+      "legacy_player_id": "KVL-P-000330"
     },
     "identity": {
       "name_ko": "모하마드 발리자데",
@@ -3653,13 +3736,14 @@
   },
   {
     "system": {
-      "player_id": "KVL-P-000331",
+      "player_id": "KVL-I-000331",
       "display_code": "Iran-20071109",
       "created_at": "2026-07-13",
       "updated_at": "2026-07-13",
       "status": "active",
       "data_confidence": "reviewed",
-      "id_status": "permanent"
+      "id_status": "permanent",
+      "legacy_player_id": "KVL-P-000331"
     },
     "identity": {
       "name_ko": "모하마드니마 바테니",
@@ -3697,13 +3781,14 @@
   },
   {
     "system": {
-      "player_id": "KVL-P-000332",
+      "player_id": "KVL-I-000332",
       "display_code": "Iran-19990331",
       "created_at": "2026-07-13",
       "updated_at": "2026-07-13",
       "status": "active",
       "data_confidence": "reviewed",
-      "id_status": "permanent"
+      "id_status": "permanent",
+      "legacy_player_id": "KVL-P-000332"
     },
     "identity": {
       "name_ko": "모하마드레자 하즈라트푸르탈라타페",
@@ -3741,13 +3826,14 @@
   },
   {
     "system": {
-      "player_id": "KVL-P-000333",
+      "player_id": "KVL-I-000333",
       "display_code": "Iran-20011103",
       "created_at": "2026-07-13",
       "updated_at": "2026-07-13",
       "status": "active",
       "data_confidence": "reviewed",
-      "id_status": "permanent"
+      "id_status": "permanent",
+      "legacy_player_id": "KVL-P-000333"
     },
     "identity": {
       "name_ko": "모센 델라바리",
@@ -3785,13 +3871,14 @@
   },
   {
     "system": {
-      "player_id": "KVL-P-000334",
+      "player_id": "KVL-I-000334",
       "display_code": "Iran-19990527",
       "created_at": "2026-07-13",
       "updated_at": "2026-07-13",
       "status": "active",
       "data_confidence": "reviewed",
-      "id_status": "permanent"
+      "id_status": "permanent",
+      "legacy_player_id": "KVL-P-000334"
     },
     "identity": {
       "name_ko": "모르테자 샤리피",
@@ -3829,13 +3916,14 @@
   },
   {
     "system": {
-      "player_id": "KVL-P-000335",
+      "player_id": "KVL-I-000335",
       "display_code": "Iran-20040701",
       "created_at": "2026-07-13",
       "updated_at": "2026-07-13",
       "status": "active",
       "data_confidence": "reviewed",
-      "id_status": "permanent"
+      "id_status": "permanent",
+      "legacy_player_id": "KVL-P-000335"
     },
     "identity": {
       "name_ko": "포리야 호세인 칸자데 피루즈자",
@@ -3873,13 +3961,14 @@
   },
   {
     "system": {
-      "player_id": "KVL-P-000336",
+      "player_id": "KVL-I-000336",
       "display_code": "Iran-20010208",
       "created_at": "2026-07-13",
       "updated_at": "2026-07-13",
       "status": "active",
       "data_confidence": "reviewed",
-      "id_status": "permanent"
+      "id_status": "permanent",
+      "legacy_player_id": "KVL-P-000336"
     },
     "identity": {
       "name_ko": "세예드 에이사 나세리 체나리",
@@ -3917,13 +4006,14 @@
   },
   {
     "system": {
-      "player_id": "KVL-P-000337",
+      "player_id": "KVL-I-000337",
       "display_code": "Iran-20050926",
       "created_at": "2026-07-13",
       "updated_at": "2026-07-13",
       "status": "active",
       "data_confidence": "reviewed",
-      "id_status": "permanent"
+      "id_status": "permanent",
+      "legacy_player_id": "KVL-P-000337"
     },
     "identity": {
       "name_ko": "세예드 마틴 호세이니 톨루티",
@@ -3961,13 +4051,14 @@
   },
   {
     "system": {
-      "player_id": "KVL-P-000338",
+      "player_id": "KVL-I-000338",
       "display_code": "Iran-20051124",
       "created_at": "2026-07-13",
       "updated_at": "2026-07-13",
       "status": "active",
       "data_confidence": "reviewed",
-      "id_status": "permanent"
+      "id_status": "permanent",
+      "legacy_player_id": "KVL-P-000338"
     },
     "identity": {
       "name_ko": "샤얀 메흐라비",
@@ -4005,13 +4096,14 @@
   },
   {
     "system": {
-      "player_id": "KVL-P-000339",
+      "player_id": "KVL-I-000339",
       "display_code": "Iran-20030128",
       "created_at": "2026-07-13",
       "updated_at": "2026-07-13",
       "status": "active",
       "data_confidence": "reviewed",
-      "id_status": "permanent"
+      "id_status": "permanent",
+      "legacy_player_id": "KVL-P-000339"
     },
     "identity": {
       "name_ko": "유세프 카제미 포슈트파리",
@@ -4049,13 +4141,14 @@
   },
   {
     "system": {
-      "player_id": "KVL-P-000340",
+      "player_id": "KVL-I-000340",
       "display_code": "Japan-19931130",
       "created_at": "2026-07-13",
       "updated_at": "2026-07-13",
       "status": "active",
       "data_confidence": "reviewed",
-      "id_status": "permanent"
+      "id_status": "permanent",
+      "legacy_player_id": "KVL-P-000340"
     },
     "identity": {
       "name_ko": "아키히로 야마우치",
@@ -4093,13 +4186,14 @@
   },
   {
     "system": {
-      "player_id": "KVL-P-000341",
+      "player_id": "KVL-I-000341",
       "display_code": "Japan-19980730",
       "created_at": "2026-07-13",
       "updated_at": "2026-07-13",
       "status": "active",
       "data_confidence": "reviewed",
-      "id_status": "permanent"
+      "id_status": "permanent",
+      "legacy_player_id": "KVL-P-000341"
     },
     "identity": {
       "name_ko": "고 무라야마",
@@ -4137,13 +4231,14 @@
   },
   {
     "system": {
-      "player_id": "KVL-P-000342",
+      "player_id": "KVL-I-000342",
       "display_code": "Japan-19900601",
       "created_at": "2026-07-13",
       "updated_at": "2026-07-13",
       "status": "active",
       "data_confidence": "reviewed",
-      "id_status": "permanent"
+      "id_status": "permanent",
+      "legacy_player_id": "KVL-P-000342"
     },
     "identity": {
       "name_ko": "히데오미 후카쓰",
@@ -4181,13 +4276,14 @@
   },
   {
     "system": {
-      "player_id": "KVL-P-000343",
+      "player_id": "KVL-I-000343",
       "display_code": "Japan-19991217",
       "created_at": "2026-07-13",
       "updated_at": "2026-07-13",
       "status": "active",
       "data_confidence": "reviewed",
-      "id_status": "permanent"
+      "id_status": "permanent",
+      "legacy_player_id": "KVL-P-000343"
     },
     "identity": {
       "name_ko": "히로마사 미와",
@@ -4225,13 +4321,14 @@
   },
   {
     "system": {
-      "player_id": "KVL-P-000344",
+      "player_id": "KVL-I-000344",
       "display_code": "Japan-20030304",
       "created_at": "2026-07-13",
       "updated_at": "2026-07-13",
       "status": "active",
       "data_confidence": "reviewed",
-      "id_status": "permanent"
+      "id_status": "permanent",
+      "legacy_player_id": "KVL-P-000344"
     },
     "identity": {
       "name_ko": "히로토 니시야마",
@@ -4269,13 +4366,14 @@
   },
   {
     "system": {
-      "player_id": "KVL-P-000345",
+      "player_id": "KVL-I-000345",
       "display_code": "Japan-19980106",
       "created_at": "2026-07-13",
       "updated_at": "2026-07-13",
       "status": "active",
       "data_confidence": "reviewed",
-      "id_status": "permanent"
+      "id_status": "permanent",
+      "legacy_player_id": "KVL-P-000345"
     },
     "identity": {
       "name_ko": "가즈마 소나에",
@@ -4313,13 +4411,14 @@
   },
   {
     "system": {
-      "player_id": "KVL-P-000346",
+      "player_id": "KVL-I-000346",
       "display_code": "Japan-19981027",
       "created_at": "2026-07-13",
       "updated_at": "2026-07-13",
       "status": "active",
       "data_confidence": "reviewed",
-      "id_status": "permanent"
+      "id_status": "permanent",
+      "legacy_player_id": "KVL-P-000346"
     },
     "identity": {
       "name_ko": "케이고 니시모토",
@@ -4357,13 +4456,14 @@
   },
   {
     "system": {
-      "player_id": "KVL-P-000347",
+      "player_id": "KVL-I-000347",
       "display_code": "Japan-20031013",
       "created_at": "2026-07-13",
       "updated_at": "2026-07-13",
       "status": "active",
       "data_confidence": "reviewed",
-      "id_status": "permanent"
+      "id_status": "permanent",
+      "legacy_player_id": "KVL-P-000347"
     },
     "identity": {
       "name_ko": "케이한 다카하시",
@@ -4401,13 +4501,14 @@
   },
   {
     "system": {
-      "player_id": "KVL-P-000348",
+      "player_id": "KVL-I-000348",
       "display_code": "Japan-20000414",
       "created_at": "2026-07-13",
       "updated_at": "2026-07-13",
       "status": "active",
       "data_confidence": "reviewed",
-      "id_status": "permanent"
+      "id_status": "permanent",
+      "legacy_player_id": "KVL-P-000348"
     },
     "identity": {
       "name_ko": "케이타로 니시카와",
@@ -4445,13 +4546,14 @@
   },
   {
     "system": {
-      "player_id": "KVL-P-000349",
+      "player_id": "KVL-I-000349",
       "display_code": "Japan-19950208",
       "created_at": "2026-07-13",
       "updated_at": "2026-07-13",
       "status": "active",
       "data_confidence": "reviewed",
-      "id_status": "permanent"
+      "id_status": "permanent",
+      "legacy_player_id": "KVL-P-000349"
     },
     "identity": {
       "name_ko": "겐타로 다카하시",
@@ -4489,13 +4591,14 @@
   },
   {
     "system": {
-      "player_id": "KVL-P-000350",
+      "player_id": "KVL-I-000350",
       "display_code": "Japan-19990222",
       "created_at": "2026-07-13",
       "updated_at": "2026-07-13",
       "status": "active",
       "data_confidence": "reviewed",
-      "id_status": "permanent"
+      "id_status": "permanent",
+      "legacy_player_id": "KVL-P-000350"
     },
     "identity": {
       "name_ko": "켄토 미야우라",
@@ -4533,13 +4636,14 @@
   },
   {
     "system": {
-      "player_id": "KVL-P-000351",
+      "player_id": "KVL-I-000351",
       "display_code": "Japan-20000818",
       "created_at": "2026-07-13",
       "updated_at": "2026-07-13",
       "status": "active",
       "data_confidence": "reviewed",
-      "id_status": "permanent"
+      "id_status": "permanent",
+      "legacy_player_id": "KVL-P-000351"
     },
     "identity": {
       "name_ko": "래리 이크 에브바데-단",
@@ -4577,13 +4681,14 @@
   },
   {
     "system": {
-      "player_id": "KVL-P-000352",
+      "player_id": "KVL-I-000352",
       "display_code": "Japan-19931120",
       "created_at": "2026-07-13",
       "updated_at": "2026-07-13",
       "status": "active",
       "data_confidence": "reviewed",
-      "id_status": "permanent"
+      "id_status": "permanent",
+      "legacy_player_id": "KVL-P-000352"
     },
     "identity": {
       "name_ko": "마사히로 세키타",
@@ -4621,13 +4726,14 @@
   },
   {
     "system": {
-      "player_id": "KVL-P-000353",
+      "player_id": "KVL-I-000353",
       "display_code": "Japan-20030925",
       "created_at": "2026-07-13",
       "updated_at": "2026-07-13",
       "status": "active",
       "data_confidence": "reviewed",
-      "id_status": "permanent"
+      "id_status": "permanent",
+      "legacy_player_id": "KVL-P-000353"
     },
     "identity": {
       "name_ko": "마사토 카이",
@@ -4665,13 +4771,14 @@
   },
   {
     "system": {
-      "player_id": "KVL-P-000354",
+      "player_id": "KVL-I-000354",
       "display_code": "Japan-19960608",
       "created_at": "2026-07-13",
       "updated_at": "2026-07-13",
       "status": "active",
       "data_confidence": "reviewed",
-      "id_status": "permanent"
+      "id_status": "permanent",
+      "legacy_player_id": "KVL-P-000354"
     },
     "identity": {
       "name_ko": "모토키 에이로",
@@ -4709,13 +4816,14 @@
   },
   {
     "system": {
-      "player_id": "KVL-P-000355",
+      "player_id": "KVL-I-000355",
       "display_code": "Japan-20010902",
       "created_at": "2026-07-13",
       "updated_at": "2026-07-13",
       "status": "active",
       "data_confidence": "reviewed",
-      "id_status": "permanent"
+      "id_status": "permanent",
+      "legacy_player_id": "KVL-P-000355"
     },
     "identity": {
       "name_ko": "란 다카하시",
@@ -4753,13 +4861,14 @@
   },
   {
     "system": {
-      "player_id": "KVL-P-000356",
+      "player_id": "KVL-I-000356",
       "display_code": "Japan-20080930",
       "created_at": "2026-07-13",
       "updated_at": "2026-07-13",
       "status": "active",
       "data_confidence": "reviewed",
-      "id_status": "permanent"
+      "id_status": "permanent",
+      "legacy_player_id": "KVL-P-000356"
     },
     "identity": {
       "name_ko": "렌 이치노세",
@@ -4797,13 +4906,14 @@
   },
   {
     "system": {
-      "player_id": "KVL-P-000357",
+      "player_id": "KVL-I-000357",
       "display_code": "Japan-20010513",
       "created_at": "2026-07-13",
       "updated_at": "2026-07-13",
       "status": "active",
       "data_confidence": "reviewed",
-      "id_status": "permanent"
+      "id_status": "permanent",
+      "legacy_player_id": "KVL-P-000357"
     },
     "identity": {
       "name_ko": "리쿠토 고토",
@@ -4841,13 +4951,14 @@
   },
   {
     "system": {
-      "player_id": "KVL-P-000358",
+      "player_id": "KVL-I-000358",
       "display_code": "Japan-20000112",
       "created_at": "2026-07-13",
       "updated_at": "2026-07-13",
       "status": "active",
       "data_confidence": "reviewed",
-      "id_status": "permanent"
+      "id_status": "permanent",
+      "legacy_player_id": "KVL-P-000358"
     },
     "identity": {
       "name_ko": "료 시모카와",
@@ -4885,13 +4996,14 @@
   },
   {
     "system": {
-      "player_id": "KVL-P-000359",
+      "player_id": "KVL-I-000359",
       "display_code": "Japan-19970620",
       "created_at": "2026-07-13",
       "updated_at": "2026-07-13",
       "status": "active",
       "data_confidence": "reviewed",
-      "id_status": "permanent"
+      "id_status": "permanent",
+      "legacy_player_id": "KVL-P-000359"
     },
     "identity": {
       "name_ko": "쇼마 도미타",
@@ -4929,13 +5041,14 @@
   },
   {
     "system": {
-      "player_id": "KVL-P-000360",
+      "player_id": "KVL-I-000360",
       "display_code": "Japan-19960227",
       "created_at": "2026-07-13",
       "updated_at": "2026-07-13",
       "status": "active",
       "data_confidence": "reviewed",
-      "id_status": "permanent"
+      "id_status": "permanent",
+      "legacy_player_id": "KVL-P-000360"
     },
     "identity": {
       "name_ko": "타이시 오노데라",
@@ -4973,13 +5086,14 @@
   },
   {
     "system": {
-      "player_id": "KVL-P-000361",
+      "player_id": "KVL-I-000361",
       "display_code": "Japan-20010825",
       "created_at": "2026-07-13",
       "updated_at": "2026-07-13",
       "status": "active",
       "data_confidence": "reviewed",
-      "id_status": "permanent"
+      "id_status": "permanent",
+      "legacy_player_id": "KVL-P-000361"
     },
     "identity": {
       "name_ko": "타이슈 다케다",
@@ -5017,13 +5131,14 @@
   },
   {
     "system": {
-      "player_id": "KVL-P-000362",
+      "player_id": "KVL-I-000362",
       "display_code": "Japan-20001105",
       "created_at": "2026-07-13",
       "updated_at": "2026-07-13",
       "status": "active",
       "data_confidence": "reviewed",
-      "id_status": "permanent"
+      "id_status": "permanent",
+      "legacy_player_id": "KVL-P-000362"
     },
     "identity": {
       "name_ko": "타쓰노리 오쓰카",
@@ -5061,13 +5176,14 @@
   },
   {
     "system": {
-      "player_id": "KVL-P-000363",
+      "player_id": "KVL-I-000363",
       "display_code": "Japan-19960704",
       "created_at": "2026-07-13",
       "updated_at": "2026-07-13",
       "status": "active",
       "data_confidence": "reviewed",
-      "id_status": "permanent"
+      "id_status": "permanent",
+      "legacy_player_id": "KVL-P-000363"
     },
     "identity": {
       "name_ko": "도모히로 오가와",
@@ -5105,13 +5221,14 @@
   },
   {
     "system": {
-      "player_id": "KVL-P-000364",
+      "player_id": "KVL-I-000364",
       "display_code": "Japan-19941105",
       "created_at": "2026-07-13",
       "updated_at": "2026-07-13",
       "status": "active",
       "data_confidence": "reviewed",
-      "id_status": "permanent"
+      "id_status": "permanent",
+      "legacy_player_id": "KVL-P-000364"
     },
     "identity": {
       "name_ko": "도모히로 야마모토",
@@ -5149,13 +5266,14 @@
   },
   {
     "system": {
-      "player_id": "KVL-P-000365",
+      "player_id": "KVL-I-000365",
       "display_code": "Japan-19980627",
       "created_at": "2026-07-13",
       "updated_at": "2026-07-13",
       "status": "active",
       "data_confidence": "reviewed",
-      "id_status": "permanent"
+      "id_status": "permanent",
+      "legacy_player_id": "KVL-P-000365"
     },
     "identity": {
       "name_ko": "유다이 아라이",
@@ -5193,13 +5311,14 @@
   },
   {
     "system": {
-      "player_id": "KVL-P-000366",
+      "player_id": "KVL-I-000366",
       "display_code": "Japan-19980207",
       "created_at": "2026-07-13",
       "updated_at": "2026-07-13",
       "status": "active",
       "data_confidence": "reviewed",
-      "id_status": "permanent"
+      "id_status": "permanent",
+      "legacy_player_id": "KVL-P-000366"
     },
     "identity": {
       "name_ko": "유다이 카와히가시",
@@ -5237,13 +5356,14 @@
   },
   {
     "system": {
-      "player_id": "KVL-P-000367",
+      "player_id": "KVL-I-000367",
       "display_code": "Japan-20000130",
       "created_at": "2026-07-13",
       "updated_at": "2026-07-13",
       "status": "active",
       "data_confidence": "reviewed",
-      "id_status": "permanent"
+      "id_status": "permanent",
+      "legacy_player_id": "KVL-P-000367"
     },
     "identity": {
       "name_ko": "유지 니시다",
@@ -5281,13 +5401,14 @@
   },
   {
     "system": {
-      "player_id": "KVL-P-000368",
+      "player_id": "KVL-I-000368",
       "display_code": "Japan-19951211",
       "created_at": "2026-07-13",
       "updated_at": "2026-07-13",
       "status": "active",
       "data_confidence": "reviewed",
-      "id_status": "permanent"
+      "id_status": "permanent",
+      "legacy_player_id": "KVL-P-000368"
     },
     "identity": {
       "name_ko": "유키 이시카와",
@@ -5325,13 +5446,14 @@
   },
   {
     "system": {
-      "player_id": "KVL-P-000369",
+      "player_id": "KVL-I-000369",
       "display_code": "Poland-20020412",
       "created_at": "2026-07-13",
       "updated_at": "2026-07-13",
       "status": "active",
       "data_confidence": "reviewed",
-      "id_status": "permanent"
+      "id_status": "permanent",
+      "legacy_player_id": "KVL-P-000369"
     },
     "identity": {
       "name_ko": "아드리안 마르키에비치",
@@ -5369,13 +5491,14 @@
   },
   {
     "system": {
-      "player_id": "KVL-P-000370",
+      "player_id": "KVL-I-000370",
       "display_code": "Poland-19950524",
       "created_at": "2026-07-13",
       "updated_at": "2026-07-13",
       "status": "active",
       "data_confidence": "reviewed",
-      "id_status": "permanent"
+      "id_status": "permanent",
+      "legacy_player_id": "KVL-P-000370"
     },
     "identity": {
       "name_ko": "알렉산데르 실리브카",
@@ -5413,13 +5536,14 @@
   },
   {
     "system": {
-      "player_id": "KVL-P-000371",
+      "player_id": "KVL-I-000371",
       "display_code": "Poland-20030605",
       "created_at": "2026-07-13",
       "updated_at": "2026-07-13",
       "status": "active",
       "data_confidence": "reviewed",
-      "id_status": "permanent"
+      "id_status": "permanent",
+      "legacy_player_id": "KVL-P-000371"
     },
     "identity": {
       "name_ko": "알리악세이 나세비치",
@@ -5457,13 +5581,14 @@
   },
   {
     "system": {
-      "player_id": "KVL-P-000372",
+      "player_id": "KVL-I-000372",
       "display_code": "Poland-19950320",
       "created_at": "2026-07-13",
       "updated_at": "2026-07-13",
       "status": "active",
       "data_confidence": "reviewed",
-      "id_status": "permanent"
+      "id_status": "permanent",
+      "legacy_player_id": "KVL-P-000372"
     },
     "identity": {
       "name_ko": "아르투르 샬푸크",
@@ -5501,13 +5626,14 @@
   },
   {
     "system": {
-      "player_id": "KVL-P-000373",
+      "player_id": "KVL-I-000373",
       "display_code": "Poland-19940928",
       "created_at": "2026-07-13",
       "updated_at": "2026-07-13",
       "status": "active",
       "data_confidence": "reviewed",
-      "id_status": "permanent"
+      "id_status": "permanent",
+      "legacy_player_id": "KVL-P-000373"
     },
     "identity": {
       "name_ko": "바르트워미에이 볼라지",
@@ -5545,13 +5671,14 @@
   },
   {
     "system": {
-      "player_id": "KVL-P-000374",
+      "player_id": "KVL-I-000374",
       "display_code": "Poland-19960319",
       "created_at": "2026-07-13",
       "updated_at": "2026-07-13",
       "status": "active",
       "data_confidence": "reviewed",
-      "id_status": "permanent"
+      "id_status": "permanent",
+      "legacy_player_id": "KVL-P-000374"
     },
     "identity": {
       "name_ko": "바르트워미에이 레만스키",
@@ -5589,13 +5716,14 @@
   },
   {
     "system": {
-      "player_id": "KVL-P-000375",
+      "player_id": "KVL-I-000375",
       "display_code": "Poland-20030830",
       "created_at": "2026-07-13",
       "updated_at": "2026-07-13",
       "status": "active",
       "data_confidence": "reviewed",
-      "id_status": "permanent"
+      "id_status": "permanent",
+      "legacy_player_id": "KVL-P-000375"
     },
     "identity": {
       "name_ko": "바르토시 피야웨크",
@@ -5633,13 +5761,14 @@
   },
   {
     "system": {
-      "player_id": "KVL-P-000376",
+      "player_id": "KVL-I-000376",
       "display_code": "Poland-19990319",
       "created_at": "2026-07-13",
       "updated_at": "2026-07-13",
       "status": "active",
       "data_confidence": "reviewed",
-      "id_status": "permanent"
+      "id_status": "permanent",
+      "legacy_player_id": "KVL-P-000376"
     },
     "identity": {
       "name_ko": "바르토시 피르슈트",
@@ -5677,13 +5806,14 @@
   },
   {
     "system": {
-      "player_id": "KVL-P-000377",
+      "player_id": "KVL-I-000377",
       "display_code": "Poland-20020530",
       "created_at": "2026-07-13",
       "updated_at": "2026-07-13",
       "status": "active",
       "data_confidence": "reviewed",
-      "id_status": "permanent"
+      "id_status": "permanent",
+      "legacy_player_id": "KVL-P-000377"
     },
     "identity": {
       "name_ko": "바르토시 고무우카",
@@ -5721,13 +5851,14 @@
   },
   {
     "system": {
-      "player_id": "KVL-P-000378",
+      "player_id": "KVL-I-000378",
       "display_code": "Poland-20060715",
       "created_at": "2026-07-13",
       "updated_at": "2026-07-13",
       "status": "active",
       "data_confidence": "reviewed",
-      "id_status": "permanent"
+      "id_status": "permanent",
+      "legacy_player_id": "KVL-P-000378"
     },
     "identity": {
       "name_ko": "바르토시 지흐",
@@ -5765,13 +5896,14 @@
   },
   {
     "system": {
-      "player_id": "KVL-P-000379",
+      "player_id": "KVL-I-000379",
       "display_code": "Poland-19980806",
       "created_at": "2026-07-13",
       "updated_at": "2026-07-13",
       "status": "active",
       "data_confidence": "reviewed",
-      "id_status": "permanent"
+      "id_status": "permanent",
+      "legacy_player_id": "KVL-P-000379"
     },
     "identity": {
       "name_ko": "야쿠프 치우나이티스",
@@ -5809,13 +5941,14 @@
   },
   {
     "system": {
-      "player_id": "KVL-P-000380",
+      "player_id": "KVL-I-000380",
       "display_code": "Poland-20061123",
       "created_at": "2026-07-13",
       "updated_at": "2026-07-13",
       "status": "active",
       "data_confidence": "reviewed",
-      "id_status": "permanent"
+      "id_status": "permanent",
+      "legacy_player_id": "KVL-P-000380"
     },
     "identity": {
       "name_ko": "야쿠프 키에도스",
@@ -5853,13 +5986,14 @@
   },
   {
     "system": {
-      "player_id": "KVL-P-000381",
+      "player_id": "KVL-I-000381",
       "display_code": "Poland-19970717",
       "created_at": "2026-07-13",
       "updated_at": "2026-07-13",
       "status": "active",
       "data_confidence": "reviewed",
-      "id_status": "permanent"
+      "id_status": "permanent",
+      "legacy_player_id": "KVL-P-000381"
     },
     "identity": {
       "name_ko": "야쿠프 코하노프스키",
@@ -5897,13 +6031,14 @@
   },
   {
     "system": {
-      "player_id": "KVL-P-000382",
+      "player_id": "KVL-I-000382",
       "display_code": "Poland-20040513",
       "created_at": "2026-07-13",
       "updated_at": "2026-07-13",
       "status": "active",
       "data_confidence": "reviewed",
-      "id_status": "permanent"
+      "id_status": "permanent",
+      "legacy_player_id": "KVL-P-000382"
     },
     "identity": {
       "name_ko": "야쿠프 마이흐자크",
@@ -5941,13 +6076,14 @@
   },
   {
     "system": {
-      "player_id": "KVL-P-000383",
+      "player_id": "KVL-I-000383",
       "display_code": "Poland-20050611",
       "created_at": "2026-07-13",
       "updated_at": "2026-07-13",
       "status": "active",
       "data_confidence": "reviewed",
-      "id_status": "permanent"
+      "id_status": "permanent",
+      "legacy_player_id": "KVL-P-000383"
     },
     "identity": {
       "name_ko": "야쿠프 노박",
@@ -5985,13 +6121,14 @@
   },
   {
     "system": {
-      "player_id": "KVL-P-000384",
+      "player_id": "KVL-I-000384",
       "display_code": "Poland-19960417",
       "created_at": "2026-07-13",
       "updated_at": "2026-07-13",
       "status": "active",
       "data_confidence": "reviewed",
-      "id_status": "permanent"
+      "id_status": "permanent",
+      "legacy_player_id": "KVL-P-000384"
     },
     "identity": {
       "name_ko": "야쿠프 포피프차크",
@@ -6029,13 +6166,14 @@
   },
   {
     "system": {
-      "player_id": "KVL-P-000385",
+      "player_id": "KVL-I-000385",
       "display_code": "Poland-20090507",
       "created_at": "2026-07-13",
       "updated_at": "2026-07-13",
       "status": "active",
       "data_confidence": "reviewed",
-      "id_status": "permanent"
+      "id_status": "permanent",
+      "legacy_player_id": "KVL-P-000385"
     },
     "identity": {
       "name_ko": "야쿠프 프시비우코비치",
@@ -6073,13 +6211,14 @@
   },
   {
     "system": {
-      "player_id": "KVL-P-000386",
+      "player_id": "KVL-I-000386",
       "display_code": "Poland-19960926",
       "created_at": "2026-07-13",
       "updated_at": "2026-07-13",
       "status": "active",
       "data_confidence": "reviewed",
-      "id_status": "permanent"
+      "id_status": "permanent",
+      "legacy_player_id": "KVL-P-000386"
     },
     "identity": {
       "name_ko": "얀 피를레이",
@@ -6117,13 +6256,14 @@
   },
   {
     "system": {
-      "player_id": "KVL-P-000387",
+      "player_id": "KVL-I-000387",
       "display_code": "Poland-19960716",
       "created_at": "2026-07-13",
       "updated_at": "2026-07-13",
       "status": "active",
       "data_confidence": "reviewed",
-      "id_status": "permanent"
+      "id_status": "permanent",
+      "legacy_player_id": "KVL-P-000387"
     },
     "identity": {
       "name_ko": "카밀 세메니우크",
@@ -6161,13 +6301,14 @@
   },
   {
     "system": {
-      "player_id": "KVL-P-000388",
+      "player_id": "KVL-I-000388",
       "display_code": "Poland-19970220",
       "created_at": "2026-07-13",
       "updated_at": "2026-07-13",
       "status": "active",
       "data_confidence": "reviewed",
-      "id_status": "permanent"
+      "id_status": "permanent",
+      "legacy_player_id": "KVL-P-000388"
     },
     "identity": {
       "name_ko": "케빈 사사크",
@@ -6205,13 +6346,14 @@
   },
   {
     "system": {
-      "player_id": "KVL-P-000389",
+      "player_id": "KVL-I-000389",
       "display_code": "Poland-20050707",
       "created_at": "2026-07-13",
       "updated_at": "2026-07-13",
       "status": "active",
       "data_confidence": "reviewed",
-      "id_status": "permanent"
+      "id_status": "permanent",
+      "legacy_player_id": "KVL-P-000389"
     },
     "identity": {
       "name_ko": "막시밀리안 그라니에츠니",
@@ -6249,13 +6391,14 @@
   },
   {
     "system": {
-      "player_id": "KVL-P-000390",
+      "player_id": "KVL-I-000390",
       "display_code": "Poland-20041105",
       "created_at": "2026-07-13",
       "updated_at": "2026-07-13",
       "status": "active",
       "data_confidence": "reviewed",
-      "id_status": "permanent"
+      "id_status": "permanent",
+      "legacy_player_id": "KVL-P-000390"
     },
     "identity": {
       "name_ko": "마르첼 바카이",
@@ -6293,13 +6436,14 @@
   },
   {
     "system": {
-      "player_id": "KVL-P-000391",
+      "player_id": "KVL-I-000391",
       "display_code": "Poland-19960524",
       "created_at": "2026-07-13",
       "updated_at": "2026-07-13",
       "status": "active",
       "data_confidence": "reviewed",
-      "id_status": "permanent"
+      "id_status": "permanent",
+      "legacy_player_id": "KVL-P-000391"
     },
     "identity": {
       "name_ko": "마르친 코멘다",
@@ -6337,13 +6481,14 @@
   },
   {
     "system": {
-      "player_id": "KVL-P-000392",
+      "player_id": "KVL-I-000392",
       "display_code": "Poland-19940405",
       "created_at": "2026-07-13",
       "updated_at": "2026-07-13",
       "status": "active",
       "data_confidence": "reviewed",
-      "id_status": "permanent"
+      "id_status": "permanent",
+      "legacy_player_id": "KVL-P-000392"
     },
     "identity": {
       "name_ko": "마테우시 비에니에크",
@@ -6381,13 +6526,14 @@
   },
   {
     "system": {
-      "player_id": "KVL-P-000393",
+      "player_id": "KVL-I-000393",
       "display_code": "Poland-19990824",
       "created_at": "2026-07-13",
       "updated_at": "2026-07-13",
       "status": "active",
       "data_confidence": "reviewed",
-      "id_status": "permanent"
+      "id_status": "permanent",
+      "legacy_player_id": "KVL-P-000393"
     },
     "identity": {
       "name_ko": "마테우시 포렘바",
@@ -6425,13 +6571,14 @@
   },
   {
     "system": {
-      "player_id": "KVL-P-000394",
+      "player_id": "KVL-I-000394",
       "display_code": "Poland-20011004",
       "created_at": "2026-07-13",
       "updated_at": "2026-07-13",
       "status": "active",
       "data_confidence": "reviewed",
-      "id_status": "permanent"
+      "id_status": "permanent",
+      "legacy_player_id": "KVL-P-000394"
     },
     "identity": {
       "name_ko": "미하우 기에르조트",
@@ -6469,13 +6616,14 @@
   },
   {
     "system": {
-      "player_id": "KVL-P-000395",
+      "player_id": "KVL-I-000395",
       "display_code": "Poland-19991123",
       "created_at": "2026-07-13",
       "updated_at": "2026-07-13",
       "status": "active",
       "data_confidence": "reviewed",
-      "id_status": "permanent"
+      "id_status": "permanent",
+      "legacy_player_id": "KVL-P-000395"
     },
     "identity": {
       "name_ko": "미코와이 사비츠키",
@@ -6513,13 +6661,14 @@
   },
   {
     "system": {
-      "player_id": "KVL-P-000396",
+      "player_id": "KVL-I-000396",
       "display_code": "Poland-19980213",
       "created_at": "2026-07-13",
       "updated_at": "2026-07-13",
       "status": "active",
       "data_confidence": "reviewed",
-      "id_status": "permanent"
+      "id_status": "permanent",
+      "legacy_player_id": "KVL-P-000396"
     },
     "identity": {
       "name_ko": "시몬 야쿠비샤크",
@@ -6557,13 +6706,14 @@
   },
   {
     "system": {
-      "player_id": "KVL-P-000397",
+      "player_id": "KVL-I-000397",
       "display_code": "Poland-19970831",
       "created_at": "2026-07-13",
       "updated_at": "2026-07-13",
       "status": "active",
       "data_confidence": "reviewed",
-      "id_status": "permanent"
+      "id_status": "permanent",
+      "legacy_player_id": "KVL-P-000397"
     },
     "identity": {
       "name_ko": "토마시 포르날",
@@ -6601,13 +6751,14 @@
   },
   {
     "system": {
-      "player_id": "KVL-P-000398",
+      "player_id": "KVL-I-000398",
       "display_code": "Poland-19930731",
       "created_at": "2026-07-13",
       "updated_at": "2026-07-13",
       "status": "active",
       "data_confidence": "reviewed",
-      "id_status": "permanent"
+      "id_status": "permanent",
+      "legacy_player_id": "KVL-P-000398"
     },
     "identity": {
       "name_ko": "윌프레도 레온 베네로",
@@ -6645,13 +6796,14 @@
   },
   {
     "system": {
-      "player_id": "KVL-P-000399",
+      "player_id": "KVL-I-000399",
       "display_code": "Serbia-20000118",
       "created_at": "2026-07-13",
       "updated_at": "2026-07-13",
       "status": "active",
       "data_confidence": "reviewed",
-      "id_status": "permanent"
+      "id_status": "permanent",
+      "legacy_player_id": "KVL-P-000399"
     },
     "identity": {
       "name_ko": "알렉사 바탁",
@@ -6689,13 +6841,14 @@
   },
   {
     "system": {
-      "player_id": "KVL-P-000400",
+      "player_id": "KVL-I-000400",
       "display_code": "Serbia-19971027",
       "created_at": "2026-07-13",
       "updated_at": "2026-07-13",
       "status": "active",
       "data_confidence": "reviewed",
-      "id_status": "permanent"
+      "id_status": "permanent",
+      "legacy_player_id": "KVL-P-000400"
     },
     "identity": {
       "name_ko": "알렉산다르 네델리코비치",
@@ -6733,13 +6886,14 @@
   },
   {
     "system": {
-      "player_id": "KVL-P-000401",
+      "player_id": "KVL-I-000401",
       "display_code": "Serbia-20030730",
       "created_at": "2026-07-13",
       "updated_at": "2026-07-13",
       "status": "active",
       "data_confidence": "reviewed",
-      "id_status": "permanent"
+      "id_status": "permanent",
+      "legacy_player_id": "KVL-P-000401"
     },
     "identity": {
       "name_ko": "알렉산다르 쇼샤",
@@ -6777,13 +6931,14 @@
   },
   {
     "system": {
-      "player_id": "KVL-P-000402",
+      "player_id": "KVL-I-000402",
       "display_code": "Serbia-19981122",
       "created_at": "2026-07-13",
       "updated_at": "2026-07-13",
       "status": "active",
       "data_confidence": "reviewed",
-      "id_status": "permanent"
+      "id_status": "permanent",
+      "legacy_player_id": "KVL-P-000402"
     },
     "identity": {
       "name_ko": "알렉산다르 스테파노비치",
@@ -6821,13 +6976,14 @@
   },
   {
     "system": {
-      "player_id": "KVL-P-000403",
+      "player_id": "KVL-I-000403",
       "display_code": "Serbia-19990217",
       "created_at": "2026-07-13",
       "updated_at": "2026-07-13",
       "status": "active",
       "data_confidence": "reviewed",
-      "id_status": "permanent"
+      "id_status": "permanent",
+      "legacy_player_id": "KVL-P-000403"
     },
     "identity": {
       "name_ko": "안드레이 루디치",
@@ -6865,13 +7021,14 @@
   },
   {
     "system": {
-      "player_id": "KVL-P-000404",
+      "player_id": "KVL-I-000404",
       "display_code": "Serbia-20010802",
       "created_at": "2026-07-13",
       "updated_at": "2026-07-13",
       "status": "active",
       "data_confidence": "reviewed",
-      "id_status": "permanent"
+      "id_status": "permanent",
+      "legacy_player_id": "KVL-P-000404"
     },
     "identity": {
       "name_ko": "두산 니콜리치",
@@ -6909,13 +7066,14 @@
   },
   {
     "system": {
-      "player_id": "KVL-P-000405",
+      "player_id": "KVL-I-000405",
       "display_code": "Serbia-19980607",
       "created_at": "2026-07-13",
       "updated_at": "2026-07-13",
       "status": "active",
       "data_confidence": "reviewed",
-      "id_status": "permanent"
+      "id_status": "permanent",
+      "legacy_player_id": "KVL-P-000405"
     },
     "identity": {
       "name_ko": "라자르 마리노비치",
@@ -6953,13 +7111,14 @@
   },
   {
     "system": {
-      "player_id": "KVL-P-000406",
+      "player_id": "KVL-I-000406",
       "display_code": "Serbia-19951005",
       "created_at": "2026-07-13",
       "updated_at": "2026-07-13",
       "status": "active",
       "data_confidence": "reviewed",
-      "id_status": "permanent"
+      "id_status": "permanent",
+      "legacy_player_id": "KVL-P-000406"
     },
     "identity": {
       "name_ko": "네마냐 마슐로비치",
@@ -6997,13 +7156,14 @@
   },
   {
     "system": {
-      "player_id": "KVL-P-000407",
+      "player_id": "KVL-I-000407",
       "display_code": "Serbia-20060722",
       "created_at": "2026-07-13",
       "updated_at": "2026-07-13",
       "status": "active",
       "data_confidence": "reviewed",
-      "id_status": "permanent"
+      "id_status": "permanent",
+      "legacy_player_id": "KVL-P-000407"
     },
     "identity": {
       "name_ko": "니콜라 브르보리치",
@@ -7041,13 +7201,14 @@
   },
   {
     "system": {
-      "player_id": "KVL-P-000408",
+      "player_id": "KVL-I-000408",
       "display_code": "Serbia-19920213",
       "created_at": "2026-07-13",
       "updated_at": "2026-07-13",
       "status": "active",
       "data_confidence": "reviewed",
-      "id_status": "permanent"
+      "id_status": "permanent",
+      "legacy_player_id": "KVL-P-000408"
     },
     "identity": {
       "name_ko": "니콜라 요보비치",
@@ -7085,13 +7246,14 @@
   },
   {
     "system": {
-      "player_id": "KVL-P-000409",
+      "player_id": "KVL-I-000409",
       "display_code": "Serbia-19980807",
       "created_at": "2026-07-13",
       "updated_at": "2026-07-13",
       "status": "active",
       "data_confidence": "reviewed",
-      "id_status": "permanent"
+      "id_status": "permanent",
+      "legacy_player_id": "KVL-P-000409"
     },
     "identity": {
       "name_ko": "파블레 페리치",
@@ -7129,13 +7291,14 @@
   },
   {
     "system": {
-      "player_id": "KVL-P-000410",
+      "player_id": "KVL-I-000410",
       "display_code": "Serbia-20040415",
       "created_at": "2026-07-13",
       "updated_at": "2026-07-13",
       "status": "active",
       "data_confidence": "reviewed",
-      "id_status": "permanent"
+      "id_status": "permanent",
+      "legacy_player_id": "KVL-P-000410"
     },
     "identity": {
       "name_ko": "스테판 코케자",
@@ -7173,13 +7336,14 @@
   },
   {
     "system": {
-      "player_id": "KVL-P-000411",
+      "player_id": "KVL-I-000411",
       "display_code": "Serbia-20000117",
       "created_at": "2026-07-13",
       "updated_at": "2026-07-13",
       "status": "active",
       "data_confidence": "reviewed",
-      "id_status": "permanent"
+      "id_status": "permanent",
+      "legacy_player_id": "KVL-P-000411"
     },
     "identity": {
       "name_ko": "스테판 네기치",
@@ -7217,13 +7381,14 @@
   },
   {
     "system": {
-      "player_id": "KVL-P-000412",
+      "player_id": "KVL-I-000412",
       "display_code": "Serbia-20021002",
       "created_at": "2026-07-13",
       "updated_at": "2026-07-13",
       "status": "active",
       "data_confidence": "reviewed",
-      "id_status": "permanent"
+      "id_status": "permanent",
+      "legacy_player_id": "KVL-P-000412"
     },
     "identity": {
       "name_ko": "벨리코 마슐로비치",
@@ -7261,13 +7426,14 @@
   },
   {
     "system": {
-      "player_id": "KVL-P-000413",
+      "player_id": "KVL-I-000413",
       "display_code": "Serbia-20070804",
       "created_at": "2026-07-13",
       "updated_at": "2026-07-13",
       "status": "active",
       "data_confidence": "reviewed",
-      "id_status": "permanent"
+      "id_status": "permanent",
+      "legacy_player_id": "KVL-P-000413"
     },
     "identity": {
       "name_ko": "부크 쿨피나츠",
@@ -7305,13 +7471,14 @@
   },
   {
     "system": {
-      "player_id": "KVL-P-000414",
+      "player_id": "KVL-I-000414",
       "display_code": "Serbia-19980423",
       "created_at": "2026-07-13",
       "updated_at": "2026-07-13",
       "status": "active",
       "data_confidence": "reviewed",
-      "id_status": "permanent"
+      "id_status": "permanent",
+      "legacy_player_id": "KVL-P-000414"
     },
     "identity": {
       "name_ko": "부크 토도로비치",
@@ -7349,13 +7516,14 @@
   },
   {
     "system": {
-      "player_id": "KVL-P-000415",
+      "player_id": "KVL-I-000415",
       "display_code": "Serbia-20031024",
       "created_at": "2026-07-13",
       "updated_at": "2026-07-13",
       "status": "active",
       "data_confidence": "reviewed",
-      "id_status": "permanent"
+      "id_status": "permanent",
+      "legacy_player_id": "KVL-P-000415"
     },
     "identity": {
       "name_ko": "부카신 리스티치",
@@ -7393,13 +7561,14 @@
   },
   {
     "system": {
-      "player_id": "KVL-P-000416",
+      "player_id": "KVL-I-000416",
       "display_code": "Serbia-19991220",
       "created_at": "2026-07-13",
       "updated_at": "2026-07-13",
       "status": "active",
       "data_confidence": "reviewed",
-      "id_status": "permanent"
+      "id_status": "permanent",
+      "legacy_player_id": "KVL-P-000416"
     },
     "identity": {
       "name_ko": "자르코 우비파립",
@@ -7437,13 +7606,14 @@
   },
   {
     "system": {
-      "player_id": "KVL-P-000417",
+      "player_id": "KVL-I-000417",
       "display_code": "Slovenia-19860423",
       "created_at": "2026-07-13",
       "updated_at": "2026-07-13",
       "status": "active",
       "data_confidence": "reviewed",
-      "id_status": "permanent"
+      "id_status": "permanent",
+      "legacy_player_id": "KVL-P-000417"
     },
     "identity": {
       "name_ko": "알렌 파옌크",
@@ -7481,13 +7651,14 @@
   },
   {
     "system": {
-      "player_id": "KVL-P-000418",
+      "player_id": "KVL-I-000418",
       "display_code": "Slovenia-20040609",
       "created_at": "2026-07-13",
       "updated_at": "2026-07-13",
       "status": "active",
       "data_confidence": "reviewed",
-      "id_status": "permanent"
+      "id_status": "permanent",
+      "legacy_player_id": "KVL-P-000418"
     },
     "identity": {
       "name_ko": "그레가 오크로글리치",
@@ -7525,13 +7696,14 @@
   },
   {
     "system": {
-      "player_id": "KVL-P-000419",
+      "player_id": "KVL-I-000419",
       "display_code": "Slovenia-19951224",
       "created_at": "2026-07-13",
       "updated_at": "2026-07-13",
       "status": "active",
       "data_confidence": "reviewed",
-      "id_status": "permanent"
+      "id_status": "permanent",
+      "legacy_player_id": "KVL-P-000419"
     },
     "identity": {
       "name_ko": "얀 코자메르니크",
@@ -7569,13 +7741,14 @@
   },
   {
     "system": {
-      "player_id": "KVL-P-000420",
+      "player_id": "KVL-I-000420",
       "display_code": "Slovenia-19920614",
       "created_at": "2026-07-13",
       "updated_at": "2026-07-13",
       "status": "active",
       "data_confidence": "reviewed",
-      "id_status": "permanent"
+      "id_status": "permanent",
+      "legacy_player_id": "KVL-P-000420"
     },
     "identity": {
       "name_ko": "야니 코바치치",
@@ -7613,13 +7786,14 @@
   },
   {
     "system": {
-      "player_id": "KVL-P-000421",
+      "player_id": "KVL-I-000421",
       "display_code": "Slovenia-20030626",
       "created_at": "2026-07-13",
       "updated_at": "2026-07-13",
       "status": "active",
       "data_confidence": "reviewed",
-      "id_status": "permanent"
+      "id_status": "permanent",
+      "legacy_player_id": "KVL-P-000421"
     },
     "identity": {
       "name_ko": "얀즈 야네즈 크르지치",
@@ -7657,13 +7831,14 @@
   },
   {
     "system": {
-      "player_id": "KVL-P-000422",
+      "player_id": "KVL-I-000422",
       "display_code": "Slovenia-20051012",
       "created_at": "2026-07-13",
       "updated_at": "2026-07-13",
       "status": "active",
       "data_confidence": "reviewed",
-      "id_status": "permanent"
+      "id_status": "permanent",
+      "legacy_player_id": "KVL-P-000422"
     },
     "identity": {
       "name_ko": "요슈트 크르지치",
@@ -7701,13 +7876,14 @@
   },
   {
     "system": {
-      "player_id": "KVL-P-000423",
+      "player_id": "KVL-I-000423",
       "display_code": "Slovenia-20020610",
       "created_at": "2026-07-13",
       "updated_at": "2026-07-13",
       "status": "active",
       "data_confidence": "reviewed",
-      "id_status": "permanent"
+      "id_status": "permanent",
+      "legacy_player_id": "KVL-P-000423"
     },
     "identity": {
       "name_ko": "클레멘 센",
@@ -7745,13 +7921,14 @@
   },
   {
     "system": {
-      "player_id": "KVL-P-000424",
+      "player_id": "KVL-I-000424",
       "display_code": "Slovenia-20050113",
       "created_at": "2026-07-13",
       "updated_at": "2026-07-13",
       "status": "active",
       "data_confidence": "reviewed",
-      "id_status": "permanent"
+      "id_status": "permanent",
+      "legacy_player_id": "KVL-P-000424"
     },
     "identity": {
       "name_ko": "루카 마로브트",
@@ -7789,13 +7966,14 @@
   },
   {
     "system": {
-      "player_id": "KVL-P-000425",
+      "player_id": "KVL-I-000425",
       "display_code": "Slovenia-20060505",
       "created_at": "2026-07-13",
       "updated_at": "2026-07-13",
       "status": "active",
       "data_confidence": "reviewed",
-      "id_status": "permanent"
+      "id_status": "permanent",
+      "legacy_player_id": "KVL-P-000425"
     },
     "identity": {
       "name_ko": "네이츠 나이디치",
@@ -7833,13 +8011,14 @@
   },
   {
     "system": {
-      "player_id": "KVL-P-000426",
+      "player_id": "KVL-I-000426",
       "display_code": "Slovenia-20041014",
       "created_at": "2026-07-13",
       "updated_at": "2026-07-13",
       "status": "active",
       "data_confidence": "reviewed",
-      "id_status": "permanent"
+      "id_status": "permanent",
+      "legacy_player_id": "KVL-P-000426"
     },
     "identity": {
       "name_ko": "닉 무야노비치",
@@ -7877,13 +8056,14 @@
   },
   {
     "system": {
-      "player_id": "KVL-P-000427",
+      "player_id": "KVL-I-000427",
       "display_code": "Slovenia-20101115",
       "created_at": "2026-07-13",
       "updated_at": "2026-07-13",
       "status": "active",
       "data_confidence": "reviewed",
-      "id_status": "permanent"
+      "id_status": "permanent",
+      "legacy_player_id": "KVL-P-000427"
     },
     "identity": {
       "name_ko": "오즈비 슬라틴셰크",
@@ -7921,13 +8101,14 @@
   },
   {
     "system": {
-      "player_id": "KVL-P-000428",
+      "player_id": "KVL-I-000428",
       "display_code": "Slovenia-20040421",
       "created_at": "2026-07-13",
       "updated_at": "2026-07-13",
       "status": "active",
       "data_confidence": "reviewed",
-      "id_status": "permanent"
+      "id_status": "permanent",
+      "legacy_player_id": "KVL-P-000428"
     },
     "identity": {
       "name_ko": "로크 브라츠코",
@@ -7965,13 +8146,14 @@
   },
   {
     "system": {
-      "player_id": "KVL-P-000429",
+      "player_id": "KVL-I-000429",
       "display_code": "Slovenia-20020117",
       "created_at": "2026-07-13",
       "updated_at": "2026-07-13",
       "status": "active",
       "data_confidence": "reviewed",
-      "id_status": "permanent"
+      "id_status": "permanent",
+      "legacy_player_id": "KVL-P-000429"
     },
     "identity": {
       "name_ko": "로크 모지치",
@@ -8009,13 +8191,14 @@
   },
   {
     "system": {
-      "player_id": "KVL-P-000430",
+      "player_id": "KVL-I-000430",
       "display_code": "Slovenia-19960503",
       "created_at": "2026-07-13",
       "updated_at": "2026-07-13",
       "status": "active",
       "data_confidence": "reviewed",
-      "id_status": "permanent"
+      "id_status": "permanent",
+      "legacy_player_id": "KVL-P-000430"
     },
     "identity": {
       "name_ko": "사쇼 슈탈레카르",
@@ -8053,13 +8236,14 @@
   },
   {
     "system": {
-      "player_id": "KVL-P-000431",
+      "player_id": "KVL-I-000431",
       "display_code": "Slovenia-19880903",
       "created_at": "2026-07-13",
       "updated_at": "2026-07-13",
       "status": "active",
       "data_confidence": "reviewed",
-      "id_status": "permanent"
+      "id_status": "permanent",
+      "legacy_player_id": "KVL-P-000431"
     },
     "identity": {
       "name_ko": "티네 우르나우트",
@@ -8097,13 +8281,14 @@
   },
   {
     "system": {
-      "player_id": "KVL-P-000432",
+      "player_id": "KVL-I-000432",
       "display_code": "Slovenia-19951114",
       "created_at": "2026-07-13",
       "updated_at": "2026-07-13",
       "status": "active",
       "data_confidence": "reviewed",
-      "id_status": "permanent"
+      "id_status": "permanent",
+      "legacy_player_id": "KVL-P-000432"
     },
     "identity": {
       "name_ko": "톤체크 슈테른",
@@ -8141,13 +8326,14 @@
   },
   {
     "system": {
-      "player_id": "KVL-P-000433",
+      "player_id": "KVL-I-000433",
       "display_code": "Slovenia-19980509",
       "created_at": "2026-07-13",
       "updated_at": "2026-07-13",
       "status": "active",
       "data_confidence": "reviewed",
-      "id_status": "permanent"
+      "id_status": "permanent",
+      "legacy_player_id": "KVL-P-000433"
     },
     "identity": {
       "name_ko": "우로시 플라닌시치",
@@ -8185,13 +8371,14 @@
   },
   {
     "system": {
-      "player_id": "KVL-P-000434",
+      "player_id": "KVL-I-000434",
       "display_code": "Slovenia-20090929",
       "created_at": "2026-07-13",
       "updated_at": "2026-07-13",
       "status": "active",
       "data_confidence": "reviewed",
-      "id_status": "permanent"
+      "id_status": "permanent",
+      "legacy_player_id": "KVL-P-000434"
     },
     "identity": {
       "name_ko": "발렌틴 프레단",
@@ -8229,13 +8416,14 @@
   },
   {
     "system": {
-      "player_id": "KVL-P-000435",
+      "player_id": "KVL-I-000435",
       "display_code": "Türkiye-19990329",
       "created_at": "2026-07-13",
       "updated_at": "2026-07-13",
       "status": "active",
       "data_confidence": "reviewed",
-      "id_status": "permanent"
+      "id_status": "permanent",
+      "legacy_player_id": "KVL-P-000435"
     },
     "identity": {
       "name_ko": "아디스 라굼지야",
@@ -8273,13 +8461,14 @@
   },
   {
     "system": {
-      "player_id": "KVL-P-000436",
+      "player_id": "KVL-I-000436",
       "display_code": "Türkiye-19990608",
       "created_at": "2026-07-13",
       "updated_at": "2026-07-13",
       "status": "active",
       "data_confidence": "reviewed",
-      "id_status": "permanent"
+      "id_status": "permanent",
+      "legacy_player_id": "KVL-P-000436"
     },
     "identity": {
       "name_ko": "아흐메트 사메트 발타즈",
@@ -8317,13 +8506,14 @@
   },
   {
     "system": {
-      "player_id": "KVL-P-000437",
+      "player_id": "KVL-I-000437",
       "display_code": "Türkiye-20010915",
       "created_at": "2026-07-13",
       "updated_at": "2026-07-13",
       "status": "active",
       "data_confidence": "reviewed",
-      "id_status": "permanent"
+      "id_status": "permanent",
+      "legacy_player_id": "KVL-P-000437"
     },
     "identity": {
       "name_ko": "아흐메트 튀메르",
@@ -8361,13 +8551,14 @@
   },
   {
     "system": {
-      "player_id": "KVL-P-000438",
+      "player_id": "KVL-I-000438",
       "display_code": "Türkiye-19990729",
       "created_at": "2026-07-13",
       "updated_at": "2026-07-13",
       "status": "active",
       "data_confidence": "reviewed",
-      "id_status": "permanent"
+      "id_status": "permanent",
+      "legacy_player_id": "KVL-P-000438"
     },
     "identity": {
       "name_ko": "베디르한 뷜뷜",
@@ -8405,13 +8596,14 @@
   },
   {
     "system": {
-      "player_id": "KVL-P-000439",
+      "player_id": "KVL-I-000439",
       "display_code": "Türkiye-20040729",
       "created_at": "2026-07-13",
       "updated_at": "2026-07-13",
       "status": "active",
       "data_confidence": "reviewed",
-      "id_status": "permanent"
+      "id_status": "permanent",
+      "legacy_player_id": "KVL-P-000439"
     },
     "identity": {
       "name_ko": "베르크 딜멘레르",
@@ -8449,13 +8641,14 @@
   },
   {
     "system": {
-      "player_id": "KVL-P-000440",
+      "player_id": "KVL-I-000440",
       "display_code": "Türkiye-19980703",
       "created_at": "2026-07-13",
       "updated_at": "2026-07-13",
       "status": "active",
       "data_confidence": "reviewed",
-      "id_status": "permanent"
+      "id_status": "permanent",
+      "legacy_player_id": "KVL-P-000440"
     },
     "identity": {
       "name_ko": "베르카이 바이락타르",
@@ -8493,13 +8686,14 @@
   },
   {
     "system": {
-      "player_id": "KVL-P-000441",
+      "player_id": "KVL-I-000441",
       "display_code": "Türkiye-19920224",
       "created_at": "2026-07-13",
       "updated_at": "2026-07-13",
       "status": "active",
       "data_confidence": "reviewed",
-      "id_status": "permanent"
+      "id_status": "permanent",
+      "legacy_player_id": "KVL-P-000441"
     },
     "identity": {
       "name_ko": "베이툴라 하티포글루",
@@ -8537,13 +8731,14 @@
   },
   {
     "system": {
-      "player_id": "KVL-P-000442",
+      "player_id": "KVL-I-000442",
       "display_code": "Türkiye-20010101",
       "created_at": "2026-07-13",
       "updated_at": "2026-07-13",
       "status": "active",
       "data_confidence": "reviewed",
-      "id_status": "permanent"
+      "id_status": "permanent",
+      "legacy_player_id": "KVL-P-000442"
     },
     "identity": {
       "name_ko": "자페르 키르킷",
@@ -8581,13 +8776,14 @@
   },
   {
     "system": {
-      "player_id": "KVL-P-000443",
+      "player_id": "KVL-I-000443",
       "display_code": "Türkiye-20020301",
       "created_at": "2026-07-13",
       "updated_at": "2026-07-13",
       "status": "active",
       "data_confidence": "reviewed",
-      "id_status": "permanent"
+      "id_status": "permanent",
+      "legacy_player_id": "KVL-P-000443"
     },
     "identity": {
       "name_ko": "에페 바이람",
@@ -8625,13 +8821,14 @@
   },
   {
     "system": {
-      "player_id": "KVL-P-000444",
+      "player_id": "KVL-I-000444",
       "display_code": "Türkiye-20040711",
       "created_at": "2026-07-13",
       "updated_at": "2026-07-13",
       "status": "active",
       "data_confidence": "reviewed",
-      "id_status": "permanent"
+      "id_status": "permanent",
+      "legacy_player_id": "KVL-P-000444"
     },
     "identity": {
       "name_ko": "괴크첸 윅셀",
@@ -8669,13 +8866,14 @@
   },
   {
     "system": {
-      "player_id": "KVL-P-000445",
+      "player_id": "KVL-I-000445",
       "display_code": "Türkiye-20030101",
       "created_at": "2026-07-13",
       "updated_at": "2026-07-13",
       "status": "active",
       "data_confidence": "reviewed",
-      "id_status": "permanent"
+      "id_status": "permanent",
+      "legacy_player_id": "KVL-P-000445"
     },
     "identity": {
       "name_ko": "힐미 샤힌",
@@ -8713,13 +8911,14 @@
   },
   {
     "system": {
-      "player_id": "KVL-P-000446",
+      "player_id": "KVL-I-000446",
       "display_code": "Türkiye-20010816",
       "created_at": "2026-07-13",
       "updated_at": "2026-07-13",
       "status": "active",
       "data_confidence": "reviewed",
-      "id_status": "permanent"
+      "id_status": "permanent",
+      "legacy_player_id": "KVL-P-000446"
     },
     "identity": {
       "name_ko": "카안 귀르뷔즈",
@@ -8757,13 +8956,14 @@
   },
   {
     "system": {
-      "player_id": "KVL-P-000447",
+      "player_id": "KVL-I-000447",
       "display_code": "Türkiye-19950522",
       "created_at": "2026-07-13",
       "updated_at": "2026-07-13",
       "status": "active",
       "data_confidence": "reviewed",
-      "id_status": "permanent"
+      "id_status": "permanent",
+      "legacy_player_id": "KVL-P-000447"
     },
     "identity": {
       "name_ko": "마르코 마티치",
@@ -8801,13 +9001,14 @@
   },
   {
     "system": {
-      "player_id": "KVL-P-000448",
+      "player_id": "KVL-I-000448",
       "display_code": "Türkiye-20010518",
       "created_at": "2026-07-13",
       "updated_at": "2026-07-13",
       "status": "active",
       "data_confidence": "reviewed",
-      "id_status": "permanent"
+      "id_status": "permanent",
+      "legacy_player_id": "KVL-P-000448"
     },
     "identity": {
       "name_ko": "미르자 라굼지야",
@@ -8845,13 +9046,14 @@
   },
   {
     "system": {
-      "player_id": "KVL-P-000449",
+      "player_id": "KVL-I-000449",
       "display_code": "Türkiye-19930101",
       "created_at": "2026-07-13",
       "updated_at": "2026-07-13",
       "status": "active",
       "data_confidence": "reviewed",
-      "id_status": "permanent"
+      "id_status": "permanent",
+      "legacy_player_id": "KVL-P-000449"
     },
     "identity": {
       "name_ko": "무라트 예니파자르",
@@ -8889,13 +9091,14 @@
   },
   {
     "system": {
-      "player_id": "KVL-P-000450",
+      "player_id": "KVL-I-000450",
       "display_code": "Türkiye-20070310",
       "created_at": "2026-07-13",
       "updated_at": "2026-07-13",
       "status": "active",
       "data_confidence": "reviewed",
-      "id_status": "permanent"
+      "id_status": "permanent",
+      "legacy_player_id": "KVL-P-000450"
     },
     "identity": {
       "name_ko": "외메르잔 부락 카라한",
@@ -8933,13 +9136,14 @@
   },
   {
     "system": {
-      "player_id": "KVL-P-000246",
+      "player_id": "KVL-I-000246",
       "display_code": "USA-20030729",
       "created_at": "2026-07-13",
       "updated_at": "2026-07-13",
       "status": "active",
       "data_confidence": "reviewed",
-      "id_status": "permanent"
+      "id_status": "permanent",
+      "legacy_player_id": "KVL-P-000246"
     },
     "identity": {
       "name_ko": "앤드루 로완",
@@ -8977,13 +9181,14 @@
   },
   {
     "system": {
-      "player_id": "KVL-P-000238",
+      "player_id": "KVL-I-000238",
       "display_code": "USA-20060420",
       "created_at": "2026-07-13",
       "updated_at": "2026-07-13",
       "status": "active",
       "data_confidence": "reviewed",
-      "id_status": "permanent"
+      "id_status": "permanent",
+      "legacy_player_id": "KVL-P-000238"
     },
     "identity": {
       "name_ko": "콜 하트키",
@@ -9021,13 +9226,14 @@
   },
   {
     "system": {
-      "player_id": "KVL-P-000240",
+      "player_id": "KVL-I-000240",
       "display_code": "USA-19890824",
       "created_at": "2026-07-13",
       "updated_at": "2026-07-13",
       "status": "active",
       "data_confidence": "reviewed",
-      "id_status": "permanent"
+      "id_status": "permanent",
+      "legacy_player_id": "KVL-P-000240"
     },
     "identity": {
       "name_ko": "에릭 쇼지",
@@ -9065,13 +9271,14 @@
   },
   {
     "system": {
-      "player_id": "KVL-P-000239",
+      "player_id": "KVL-I-000239",
       "display_code": "USA-20011129",
       "created_at": "2026-07-13",
       "updated_at": "2026-07-13",
       "status": "active",
       "data_confidence": "reviewed",
-      "id_status": "permanent"
+      "id_status": "permanent",
+      "legacy_player_id": "KVL-P-000239"
     },
     "identity": {
       "name_ko": "이선 챔플린",
@@ -9109,13 +9316,14 @@
   },
   {
     "system": {
-      "player_id": "KVL-P-000244",
+      "player_id": "KVL-I-000244",
       "display_code": "USA-19990108",
       "created_at": "2026-07-13",
       "updated_at": "2026-07-13",
       "status": "active",
       "data_confidence": "reviewed",
-      "id_status": "permanent"
+      "id_status": "permanent",
+      "legacy_player_id": "KVL-P-000244"
     },
     "identity": {
       "name_ko": "가브리엘 가르시아",
@@ -9153,13 +9361,14 @@
   },
   {
     "system": {
-      "player_id": "KVL-P-000237",
+      "player_id": "KVL-I-000237",
       "display_code": "USA-19980503",
       "created_at": "2026-07-13",
       "updated_at": "2026-07-13",
       "status": "active",
       "data_confidence": "reviewed",
-      "id_status": "permanent"
+      "id_status": "permanent",
+      "legacy_player_id": "KVL-P-000237"
     },
     "identity": {
       "name_ko": "제이크 헤인스",
@@ -9197,13 +9406,14 @@
   },
   {
     "system": {
-      "player_id": "KVL-P-000231",
+      "player_id": "KVL-I-000231",
       "display_code": "USA-19950915",
       "created_at": "2026-07-13",
       "updated_at": "2026-07-13",
       "status": "active",
       "data_confidence": "reviewed",
-      "id_status": "permanent"
+      "id_status": "permanent",
+      "legacy_player_id": "KVL-P-000231"
     },
     "identity": {
       "name_ko": "제프리 젠드릭 II",
@@ -9241,13 +9451,14 @@
   },
   {
     "system": {
-      "player_id": "KVL-P-000243",
+      "player_id": "KVL-I-000243",
       "display_code": "USA-19970318",
       "created_at": "2026-07-13",
       "updated_at": "2026-07-13",
       "status": "active",
       "data_confidence": "reviewed",
-      "id_status": "permanent"
+      "id_status": "permanent",
+      "legacy_player_id": "KVL-P-000243"
     },
     "identity": {
       "name_ko": "조던 유어트",
@@ -9285,13 +9496,14 @@
   },
   {
     "system": {
-      "player_id": "KVL-P-000233",
+      "player_id": "KVL-I-000233",
       "display_code": "USA-19950518",
       "created_at": "2026-07-13",
       "updated_at": "2026-07-13",
       "status": "active",
       "data_confidence": "reviewed",
-      "id_status": "permanent"
+      "id_status": "permanent",
+      "legacy_player_id": "KVL-P-000233"
     },
     "identity": {
       "name_ko": "카일 다고스티노",
@@ -9329,13 +9541,14 @@
   },
   {
     "system": {
-      "player_id": "KVL-P-000230",
+      "player_id": "KVL-I-000230",
       "display_code": "USA-19870418",
       "created_at": "2026-07-13",
       "updated_at": "2026-07-13",
       "status": "active",
       "data_confidence": "reviewed",
-      "id_status": "permanent"
+      "id_status": "permanent",
+      "legacy_player_id": "KVL-P-000230"
     },
     "identity": {
       "name_ko": "매튜 앤더슨",
@@ -9373,13 +9586,14 @@
   },
   {
     "system": {
-      "player_id": "KVL-P-000242",
+      "player_id": "KVL-I-000242",
       "display_code": "USA-19960602",
       "created_at": "2026-07-13",
       "updated_at": "2026-07-13",
       "status": "active",
       "data_confidence": "reviewed",
-      "id_status": "permanent"
+      "id_status": "permanent",
+      "legacy_player_id": "KVL-P-000242"
     },
     "identity": {
       "name_ko": "매튜 크니게",
@@ -9417,13 +9631,14 @@
   },
   {
     "system": {
-      "player_id": "KVL-P-000241",
+      "player_id": "KVL-I-000241",
       "display_code": "USA-20001017",
       "created_at": "2026-07-13",
       "updated_at": "2026-07-13",
       "status": "active",
       "data_confidence": "reviewed",
-      "id_status": "permanent"
+      "id_status": "permanent",
+      "legacy_player_id": "KVL-P-000241"
     },
     "identity": {
       "name_ko": "메릭 맥헨리",
@@ -9461,13 +9676,14 @@
   },
   {
     "system": {
-      "player_id": "KVL-P-000234",
+      "player_id": "KVL-I-000234",
       "display_code": "USA-19930508",
       "created_at": "2026-07-13",
       "updated_at": "2026-07-13",
       "status": "active",
       "data_confidence": "reviewed",
-      "id_status": "permanent"
+      "id_status": "permanent",
+      "legacy_player_id": "KVL-P-000234"
     },
     "identity": {
       "name_ko": "미카 크리스텐슨",
@@ -9505,13 +9721,14 @@
   },
   {
     "system": {
-      "player_id": "KVL-P-000236",
+      "player_id": "KVL-I-000236",
       "display_code": "USA-19970416",
       "created_at": "2026-07-13",
       "updated_at": "2026-07-13",
       "status": "active",
       "data_confidence": "reviewed",
-      "id_status": "permanent"
+      "id_status": "permanent",
+      "legacy_player_id": "KVL-P-000236"
     },
     "identity": {
       "name_ko": "미카 마아",
@@ -9549,13 +9766,14 @@
   },
   {
     "system": {
-      "player_id": "KVL-P-000245",
+      "player_id": "KVL-I-000245",
       "display_code": "USA-19940727",
       "created_at": "2026-07-13",
       "updated_at": "2026-07-13",
       "status": "active",
       "data_confidence": "reviewed",
-      "id_status": "permanent"
+      "id_status": "permanent",
+      "legacy_player_id": "KVL-P-000245"
     },
     "identity": {
       "name_ko": "마이클 마시먼",
@@ -9593,13 +9811,14 @@
   },
   {
     "system": {
-      "player_id": "KVL-P-000235",
+      "player_id": "KVL-I-000235",
       "display_code": "USA-19920305",
       "created_at": "2026-07-13",
       "updated_at": "2026-07-13",
       "status": "active",
       "data_confidence": "reviewed",
-      "id_status": "permanent"
+      "id_status": "permanent",
+      "legacy_player_id": "KVL-P-000235"
     },
     "identity": {
       "name_ko": "테일러 애버릴",
@@ -9637,13 +9856,14 @@
   },
   {
     "system": {
-      "player_id": "KVL-P-000232",
+      "player_id": "KVL-I-000232",
       "display_code": "USA-19970410",
       "created_at": "2026-07-13",
       "updated_at": "2026-07-13",
       "status": "active",
       "data_confidence": "reviewed",
-      "id_status": "permanent"
+      "id_status": "permanent",
+      "legacy_player_id": "KVL-P-000232"
     },
     "identity": {
       "name_ko": "토리 디팔코",
@@ -9681,13 +9901,14 @@
   },
   {
     "system": {
-      "player_id": "KVL-P-000247",
+      "player_id": "KVL-I-000247",
       "display_code": "USA-20040712",
       "created_at": "2026-07-13",
       "updated_at": "2026-07-13",
       "status": "active",
       "data_confidence": "reviewed",
-      "id_status": "permanent"
+      "id_status": "permanent",
+      "legacy_player_id": "KVL-P-000247"
     },
     "identity": {
       "name_ko": "재커리 라마",

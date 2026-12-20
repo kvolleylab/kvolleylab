@@ -74,7 +74,7 @@ test('Different Fukatsu with same #3 do not merge and exact verified club/Volley
  assert.ok(f.every(x=>x.number==='#3'));assert.ok(f.every(x=>x.count===1));
  const y=m.rows.find(p=>p.en==='Yuki Ishikawa');
  assert.ok(y);assert.equal(y.dob,'1995-12-11');assert.equal(y.club,'Ziraat Bankkart Ankara');
- assert.equal(y.directBox,'https://volleybox.net/yuki-ishikawa-p705');assert.match(y.KVLProfile,/^player\.html\?id=KVL-P-\d{6}$/);
+ assert.equal(y.directBox,'https://volleybox.net/yuki-ishikawa-p705');assert.match(y.KVLProfile,/^player\.html\?id=KVL-I-\d{6}$/);
  assert.equal(y.matches.length,2);
  assert.equal(y.clubCountry,'Türkiye','Verified 2026-27 club country must accompany the selected club');
  assert.equal(y.clubLeague,'SMS Grup Efeler Ligi');
@@ -424,7 +424,7 @@ test('All countries, genders and years render their own source matches and never
   assert.ok(m.total>0,key);
   assert.equal(m.sourceTotal,index.snapshots.filter(s=>s.country_code===code&&s.gender===gender&&s.year===Number(year)).reduce((n,s)=>n+s.player_count,0),key);
   assert.equal(m.rows.reduce((n,p)=>n+p.count,0),m.sourceTotal,key);
-  assert.ok(m.rows.every(p=>!p.KVLProfile||/^player\.html\?id=KVL-P-\d{6}$/.test(p.KVLProfile)),key);
+  assert.ok(m.rows.every(p=>!p.KVLProfile||/^player\.html\?id=KVL-I-\d{6}$/.test(p.KVLProfile)),key);
  }
  const japan=scope('JPN','women');
  const vnl=index.snapshots.find(s=>s.snapshot_id==='vnl-women-2026:JPN');

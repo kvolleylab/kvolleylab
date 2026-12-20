@@ -875,6 +875,22 @@
       "total_krw": 270000000
     },
     {
+      "contract_source": "",
+      "gender": "남",
+      "last_change_source": "https://kovo.co.kr/news/official-notices/158242",
+      "last_status": "registration",
+      "latest_change_date": "2026-10-27",
+      "name": "이준",
+      "number": "13",
+      "option_krw": null,
+      "position": "아웃사이드히터",
+      "registration_source": "https://kovo.co.kr/news/official-notices/158242",
+      "salary_date": "",
+      "salary_krw": null,
+      "team": "대한항공",
+      "total_krw": null
+    },
+    {
       "contract_source": "https://kovo.co.kr/news/official-notices/155577",
       "gender": "남",
       "last_change_source": "https://kovo.co.kr/news/official-notices/155577",
@@ -1021,13 +1037,13 @@
     {
       "contract_source": "https://kovo.co.kr/news/official-notices/155577",
       "gender": "남",
-      "last_change_source": "https://kovo.co.kr/news/official-notices/155577",
-      "last_status": "first_registration",
-      "latest_change_date": "2026-06-30",
+      "last_change_source": "https://kovo.co.kr/news/official-notices/157686",
+      "last_status": "position_change",
+      "latest_change_date": "2026-10-17",
       "name": "김영태",
       "number": "27",
       "option_krw": 16000000,
-      "position": "아웃사이드히터",
+      "position": "미들블로커",
       "registration_source": "https://kovo.co.kr/news/official-notices/155577",
       "salary_date": "2026-06-30",
       "salary_krw": 24000000,
@@ -4698,9 +4714,11 @@
       "157638-01",
       "157683-01",
       "157684-01",
+      "157686-01",
       "157693-01",
       "157694-01",
       "157881-01",
+      "158242-01",
       "158324-01",
       "158324-02",
       "158324-03",
@@ -4747,24 +4765,8 @@
       "160546-01",
       "161588-01"
     ],
-    "applied_events": 99,
+    "applied_events": 101,
     "blocked_events": [
-      {
-        "event_id": "157686-01",
-        "kind": "position_change",
-        "name": "김영태 (수련선수)",
-        "notice_id": 157686,
-        "reason": "change_target_not_found",
-        "source_url": "https://kovo.co.kr/news/official-notices/157686"
-      },
-      {
-        "event_id": "158242-01",
-        "kind": "other_player_notice",
-        "name": "이 준",
-        "notice_id": 158242,
-        "reason": "not_verified",
-        "source_url": "https://kovo.co.kr/news/official-notices/158242"
-      },
       {
         "event_id": "158318-01",
         "kind": "free_agent",
@@ -4916,7 +4918,7 @@
       {
         "gender": "남",
         "team": "대한항공",
-        "total": 21
+        "total": 22
       },
       {
         "gender": "남",
@@ -4974,7 +4976,7 @@
         "total": 23
       }
     ],
-    "total": 289,
+    "total": 290,
     "training_registration_updates": [
       {
         "event_id": "160137-01",
