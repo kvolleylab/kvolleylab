@@ -76,6 +76,21 @@
       "url": "https://www.newsis.com/view/NISX20261213_0003906882"
     },
     {
+      "candidate_id": "KVL-NEWS-1b4c959ebebdd0674daff203",
+      "feed_url": "https://www.mk.co.kr/rss/71000001/",
+      "first_seen_at": "2026-12-20T02:46:17.440440+00:00",
+      "may_update_player_master": false,
+      "published_at": "",
+      "published_at_raw": "Sat, 19 Dec 2026 14:31:02 +09:00",
+      "publisher": "매일경제",
+      "revision_id": "b1e693ca7f41f0cc196ac1645708e0d1e6f81db0b6b45c433fd8f962e4a26249",
+      "source_id": "KVL-SRC-RSS-MK-SPORTS",
+      "source_type": "publisher_rss",
+      "status": "unverified_report",
+      "title": "러셀·실바, V-리그 2라운드 MVP 선정",
+      "url": "https://www.mk.co.kr/news/sports/12238359"
+    },
+    {
       "candidate_id": "KVL-NEWS-21c8d85f3ab141360a4edb53",
       "feed_url": "https://www.newsis.com/RSS/sports.xml",
       "first_seen_at": "2026-11-20T18:40:54.843918+00:00",
@@ -209,6 +224,21 @@
       "status": "unverified_report",
       "title": "케트진스키·왕빈·킨델라 등 프로배구 '새 얼굴' 데뷔전 눈도장",
       "url": "https://www.newsis.com/view/NISX20261102_0003851298"
+    },
+    {
+      "candidate_id": "KVL-NEWS-6745ca1312a0174f54aba5c1",
+      "feed_url": "https://www.newsis.com/RSS/sports.xml",
+      "first_seen_at": "2026-12-20T02:46:17.440440+00:00",
+      "may_update_player_master": false,
+      "published_at": "2026-12-19T13:50:32+09:00",
+      "published_at_raw": "Sat, 19 Dec 2026 13:50:32 +0900",
+      "publisher": "뉴시스",
+      "revision_id": "75d76f442274e9e0c2f1135e83b0c7230f43085eb84684274b4c2b055a29702c",
+      "source_id": "KVL-SRC-RSS-NEWSIS-SPORTS",
+      "source_type": "publisher_rss",
+      "status": "unverified_report",
+      "title": "GS칼텍스 선두 이끈 실바, V-리그 2라운드 MVP…남자부는 러셀",
+      "url": "https://www.newsis.com/view/NISX20261219_0003915953"
     },
     {
       "candidate_id": "KVL-NEWS-68d9dea7c690994a52e164c3",
@@ -599,6 +629,21 @@
       "status": "unverified_report",
       "title": "여자배구 GS칼텍스, 3-0 완승으로 현대건설 3연패 빠뜨려",
       "url": "https://www.newsis.com/view/NISX20261111_0003864490"
+    },
+    {
+      "candidate_id": "KVL-NEWS-e873c98e6212e8eb71655b6e",
+      "feed_url": "https://www.newsis.com/RSS/sports.xml",
+      "first_seen_at": "2026-12-20T02:46:17.440440+00:00",
+      "may_update_player_master": false,
+      "published_at": "2026-12-19T09:53:06+09:00",
+      "published_at_raw": "Sat, 19 Dec 2026 09:53:06 +0900",
+      "publisher": "뉴시스",
+      "revision_id": "bdf63d8f855344de185a015c5189dcd9f8793a0c06dc8ff0f89eb148fdcec8dd",
+      "source_id": "KVL-SRC-RSS-NEWSIS-SPORTS",
+      "source_type": "publisher_rss",
+      "status": "unverified_report",
+      "title": "'돌풍' 한국전력 쫓는 현대캐피탈·대한항공…여자배구는 '구관이 명관'",
+      "url": "https://www.newsis.com/view/NISX20261219_0003915847"
     },
     {
       "candidate_id": "KVL-NEWS-f79643567cbe23d33e6b0b3a",
