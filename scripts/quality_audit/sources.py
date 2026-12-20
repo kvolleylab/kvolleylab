@@ -84,7 +84,53 @@ def official_row(raw, kind, mapping=None, local=()):
     return result
 
 
-def official_checks(local, fetch=bridge.read_public_json):
+def recheck_finals(local, previous, observed, results):
+    """Only extend status coverage for independently verified, expired rolling observations."""
+    pending = {f['entity'] for f in (previous or {}).get('findings', {}).values()
+               if f.get('check_id') == 'official:observed' and f.get('rule') == 'SOURCE_STATUS'
+               and f.get('expected') == 'live' and f.get('verification') == 'CONFIRMED'}
+    if not pending:
+        return
+    import kovo_vleague_source as league
+    for gender, division in [('men', 'MALE'), ('women', 'FEMALE')]:
+        targets = [m for m in local if m['id'] + ':status' in pending and m['id'] not in observed
+                   and m['gender'] == gender and m['season_id'] == 'v-league-' + league.CONTEXT.season
+                   and m['status'] == 'final' and m.get('source_key')]
+        if not targets:
+            continue
+        scope = 'official:final-recheck:' + gender
+        stamp = now_kst()
+        try:
+            rows, _ = league.read_gender_schedule(league.PublicClient(timeout=10, retries=1), season=league.CONTEXT.season,
+                                                  gender=division, observed_at=stamp)
+            matched = []
+            for m in targets:
+                if sum(x['id'] == m['id'] or x.get('source_key') == m['source_key'] for x in local) != 1:
+                    continue
+                candidates = [x for x in rows if x['source_key'] == m['source_key']]
+                if len(candidates) != 1:
+                    continue
+                r = candidates[0]
+                if (r['status'] == 'final' and r['gender'] == division and r['date'] == m['date']
+                        and str(r['round']) + '라운드' == m['stage']
+                        and r['home']['name'] == m['home_name'] and r['away']['name'] == m['away_name']
+                        and r['sets'] and dict(r['sets_won'], sets=r['sets']) == m['score']):
+                    matched.append(m['id'] + ':status')
+            observed_check = next(c for c in results if c['id'] == 'official:observed')
+            if not observed_check['complete']:
+                matched = []
+            evidence = check(scope, 'PASS' if len(matched) == len(targets) else 'NOT VERIFIED',
+                             count=len(matched), covered=matched,
+                             note=f'공식 종료 경기 재검증 {len(matched)}/{len(targets)} (상태만)')
+            evidence.update(source_checked_at=stamp, source_url=league.schedule_url(league.CONTEXT.season, division))
+            observed_check['covered_entities'].extend(matched)
+            results.append(evidence)
+        except Exception as exc:
+            results.append(check(scope, 'NOT VERIFIED', complete=False, operational=True,
+                                 note='공식 종료 경기 재검증 보류: ' + type(exc).__name__))
+
+
+def official_checks(local, fetch=bridge.read_public_json, *, previous=None):
     results, combined, conflicted, unmapped, evidence_urls = [], {}, set(), 0, {}
     for kind, path in [('main', bridge.SOURCE_PATHS[2]), ('female', bridge.SOURCE_PATHS[0]),
                        ('ended', bridge.SOURCE_PATHS[1])]:
@@ -108,6 +154,8 @@ def official_checks(local, fetch=bridge.read_public_json):
     results.append(compare_matches(local, [dict(r, source_url=evidence_urls[k]) for k, r in combined.items() if k not in conflicted],
         'official:observed', source_url='https://kovo.co.kr/games/v-leagues/schedules',
         checked_at=now_kst(), complete=False))
+    if not unmapped and all(c['outcome'] == 'PASS' for c in results[:3]):
+        recheck_finals(local, previous, combined, results)
     if conflicted or unmapped:
         results.append(check('official:identity-coverage', 'NOT VERIFIED', count=len(conflicted) + unmapped,
                              note='미연결 또는 관측 간 상충 경기; 임의 매칭/결과 확정 금지'))
