@@ -117,8 +117,9 @@ test('isolated professional links never grant a global ID or accept an unrelated
     assert.notEqual(links.find(x=>x.player_id===row.id).name_ko,row.q.name);
   }
   const m=structuredClone(men);
-  const conflict=m.KAL.players.find(x=>x.playerId==='KVL-P-001620');
-  if (conflict) {
+  const conflict=m.KAL.players.find(x=>x.playerId==='KVL-P-001827');
+  assert.ok(conflict);
+  {
     conflict.lastChangeSource=url+'999999';
     assert.ok(!evaluate(m).rows.find(x=>x.q===conflict).profilePath);
   }
@@ -166,11 +167,12 @@ test('reviewed pro split keeps original national owners and canonical birth date
   assert.deepEqual(again.aliases,result.aliases);
   const dates=new Map([['KVL-P-001608','1988-04-19'],['KVL-P-001513','2006-04-24']]);
   const unique=new Set();
+  assert.equal(result.aliases.size,26);
   for(const [old,id] of result.aliases){
     assert.ok(!unique.has(id));
     unique.add(id);
     const original=links.find(n=>n.player_id===old);
-    const row=result.rows.find(r=>r.q.playerId===old);
+    const row=result.rows.find(r=>r.q.playerId===id);
     assert.equal(row.playerId,id);
     assert.equal(row.profilePath,'player.html?id='+id);
     assert.notEqual(original.name_ko,row.q.name);
@@ -194,8 +196,8 @@ test('reviewed pro split keeps original national owners and canonical birth date
   }
 });
 test('target conflicts and changed national evidence keep legacy identities separate',()=>{
-  const row=v=>v.rows.find(r=>r.q.playerId==='KVL-P-001620');
-  if(!row(evaluate()))return;
+  const row=v=>v.rows.find(r=>r.q.playerId==='KVL-P-001827');
+  assert.ok(row(evaluate()));
   const other={player_id:'KVL-P-001827',name_ko:'Other'};
   assert.ok(!row(evaluate(men,women,links.concat(other))).playerId);
   assert.ok(!row(evaluate(men,women,links,source.concat({system:{player_id:other.player_id}}))).playerId);
