@@ -14,6 +14,29 @@ const read=async url=>{
  assert.ok(r.ok,'Public source HTTP '+r.status+' for '+url);
  return r.json();
 };
+// Require exactly the release references checked out by this workflow.
+function releaseAssets(html){
+ const refs=new Map();
+ const tags=html.replace(/<!--[\s\S]*?-->/g,'').match(/<(?:script|link)\b[^>]*>/gi)||[];
+ for(const name of ['teams-directory-v1.css','team-roster-standard-v1.css','teams-directory-v1.js',
+   'pro-league-roster-v1.js','vleague-draft-bridge-v1.js','vleague-profile-enrichment-v1.js',
+   'vleague-roster-v2.js','team-roster-standard-v1.js','pro-current-master-v1.js','international-unified-roster-v1.js']){
+  const css=name.endsWith('.css'),file='assets/'+(css?'css':'js')+'/kvl-'+name;
+  const urls=tags.map(t=>css?t.match(/^<link\b[^>]*?\shref=["']([^"']+)["']/i)?.[1]
+                            :t.match(/^<script\b[^>]*?\ssrc=["']([^"']+)["']/i)?.[1])
+    .filter(url=>url?.split(/[?#]/)[0]===file);
+  assert.equal(urls.length,1,'Missing or duplicate '+file);
+  assert.match(urls[0].slice(file.length),/^\?v=[\w.-]+$/,'Invalid release '+file);
+  refs.set(name,urls[0]);
+ }
+ return refs;
+}
+const expected=releaseAssets(fs.readFileSync(path.join(__dirname,'../teams.html'),'utf8'));
+function verifyRelease(html){
+ const actual=releaseAssets(html);
+ for(const [name,url] of expected)assert.equal(actual.get(name),url,'Release mismatch '+name);
+ return actual.get('teams-directory-v1.css');
+}
 async function ready(){
  let last='';
  for(let i=0;i<18;i++){
@@ -21,18 +44,11 @@ async function ready(){
    const r=await fetch(BASE+'/teams.html?release='+encodeURIComponent(sha)+'-'+i,{cache:'no-store',signal:AbortSignal.timeout(12000)});
    const html=r.ok?await r.text():'';
    if(html.includes('id="ktdGrid"')&&html.includes('kvl-teams-directory-v1.js')){
-    const href=html.match(/href="(assets\/css\/kvl-teams-directory-v1\.css[^"]*)"/)?.[1];
+    const href=verifyRelease(html);
     if(href){
      const cssResponse=await fetch(BASE+'/'+href,{cache:'no-store',signal:AbortSignal.timeout(12000)});
      const css=cssResponse.ok?await cssResponse.text():'';
-     if(html.includes('20261120-grid-v1-logo-hide-20261125-card-click-v1')&&html.includes('20261124-svlogos-v1-metadata-v1-profile-v1-common-v3-card-click-v1')
-        &&html.includes('kvl-pro-league-roster-v1.js?v=20261126-flags-v1-rsv2-common-v3')
-        &&html.includes('kvl-team-roster-standard-v1.css?v=20261126-international-popup-v1-common-v3')
-        &&html.includes('kvl-vleague-draft-bridge-v1.js?v=20261126-metadata-v1')
-        &&html.includes('kvl-vleague-profile-enrichment-v1.js?v=20261126-profile-v1')
-        &&html.includes('kvl-vleague-roster-v2.js?v=20261126-profile-v1-common-v3'
-        )&&html.includes('kvl-team-roster-standard-v1.js?v=20261123-club-country-flags-v2-rsv2-common-v3')
-        &&css.includes('Team directory density v1')&&css.includes('kvl-home-hero-pc-v01.webp')&&css.includes('kvl-home-hero-mobile-v01.webp')){
+     if(css.includes('Team directory density v1')&&css.includes('kvl-home-hero-pc-v01.webp')&&css.includes('kvl-home-hero-mobile-v01.webp')){
        const [staff,sv]=await Promise.all([
         read('data/team-rosters/v-league/coaches-2026-27.json'),
         read('data/team-rosters/sv-league/index-v1.json')
@@ -330,7 +346,7 @@ async function verifyKEPMetadata(browser,width){
    await closeProPopup(page);
    await page.locator('[data-choice="'+no+'/'+name+'"] .kvlrv2-name').click();
    const detail=page.locator('.kvlrv2-detail');
-   assert.equal(await detail.locator('.kvlrv2-profile-head h3').innerText(),name);
+   assert.equal(await detail.locator('.kvl-cpp-name h3').innerText(),name);
    if(high)assert.ok((await detail.locator('.kvlrv2-schools').innerText()).includes(high));
    if(university)assert.ok((await detail.locator('.kvlrv2-schools').innerText()).includes(university));
    if(!high&&!university)assert.equal(await detail.locator('.kvlrv2-schools').count(),0);
@@ -389,4 +405,5 @@ async function main(){
   console.error(result.error);process.exitCode=1;
  }
 }
-main();
+if(require.main===module)main();
+module.exports={verifyRelease};

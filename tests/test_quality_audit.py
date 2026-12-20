@@ -4,10 +4,11 @@ import json
 from pathlib import Path
 import tempfile
 import unittest
+from unittest.mock import patch
 
 from scripts.quality_audit.core import assessed, check, finding, reconcile, public_finding, stable_id
 from scripts.quality_audit import checks
-from scripts.quality_audit.sources import official_checks, official_row, master_rows, drive_checks, MASTER_COLUMNS
+from scripts.quality_audit.sources import official_checks, recheck_finals, official_row, master_rows, drive_checks, MASTER_COLUMNS
 from scripts.quality_audit.issues import decode_issue, issue_body, plan, publish_allowed, publish, add_pipeline_status
 
 TIME = '2026-10-30T09:00:00+09:00'
@@ -197,6 +198,51 @@ class Lifecycle(unittest.TestCase):
         state['findings'][f['id']] = safe
         result, _ = reconcile([check('security:json', 'PASS', covered=[secret])], state, at=TIME)
         self.assertEqual(result['findings'][f['id']]['verification'], 'RESOLVED')
+
+
+class FinalRecheck(unittest.TestCase):
+    def setUp(self):
+        self.mid = 'VL2627-M-019'
+        self.entity = self.mid + ':status'
+        self.local = dict(id=self.mid, gender='men', season_id='v-league-2026-27',
+                          status='final', date='2026-11-21', stage='1라운드',
+                          source_key='023:001:MALE:37', home_name='A', away_name='B',
+                          score=dict(home=3, away=0, sets=[dict(home=25, away=20)] * 3))
+        self.row = dict(status='final', date=self.local['date'], round=1, gender='MALE',
+                        home=dict(name='A'), away=dict(name='B'), source_key=self.local['source_key'],
+                        sets_won=dict(home=3, away=0), sets=self.local['score']['sets'])
+        self.old = finding('SOURCE_STATUS', 'official:observed', self.entity,
+                           severity='P1', actual='scheduled', expected='live')
+        self.previous = {'findings': {self.old['id']: self.old}}
+
+    def run_check(self, rows, observed=(), error=None, outcome='PASS'):
+        results = [check('official:observed', outcome, covered=['other:status'])]
+        with patch('kovo_vleague_source.read_gender_schedule', return_value=(rows, {}), side_effect=error) as read:
+            recheck_finals([self.local], self.previous, observed, results)
+            self.assertEqual(read.call_count, 0 if observed else 1)
+        registry, _ = reconcile(results, self.previous)
+        return registry['findings'][self.old['id']]['verification']
+
+    def test_exact_final(self):
+        self.assertEqual(self.run_check([self.row]), 'RESOLVED')
+
+    def test_conflict_or_missing_evidence(self):
+        for rows in [[], [self.row, self.row], [dict(self.row, sets=[])],
+                     [dict(self.row, home=dict(name='B'))], [dict(self.row, date='2026-11-22')],
+                     [dict(self.row, source_key='different')], [dict(self.row, status='live')],
+                     [dict(self.row, sets_won=dict(home=0, away=3))]]:
+            with self.subTest(rows=rows):
+                self.assertEqual(self.run_check(rows), 'CONFIRMED')
+
+    def test_no_bypass(self):
+        self.assertEqual(self.run_check([self.row], observed={self.mid}), 'CONFIRMED')
+        self.assertEqual(self.run_check([], error=TimeoutError()), 'CONFIRMED')
+        self.assertEqual(self.run_check([self.row], outcome='NOT VERIFIED'), 'CONFIRMED')
+
+    def test_rolling_failure_skips_recheck(self):
+        with patch('kovo_vleague_source.read_gender_schedule') as read:
+            official_checks([self.local], fetch=lambda path: 1 / 0, previous=self.previous)
+            read.assert_not_called()
 
 
 class SourceAndSecurity(unittest.TestCase):

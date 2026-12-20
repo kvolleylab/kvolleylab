@@ -343,7 +343,8 @@ def normalized_local(config, data):
                  season_id=season_id,
                  home_name=names.get(m['home'].get('code')),
                  away_name=names.get(m['away'].get('code')), stage=m.get('stage'),
-                 status=match_state(m), score=m.get('score')) for m in data['matches']]
+                 status=match_state(m), score=m.get('score'),
+                 source_key=m.get('officialSourceKey')) for m in data['matches']]
 
 
 def publication_records(records):
