@@ -47,10 +47,17 @@ test('six owner-reviewed names use the exact existing IDs and affiliations',()=>
  assert.deepEqual(current.slice(0,old.length),old);assert.equal(current.length-old.length,6);
  for(const c of approved){const entry=current.find(x=>x.player_id===c.player_id&&x.changed_at==='2026-10-24');assert.equal(entry.before,c.before);assert.equal(entry.after,c.after);assert.equal(entry.review_status,'approved_by_project_owner');assert.equal(entry.source_urls.length,2)}
 });
-test('all active source records retain every field except the six names, reviewed Inha spelling and explicit timestamps',()=>{
+const universityNames=new Map([['KVL-P-000010',['박건빈','박경빈']],['KVL-P-000165',['신주우','신준우']]]);
+test('active records retain every field except approved names and timestamps',()=>{
  for(const f of ['data/master/player_master.json','data/master/player_master_229_v2.json']){
   const before=JSON.parse(original(f)),after=json(f);assert.equal(after.length,before.length);
   for(let i=0;i<before.length;i++){const b=before[i],a=structuredClone(after[i]),c=byId.get(b.system.player_id);
+   if(f.endsWith('229_v2.json')&&universityNames.has(b.system.player_id)){
+    const [oldName,newName]=universityNames.get(b.system.player_id);
+    for(const key of ['name_ko','name_native']){
+     assert.equal(b.identity[key],oldName);assert.equal(a.identity[key],newName);a.identity[key]=oldName;
+    }
+   }
    if(b.system.player_id==='KVL-P-000009'){
     assert.equal(b.identity.birth_date,'2006-03-11');
     for(const key of ['name_ko','name_native']){
@@ -64,7 +71,30 @@ test('all active source records retain every field except the six names, reviewe
   const before=JSON.parse(original(f)),after=json(f);assert.equal(after.players.length,before.players.length);for(let i=0;i<before.players.length;i++){const b=before.players[i],a=after.players[i];if(b.id==='KVL-P-001462'){assert.equal(a.name,'이소민');a.name=b.name}}assert.deepEqual(after,before,f)
  }
  for(const f of ['data/competitions/university-league-men-2026/rosters.json','data/competitions/university-league-women-2026/rosters.json']){
-  const before=JSON.parse(original(f)),after=json(f);for(const [team,g]of Object.entries(before)){for(let i=0;i<(g.players||[]).length;i++){const b=g.players[i],a=after[team].players[i],c=byId.get(b.playerId);if(c){assert.equal(a.name,c.after);assert.equal(a.en,c.after);a.name=b.name;a.en=b.en}}}assert.deepEqual(after,before,f)
+  const before=JSON.parse(original(f)),after=json(f);
+  // Restore only the four reviewed U-League strings before the full historical comparison.
+  if(f==='data/competitions/university-league-men-2026/rosters.json'){
+   for(const [team,id,number,oldName,newName] of [
+    ['INHA','KVL-P-000010',6,'박건빈','박경빈'],
+    ['CHOSUN','KVL-P-000165',15,'신주우','신준우'],
+   ]){
+    const matches=after[team].players.filter(p=>p.playerId===id);
+    assert.equal(matches.length,1);
+    const player=matches[0];
+    assert.equal(player.number,number);
+    for(const key of ['name','en']){
+     assert.equal(player[key],newName);
+     player[key]=oldName;
+    }
+   }
+  }
+  for(const [team,g] of Object.entries(before)){
+   for(let i=0;i<(g.players||[]).length;i++){
+    const b=g.players[i],a=after[team].players[i],c=byId.get(b.playerId);
+    if(c){assert.equal(a.name,c.after);assert.equal(a.en,c.after);a.name=b.name;a.en=b.en}
+   }
+  }
+  assert.deepEqual(after,before,f);
  }
 });
 test('only six reviewed applicant links change; original 99 links and remaining 12 holds are retained',()=>{
@@ -79,13 +109,20 @@ test('only six reviewed applicant links change; original 99 links and remaining 
  assert.deepEqual(rows,snapshot);assert.equal(joined.length,117);assert.equal(joined.filter(r=>r.selection.status==='selected').length,34);
  for(let i=0;i<rows.length;i++){const {selection,application_status,application_update,...facts}=joined[i],{selection:oldSelection,application_status:oldStatus,...originalFacts}=rows[i];assert.deepEqual(facts,originalFacts);}
 });
-test('actual combined catalog changes exactly six names and preserves all 1842 IDs and other identity/history fields',async()=>{
+test('actual combined catalog changes six reviewed and two university names and preserves all 1842 IDs and other identity/history fields',async()=>{
  // Keep the historical 1,842-player source list and normalization identical
  // on both sides. The live workspace is exercised independently below.
  const historical=f=>f==='data/national/player_id_links_v1.json'?original(f):read(f);
  const b=await app(original,original),a=await app(historical,original);try{
   assert.equal(a.catalog.length,1842);assert.equal(new Set(a.catalog.map(p=>p.playerId)).size,1842);assert.equal(a.catalog.length,b.catalog.length);let changed=0;
-  for(let i=0;i<b.catalog.length;i++){const old=b.catalog[i],now=structuredClone(a.catalog[i]),c=byId.get(old.playerId);if(c){assert.equal(old.nameKo,c.before);assert.equal(now.nameKo,c.after);assert.equal(now.school,c.school);now.nameKo=old.nameKo;changed++}assert.deepEqual(now,old,old.playerId)}assert.equal(changed,6);
+  for(let i=0;i<b.catalog.length;i++){const old=b.catalog[i],now=structuredClone(a.catalog[i]),c=byId.get(old.playerId);if(c){assert.equal(old.nameKo,c.before);assert.equal(now.nameKo,c.after);assert.equal(now.school,c.school);now.nameKo=old.nameKo;changed++}
+   if(universityNames.has(old.playerId)){
+    const [before,after]=universityNames.get(old.playerId);
+    assert.equal(old.nameKo,before);assert.equal(now.nameKo,after);now.nameKo=before;changed++;
+   }
+   assert.deepEqual(now,old,old.playerId)
+  }
+  assert.equal(changed,8);
  }finally{a.close();b.close()}
 });
 for(const historical of [true,false]){

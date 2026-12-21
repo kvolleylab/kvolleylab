@@ -1430,27 +1430,16 @@
       "access_level": "PUBLIC",
       "record_status": "VERIFIED",
       "source_ids": [
-        "SRC-DOM-UNIV-2026-CHOSUN-001",
-        "SRC-DOM-UNIV-2026-CHUNGNAM-001",
-        "SRC-DOM-UNIV-2026-GYEONGSANG-001",
-        "SRC-DOM-UNIV-2026-HANYANG-001",
-        "SRC-DOM-UNIV-2026-HONAM-001",
-        "SRC-DOM-UNIV-2026-HONGIK-001",
-        "SRC-DOM-UNIV-2026-INHA-001",
-        "SRC-DOM-UNIV-2026-JOONGBU-001",
-        "SRC-DOM-UNIV-2026-KYONGGI-001",
-        "SRC-DOM-UNIV-2026-KYUNGHEE-001",
-        "SRC-DOM-UNIV-2026-KYUNGIL-001",
-        "SRC-DOM-UNIV-2026-MOKPO-001",
-        "SRC-DOM-UNIV-2026-MYONGJI-001",
-        "SRC-DOM-UNIV-2026-SKKU-001",
-        "SRC-DOM-UNIV-2026-WOOSUK-001",
-        "https://github.com/kvolleylab/kvolleylab/pull/498/commits/446b3bff59e50f1004871bc2086e64c8023ebbf9"
+        "KVL-OWNER-CONFIRMED-IDENTITY-20261203",
+        "KVL-BRANCH-SOURCE-CORRECTION-35-20261203",
+        "KVL-UNIVERSITY-ROSTER-V7-2026",
+        "KVL-COMMON-IDENTITY-229-20261215",
+        "KVL-OWNER-PUBLIC-UNIVERSITY-229-20261215"
       ],
-      "verified_at": "2026-12-20",
-      "sha256": "91de1d29e6af628a703ec308e4fb0f647dba94f8b8fd54857da15878b26d90be",
-      "review_note": "#498 공개 검수 승인. 대학 원장 여광우 한글명 정정. 기존 000009 유지.",
-      "reviewed_commit": "446b3bff59e50f1004871bc2086e64c8023ebbf9"
+      "verified_at": "2026-12-15",
+      "sha256": "9475d8c02e22b8a7988629a480d5d125f1506082801d5ac0fd40bef671284ac2",
+      "evidence": "docs/quality-audit/UNIVERSITY_EVIDENCE_20261215.md",
+      "review_note": "소유자가 승인한 현재 남자 대학 마스터 229명에 한정한다. 이름 정정 8건 및 체중 1건 공란 유지. 다른 파일·후속 버전·운영 배포 제외."
     },
     "data/master/player_master_international_v1.json": {
       "access_level": "PUBLIC",
@@ -1535,6 +1524,21 @@
       "sha256": "bc24fe2a190a96a0fb52d88089335d693d48f194d62264d4a86d9d50e83f1d0a",
       "review_note": "#498 공개 검수 승인. 국제선수 221명 이력 연결 ID 분리. 기존 사건 번호와 내용 보존.",
       "reviewed_commit": "446b3bff59e50f1004871bc2086e64c8023ebbf9"
+    },
+    "data/competitions/university-league-men-2026/rosters.json": {
+      "access_level": "PUBLIC",
+      "record_status": "VERIFIED",
+      "source_ids": [
+        "KVL-COMP-000002",
+        "data/master/player_master_229_v2.json",
+        "sha256:9475d8c02e22b8a7988629a480d5d125f1506082801d5ac0fd40bef671284ac2",
+        "KVL-P-000010",
+        "KVL-P-000165"
+      ],
+      "verified_at": "2026-12-15",
+      "sha256": "814da8f4231fbc060e01b235296ada8d4a9450d9eaaf423c775d56a2133a39a4",
+      "evidence": "docs/quality-audit/ULEAGUE_NAME_REVIEW_20261215.md",
+      "review_note": "PR #476 인하대 6번 박경빈·조선대 15번 신준우의 name 및 en 정정 2건에 한해 소유자가 변경 검수 등록을 승인했다. 229명 전체 공개 등급, 원장 쓰기, 후속 버전과 운영 배포는 제외한다."
     }
   }
 }
