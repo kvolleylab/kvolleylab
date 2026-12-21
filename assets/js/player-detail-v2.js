@@ -23,12 +23,12 @@ function mergePlayers(groups){const map=new Map();groups.flat().forEach(p=>{cons
 Promise.all([
  Promise.all(masterSources.map(loadMasterSource)).then(mergePlayers),
  loadJson(nationalLinksUrl,true),
- loadJson(timelineUrl,true),loadJson(observationUrl,true),loadJson(competitionUrl,true),
+ loadJson('data/timeline/pro-2026-27.json',true),loadJson(timelineUrl,true),loadJson(observationUrl,true),loadJson(competitionUrl,true),
  Promise.all(participantUrls.map(url=>loadJson(url,true).then(data=>Array.isArray(data)?{participants:data}:data||{participants:[]}))),
  window.KVLVLeagueDraftBridgeV1?.load().catch(e=>{console.warn('Source-verified rookie profiles unavailable',e);return null})||Promise.resolve(null),
  loadJson('data/competitions/v-league-men-2026-27/rosters.json',true),
  loadJson('data/competitions/v-league-women-2026-27/rosters.json',true)
-]).then(([masterPlayers,nationalLinks,timelines,observations,competitions,participantSets,bridge,men,women])=>{
+]).then(([masterPlayers,nationalLinks,historyRows,timelines,observations,competitions,participantSets,bridge,men,women])=>{
  const api=window.KVLVLeagueDraftBridgeV1;
  const rookies=bridge&&api?api.activeProfiles(masterPlayers,bridge,men,women):[];
  for(const athlete of rookies){
@@ -60,9 +60,22 @@ Promise.all([
   :players.find(x=>x.system?.player_id===id)||players.find(x=>name&&((x.identity?.name_ko||'').toLowerCase()===name.toLowerCase()||(x.identity?.name_en||'').toLowerCase()===name.toLowerCase()));
  const pid=p?.system?.player_id;
  window.KVL_PROFILE_CONTEXT={id:pid||'',level:p?.system?.competition_level||'',scope:conflicting?scope:''};
- render(p,conflicting?[]:(timelines.find(t=>t.player_id===pid)?.events||[]),conflicting?[]:observations.filter(o=>o.player_id===pid&&o.visibility==='public'&&o.status!=='deleted'),competitions,participantSets);
+ const career=conflicting?[]:[...(timelines.find(t=>t.player_id===pid)?.events||[])];
+ if(!conflicting && p && Array.isArray(historyRows) && /^KVL-P-\d{6}$/.test(pid)){
+  for(const row of historyRows){
+   if(row?.player_id!==pid)continue;
+   const source=row.source_ids?.[0];
+   if(!/^\d+$/.test(source)||row.event_id!==pid+'-KOVO-'+source||!/^\d{4}-\d{2}-\d{2}$/.test(row.notice_date))continue;
+   career.push({start_date:row.notice_date,team:row.team,note:row.note,kovoNotice:source});
+  }
+ }
+ render(p,career,conflicting?[]:observations.filter(o=>o.player_id===pid&&o.visibility==='public'&&o.status!=='deleted'),competitions,participantSets);
 }).catch(err=>{console.error(err);area.innerHTML='<div class="pd-empty">선수 데이터를 불러오지 못했습니다.</div>'});
-function renderTimeline(events){if(!events.length)return'';return[...events].sort((a,b)=>String(b.start_date||b.year||'').localeCompare(String(a.start_date||a.year||''))).map(e=>{const period=e.end_date?`${val(e.start_date,e.year)} ~ ${e.end_date}`:`${val(e.start_date,e.year)} ~ 현재`;return`<div class="pd-timeline-item"><div class="pd-timeline-year">${esc(period)}</div><div><strong>${esc(e.team||e.organization||e.title||'-')}</strong><div>${esc([e.position,e.note].filter(Boolean).join(' · '))}</div></div></div>`}).join('')}
+function renderTimeline(events){if(!events.length)return'';return[...events].sort((a,b)=>String(b.start_date||b.year||'').localeCompare(String(a.start_date||a.year||''))).map(e=>{
+ if(e.kovoNotice && /^\d+$/.test(e.kovoNotice)){
+  return `<div class="pd-timeline-item"><div class="pd-timeline-year">${esc(e.start_date)} 공시</div><div><strong>${esc(e.team)}</strong><div>${esc(e.note)} · <a href="https://kovo.co.kr/news/official-notices/${e.kovoNotice}" target="_blank" rel="noopener noreferrer">KOVO 원문</a></div></div></div>`;
+ }
+ const period=e.end_date?`${val(e.start_date,e.year)} ~ ${e.end_date}`:`${val(e.start_date,e.year)} ~ 현재`;return`<div class="pd-timeline-item"><div class="pd-timeline-year">${esc(period)}</div><div><strong>${esc(e.team||e.organization||e.title||'-')}</strong><div>${esc([e.position,e.note].filter(Boolean).join(' · '))}</div></div></div>`}).join('')}
 function renderObservations(notes){if(!notes.length)return'';return[...notes].sort((a,b)=>String(b.observed_at||'').localeCompare(String(a.observed_at||''))).map(n=>`<div class="pd-observation"><div class="pd-observation-head"><strong>${esc(val(n.observed_at,'날짜 미상'))}</strong>${n.competition_id?`<span>${esc(n.competition_id)}</span>`:''}</div>${n.summary?`<p>${esc(n.summary)}</p>`:''}</div>`).join('')}
 function renderRosterHistory(p){const rows=Array.isArray(p.roster_history)?p.roster_history:[];if(rows.length<2)return'';return[...rows].sort((a,b)=>String(a.competition_start||a.competition_date||'').localeCompare(String(b.competition_start||b.competition_date||''))).map((r,index,arr)=>{const prev=arr[index-1];const heightChange=prev&&Number(r.height_cm)&&Number(prev.height_cm)?Number(r.height_cm)-Number(prev.height_cm):null;const change=heightChange===null?'':heightChange===0?'변화 없음':`${heightChange>0?'+':''}${heightChange}cm`;return`<div class="pd-history-row"><div><strong>${esc(r.competition_name||r.competition_id||'-')}</strong><small>${esc(r.competition_start||r.competition_date||'')}</small></div><span>${r.jersey_number!==undefined&&r.jersey_number!==''?`#${esc(r.jersey_number)}`:'-'}</span><span>${esc(primaryPosition(r.position_primary||r.position))}</span><span>${r.height_cm?`${esc(r.height_cm)}cm`:'-'}</span><span class="pd-change">${esc(change)}</span><span>${esc(r.school_name||'')}</span></div>`}).join('')}
 function renderAchievements(p){const awards=Array.isArray(p.awards)?p.awards:Array.isArray(p.achievements)?p.achievements:[];if(!awards.length)return'';return`<article class="pd-card pd-section"><h2>수상 경력</h2><div class="pd-list">${awards.map(a=>`<div>${esc(typeof a==='string'?a:[a.year,a.competition,a.title||a.award].filter(Boolean).join(' · '))}</div>`).join('')}</div></article>`}
