@@ -79,6 +79,14 @@ def inventory(root):
                            note='기존 권한/스케줄은 변경하지 않음. 쓰기 권한은 용도 검수 후보')
 
 
+def workflow_syntax(rows):
+    # A pending write-permission review is independent of parsing these files.
+    parsed = [row['path'] for row in rows if 'syntax' not in row]
+    outcome = 'FAIL' if len(parsed) != len(rows) else 'PASS' if rows else 'NOT VERIFIED'
+    return check('workflow-yaml', outcome, count=len(rows), covered=parsed,
+                 note='문법 분석에 성공한 파일만 이전 문법 오류 해소 근거로 인정')
+
+
 def regression(root):
     results = []
     # Some existing tests emit validation JSON. Run those unchanged in a disposable copy.
@@ -175,7 +183,7 @@ def run(root, *, live=False, core_tests=False, ui=False, master_input=None, prev
         except (OSError, ValueError, TypeError):
             checks.append(check('players:' + path, 'NOT VERIFIED', note='원장 입력 검증 실패'))
     try:
-        inv, c = inventory(root); checks.append(c)
+        inv, c = inventory(root); checks.extend([c, workflow_syntax(inv)])
     except ImportError:
         inv = []; checks.append(check('workflow-safety', 'NOT VERIFIED', note='PyYAML 의존성 미설치'))
     checks.append(rules.paths_check(root))

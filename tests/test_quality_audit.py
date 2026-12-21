@@ -25,6 +25,35 @@ def sample():
     return config, data
 
 
+class WorkflowSyntaxCoverage(unittest.TestCase):
+    def test_only_successful_reparse_resolves_syntax_errors(self):
+        from scripts.quality_audit.runner import inventory, workflow_syntax
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            folder = root / '.github/workflows'
+            folder.mkdir(parents=True)
+            a, b = folder / 'a.yml', folder / 'b.yml'
+            a.write_text('jobs: [')
+            b.write_text('jobs: [')
+            _, failed = inventory(root)
+            previous, _ = reconcile([failed])
+            a.write_text('permissions: {contents: write}\njobs: {}')
+            b.unlink()
+            rows, review = inventory(root)
+            self.assertEqual(review['outcome'], 'NOT VERIFIED')
+            state, _ = reconcile([review, workflow_syntax(rows)], previous)
+            def status(rule, name):
+                key = stable_id(rule, 'workflow-safety', '.github/workflows/' + name)
+                return state['findings'][key]['verification']
+            self.assertEqual(status('WORKFLOW_YAML', 'a.yml'), 'RESOLVED')
+            self.assertEqual(status('WORKFLOW_YAML', 'b.yml'), 'CONFIRMED')
+            self.assertEqual(status('WORKFLOW_WRITE_REVIEW', 'a.yml'), 'SUSPECTED')
+            a.write_text('jobs: [')
+            rows, review = inventory(root)
+            state, _ = reconcile([review, workflow_syntax(rows)], state)
+            self.assertEqual(status('WORKFLOW_YAML', 'a.yml'), 'CONFIRMED')
+
+
 class MatchRules(unittest.TestCase):
     def test_normal_pass(self):
         c, d = sample()

@@ -132,6 +132,8 @@ def reconcile(checks, previous=None, *, at=None, commit='UNKNOWN', run_id=None):
         if fid in seen or old['verification'] == 'RESOLVED':
             continue
         c = coverage.get(old['check_id'])
+        if old['check_id'] == 'workflow-safety' and old['rule'] == 'WORKFLOW_YAML':
+            c = coverage.get('workflow-yaml')
         if c and old['entity'] in c['covered_entities']:
             old.update(verification='RESOLVED', processing='RESOLVED', resolved_at=at,
                        last_seen=at, github_sha=commit, last_run=run_id)
