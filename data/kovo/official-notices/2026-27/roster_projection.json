@@ -99,13 +99,13 @@
     {
       "contract_source": "https://kovo.co.kr/news/official-notices/155580",
       "gender": "남",
-      "last_change_source": "https://kovo.co.kr/news/official-notices/155580",
-      "last_status": "first_registration",
-      "latest_change_date": "2026-06-30",
+      "last_change_source": "https://kovo.co.kr/news/official-notices/162049",
+      "last_status": "position_change",
+      "latest_change_date": "2026-12-21",
       "name": "나웅진",
       "number": "9",
       "option_krw": 13000000,
-      "position": "아웃사이드히터",
+      "position": "아포짓(OP)",
       "registration_source": "https://kovo.co.kr/news/official-notices/155580",
       "salary_date": "2026-06-30",
       "salary_krw": 45000000,
@@ -4763,9 +4763,10 @@
       "160339-01",
       "160524-01",
       "160546-01",
-      "161588-01"
+      "161588-01",
+      "162049-01"
     ],
-    "applied_events": 101,
+    "applied_events": 102,
     "blocked_events": [
       {
         "event_id": "158318-01",

@@ -1389,8 +1389,8 @@
     "statusLabel": "등록 공시 기준 19명",
     "sourceId": "KVL-SRC-VLEAGUE-2026-27-ROSTER-20261028",
     "rosterKind": "season-notice-snapshot",
-    "asOf": "2026-11-30",
-    "sourceUrl": "https://kovo.co.kr/news/official-notices/160546",
+    "asOf": "2026-12-21",
+    "sourceUrl": "https://kovo.co.kr/news/official-notices/162049",
     "sourceLinkLabel": "KOVO 공식 공시",
     "players": [
       {
@@ -1523,7 +1523,7 @@
         "number": 9,
         "name": "나웅진",
         "en": "NA WOONG JIN",
-        "position": "OH",
+        "position": "아포짓(OP)",
         "heightCm": 195,
         "dob": "2002-05-22",
         "nationality": "대한민국",
@@ -1532,13 +1532,13 @@
         "volleybox": null,
         "sourceId": "KVL-SRC-VLEAGUE-2026-27-ROSTER-20261028",
         "registrationSource": "https://kovo.co.kr/news/official-notices/155580",
-        "lastChangeSource": "https://kovo.co.kr/news/official-notices/155580",
+        "lastChangeSource": "https://kovo.co.kr/news/official-notices/162049",
         "registrationDate": "2026-06-30",
         "recordStatus": "reviewed-notice-snapshot",
         "profileLinkStatus": "canonical-created",
         "profileBasis": "reviewed-season-master",
         "sourceNote": "소속·등번호·포지션은 시즌 등록 공시 기준. 기본 프로필은 기존 검수자료 및 공식 미디어가이드 참고이며 현재 측정값과 다를 수 있습니다.",
-        "currentProjectionStatus": "first_registration"
+        "currentProjectionStatus": "position_change"
       },
       {
         "number": 10,
