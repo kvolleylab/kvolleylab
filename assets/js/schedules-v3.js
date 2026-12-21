@@ -24,7 +24,7 @@ const matchUrl=g=>`match.html?id=${encodeURIComponent(g.id)}`;
 function localParts(g){const m=META[g.place];if(state.timeMode!=='local'||!m)return{date:g.date,time:g.time};const[y,mo,d]=g.date.split('-').map(Number),[h,min]=g.time.split(':').map(Number),utc=new Date(Date.UTC(y,mo-1,d,h-9,min)),parts=new Intl.DateTimeFormat('en-CA',{timeZone:m.tz,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false}).formatToParts(utc),get=t=>parts.find(p=>p.type===t)?.value||'';return{date:`${get('year')}-${get('month')}-${get('day')}`,time:`${get('hour')}:${get('minute')}`}}
 const displayDate=g=>localParts(g).date,displayTime=g=>localParts(g).time;
 const teamAllowed=g=>!state.teams.size||state.teams.has(g.home)||state.teams.has(g.away);
-function filteredGames(month,day){const date=`${month.year}-${String(month.month).padStart(2,'0')}-${String(day).padStart(2,'0')}`;return matches.filter(g=>displayDate(g)===date&&(!state.week||g.week===state.week)&&state.places.has(g.place)&&teamAllowed(g))}
+function filteredGames(month,day){const date=`${month.year}-${String(month.month).padStart(2,'0')}-${String(day).padStart(2,'0')}`;return matches.filter(g=>displayDate(g)===date&&(!state.week||g.week===state.week)&&state.places.has(g.place)&&teamAllowed(g)).sort((a,b)=>displayTime(a).localeCompare(displayTime(b)))}
 const visiblePlaces=()=>state.week?WEEK_PLACES[state.week]:Object.keys(META);
 function monthIndexForDate(date){const ym=date.slice(0,7);return Math.max(0,months.findIndex(m=>`${m.year}-${String(m.month).padStart(2,'0')}`===ym))}
 function venueMonth(place){const hit=matches.find(g=>g.place===place);return hit?monthIndexForDate(state.timeMode==='local'?localParts(hit).date:hit.date):state.month}

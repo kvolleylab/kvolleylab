@@ -13,6 +13,7 @@ import tempfile
 
 from . import checks as rules
 from .core import check, assessed, finding, now_kst, reconcile, public_finding, render_markdown
+from .retirement_v2 import committed_retirement_check
 from .sources import official_checks, drive_checks, deployed_checks
 
 CORE_TESTS = [
@@ -179,7 +180,12 @@ def run(root, *, live=False, core_tests=False, ui=False, master_input=None, prev
         inv = []; checks.append(check('workflow-safety', 'NOT VERIFIED', note='PyYAML 의존성 미설치'))
     checks.append(rules.paths_check(root))
     public_json = [p.relative_to(root).as_posix() for p in (root / 'data').rglob('*.json')]
-    checks += rules.security(root, public_json)
+    security = rules.security(root, public_json)
+    archived = committed_retirement_check(root)
+    # Only this exact Git-verified placeholder can resolve its prior JSON_PARSE finding.
+    if archived.get('retirement_verified_from_head') and archived['outcome'] == 'PASS':
+        security[0]['covered_entities'].extend(archived['covered_entities'])
+    checks += [*security, archived]
     try:
         checks.append(notices(root))
     except (OSError, ValueError, KeyError, TypeError):
