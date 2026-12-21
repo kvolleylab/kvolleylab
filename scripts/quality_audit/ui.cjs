@@ -72,7 +72,26 @@ async function serve(route){
     if(stats.activeView!==view||stats.tabs!==6)failures.push('navigation');
     // 2026-10-27/28 approved domestic presentation overrides older base theme tokens.
     if(stats.gender!==(slug.includes('-women-')?'women':'men')||stats.accent!==(slug.includes('-women-')?'#9b4c70':'#292d33'))failures.push('theme');
-    if(view==='rosters') {
+    if(view==='rosters' && slug.startsWith('v-league-')) {
+     stage='roster';
+     const teams=JSON.parse(fs.readFileSync(path.join(root,'data/competitions',slug,'rosters.json'),'utf8'));
+     const buttons=page.locator('[data-team-code].kvl1180-participant-button');
+     const codes=await buttons.evaluateAll(items=>items.map(e=>e.dataset.teamCode));
+     const same=(a,b)=>JSON.stringify(a.sort())===JSON.stringify(b.sort());
+     if(codes.length!==7||!same([...codes],Object.keys(teams))) failures.push('roster');
+     else for(const code of codes){
+      const target=page.locator('.kvl1180-participant-button[data-team-code="'+code+'"]');
+      if(!await target.evaluate(e=>e.classList.contains('is-active'))) await target.click();
+      const panel=page.locator('[data-kvl-component="roster"] [data-vleague-roster-v2]:visible');
+      const actual=await panel.locator('.kvlrv2-row[role=option]:visible').evaluateAll(rows=>rows.map(row=>
+       [row.querySelector('.kvlrv2-number')?.innerText,row.querySelector('.kvlrv2-name strong')?.innerText]));
+      const expected=teams[code].players.map(p=>[String(p.number??'—'),p.name]);
+      if(!expected.length||new URL(page.url()).searchParams.get('team')!==code||!same(actual,expected)){
+       stats.rosterTeam=code; failures.push('roster'); break;
+      }
+     }
+     if(scriptErrors&&!failures.includes('script')) failures.push('script');
+    } else if(view==='rosters') {
      stage='roster';
      const first=page.locator('[data-team-code].kvl1180-participant-button').first();
      if(await first.count()) {await first.click();await page.waitForFunction(()=>document.querySelectorAll('[data-roster-player]').length>0,{},{timeout:5000});}
