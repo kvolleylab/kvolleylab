@@ -37,11 +37,11 @@ const rows=data=>data.map(([k,v])=>`<tr><th>${k}</th><td>${safe(v)}</td></tr>`).
 async function load(){
   try{
     const [master,roster]=await Promise.all([
-      fetch("../data/master/player_master.json?v=2").then(r=>{if(!r.ok)throw new Error(`Master HTTP ${r.status}`);return r.json()}),
+      fetch("../data/master/player_master_229_v2.json?v=9475d8c0").then(r=>{if(!r.ok)throw new Error(`Master HTTP ${r.status}`);return r.json()}),
       fetch("../data/domestic/inha_roster_2026.json?v=1").then(r=>{if(!r.ok)throw new Error(`Roster HTTP ${r.status}`);return r.json()})
     ]);
     const p=master.find(x=>x.system?.player_id===requestedId),r=roster.find(x=>x.player_id===requestedId);
-    if(!p||!r)throw new Error("선수 정보를 찾을 수 없습니다.");
+    if(!p||!r||p.current_roster?.school_name!==r.school_name||p.current_roster?.season!==r.season)throw new Error("선수 정보를 찾을 수 없습니다.");
     const s=p.system||{},i=p.identity||{},ph=p.physical||{};
     document.title=`${i.name_ko||"선수"} | K-Volley Lab`;document.getElementById("name").textContent=i.name_ko||"선수 프로필";document.getElementById("summary").textContent=[s.player_id,s.display_code,r.team_name].filter(Boolean).join(" · ");
     document.getElementById("identityTable").innerHTML=rows([["선수명",i.name_ko],["영문명",i.name_en],["생년월일",i.birth_date],["국적",i.nationality],["성별",i.gender],["주사용 손",i.hand]]);

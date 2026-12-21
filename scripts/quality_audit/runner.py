@@ -185,7 +185,7 @@ def run(root, *, live=False, core_tests=False, ui=False, master_input=None, prev
     except (OSError, ValueError, KeyError, TypeError):
         checks.append(check('notices', 'NOT VERIFIED', note='공시 검수 큐/후속 검수 근거 접근 실패'))
     checks += drive_checks(all_local, master_input)
-    checks += official_checks(all_local) if live else [check('official:live', 'NOT RUN', note='--live 미지정')]
+    checks += official_checks(all_local, previous=previous) if live else [check('official:live', 'NOT RUN', note='--live 미지정')]
     checks += deployed_checks(root, rules.SLUGS) if live else [check('deployed:live', 'NOT RUN', note='--live 미지정')]
     checks += regression(root) if core_tests else [check('regression', 'NOT RUN', note='--core-tests 미지정')]
     if ui:
