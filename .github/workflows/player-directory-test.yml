@@ -29,7 +29,16 @@ jobs:
         run: |
           node --test tests/player-directory.test.mjs
           python scripts/render_directory_sql_test.py > "$RUNNER_TEMP/roles.sql"
+          node tests/player-directory-import.cjs > "$RUNNER_TEMP/fixture.sql"
           pg_virtualenv bash -euo pipefail -c '
             psql -X -v ON_ERROR_STOP=1 -f tests/player_directory_postgres.sql
+            psql -X -v ON_ERROR_STOP=1 -v fixture="$RUNNER_TEMP/fixture.sql" -f tests/player_directory_load.sql
             test "$(psql -XAt -v ON_ERROR_STOP=1 -f "$RUNNER_TEMP/roles.sql")" = "48|0"
           '
+      - name: Isolated desktop and mobile directory
+        env:
+          NODE_PATH: ${{ runner.temp }}/kvl-ui/node_modules
+        run: |
+          npm install --prefix "$RUNNER_TEMP/kvl-ui" --no-audit --no-fund playwright@1.56.1
+          node "$NODE_PATH/playwright/cli.js" install chromium
+          node tests/player-directory-browser.cjs
