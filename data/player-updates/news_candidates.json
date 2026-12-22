@@ -406,6 +406,21 @@
       "url": "https://www.mk.co.kr/news/sports/12232304"
     },
     {
+      "candidate_id": "KVL-NEWS-801df2b0cb03aef9245a4633",
+      "feed_url": "https://www.mk.co.kr/rss/71000001/",
+      "first_seen_at": "2026-12-22T22:02:10.685514+00:00",
+      "may_update_player_master": false,
+      "published_at": "",
+      "published_at_raw": "Wed, 23 Dec 2026 06:00:00 +09:00",
+      "publisher": "매일경제",
+      "revision_id": "08a392de4a71e910753b229c36cc9eca2f7298af29d9bbb162cdcdb7f643fa3d",
+      "source_id": "KVL-SRC-RSS-MK-SPORTS",
+      "source_type": "publisher_rss",
+      "status": "unverified_report",
+      "title": "“이러면 아무도 배구를 안 하려고 할 것” ‘연봉퀸’ 강소휘는 바뀐 FA 규정이 우려스럽다 [MK현장]",
+      "url": "https://www.mk.co.kr/news/sports/12240757"
+    },
+    {
       "candidate_id": "KVL-NEWS-8129f57b2b5ea221ff66d7c3",
       "feed_url": "https://www.newsis.com/RSS/sports.xml",
       "first_seen_at": "2026-12-01T19:22:47.886082+00:00",
