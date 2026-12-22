@@ -1,0 +1,15 @@
+
+# Source files belong in the private repository only
+/data/domestic_entries_seed_univ_inha_2026_v1.json
+/data/domestic_players.json
+/data/domestic_sources.json
+/data/national/national_team_research_1977_1981_identity_audit.json
+/data/player_master_seed_domestic_univ_inha_2026_v1.json
+/data/school_master_seed_inha_v1.json
+/data/seed/inha_player_id_mapping_v1.json
+/data/source_master_seed_inha_v1.json
+/data/team_master_seed_inha_v1.json
+/docs/draft-applicants-v1/all-official-applicants.csv
+/docs/draft-applicants-v1/men-official-applicants.csv
+/docs/draft-applicants-v1/women-official-applicants.csv
+/private-source/
