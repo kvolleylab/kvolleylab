@@ -211,6 +211,21 @@
       "url": "https://www.mk.co.kr/news/sports/12211447"
     },
     {
+      "candidate_id": "KVL-NEWS-4279e48e3edded6deb400068",
+      "feed_url": "https://www.newsis.com/RSS/sports.xml",
+      "first_seen_at": "2026-12-22T08:58:59.546526+00:00",
+      "may_update_player_master": false,
+      "published_at": "2026-12-22T15:45:37+09:00",
+      "published_at_raw": "Tue, 22 Dec 2026 15:45:37 +0900",
+      "publisher": "뉴시스",
+      "revision_id": "3ea687fd4e3e361283eef1acee01ded9a16aa622e49fcdccf2dc89e6d1501c57",
+      "source_id": "KVL-SRC-RSS-NEWSIS-SPORTS",
+      "source_type": "publisher_rss",
+      "status": "unverified_report",
+      "title": "OK저축 페이즈·IBK 최정민, 프로배구 올스타 투표 남녀 1위",
+      "url": "https://www.newsis.com/view/NISX20261222_0003919438"
+    },
+    {
       "candidate_id": "KVL-NEWS-4bf380de05b19ce30f550342",
       "feed_url": "https://www.newsis.com/RSS/sports.xml",
       "first_seen_at": "2026-11-02T09:48:02.566191+00:00",
@@ -344,6 +359,21 @@
       "status": "unverified_report",
       "title": "남자배구 OK저축은행 신영철 감독, 건강 문제로 자진 사퇴",
       "url": "https://www.newsis.com/view/NISX20261117_0003871408"
+    },
+    {
+      "candidate_id": "KVL-NEWS-7aab0e35ba06f2140e361662",
+      "feed_url": "https://www.mk.co.kr/rss/71000001/",
+      "first_seen_at": "2026-12-22T08:58:59.546526+00:00",
+      "may_update_player_master": false,
+      "published_at": "",
+      "published_at_raw": "Tue, 22 Dec 2026 17:43:07 +09:00",
+      "publisher": "매일경제",
+      "revision_id": "f921a0390aa12c2908261eb87c5c5070106100069769611a3f7154ab0d5b0069",
+      "source_id": "KVL-SRC-RSS-MK-SPORTS",
+      "source_type": "publisher_rss",
+      "status": "unverified_report",
+      "title": "V리그 올스타 명단 발표...페이즈·최정민 투표 1위-한선수·신영석 15회 출전",
+      "url": "https://www.mk.co.kr/news/sports/12240605"
     },
     {
       "candidate_id": "KVL-NEWS-7b5c5c7f3a184210cbd2878e",
