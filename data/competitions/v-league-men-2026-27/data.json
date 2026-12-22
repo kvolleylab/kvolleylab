@@ -2004,39 +2004,33 @@
       },
       "venueLabel": "인천 계양체육관",
       "localTimeLabel": "한국 현지 19:00 KST",
-      "status": "live",
+      "status": "final",
       "officialSourceKey": "023:001:MALE:89",
       "source": "https://user-api.kovo.co.kr/stat/game-schedule?gcode=001&seasonCode=023&leagueCode=201&gender=1&page=0&size=200",
-      "updatedAt": "2026-12-22T11:59:59+00:00",
-      "liveScore": {
-        "home": 2,
+      "updatedAt": "2026-12-22T12:39:57+00:00",
+      "score": {
+        "home": 3,
         "away": 1,
-        "sourceKey": "023:001:MALE:89",
-        "observedAt": "2026-12-22T11:59:59+00:00"
+        "sets": [
+          {
+            "home": 25,
+            "away": 27
+          },
+          {
+            "home": 27,
+            "away": 25
+          },
+          {
+            "home": 25,
+            "away": 17
+          },
+          {
+            "home": 27,
+            "away": 25
+          }
+        ]
       },
-      "liveSets": [
-        {
-          "home": 25,
-          "away": 27,
-          "status": "completed",
-          "observedAt": "2026-12-22T11:59:59+00:00",
-          "sourceUrl": "https://user-api.kovo.co.kr/stat/real-time?season=023&round=3&gnum=89&gcode=001&hcode=1001&acode=1005&page=0&size=1"
-        },
-        {
-          "home": 27,
-          "away": 25,
-          "status": "completed",
-          "observedAt": "2026-12-22T11:59:59+00:00",
-          "sourceUrl": "https://user-api.kovo.co.kr/stat/real-time?season=023&round=3&gnum=89&gcode=001&hcode=1001&acode=1005&page=0&size=1"
-        },
-        {
-          "home": 25,
-          "away": 17,
-          "status": "completed",
-          "observedAt": "2026-12-22T11:59:59+00:00",
-          "sourceUrl": "https://user-api.kovo.co.kr/stat/real-time?season=023&round=3&gnum=89&gcode=001&hcode=1001&acode=1005&page=0&size=1"
-        }
-      ]
+      "scoreVerification": true
     },
     {
       "id": "VL2627-M-046",
@@ -3670,16 +3664,16 @@
           "en": "HDC"
         },
         "poolId": "LEAGUE",
-        "games": 13,
+        "games": 14,
         "wins": 9,
-        "losses": 4,
+        "losses": 5,
         "points": 26,
-        "setWins": 31,
-        "setLosses": 21,
-        "pointsFor": 1225,
-        "pointsAgainst": 1150,
-        "setRatio": "1.476",
-        "pointRatio": "1.065",
+        "setWins": 32,
+        "setLosses": 24,
+        "pointsFor": 1319,
+        "pointsAgainst": 1254,
+        "setRatio": "1.333",
+        "pointRatio": "1.052",
         "statusLabel": "1위"
       },
       {
@@ -3706,6 +3700,27 @@
       {
         "rank": 3,
         "team": {
+          "code": "KAL",
+          "name": "대한항공",
+          "fullName": "대한항공",
+          "en": "KAL"
+        },
+        "poolId": "LEAGUE",
+        "games": 13,
+        "wins": 8,
+        "losses": 5,
+        "points": 24,
+        "setWins": 28,
+        "setLosses": 21,
+        "pointsFor": 1161,
+        "pointsAgainst": 1131,
+        "setRatio": "1.333",
+        "pointRatio": "1.027",
+        "statusLabel": "3위"
+      },
+      {
+        "rank": 4,
+        "team": {
           "code": "SFB",
           "name": "삼성화재",
           "fullName": "삼성화재",
@@ -3722,27 +3737,6 @@
         "pointsAgainst": 1182,
         "setRatio": "1.318",
         "pointRatio": "1.029",
-        "statusLabel": "3위"
-      },
-      {
-        "rank": 4,
-        "team": {
-          "code": "KAL",
-          "name": "대한항공",
-          "fullName": "대한항공",
-          "en": "KAL"
-        },
-        "poolId": "LEAGUE",
-        "games": 12,
-        "wins": 7,
-        "losses": 5,
-        "points": 21,
-        "setWins": 25,
-        "setLosses": 20,
-        "pointsFor": 1057,
-        "pointsAgainst": 1037,
-        "setRatio": "1.250",
-        "pointRatio": "1.019",
         "statusLabel": "4위"
       },
       {
@@ -3877,14 +3871,14 @@
   },
   "activeOverviewNote": "KOVO 공식 경기 결과와 순위를 대조해 반영합니다.",
   "regularSeasonComplete": false,
-  "standingsNote": "KOVO 공식 결과·순위 대조 · 44/126경기 종료 · 2026-12-22 20:59 KST 반영",
-  "updatedAt": "2026-12-22T11:59:59+00:00",
+  "standingsNote": "KOVO 공식 결과·순위 대조 · 45/126경기 종료 · 2026-12-22 21:39 KST 반영",
+  "updatedAt": "2026-12-22T12:39:57+00:00",
   "automation": {
     "version": 2,
     "source": "KOVO_PUBLIC_STAT_API",
     "standingsSource": "https://user-api.kovo.co.kr/stat/league/team-rank?seasonCode=023&leagueCode=201&gender=1&round=0&page=0&size=30",
     "regularSeasonOnly": false,
-    "completedMatches": 44,
+    "completedMatches": 45,
     "postseason": {
       "matched": 0,
       "completed": 0,
