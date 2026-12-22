@@ -13,9 +13,18 @@ class UniversityAudit(unittest.TestCase):
     def test_proposals_never_increase_player_count(self):
         result = audit.audit(audit.ROOT)
         self.assertEqual((result['player_count'], result['schools'], result['archives_checked']), (229, 15, 2))
-        self.assertEqual(result['proposal_review_only'], dict(
-            different_school=24, different_number=93, different_name=54, same_fields_unverified=36))
-        self.assertEqual(sum(result['proposal_review_only'].values()), result['proposed_count'])
+        self.assertNotIn('proposal_review_only', result)
+        self.assertFalse((audit.ROOT / audit.PROPOSAL).exists())
+        with tempfile.TemporaryDirectory() as temp, self.assertRaises(FileNotFoundError):
+            audit.audit(audit.ROOT, private_root=Path(temp))
+
+    def test_private_digest_required(self):
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp) / audit.PROPOSAL
+            path.parent.mkdir(parents=True)
+            path.write_bytes(b'[]')
+            with self.assertRaisesRegex(ValueError, 'Changed snapshot'):
+                audit.audit(audit.ROOT, private_root=Path(temp))
 
     def test_incomplete_and_duplicate_ids(self):
         for rows in [self.rows[:127], self.rows[:-1] + self.rows[:1]]:
@@ -45,7 +54,9 @@ class UniversityAudit(unittest.TestCase):
                     audit.checked_file(Path(temp), path, digest)
 
     def test_proposed_id_cannot_claim_permanent_status(self):
-        rows = json.loads((audit.ROOT / audit.PROPOSAL).read_bytes())
+        rows = [dict(system=dict(player_id=f'KVL-P-{i:06d}', status='pending_review',
+                                 data_confidence='unreviewed', id_status='proposed'))
+                for i in range(17, 224)]
         rows[0]['system']['id_status'] = 'permanent'
         with self.assertRaises(ValueError):
             audit.compare_proposal(self.rows, rows)

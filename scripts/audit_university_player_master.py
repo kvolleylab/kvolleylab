@@ -87,12 +87,15 @@ def compare_proposal(rows, proposed):
     return dict(counts)
 
 
-def audit(root):
+def audit(root, *, private_root=None):
     rows = json.loads((root / CURRENT).read_bytes())
     check_current(rows)
     for path, digest in ARCHIVES.items():
         ids(checked_file(root, path, digest), 1, 127)
-    proposed = checked_file(root, PROPOSAL, PROPOSAL_SHA)
+    if private_root is None:
+        return dict(player_count=len(rows), schools=len(SCHOOLS), archives_checked=len(ARCHIVES),
+                    proposal_check='Separate private replay')
+    proposed = checked_file(private_root, PROPOSAL, PROPOSAL_SHA)
     return dict(player_count=len(rows), schools=len(SCHOOLS), first_id=rows[0]['system']['player_id'],
                 last_id=rows[-1]['system']['player_id'],
                 archives_checked=len(ARCHIVES), proposed_count=len(proposed),

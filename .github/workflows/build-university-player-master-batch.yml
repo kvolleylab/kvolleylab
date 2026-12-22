@@ -23,22 +23,9 @@ jobs:
         with:
           python-version: '3.12'
 
-      - name: Build registration batch
-        run: python scripts/build_university_player_master_batch.py
-
-      - name: Upload generated batch
-        uses: actions/upload-artifact@v4
-        with:
-          name: university-player-master-batch-v1
-          path: data/seed/player_master_registration_batch_univ_2026_v1.json
-          if-no-files-found: error
-          retention-days: 7
-
-      - name: Verify the tracked review batch is reproducible
+      # The private workflow replays the immutable inputs and compares all proposals daily.
+      - name: Verify public tree and reviewed university master
         run: |
-          file=data/seed/player_master_registration_batch_univ_2026_v1.json
-          git ls-files --error-unmatch "$file"
-          git diff --exit-code --quiet HEAD -- "$file" || {
-            echo "::error::Generated batch differs. Review the artifact before updating the tracked batch."
-            exit 1
-          }
+          python -IB scripts/check_source_boundary.py
+          python -IB scripts/audit_university_player_master.py
+          python -B -m unittest tests.test_university_master_audit tests.test_source_boundary
