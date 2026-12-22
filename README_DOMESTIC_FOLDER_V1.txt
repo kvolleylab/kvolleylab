@@ -11,9 +11,7 @@ domestic/search.html
 domestic/profile.html
 domestic/timeline.html
 data/player_master.json
-data/domestic_players.json
 data/domestic_growth_history.json
-data/domestic_sources.json
 assets/css/domestic.css
 
 선수 코드:

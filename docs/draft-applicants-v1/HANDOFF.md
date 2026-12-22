@@ -10,4 +10,4 @@
 - 새 공개 드래프트 페이지를 추가하지 않고 기존 `draft-hub.html`에 통합했습니다.
 - 이전 자세한 프로토타입 보고서는 위 PR의 `docs/draft-applicants-v1/HANDOFF.md` 이력에 보존됩니다.
 
-공식 명단: [남자](men-official-applicants.csv), [여자](women-official-applicants.csv), [전체](all-official-applicants.csv). 검수 대기: [connection-review.json](connection-review.json). 정정 이력: [revision-history.json](revision-history.json).
+원본 CSV 3개는 비공개 보관소의 동일 경로에 보존한다. 검수 대기는 [연결 검토](connection-review.json), 정정 이력은 [변경 기록](revision-history.json)에서 확인한다.

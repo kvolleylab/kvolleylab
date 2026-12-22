@@ -51,4 +51,4 @@ competition_master_seed_univ_2026_v1.json
 source_master_seed_univ_2026_v1.json
 ```
 
-대용량 선수 seed 파일은 검수 후 GitHub에 반영한다.
+새 선수 원본과 인하대 ID 매핑 자료는 비공개 보관소에서 관리한다. 현재 자동화에서 사용하는 다른 대학의 입력 자료는 별도 전환 전까지 보존한다.

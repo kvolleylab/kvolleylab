@@ -15,7 +15,7 @@ K-Volley Lab Inha University Seed v1
 - 기존 KVL_ID(SJS-040624 등)는 display_code로 보관했습니다.
 - 최종 정식 반영 시 KVL-P-000001 같은 불변 ID를 부여합니다.
 
-파일:
+비공개 보관소 내 기존 파일 경로
 - data/player_master_seed_domestic_univ_inha_2026_v1.json
 - data/domestic_entries_seed_univ_inha_2026_v1.json
 - data/team_master_seed_inha_v1.json
