@@ -13,3 +13,6 @@
 /docs/draft-applicants-v1/men-official-applicants.csv
 /docs/draft-applicants-v1/women-official-applicants.csv
 /private-source/
+/data/seed/*_player_id_mapping_v1.json
+/data/seed/player_master_seed_domestic_univ_*.json
+/data/seed/player_master_registration_batch_univ_2026_v1.json
