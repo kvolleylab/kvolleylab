@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>선수 조회 검증 | K-Volley Lab</title>
+<style>
+body{font:16px Arial,sans-serif;color:#122744;background:#f4f7fb;margin:0}
+main{max-width:42rem;margin:auto;padding:1.25rem}
+header,form{display:flex;align-items:center;justify-content:space-between;gap:.5rem}
+a{color:#175698}input,button{font:inherit;min-height:44px;padding:.75rem;border-radius:.6rem;border:1px solid #c6d3e4}
+input{flex:1;min-width:0}button{background:#113966;color:white;cursor:pointer}
+section{display:grid;gap:.5rem}section button{background:white;color:#122744;text-align:left;overflow-wrap:anywhere}
+button:hover,button:focus-visible{border-color:#175698;background:#e2efff;color:#122744}
+</style>
+<main>
+<header><strong>K-Volley Lab</strong><a href="../member-login.html">로그인</a></header>
+<h1>선수 조회 검증</h1>
+<div id="directory">로그인 연결을 확인하고 있습니다.</div>
+</main>
+<script type="module">
+import {startDirectory} from '../assets/js/player-directory-v1.mjs';
+const root=document.querySelector('#directory');
+startDirectory(root).catch(()=>{root.textContent='로그인 연결을 확인할 수 없습니다.'});
+</script>
+</html>

@@ -1,0 +1,35 @@
+name: Player directory access checks
+on:
+  pull_request:
+    paths:
+      - 'assets/js/player-directory-v1.mjs'
+      - 'prototypes/player-directory.html'
+      - 'scripts/*directory*'
+      - 'supabase/functions/player-directory/**'
+      - 'supabase/migrations/*private_player_directory.sql'
+      - 'tests/player*directory*'
+      - '.github/workflows/player-directory-test.yml'
+permissions:
+  contents: read
+jobs:
+  isolation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm install --prefix "$RUNNER_TEMP/kvl-tests" --no-package-lock --no-audit --no-fund jsdom@26.1.0
+      - name: Directory, session and role tests
+        env:
+          KVL_JSDOM_PATH: ${{ runner.temp }}/kvl-tests/node_modules/jsdom
+        run: |
+          node --test tests/player-directory.test.mjs
+          python scripts/render_directory_sql_test.py > "$RUNNER_TEMP/roles.sql"
+          pg_virtualenv bash -euo pipefail -c '
+            psql -X -v ON_ERROR_STOP=1 -f tests/player_directory_postgres.sql
+            test "$(psql -XAt -v ON_ERROR_STOP=1 -f "$RUNNER_TEMP/roles.sql")" = "48|0"
+          '
