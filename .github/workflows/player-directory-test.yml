@@ -6,6 +6,9 @@ on:
       - 'prototypes/player-directory.html'
       - 'scripts/*directory*'
       - 'supabase/functions/player-directory/**'
+      - 'supabase/functions/directory-sync/**'
+      - 'supabase/migrations/*directory_sync.sql'
+      - '.github/workflows/directory-sync.yml'
       - 'supabase/migrations/*private_player_directory.sql'
       - 'tests/player*directory*'
       - '.github/workflows/player-directory-test.yml'
@@ -27,12 +30,13 @@ jobs:
         env:
           KVL_JSDOM_PATH: ${{ runner.temp }}/kvl-tests/node_modules/jsdom
         run: |
-          node --test tests/player-directory.test.mjs
+          node --test tests/player-directory.test.mjs tests/player-directory-sync.test.mjs
           python scripts/render_directory_sql_test.py > "$RUNNER_TEMP/roles.sql"
           node tests/player-directory-import.cjs > "$RUNNER_TEMP/fixture.sql"
           pg_virtualenv bash -euo pipefail -c '
             psql -X -v ON_ERROR_STOP=1 -f tests/player_directory_postgres.sql
             psql -X -v ON_ERROR_STOP=1 -v fixture="$RUNNER_TEMP/fixture.sql" -f tests/player_directory_load.sql
+            psql -X -v ON_ERROR_STOP=1 -f tests/player_directory_sync.sql
             test "$(psql -XAt -v ON_ERROR_STOP=1 -f "$RUNNER_TEMP/roles.sql")" = "48|0"
           '
       - name: Isolated desktop and mobile directory
