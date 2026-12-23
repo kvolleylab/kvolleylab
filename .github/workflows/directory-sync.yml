@@ -29,5 +29,6 @@ jobs:
       - name: Verify and refresh without publishing roster files
         env:
           GH_TOKEN: ${{ github.token }}
+          KVL_DIRECTORY_READERS: ${{ vars.KVL_DIRECTORY_READERS }}
           APPLY: ${{ inputs.apply }}
         run: node scripts/sync_directory.mjs

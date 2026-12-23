@@ -1,0 +1,102 @@
+const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=require('node:fs');
+const out=process.argv[2], web=out+'/web/';
+const bundle=JSON.parse(fs.readFileSync(out+'/server.json'));
+const omit=new Set(JSON.parse(fs.readFileSync(out+'/omit.json')));
+const site='https://kvolleylab.com/';
+(async()=>{
+ const {endpoint}=await import('../supabase/functions/directory-read/handler.mjs');
+ const browser=await chromium.launch(process.env.CHROMIUM?{executablePath:process.env.CHROMIUM}:{});
+ try{
+ for(const [role,width] of [['admin',1180],['member',360],['guest',390],['inactive',1180],['offline',390]]){
+   const page=await browser.newPage({viewport:{width,height:820}});
+   const leaks=[],errors=[],keys=new Set();
+   const serve=endpoint(async token=>token===role?{id:role,is_anonymous:false}:null,async(actor,key)=>{
+     keys.add(key);
+     if(actor==='offline')throw Error();
+     if(actor==='inactive')return;
+     if(actor==='member'&&key==='international')return {value:[]};
+     const row=bundle[actor==='admin'&&key==='timeline'?'timeline-all':key];
+     if(row&&(!row.admin||actor==='admin'))return row;
+   });
+   page.on('pageerror',err=>errors.push([page.url().split('/').at(-1),err.message.slice(0,90)]));
+   await page.route('**/*',async route=>{
+     const req=route.request(),url=new URL(req.url()),name=url.pathname.slice(1);
+     if(url.origin!==site.slice(0,-1))return route.abort();
+     if(omit.has(name)||name.startsWith('_directory/')){
+       leaks.push(name);return route.abort();
+     }
+     if(name==='assets/js/kvl-supabase-browser-v1.mjs')return route.fulfill({contentType:'text/javascript',body:`
+       const id='${role}',session=id==='guest'?null:{user:{id}};
+       export const KVL_SUPABASE_URL='',supabase={auth:{
+         onAuthStateChange(cb){(window.callbacks??=[]).push(cb);return {data:{subscription:{unsubscribe(){}}}}},
+         async getUser(){return {data:{user:session?.user}}},
+         async getSession(){return {data:{session}}}
+       },functions:{async invoke(name,{body}){
+         if(name!=='directory-read')return {error:{}};
+         const r=await fetch('/test-read',{method:'POST',headers:{authorization:'Bearer '+id},body:JSON.stringify(body)});
+         return r.ok?{data:await r.json()}:{error:{context:r}};
+       }}};
+     `});
+     if(name==='test-read'){
+       const r=await serve(new Request(req.url(),{method:'POST',headers:req.headers(),body:req.postData()}));
+       return route.fulfill({status:r.status,contentType:'application/json',body:await r.text()});
+     }
+     if(!name||name.includes('..'))return route.abort();
+     const path=web+name;
+     return fs.existsSync(path)&&fs.statSync(path).isFile()?route.fulfill({path}):route.fulfill({status:404,body:''});
+   });
+   await page.goto(site+'players.html');
+   const result=await page.evaluate(async()=>{
+     try{
+       const list=await window.KVLPlayerCatalogReady;
+       return [list.length,list.filter(p=>p.playerId.startsWith('KVL-I-')).length,list.filter(p=>p.level==='professional').length];
+     }catch{return []}
+   });
+   console.log(role,width,result,keys.size,errors.slice(0,3));
+   if(role==='admin'||role==='member'){
+     assert.deepEqual(result,role==='admin'?[2047,221,292]:[1826,0,292]);
+     await page.getByText(role==='admin'?/검색 결과\s*2,047\s*명/:/검색 결과\s*1,826\s*명/).first().waitFor({timeout:6000});
+     await page.goto(site+'player.html?id=KVL-P-001659');
+     await page.getByText('나웅진',{exact:true}).first().waitFor({timeout:8000});
+     await page.getByText(/2026-12-21 공시/).first().waitFor({timeout:6000});
+     if(role==='member'){
+       await page.goto(site+'brazil.html');
+       await page.locator('#directory-notice').waitFor({timeout:5000});
+       assert.equal(await page.locator('#ntActiveBody .nt-pos').count(),0);
+       await page.goto(site+'player.html?id=KVL-I-000230');
+       await page.waitForLoadState('networkidle');
+       assert.equal(await page.locator('.pd-title').count(),0);
+     }
+   }else{
+     assert.deepEqual(result,[]);
+     await page.locator('#directory-notice').waitFor({timeout:5000});
+     if(role==='guest')assert.equal(keys.size,0);
+   }
+   assert.deepEqual(errors,[]);
+   if(role==='admin'){
+     const pages=fs.readdirSync(web,{recursive:true}).filter(p=>p.endsWith('.html')&&
+       fs.readFileSync(web+p,'utf8').includes('/assets/js/directory-reader.js'));
+     assert.equal(pages.length,33);
+     for(const name of pages){
+       const response=await page.goto(site+name,{waitUntil:'load'});
+       assert.equal(response.status(),200);
+       assert.equal(await page.evaluate(()=>typeof window.fetch),'function');
+       if(await page.locator('[data-national-team]').count()){
+         await page.locator('#ntActiveBody tr .nt-pos').first().waitFor({timeout:5000});
+       }
+     }
+     console.log('Page loads',pages.length,'errors',errors.slice(0,6));assert.deepEqual(errors,[]);
+   }
+   if(role==='member'){
+     await page.goto(site+'players.html');
+     await page.evaluate(()=>window.KVLPlayerCatalogReady.then(()=>true));
+     assert.equal(await page.evaluate(()=>{
+       for(const fn of window.callbacks)fn('SIGNED_OUT',null);
+       return document.documentElement.style.visibility;
+     }),'hidden');
+   }
+   assert.deepEqual(leaks,[]);
+   await page.close();
+ }
+ }finally{await browser.close()}
+})().catch(e=>{console.error(e);process.exitCode=1});
