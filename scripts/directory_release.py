@@ -115,6 +115,16 @@ def build(destination):
             for script in scripts:
                 result=re.sub(re.escape(script)+r'''(?:\?[^"'<>\s]*)?(?=["'])''',script+'?v=directory-read-1',result)
             pages.add(name)
+            if name.startswith('archive/'):
+                result=result.replace('<head>', '<head><base href="/">',1)
+            legacy_loads={'growth-timeline.html':('loadTimeline','timeline'),
+                          'player-search.html':('loadPlayers','results'),
+                          'domestic/timeline.html':('load','subtitle')}
+            if name in legacy_loads:
+                loader,target=legacy_loads[name]
+                call=loader+'();'
+                if result.count(call)!=1: raise ValueError(name)
+                result=result.replace(call,loader+"().catch(()=>{document.getElementById('"+target+"').textContent=document.getElementById('directory-notice')?'':'선수 정보를 불러오지 못했습니다.'});")
             result,n=re.subn(r'(<head\b[^>]*>)',r'\1<script src="/assets/js/directory-reader.js"></script>',result,count=1,flags=re.I)
             if n!=1: raise ValueError(name)
         write(name,result)

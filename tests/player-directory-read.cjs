@@ -5,6 +5,8 @@ const omit=new Set(JSON.parse(fs.readFileSync(out+'/omit.json')));
 const site='https://kvolleylab.com/';
 (async()=>{
  const {endpoint}=await import('../supabase/functions/directory-read/handler.mjs');
+ const builder=require('../scripts/player_directory.cjs');
+ const expected=builder.directory(await builder.catalog());
  const browser=await chromium.launch(process.env.CHROMIUM?{executablePath:process.env.CHROMIUM}:{});
  try{
  for(const [role,width] of [['admin',1180],['member',360],['guest',390],['inactive',1180],['offline',390]]){
@@ -54,6 +56,9 @@ const site='https://kvolleylab.com/';
    });
    console.log(role,width,result,keys.size,errors.slice(0,3));
    if(role==='admin'||role==='member'){
+     const actual=await page.evaluate(async()=>(await window.KVLPlayerCatalogReady).map(p=>[p.playerId,p.nameKo,p.clubTeam||p.school||p.team||'',p.position,String(p.jersey??''),p.season,p.level]).sort());
+     const ref=expected.filter(p=>role==='admin'||p.scope!=='international').map(p=>[p.id,p.name,p.team,p.position,p.jersey,p.season,p.level]).sort();
+     assert.equal(JSON.stringify(actual)===JSON.stringify(ref),true,'catalog fields changed');
      assert.deepEqual(result,role==='admin'?[2047,221,292]:[1826,0,292]);
      await page.getByText(role==='admin'?/검색 결과\s*2,047\s*명/:/검색 결과\s*1,826\s*명/).first().waitFor({timeout:6000});
      await page.goto(site+'player.html?id=KVL-P-001659');
@@ -70,7 +75,16 @@ const site='https://kvolleylab.com/';
    }else{
      assert.deepEqual(result,[]);
      await page.locator('#directory-notice').waitFor({timeout:5000});
-     if(role==='guest')assert.equal(keys.size,0);
+     if(role==='guest'){
+       for(const path of ['player-search.html','growth-timeline.html','domestic/timeline.html',
+          'archive/university-competition-goseong-legacy-20260923.html',
+          'archive/university-competition-danyang-legacy-20260925.html']){
+         await page.goto(site+path);
+         await page.locator('#directory-notice a').waitFor({timeout:5000});
+         assert.equal(await page.locator('a[href*="player.html?id="]').count(),0);
+       }
+       assert.equal(keys.size,0);
+     }
    }
    assert.deepEqual(errors,[]);
    if(role==='admin'){

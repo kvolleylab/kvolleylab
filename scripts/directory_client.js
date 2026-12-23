@@ -14,7 +14,9 @@
       box.textContent=message;
       if(login){
         const link=document.createElement('a');
-        link.href='/member-login.html';
+        const next=location.pathname.lastIndexOf('/')===0?
+          location.pathname+location.search+location.hash:'/players.html';
+        link.href='/member-login.html?'+new URLSearchParams({next});
         link.textContent=' 로그인';
         box.append(link);
       }
