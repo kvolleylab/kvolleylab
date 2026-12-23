@@ -41,7 +41,7 @@ test('signed opt-in transport includes the complete server snapshot only when en
    workflow_ref:repository+'/.github/workflows/directory-sync.yml@'+ref,
    event_name:'schedule',run_number:'5',runner_environment:'github-hosted'}),
    async(rows,revision,n,preview,resources)=>{
-     passed=preview&&revision===sha&&Object.keys(resources).length===41&&
+     passed=preview&&revision===sha&&Object.keys(resources).length===43&&
        resources.international.admin&&resources.international.value.length===221&&
        !resources.league.admin&&resources.timeline.value.every(p=>p.player_id.startsWith('KVL-P-'));
      return 0;

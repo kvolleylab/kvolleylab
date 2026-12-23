@@ -12,7 +12,7 @@ begin
   end loop;
   update kvl_members_private.member_accounts set status='active',active=true where user_id=member_id;
   update kvl_admin_private.admin_accounts set active=true where user_id=admin_id;
-  assert (select count(*) from kvl_directory_private.resources)=41;
+  assert (select count(*) from kvl_directory_private.resources)=43;
   assert (select value from kvl_directory_private.read_resource(member_id,'international'))='[]'::jsonb;
   assert not exists(select from kvl_directory_private.read_resource(member_id,'world'));
   assert not exists(select from kvl_directory_private.read_resource(member_id,'timeline-all'));

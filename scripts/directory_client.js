@@ -20,7 +20,9 @@
         link.textContent=' 로그인';
         box.append(link);
       }
-      (document.querySelector('main')||document.body).prepend(box);
+      const main=document.querySelector('main');
+      if(main)main.before(box);
+      else document.body.prepend(box);
     };
     if(document.body)show();
     else document.addEventListener('DOMContentLoaded',show,{once:true});

@@ -76,7 +76,7 @@ const site='https://kvolleylab.com/';
      assert.deepEqual(result,[]);
      await page.locator('#directory-notice').waitFor({timeout:5000});
      if(role==='guest'){
-       for(const path of ['player-search.html','growth-timeline.html','domestic/timeline.html',
+       for(const path of ['domestic/profile.html?id=KVL-P-000001','university-team.html?school=INHA','player-search.html','growth-timeline.html','domestic/timeline.html',
           'archive/university-competition-goseong-legacy-20260923.html',
           'archive/university-competition-danyang-legacy-20260925.html']){
          await page.goto(site+path);

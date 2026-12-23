@@ -11,6 +11,8 @@ from directory_boundary import ROOT, MASTER, scan
 PREFIX = '/_directory/'
 BASE = 'ef309a144fd5d256ad1f71f4620c6f065cbc1ce1'
 MEMBER = {
+    'inha':'data/domestic/inha_roster_2026.json',
+    'danyang':'data/competition/danyang-2026-men-roster-index.json',
     'university':'data/master/player_master_229_v2.json',
     'league':'data/master/player_master_pro_vleague_2026_27_v1.json',
     'school':'data/master/player_master_school_v1.json',
@@ -102,6 +104,10 @@ def build(destination):
         if name=='assets/js/national-team.js':
             # Old country pages share one script with an extra closing brace.
             result=result.replace(".join('')}}})();", ".join('')}})();")
+        if name=='domestic/profile.html':
+            result=result.replace('}catch(error){document.getElementById("name")', '''}catch(error){if(document.getElementById("directory-notice")){document.querySelector("main").replaceChildren();return}document.getElementById("name")''')
+        if name.endswith('university-team-detail-v1.js'):
+            result=result.replace("}).catch(err=>{console.error(err);main.innerHTML=", "}).catch(err=>{if(document.getElementById('directory-notice')){main.replaceChildren();return}console.error(err);main.innerHTML=")
         if name.endswith('player-search-v2.js'):
             result=result.replace('else window.KVLPlayerCatalogReady=loadCatalog();',
                 'else {window.KVLPlayerCatalogReady=loadCatalog();window.KVLPlayerCatalogReady.catch(()=>{});}')
@@ -129,7 +135,7 @@ def build(destination):
             if n!=1: raise ValueError(name)
         write(name,result)
     client=(ROOT/'scripts/directory_client.js').read_text()
-    dynamic={'/'+p:k for p,k in paths.items() if p not in legacy and not MASTER.search(p.encode())}
+    dynamic={'/'+p:k for p,k in paths.items() if k in ('league-men','league-women','pro-history')}
     write('assets/js/directory-reader.js',client.replace('/*ROUTES*/null',json.dumps(dynamic)))
     workspace='assets/js/player-workspace-v1.mjs'
     body=(ROOT/workspace).read_text().replace('공개 DB','선수 DB')
@@ -137,7 +143,7 @@ def build(destination):
         "}catch(err){if(document.getElementById('directory-notice')){$('catalogCount').textContent='조회 제한';$('resultCount').textContent='';$('playerGrid').replaceChildren()}else{$('catalogCount').textContent='DB 로딩 오류';")
     if "textContent='조회 제한'" not in body: raise ValueError('Workspace changed')
     write(workspace,body.rstrip()+'}\n')
-    removed=legacy|{ADMIN["sample"], ADMIN["sample-history"]}
+    removed=legacy|{ADMIN["sample"], ADMIN["sample-history"], MEMBER["inha"], MEMBER["danyang"]}
     # Compile only site assets. Never ship tools, SQL or the server bundle.
     for name in subprocess.check_output(['git','-c','core.quotePath=false','ls-files'],cwd=ROOT,text=True).splitlines():
         file=ROOT/name
