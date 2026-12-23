@@ -1,0 +1,20 @@
+name: Check new public directory dependencies
+on: pull_request
+permissions:
+  contents: read
+jobs:
+  boundary:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24.14.0'
+      - run: |
+          python -B -m unittest tests.player_directory_boundary
+          python -IB scripts/directory_boundary.py
+          node --check scripts/sync_directory.mjs
