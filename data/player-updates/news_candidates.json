@@ -241,6 +241,21 @@
       "url": "https://www.newsis.com/view/NISX20261102_0003851298"
     },
     {
+      "candidate_id": "KVL-NEWS-57077133de606f7276852e2c",
+      "feed_url": "https://www.mk.co.kr/rss/71000001/",
+      "first_seen_at": "2026-12-23T17:23:13.224117+00:00",
+      "may_update_player_master": false,
+      "published_at": "",
+      "published_at_raw": "Wed, 23 Dec 2026 14:13:48 +09:00",
+      "publisher": "매일경제",
+      "revision_id": "404251ace8cd74d47aba3cc5557953861d7bcab8a124966ae25cfcbf27b230ad",
+      "source_id": "KVL-SRC-RSS-MK-SPORTS",
+      "source_type": "publisher_rss",
+      "status": "unverified_report",
+      "title": "성탄절 코트를 달구는 V리그 순위 싸움…프로토 승부식 152회차, 남녀부 6경기 발매",
+      "url": "https://www.mk.co.kr/news/sports/12241197"
+    },
+    {
       "candidate_id": "KVL-NEWS-6745ca1312a0174f54aba5c1",
       "feed_url": "https://www.newsis.com/RSS/sports.xml",
       "first_seen_at": "2026-12-20T02:46:17.440440+00:00",
@@ -719,6 +734,21 @@
       "status": "unverified_report",
       "title": "남자배구 KB손보, 새 아시아쿼터로 인니 국가대표 보이 영입",
       "url": "https://www.newsis.com/view/NISX20261119_0003874912"
+    },
+    {
+      "candidate_id": "KVL-NEWS-fb357ce9fdda896380c70d49",
+      "feed_url": "https://www.mk.co.kr/rss/71000001/",
+      "first_seen_at": "2026-12-23T17:23:13.224117+00:00",
+      "may_update_player_master": false,
+      "published_at": "",
+      "published_at_raw": "Wed, 23 Dec 2026 18:58:05 +09:00",
+      "publisher": "매일경제",
+      "revision_id": "428150e8f676d87095827fd7793165103f0fd170b542f7ba0e7757c03450d2c6",
+      "source_id": "KVL-SRC-RSS-MK-SPORTS",
+      "source_type": "publisher_rss",
+      "status": "unverified_report",
+      "title": "‘아라우조 이어 한태준까지’ 부상병동 우리카드, 해법은 ‘원팀’…박철우 감독 “배구 혼자 하지 않아” [MK현장]",
+      "url": "https://www.mk.co.kr/news/sports/12241592"
     },
     {
       "candidate_id": "KVL-NEWS-ff23a18503dc4f6834f3fcf0",
