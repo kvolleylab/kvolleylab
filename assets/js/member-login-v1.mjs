@@ -28,7 +28,17 @@ function loginErrorMessage(err){
   if(code==='over_request_rate_limit'||lower.includes('rate limit'))return'로그인 시도가 너무 많습니다. 잠시 후 다시 시도해 주세요.';
   return raw||'로그인에 실패했습니다. 다시 시도해 주세요.';
 }
-async function accessStatus(){const {data,error}=await supabase.functions.invoke(FUNCTION_NAME,{body:{action:'status'}});if(error)return null;return data}
+async function accessStatus(){
+  const {data,error}=await supabase.functions.invoke(FUNCTION_NAME,{body:{action:'status'}});
+  if(!error)return data;
+  if(error.context?.status===403){
+    const denied=await error.context.json().catch(()=>null);
+    if(denied?.account_status==='not_enrolled' && await signupOpen){
+      return {access:false,finishSignup:true};
+    }
+  }
+  return null;
+}
 function showSignedOut(){$('memberLoginForm').hidden=false;$('memberSignedIn').hidden=true;$('memberPassword').value=''}
 function showSignedIn(user,access){
   $('memberLoginForm').hidden=true;$('memberSignedIn').hidden=false;
@@ -46,7 +56,8 @@ async function refresh(){
     if(error||!data.user){showSignedOut();return}
     const access=await accessStatus();
     if(epoch!==uiEpoch||submitting)return;
-    if(access?.access!==true){await supabase.auth.signOut({scope:'local'});if(epoch!==uiEpoch||submitting)return;showSignedOut();message('현재 허용된 관리자 계정만 이용할 수 있습니다.',true);return}
+    if(access?.finishSignup && epoch===uiEpoch){location.replace('member-signup.html');return}
+    if(access?.access!==true){await supabase.auth.signOut({scope:'local'});if(epoch!==uiEpoch||submitting)return;showSignedOut();message('이용 권한을 확인하지 못했습니다. 가입 절차를 마쳤는지 확인해 주세요.',true);return}
     showSignedIn(data.user,access);
   }catch{
     if(epoch!==uiEpoch||submitting)return;
@@ -75,7 +86,8 @@ $('memberLoginForm').addEventListener('submit',async ev=>{
     const {data,error:userError}=await supabase.auth.getUser();
     if(userError||!data.user)throw userError||new Error('계정을 확인할 수 없습니다.');
     const access=await accessStatus();
-    if(access?.access!==true){await supabase.auth.signOut({scope:'local'});throw new Error('현재 허용된 관리자 계정만 이용할 수 있습니다.')}
+    if(access?.finishSignup && epoch===uiEpoch){location.replace('member-signup.html');return}
+    if(access?.access!==true){await supabase.auth.signOut({scope:'local'});throw new Error('이용 권한을 확인하지 못했습니다. 가입 절차를 마쳤는지 확인해 주세요.')}
     if(epoch!==uiEpoch)return;
     showSignedIn(data.user,access);
     location.href=safeNext();
@@ -94,9 +106,21 @@ $('memberLoginForm').addEventListener('submit',async ev=>{
     }
   }
 });
+// A delayed session refresh must not replace credentials already being typed.
+$('memberLoginForm').addEventListener('input',()=>{if(!submitting)++uiEpoch});
 $('memberEmail').addEventListener('input',()=>markCredentialsInvalid(false));
 $('memberPassword').addEventListener('input',()=>markCredentialsInvalid(false));
 $('memberContinueButton').addEventListener('click',()=>location.href='index.html');
 $('memberWorkspaceButton').addEventListener('click',()=>location.href='admin-player-workspace.html');
 $('memberLogoutButton').addEventListener('click',async()=>{++uiEpoch;submitting=false;await supabase.auth.signOut({scope:'local'});showSignedOut();markCredentialsInvalid(false);message('로그아웃했습니다.')});
+const signupOpen=fetch('data/member-access-v1.json',{cache:'no-store'})
+  .then(r=>r.ok?r.json():null).then(config=>{
+    if(config?.signupEnabled!==true)return false;
+    $('intro').textContent='가입한 이메일과 비밀번호로 로그인하세요.';
+    const link=document.createElement('a');
+    link.href='member-signup.html';
+    link.textContent='일반회원 가입 또는 이메일 인증 후 가입 완료';
+    $('registration').replaceChildren(link);
+    return true;
+  }).catch(()=>false);
 void refresh();
