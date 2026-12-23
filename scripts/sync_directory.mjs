@@ -1,3 +1,5 @@
+import {execFileSync} from 'node:child_process';
+import {gzipSync} from 'node:zlib';
 import builder from './player_directory.cjs';
 import {audience} from '../supabase/functions/directory-sync/handler.mjs';
 const url='https://byaukvbwdhextiqycrds.supabase.co/functions/v1/directory-sync';
@@ -8,7 +10,13 @@ export async function prepare(dir,dryRun){
   const counts=builder.summary(rows);
   if(!counts.domestic||!counts.international||!counts.vleague||!input.rows.length)
     throw Error('Incomplete snapshot');
-  return new TextEncoder().encode(JSON.stringify({rows,dryRun}));
+  const payload={rows,dryRun};
+  if(env.KVL_DIRECTORY_READERS==='true'){
+    const snapshot=execFileSync('python3',['-B','scripts/directory_release.py','--pipe'],
+      {cwd:dir,maxBuffer:5000000,stdio:['ignore','pipe','ignore']});
+    payload.resources=gzipSync(snapshot).toString('base64');
+  }
+  return new TextEncoder().encode(JSON.stringify(payload));
 }
 async function run(){
   if(env.GITHUB_REPOSITORY!=='kvolleylab/kvolleylab'||env.GITHUB_REF!=='refs/heads/main'||
@@ -29,6 +37,7 @@ async function run(){
     'Content-Type':'application/json'},body:bytes,redirect:'error',signal:AbortSignal.timeout(45000)});
   if(!result.ok)throw Error();
   const report=await result.json();
+  if(env.KVL_DIRECTORY_READERS==='true'&&report.resources!==true)throw Error();
   if(report.ok!==true||report.dryRun!==dryRun||!Number.isSafeInteger(report.changed))throw Error();
   console.log(dryRun?'Preview':'Applied','changed rows:',report.changed);
 }

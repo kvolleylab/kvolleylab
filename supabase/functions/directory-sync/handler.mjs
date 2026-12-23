@@ -31,7 +31,23 @@ export function endpoint(verify,sync){
       if(typeof body.dryRun!=='boolean'||!Array.isArray(body.rows)||!body.rows.length||
         body.rows.some(r=>!r||Object.keys(r).length!==fields.length||fields.some(k=>typeof r[k]!=='string'
           ||r[k].length>100||/[\x00-\x1f]/.test(r[k]))))return reply(400);
-      const changed=await sync(body.rows,c.sha,c.run_number,body.dryRun);
+      let resources;
+      if(Object.hasOwn(body,'resources')){
+        if(typeof body.resources!=='string')return reply(400);
+        const compressed=Uint8Array.from(atob(body.resources),c=>c.charCodeAt(0));
+        const stream=new Blob([compressed]).stream().pipeThrough(new DecompressionStream('gzip'));
+        let total=0;
+        const chunks=[];
+        for await(const chunk of stream){
+          total+=chunk.byteLength;
+          if(total>5000000)return reply(400);
+          chunks.push(chunk);
+        }
+        resources=JSON.parse(await new Blob(chunks).text());
+        if(!resources||typeof resources!=='object'||Array.isArray(resources))return reply(400);
+      }
+      const changed=await sync(body.rows,c.sha,c.run_number,body.dryRun,resources);
+      if(resources)return reply(200,{ok:true,changed,dryRun:body.dryRun,resources:true});
       return reply(200,{ok:true,changed,dryRun:body.dryRun});
     }catch{return reply(409)}
   };
