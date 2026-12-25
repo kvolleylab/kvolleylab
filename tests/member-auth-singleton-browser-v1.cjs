@@ -106,7 +106,7 @@ async function assertWrongPassword(page){
 }
 
 (async()=>{
- const browser=await chromium.launch({headless:true});
+ const browser=await chromium.launch({headless:true,executablePath:process.env.CHROMIUM});
  const page=await browser.newPage({viewport:{width:390,height:844},deviceScaleFactor:1});
  await page.route('**/vendor/supabase-js-2.84.0.mjs*',route=>route.fulfill({status:200,contentType:'application/javascript',body:stub}));
  const errors=[];page.on('pageerror',e=>errors.push(e.message));

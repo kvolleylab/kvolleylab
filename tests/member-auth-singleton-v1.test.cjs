@@ -7,6 +7,7 @@ const read=p=>fs.readFileSync(path.join(root,p),'utf8');
 const shared='assets/js/kvl-supabase-browser-v1.mjs';
 const consumers=[
  'assets/js/member-login-v1.mjs',
+ 'assets/js/member-enroll-v1.mjs',
  'assets/js/member-session-v1.mjs',
  'assets/js/member-access-gate-v1.mjs',
  'assets/js/team-roster-member-summary-v1.mjs'
@@ -34,5 +35,5 @@ test('teams and login bust old auth module caches',()=>{
  assert.match(nav,/member-access-gate-v1\.mjs\?v=20261124-auth-singleton-v1/);
  assert.match(teams,/unified-nav\.js\?v=20261124-auth-singleton-v1/);
  assert.match(teams,/team-roster-member-summary-v1\.mjs\?v=20261127-cpp3/);
- assert.match(login,/member-login-v1\.mjs\?v=20261124-invalid-password-v1/);
+ assert.match(login,/member-login-v1\.mjs\?v=20261224-enroll/);
 });
