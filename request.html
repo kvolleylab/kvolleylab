@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow,noarchive">
+  <meta name="referrer" content="no-referrer">
+  <title>요청하기 | K-Volley Lab</title>
+  <link rel="stylesheet" href="assets/css/member-login-v1.css">
+  <link rel="stylesheet" href="assets/css/request.css">
+  <script type="module" src="assets/js/request.mjs"></script>
+</head>
+<body>
+<header class="member-login-head"><a href="/"><img src="assets/images/brand/kvl-ball-domestic-navywhite.webp" alt=""><span><b>K-Volley Lab</b><small>MEMBER SUPPORT</small></span></a></header>
+<main class="member-login-shell">
+  <section class="member-login-card">
+    <p class="eyebrow">K-VOLLEY LAB</p>
+    <h1>요청하기</h1>
+    <p id="status" role="status" class="intro">로그인 상태를 확인하고 있습니다.</p>
+    <noscript>요청을 보내려면 자바스크립트를 켜 주세요.</noscript>
+    <a id="login" hidden href="member-login.html?next=request.html">로그인하기</a>
+    <form id="request" hidden autocomplete="off">
+      <label>요청 유형
+        <select id="category"><option>자료 정정</option><option>정보 추가</option><option>기능 제안</option><option>기타 문의</option></select>
+      </label>
+      <label>요청 내용
+        <textarea id="message" rows="7" minlength="5" maxlength="2000" required placeholder="대회명, 경기 날짜, 수정할 내용이나 제안을 적어 주세요." aria-describedby="hint"></textarea>
+      </label>
+      <div class="help"><span id="hint">민감한 개인정보는 적지 마세요.</span><span id="count">0 / 2,000</span></div>
+      <label class="contact"><input type="checkbox" id="contact">회신을 위해 내 로그인 이메일을 운영팀에 전달합니다.</label>
+      <button id="send" type="submit">운영팀에 보내기</button>
+    </form>
+    <a id="home" href="/">홈으로 돌아가기</a>
+  </section>
+</main>
+</body></html>
