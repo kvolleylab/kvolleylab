@@ -1,2 +1,25 @@
 User-agent: *
 Disallow: /
+Allow: /$
+Allow: /index.html$
+Allow: /competition-calendar.html$
+Allow: /sitemap.xml$
+Allow: /favicon.ico
+Allow: /assets/css/
+Allow: /assets/images/brand/
+Allow: /assets/img/home-hero/
+Allow: /assets/js/unified-nav.js
+Allow: /assets/js/kvl-global-sidebar-v1.js
+Allow: /assets/js/kvl-calendar-display-v1.js
+Allow: /assets/js/kvl-match-calendar-v1.js
+Allow: /assets/js/competition-calendar-day-v1.js
+Allow: /assets/js/competition-calendar-cards-v1.js
+Allow: /assets/js/competition-calendar-details.js
+Allow: /assets/js/kvl-competition-data-v2.js
+Allow: /assets/js/kvl-vleague-season-v1.js
+Allow: /data/calendar/2026-competition-genders.json
+Allow: /data/calendar/2026-competition-periods.json
+Allow: /data/calendar/2026-domestic-competitions.json
+Allow: /data/calendar/verified-events.json
+
+Sitemap: https://kvolleylab.com/sitemap.xml

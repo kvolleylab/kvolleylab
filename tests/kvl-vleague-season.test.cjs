@@ -81,7 +81,7 @@ test('home selects both new-season feeds and shortcuts without rewriting Cup or 
    const observer=new w.MutationObserver(()=>{if(w.document.querySelector('#home-matches').getAttribute('aria-busy')==='false'){clearTimeout(timer);observer.disconnect();resolve();}});
    observer.observe(w.document.querySelector('#home-matches'),{attributes:true});
   });
-  for(const script of w.document.querySelectorAll('script:not([src])'))w.eval(script.textContent);
+  for(const script of w.document.querySelectorAll('script:not([src]):not([type="application/ld+json"])'))w.eval(script.textContent);
   await ready;
   for(const gender of ['men','women'])assert(requests.some(url=>url.startsWith(`/data/competitions/v-league-${gender}-2027-28/data.json`)));
   assert(!requests.some(url=>url.includes('v-league-men-2026-27/data.json')));

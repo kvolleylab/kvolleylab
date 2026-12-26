@@ -21,7 +21,7 @@ async function setup({now='2026-11-02T12:00:00Z',edit,fail=()=>false,captureMidn
  w.Date.now=()=>Date.parse(now);w.fetch=async url=>{const s=url.split('/')[3];requests.push(s);if(fail(s))throw Error('offline');return {ok:true,json:async()=>sources[s]};};
  const ready=new Promise((resolve,reject)=>{const timer=setTimeout(()=>reject(Error('home did not finish loading')),2000);const observer=new w.MutationObserver(()=>{if(w.document.querySelector('#home-matches').getAttribute('aria-busy')==='false'){clearTimeout(timer);observer.disconnect();resolve();}});observer.observe(w.document.querySelector('#home-matches'),{attributes:true});});
  w.eval(fs.readFileSync(path.join(root,'assets/js/kvl-competition-data-v2.js'),'utf8'));
- for(const script of w.document.querySelectorAll('script:not([src])'))w.eval(script.textContent);
+ for(const script of w.document.querySelectorAll('script:not([src]):not([type="application/ld+json"])'))w.eval(script.textContent);
  await ready;return {w,doc:w.document,sources,before,requests,midnight,close:()=>w.close()};
 }
 const score={home:3,away:2,sets:[{home:25,away:20},{home:23,away:25},{home:25,away:22},{home:20,away:25},{home:15,away:12}]};
