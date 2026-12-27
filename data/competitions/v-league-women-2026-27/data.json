@@ -2158,46 +2158,37 @@
       },
       "venueLabel": "숲 스타디움",
       "localTimeLabel": "한국 현지 16:00 KST",
-      "status": "live",
+      "status": "final",
       "officialSourceKey": "023:001:FEMALE:100",
       "source": "https://user-api.kovo.co.kr/stat/game-schedule?gcode=001&seasonCode=023&leagueCode=201&gender=2&page=0&size=200",
-      "updatedAt": "2026-12-27T09:24:51+00:00",
-      "liveScore": {
-        "home": 2,
+      "updatedAt": "2026-12-27T10:03:51+00:00",
+      "score": {
+        "home": 3,
         "away": 2,
-        "sourceKey": "023:001:FEMALE:100",
-        "observedAt": "2026-12-27T09:24:51+00:00"
+        "sets": [
+          {
+            "home": 22,
+            "away": 25
+          },
+          {
+            "home": 18,
+            "away": 25
+          },
+          {
+            "home": 25,
+            "away": 22
+          },
+          {
+            "home": 25,
+            "away": 21
+          },
+          {
+            "home": 15,
+            "away": 12
+          }
+        ]
       },
-      "liveSets": [
-        {
-          "home": 22,
-          "away": 25,
-          "status": "completed",
-          "observedAt": "2026-12-27T09:24:51+00:00",
-          "sourceUrl": "https://user-api.kovo.co.kr/stat/real-time?season=023&round=3&gnum=100&gcode=001&hcode=2008&acode=2001&page=0&size=1"
-        },
-        {
-          "home": 18,
-          "away": 25,
-          "status": "completed",
-          "observedAt": "2026-12-27T09:24:51+00:00",
-          "sourceUrl": "https://user-api.kovo.co.kr/stat/real-time?season=023&round=3&gnum=100&gcode=001&hcode=2008&acode=2001&page=0&size=1"
-        },
-        {
-          "home": 25,
-          "away": 22,
-          "status": "completed",
-          "observedAt": "2026-12-27T09:24:51+00:00",
-          "sourceUrl": "https://user-api.kovo.co.kr/stat/real-time?season=023&round=3&gnum=100&gcode=001&hcode=2008&acode=2001&page=0&size=1"
-        },
-        {
-          "home": 25,
-          "away": 21,
-          "status": "completed",
-          "observedAt": "2026-12-27T09:24:51+00:00",
-          "sourceUrl": "https://user-api.kovo.co.kr/stat/real-time?season=023&round=3&gnum=100&gcode=001&hcode=2008&acode=2001&page=0&size=1"
-        }
-      ]
+      "scoreVerification": true
     },
     {
       "id": "VL2627-W-051",
@@ -3794,15 +3785,15 @@
           "en": "HHC"
         },
         "poolId": "LEAGUE",
-        "games": 13,
+        "games": 14,
         "wins": 6,
-        "losses": 7,
-        "points": 18,
-        "setWins": 21,
-        "setLosses": 24,
-        "pointsFor": 1033,
-        "pointsAgainst": 1035,
-        "setRatio": "0.875",
+        "losses": 8,
+        "points": 19,
+        "setWins": 23,
+        "setLosses": 27,
+        "pointsFor": 1138,
+        "pointsAgainst": 1140,
+        "setRatio": "0.852",
         "pointRatio": "0.998",
         "statusLabel": "4위"
       },
@@ -3857,16 +3848,16 @@
           "en": "SOO"
         },
         "poolId": "LEAGUE",
-        "games": 14,
-        "wins": 2,
+        "games": 15,
+        "wins": 3,
         "losses": 12,
-        "points": 8,
-        "setWins": 16,
-        "setLosses": 37,
-        "pointsFor": 1122,
-        "pointsAgainst": 1240,
-        "setRatio": "0.432",
-        "pointRatio": "0.905",
+        "points": 10,
+        "setWins": 19,
+        "setLosses": 39,
+        "pointsFor": 1227,
+        "pointsAgainst": 1345,
+        "setRatio": "0.487",
+        "pointRatio": "0.912",
         "statusLabel": "7위"
       }
     ]
@@ -3939,14 +3930,14 @@
   },
   "activeOverviewNote": "KOVO 공식 경기 결과와 순위를 대조해 반영합니다.",
   "regularSeasonComplete": false,
-  "standingsNote": "KOVO 공식 결과·순위 대조 · 49/126경기 종료 · 2026-12-27 18:24 KST 반영",
-  "updatedAt": "2026-12-27T09:24:51+00:00",
+  "standingsNote": "KOVO 공식 결과·순위 대조 · 50/126경기 종료 · 2026-12-27 19:03 KST 반영",
+  "updatedAt": "2026-12-27T10:03:51+00:00",
   "automation": {
     "version": 2,
     "source": "KOVO_PUBLIC_STAT_API",
     "standingsSource": "https://user-api.kovo.co.kr/stat/league/team-rank?seasonCode=023&leagueCode=201&gender=2&round=0&page=0&size=30",
     "regularSeasonOnly": false,
-    "completedMatches": 49,
+    "completedMatches": 50,
     "postseason": {
       "matched": 0,
       "completed": 0,
