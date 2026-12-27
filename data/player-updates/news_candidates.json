@@ -571,6 +571,21 @@
       "url": "https://www.newsis.com/view/NISX20261217_0003912662"
     },
     {
+      "candidate_id": "KVL-NEWS-a9af07dfffb8aaff26305814",
+      "feed_url": "https://www.newsis.com/RSS/sports.xml",
+      "first_seen_at": "2026-12-27T01:33:54.404154+00:00",
+      "may_update_player_master": false,
+      "published_at": "2026-12-27T10:14:00+09:00",
+      "published_at_raw": "Sun, 27 Dec 2026 10:14:00 +0900",
+      "publisher": "뉴시스",
+      "revision_id": "b78f7d9d27171aa2aa1b3c92b56e125a213d63e46bd40d0a4f0a987494a10a39",
+      "source_id": "KVL-SRC-RSS-NEWSIS-SPORTS",
+      "source_type": "publisher_rss",
+      "status": "unverified_report",
+      "title": "\"술은 은퇴하고 마신다더라\"…일본 진출 배구스타 이다현 \"日 선수들, 배구에 미쳐 있다\"",
+      "url": "https://www.newsis.com/view/NISX20261227_0003924577"
+    },
+    {
       "candidate_id": "KVL-NEWS-ac08dee959ea85fdab5faa9a",
       "feed_url": "https://www.newsis.com/RSS/sports.xml",
       "first_seen_at": "2026-11-22T11:30:34.691918+00:00",
