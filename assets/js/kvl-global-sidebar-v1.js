@@ -27,6 +27,7 @@
   const isInternationalPage=competitionPages.has(path)||path.startsWith('international-')||path.startsWith('avc-');
   let active='';
   if(path==='index.html'||path==='')active='home';
+  else if(path==='request.html')active='request';
   else if(schedulePages.has(path))active='schedules';
   else if(vleaguePages.has(path)||isProCompetitionPrototype||isProCompetitionProduction)active='vleague';
   else if(nationalPages.has(path))active='national';
@@ -100,7 +101,7 @@
     ]),
 
     {type:'divider'},
-    link('request','https://forms.gle/MFNYhJX6Bq5zeNmp8',icon.request,'요청하기','external')
+    link('request','/request.html',icon.request,'요청하기')
   ];
 
   const isChildActive=(item)=>{

@@ -1,0 +1,15 @@
+.member-login-card{max-width:600px;width:100%;margin:5vh auto;font-family:Arial,sans-serif}
+.member-login-card [hidden]{display:none!important}
+#status{font-size:14px;color:#40566b;line-height:1.6}
+#status.error{color:#a13535}
+#login,#home{display:block;text-align:center;font-size:14px;font-weight:700}
+#login{padding:14px;background:#143d6b;color:white;border-radius:10px;text-decoration:none}
+#home{margin-top:20px;color:#34516c}
+select,textarea{padding:12px;border:1px solid #ccd7e2;border-radius:10px;width:100%;font:400 15px/1.5 Arial,Pretendard,sans-serif;color:#17304d;background:white}
+textarea{resize:vertical}
+.contact,.help{display:flex;align-items:center;font-weight:400;font-size:13px;line-height:1.55}
+.contact input{width:18px;height:18px;flex-shrink:0}
+.help{margin-top:-9px;color:#53687c;justify-content:space-between;gap:8px;font-size:12px}
+#count{white-space:nowrap}
+button:disabled{opacity:.65;cursor:wait}
+@media(max-width:520px){.member-login-card{padding:22px}textarea,select{font-size:16px}}
