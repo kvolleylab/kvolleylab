@@ -75,21 +75,6 @@
   ],
   "potential_homonyms": [
     {
-      "gender": "남",
-      "name": "이재현",
-      "rule": "not_same_player_without_dob",
-      "team_records": [
-        {
-          "number": "8",
-          "team": "삼성화재"
-        },
-        {
-          "number": "17",
-          "team": "현대캐피탈"
-        }
-      ]
-    },
-    {
       "gender": "여",
       "name": "이주아",
       "rule": "not_same_player_without_dob",

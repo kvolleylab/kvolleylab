@@ -46,6 +46,21 @@
       "url": "https://www.newsis.com/view/NISX20261209_0003902674"
     },
     {
+      "candidate_id": "KVL-NEWS-11b2225075836a18adf2ecae",
+      "feed_url": "https://www.newsis.com/RSS/sports.xml",
+      "first_seen_at": "2026-12-28T08:11:49.758888+00:00",
+      "may_update_player_master": false,
+      "published_at": "2026-12-28T15:24:16+09:00",
+      "published_at_raw": "Mon, 28 Dec 2026 15:24:16 +0900",
+      "publisher": "뉴시스",
+      "revision_id": "051339e6d67ccb86ef6fad33f1aeaeaee404be828eb3b0977ca87f252f3e5282",
+      "source_id": "KVL-SRC-RSS-NEWSIS-SPORTS",
+      "source_type": "publisher_rss",
+      "status": "unverified_report",
+      "title": "한태준, 손가락 골절로 배구 올스타전 불참…황승빈 대체 출전",
+      "url": "https://www.newsis.com/view/NISX20261228_0003926032"
+    },
+    {
       "candidate_id": "KVL-NEWS-13a8d94e51303284b7c2c0a7",
       "feed_url": "https://www.mk.co.kr/rss/71000001/",
       "first_seen_at": "2026-11-20T18:40:54.843918+00:00",
@@ -599,6 +614,21 @@
       "status": "unverified_report",
       "title": "프로배구 현대건설, 4연패 뒤 2연승…KB손보는 첫 승(종합)",
       "url": "https://www.newsis.com/view/NISX20261122_0003878213"
+    },
+    {
+      "candidate_id": "KVL-NEWS-ad7d82f30eb18b7574852e2d",
+      "feed_url": "https://www.newsis.com/RSS/sports.xml",
+      "first_seen_at": "2026-12-28T08:11:49.758888+00:00",
+      "may_update_player_master": false,
+      "published_at": "2026-12-28T16:28:08+09:00",
+      "published_at_raw": "Mon, 28 Dec 2026 16:28:08 +0900",
+      "publisher": "뉴시스",
+      "revision_id": "83b8e3af2309d23ed04a31d9df3a80c74f2d8446eeeb98eb3751a7805f4cc9c1",
+      "source_id": "KVL-SRC-RSS-NEWSIS-SPORTS",
+      "source_type": "publisher_rss",
+      "status": "unverified_report",
+      "title": "여자배구 '기록의 여왕' 황연주, 31일 수원서 은퇴식",
+      "url": "https://www.newsis.com/view/NISX20261228_0003926098"
     },
     {
       "candidate_id": "KVL-NEWS-b9b44e140131c992769c4bf8",

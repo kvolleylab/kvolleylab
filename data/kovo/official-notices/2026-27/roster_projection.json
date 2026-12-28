@@ -2314,22 +2314,6 @@
       "last_change_source": "https://kovo.co.kr/news/official-notices/155578",
       "last_status": "first_registration",
       "latest_change_date": "2026-06-30",
-      "name": "이재현",
-      "number": "17",
-      "option_krw": 8000000,
-      "position": "아웃사이드히터",
-      "registration_source": "https://kovo.co.kr/news/official-notices/155578",
-      "salary_date": "2026-06-30",
-      "salary_krw": 43000000,
-      "team": "현대캐피탈",
-      "total_krw": 51000000
-    },
-    {
-      "contract_source": "https://kovo.co.kr/news/official-notices/155578",
-      "gender": "남",
-      "last_change_source": "https://kovo.co.kr/news/official-notices/155578",
-      "last_status": "first_registration",
-      "latest_change_date": "2026-06-30",
       "name": "이준협",
       "number": "20",
       "option_krw": 40000000,
@@ -4764,9 +4748,10 @@
       "160524-01",
       "160546-01",
       "161588-01",
-      "162049-01"
+      "162049-01",
+      "162581-01"
     ],
-    "applied_events": 102,
+    "applied_events": 103,
     "blocked_events": [
       {
         "event_id": "158318-01",
@@ -4844,21 +4829,6 @@
     "prior_season_events_ignored": 31,
     "salary_mismatches": [],
     "same_name_multi_team": [
-      {
-        "gender": "남",
-        "name": "이재현",
-        "rule": "not_same_player_without_dob",
-        "team_records": [
-          {
-            "number": "8",
-            "team": "삼성화재"
-          },
-          {
-            "number": "17",
-            "team": "현대캐피탈"
-          }
-        ]
-      },
       {
         "gender": "여",
         "name": "이주아",
@@ -4939,7 +4909,7 @@
       {
         "gender": "남",
         "team": "현대캐피탈",
-        "total": 19
+        "total": 18
       },
       {
         "gender": "여",
@@ -4977,7 +4947,7 @@
         "total": 23
       }
     ],
-    "total": 290,
+    "total": 289,
     "training_registration_updates": [
       {
         "event_id": "160137-01",
