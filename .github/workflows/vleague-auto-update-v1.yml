@@ -645,12 +645,19 @@ jobs:
           with open(os.environ['GITHUB_OUTPUT'], 'a') as output:
               print('active=' + str(active).lower(), file=output)
           PYTHON
-      - name: Prepare both tabs from verified public rosters
+      - name: Verify roster source before preparing tabs
+        env:
+          KVL_ROSTER_VERIFY_MODE: ${{ vars.KVL_ROSTER_VERIFY_MODE }}
+          GH_TOKEN: ${{ vars.KVL_ROSTER_VERIFY_MODE == 'private' && github.token || '' }}
         if: steps.season.outputs.active == 'true'
         run: |
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "$VERIFIED_SHA"
           python -B scripts/kovo_team_roster_public_verify.py --root . --sha "$VERIFIED_SHA"
+      - name: Prepare both tabs from verified rosters
+        if: steps.season.outputs.active == 'true'
+        run: |
+          set -euo pipefail
           node --test tests/pro-current-master.test.cjs
           python -B -m unittest discover -s tests -p test_pro_master_tabs.py
           node scripts/pro_current_master.cjs > "$RUNNER_TEMP/pro-current.json"
