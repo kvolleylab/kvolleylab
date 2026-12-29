@@ -37,17 +37,22 @@ function apply(state){
   window.KVLMemberSession=Object.freeze({...state});
   window.dispatchEvent(new CustomEvent('kvl:member-session',{detail:{...state}}));
 }
+let revision=0;
 async function resolve(){
+  const epoch=++revision;
   try{
     const {data,error}=await supabase.auth.getUser();
+    if(epoch!==revision)return;
     if(error||!data.user){apply({authenticated:false,role:null,email:'',access:false});return}
     const {data:access,error:fnError}=await supabase.functions.invoke(FUNCTION_NAME,{body:{action:'status'}});
-    if(fnError||access?.access!==true){
+    if(epoch!==revision)return;
+    if(fnError||access?.access!==true||access.role!=='admin'){
       apply({authenticated:true,role:access?.role||null,email:data.user.email||'',access:false,accountStatus:access?.account_status||'blocked'});
       return;
     }
     apply({authenticated:true,role:access.role||'member',email:data.user.email||'',access:true,accountStatus:access.account_status||'active'});
   }catch{
+    if(epoch!==revision)return;
     apply({authenticated:false,role:null,email:'',access:false});
   }
 }
@@ -58,5 +63,10 @@ document.addEventListener('click',async ev=>{
   finally{button.disabled=false}
 });
 new MutationObserver(()=>apply(current)).observe(document.documentElement,{childList:true,subtree:true});
-supabase.auth.onAuthStateChange(()=>setTimeout(()=>void resolve(),0));
+supabase.auth.onAuthStateChange(event=>{
+  if(event==='SIGNED_OUT'){
+    ++revision;
+    apply({authenticated:false,role:null,email:'',access:false});
+  }else setTimeout(()=>void resolve(),0);
+});
 void resolve();

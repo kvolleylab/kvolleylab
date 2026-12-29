@@ -16,10 +16,13 @@
     "player-compare.html",
     "player-cohort.html",
     "records.html",
-    "team-detail.html"
+    "team-detail.html",
+    "simulator.html",
+    "danyang-qualification-calculator.html",
+    "pamphlet-archive.html"
   ],
   "signupEnabled": false,
   "kakaoEnabled": false,
   "identityVerificationEnabled": false,
-  "note": "선수·팀 로그인 게이트 운영 ON. 회원가입은 비활성, 현재 허용된 관리자 계정만 실제 접근 가능"
+  "note": "선수·팀과 도구 로그인 게이트 운영 ON. 회원가입은 비활성, 현재 허용된 관리자 계정만 실제 접근 가능"
 }

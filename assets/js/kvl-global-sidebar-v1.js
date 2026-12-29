@@ -143,7 +143,11 @@
     return `<a class="${child?'kvl-global-sub-link ':''}${current?'active':''}" href="${item.href}" aria-label="${aria}" title="${item.label}"${current?' aria-current="page"':''}${external?' target="_blank" rel="noopener"':''}>${item.svg?`<span class="kvl-global-icon">${item.svg}</span>`:''}<span class="kvl-global-label">${item.label}</span>${external?'<span class="kvl-global-external" aria-hidden="true">↗</span>':''}</a>`;
   };
 
-  const nav=items.map(item=>{
+  // Keep menu definitions available for reopening, without mounting hidden links.
+  const hiddenMenuKeys=new Set(['players','tools','request']);
+  const visibleItems=items.filter(item=>!hiddenMenuKeys.has(item.key));
+  const renderNav=source=>source.filter((item,i,list)=>item.type!=='divider'||
+    (i>0 && list[i-1].type!=='divider' && list.slice(i+1).some(next=>next.type!=='divider'))).map(item=>{
     if(item.type==='divider')return '<div class="kvl-global-divider" aria-hidden="true"></div>';
     if(item.type==='link')return renderLink(item);
     const current=active===item.key||item.children.some(isChildActive);
@@ -151,7 +155,7 @@
   }).join('');
 
   document.body.classList.add('kvl-sidebar-enabled');
-  document.body.insertAdjacentHTML('afterbegin',`<aside class="kvl-global-sidebar" aria-label="K-Volley Lab 메뉴"><div class="kvl-global-sidebar-head"><a class="kvl-global-brand" href="index.html" aria-label="K-Volley Lab 홈"><span class="kvl-global-mark">K</span><strong>K-VOLLEY LAB</strong></a><button class="kvl-global-close" type="button" aria-label="메뉴 닫기">×</button></div><nav class="kvl-global-nav">${nav}</nav><div class="kvl-global-account" id="kvlGlobalAccount"><a class="kvl-global-account-link" data-kvl-auth-link href="member-login.html"><span class="kvl-global-icon">${icon.user}</span><span class="kvl-global-label" data-kvl-auth-label>로그인</span><span class="kvl-global-account-role" data-kvl-auth-role hidden></span></a><button class="kvl-global-account-logout" type="button" data-kvl-auth-logout hidden>로그아웃</button></div><button class="kvl-global-collapse" type="button" aria-expanded="true" title="사이드바 접기"><span class="kvl-global-icon">${icon.collapse}</span><span class="kvl-global-collapse-label">접기</span></button></aside><div class="kvl-global-backdrop"></div><button class="kvl-global-toggle" type="button" aria-expanded="false" aria-controls="kvlGlobalSidebar" aria-label="메뉴 열기">☰ <span>메뉴</span></button>`);
+  document.body.insertAdjacentHTML('afterbegin',`<aside class="kvl-global-sidebar" aria-label="K-Volley Lab 메뉴"><div class="kvl-global-sidebar-head"><a class="kvl-global-brand" href="index.html" aria-label="K-Volley Lab 홈"><span class="kvl-global-mark">K</span><strong>K-VOLLEY LAB</strong></a><button class="kvl-global-close" type="button" aria-label="메뉴 닫기">×</button></div><nav class="kvl-global-nav">${renderNav(visibleItems)}</nav><div style="display:none!important" class="kvl-global-account" id="kvlGlobalAccount"><a class="kvl-global-account-link" data-kvl-auth-link href="member-login.html"><span class="kvl-global-icon">${icon.user}</span><span class="kvl-global-label" data-kvl-auth-label>로그인</span><span class="kvl-global-account-role" data-kvl-auth-role hidden></span></a><button class="kvl-global-account-logout" type="button" data-kvl-auth-logout hidden>로그아웃</button></div><button class="kvl-global-collapse" type="button" aria-expanded="true" title="사이드바 접기"><span class="kvl-global-icon">${icon.collapse}</span><span class="kvl-global-collapse-label">접기</span></button></aside><div class="kvl-global-backdrop"></div><button class="kvl-global-toggle" type="button" aria-expanded="false" aria-controls="kvlGlobalSidebar" aria-label="메뉴 열기">☰ <span>메뉴</span></button>`);
   // One home-style mobile header for every page using the shared navigation.
   // Keep the menu control separate so opening it never follows the home link.
   const mobileHeader=document.createElement('a');
@@ -178,8 +182,26 @@
   close.addEventListener('click',()=>{shut();toggle.focus()});
   collapse.addEventListener('click',()=>setCollapsed(!preferredCollapsed));
   backdrop.addEventListener('click',shut);
-  sidebar.querySelectorAll('.kvl-global-group-toggle').forEach(button=>button.addEventListener('click',()=>{const group=button.closest('.kvl-global-group');const next=!group.classList.contains('open');group.classList.toggle('open',next);button.setAttribute('aria-expanded',String(next))}));
-  sidebar.querySelectorAll('a').forEach(link=>link.addEventListener('click',()=>{if(matchMedia('(max-width:900px)').matches)shut()}));
+  let adminShown=false;
+  function updateMenus(){
+    const session=window.KVLMemberSession;
+    const admin=Boolean(session?.authenticated && session.access===true && session.role==='admin');
+    if(admin===adminShown)return;
+    adminShown=admin;
+    sidebar.querySelector('.kvl-global-nav').innerHTML=renderNav(admin?items:visibleItems);
+    const account=sidebar.querySelector('.kvl-global-account');
+    if(admin)account.style.removeProperty('display');
+    else account.style.setProperty('display','none','important');
+  }
+  window.addEventListener('kvl:member-session',updateMenus);
+  updateMenus();
+  sidebar.addEventListener('click',event=>{
+    if(event.target.closest('a') && matchMedia('(max-width:900px)').matches)shut();
+    const button=event.target.closest('.kvl-global-group-toggle');
+    if(!button)return;
+    const next=button.closest('.kvl-global-group').classList.toggle('open');
+    button.setAttribute('aria-expanded',String(next));
+  });
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&sidebar.classList.contains('open')){shut();toggle.focus()}});
   addEventListener('resize',()=>{if(innerWidth>900)shut();setCollapsed(preferredCollapsed,false)});
 })();

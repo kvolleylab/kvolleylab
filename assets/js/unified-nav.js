@@ -1,6 +1,15 @@
 (()=>{
-  if(!document.querySelector('script[src*="member-session-v1.mjs"]')){const memberSession=document.createElement('script');memberSession.type='module';memberSession.src='assets/js/member-session-v1.mjs?v=20261124-auth-singleton-v1';document.head.appendChild(memberSession)}
-  if(!document.querySelector('script[src*="member-access-gate-v1.mjs"]')){const memberGate=document.createElement('script');memberGate.type='module';memberGate.src='assets/js/member-access-gate-v1.mjs?v=20261124-auth-singleton-v1';document.head.appendChild(memberGate)}
+  // Legacy headers and match correction links also point at the request form.
+  const adminStyle=document.createElement('style');
+  adminStyle.textContent=`
+    html:not([data-kvl-auth="admin"]) :is(
+      a[href*="forms.gle/MFNYhJX6Bq5zeNmp8"],.md-source-grid>div:has(a[href*="forms.gle"]),
+      header nav a:is([href="players.html"],[href="player-search.html"],[href="domestic-db.html"],[href="simulator.html"],[href="pamphlet-archive.html"])
+    ){display:none!important}
+  `;
+  document.head.appendChild(adminStyle);
+  if(!document.querySelector('script[src*="member-session-v1.mjs"]')){const memberSession=document.createElement('script');memberSession.type='module';memberSession.src='assets/js/member-session-v1.mjs?v=20261124-auth-singleton-v1&menu=20261229';document.head.appendChild(memberSession)}
+  if(!document.querySelector('script[src*="member-access-gate-v1.mjs"]')){const memberGate=document.createElement('script');memberGate.type='module';memberGate.src='assets/js/member-access-gate-v1.mjs?v=20261124-auth-singleton-v1&menu=20261229';document.head.appendChild(memberGate)}
   // Only the two reviewed public pages may keep their static search metadata.
   const PRIVATE_REVIEW_MODE=!['/','/index.html','/competition-calendar.html'].includes(location.pathname);
   if(!document.querySelector('link[rel~="icon"]')){
@@ -124,7 +133,7 @@
   document.querySelectorAll('body>.site-header,body>.kvl-unified-header').forEach(header=>header.style.display='none');
   if(!document.querySelector('link[href*="kvl-global-sidebar-v1.css"]')){const link=document.createElement('link');link.rel='stylesheet';link.href='assets/css/kvl-global-sidebar-v1.css?v=20261116-auth-1';document.head.appendChild(link)}
   if(!document.querySelector('link[href*="kvl-global-sidebar-submenus.css"]')){const link=document.createElement('link');link.rel='stylesheet';link.href='assets/css/kvl-global-sidebar-submenus.css?v=20260725-1';document.head.appendChild(link)}
-  if(!document.querySelector('script[src*="kvl-global-sidebar-v1.js"]')){const script=document.createElement('script');script.src='assets/js/kvl-global-sidebar-v1.js?v=20261127-national-age-v1';script.defer=true;document.head.appendChild(script)}
+  if(!document.querySelector('script[src*="kvl-global-sidebar-v1.js"]')){const script=document.createElement('script');script.src='assets/js/kvl-global-sidebar-v1.js?v=20261127-national-age-v1&menu=20261229';script.defer=true;document.head.appendChild(script)}
 
   if(path==='vnl.html'){
     if(!document.querySelector('link[href*="competition-hub.css"]')){const link=document.createElement('link');link.rel='stylesheet';link.href='assets/css/competition-hub.css?v=20260728-2';document.head.appendChild(link)}
