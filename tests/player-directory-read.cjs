@@ -34,6 +34,9 @@ const site='https://kvolleylab.com/';
          async getUser(){return {data:{user:session?.user}}},
          async getSession(){return {data:{session}}}
        },functions:{async invoke(name,{body}){
+         if(name==='member-access')return id==='admin'
+           ?{data:{access:true,role:'admin',account_status:'active'}}
+           :{data:{access:false,account_status:'admin_only'},error:{context:{status:403}}};
          if(name!=='directory-read')return {error:{}};
          const r=await fetch('/test-read',{method:'POST',headers:{authorization:'Bearer '+id},body:JSON.stringify(body)});
          return r.ok?{data:await r.json()}:{error:{context:r}};
@@ -55,15 +58,28 @@ const site='https://kvolleylab.com/';
      }catch{return []}
    });
    console.log(role,width,result,keys.size,errors.slice(0,3));
+   // The live UI is admin-only. Exercise the lower-level member scope separately.
+   if(role!=='admin'){
+     await page.locator('.kvl-member-gate').waitFor({state:'visible',timeout:5000});
+     assert.equal(await page.locator('#resultCount').isVisible(),false);
+   }
    if(role==='admin'||role==='member'){
      const actual=await page.evaluate(async()=>(await window.KVLPlayerCatalogReady).map(p=>[p.playerId,p.nameKo,p.clubTeam||p.school||p.team||'',p.position,String(p.jersey??''),p.season,p.level]).sort());
      const ref=expected.filter(p=>role==='admin'||p.scope!=='international').map(p=>[p.id,p.name,p.team,p.position,p.jersey,p.season,p.level]).sort();
      assert.equal(JSON.stringify(actual)===JSON.stringify(ref),true,'catalog fields changed');
      assert.deepEqual(result,role==='admin'?[2047,221,292]:[1826,0,292]);
-     await page.getByText(role==='admin'?/검색 결과\s*2,047\s*명/:/검색 결과\s*1,826\s*명/).first().waitFor({timeout:6000});
+     if(role==='admin'){
+       await page.getByText(/검색 결과\s*2,047\s*명/).first().waitFor({timeout:6000});
+       assert.equal(await page.locator('.kvl-member-gate').count(),0);
+     }
      await page.goto(site+'player.html?id=KVL-P-001659');
-     await page.getByText('나웅진',{exact:true}).first().waitFor({timeout:8000});
-     await page.getByText(/2026-12-21 공시/).first().waitFor({timeout:6000});
+     if(role==='admin'){
+       await page.getByText('나웅진',{exact:true}).first().waitFor({timeout:8000});
+       await page.getByText(/2026-12-21 공시/).first().waitFor({timeout:6000});
+     }else{
+       await page.locator('.kvl-member-gate').waitFor({state:'visible',timeout:5000});
+       assert.equal(await page.locator('.pd-title').first().isVisible(),false);
+     }
      if(role==='member'){
        await page.goto(site+'brazil.html');
        await page.locator('#directory-notice').waitFor({timeout:5000});
@@ -74,13 +90,14 @@ const site='https://kvolleylab.com/';
      }
    }else{
      assert.deepEqual(result,[]);
-     await page.locator('#directory-notice').waitFor({timeout:5000});
+     await page.locator('#directory-notice').waitFor({state:'attached',timeout:5000});
      if(role==='guest'){
        for(const path of ['domestic/profile.html?id=KVL-P-000001','university-team.html?school=INHA','player-search.html','growth-timeline.html','domestic/timeline.html',
           'archive/university-competition-goseong-legacy-20260923.html',
           'archive/university-competition-danyang-legacy-20260925.html']){
          await page.goto(site+path);
-         await page.locator('#directory-notice a').waitFor({timeout:5000});
+         await page.locator('#directory-notice a').waitFor({state:'attached',timeout:5000});
+         assert.ok(await page.locator('.kvl-member-gate:visible,#directory-notice:visible').count());
          assert.equal(await page.locator('a[href*="player.html?id="]').count(),0);
        }
        assert.equal(keys.size,0);
