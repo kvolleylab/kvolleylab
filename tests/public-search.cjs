@@ -23,6 +23,14 @@ console.log('robots checked',files.length,'files per crawler');
   try {
     for (const width of [390,1440]) {
       const page=await browser.newPage({viewport:{width,height:900}});
+      const plain=await browser.newPage({javaScriptEnabled:false,viewport:{width,height:900}});
+      await plain.route('**/*',route=>route.request().url()===site+'/'?route.fulfill({path:'index.html'}):route.abort());
+      await plain.goto(site+'/');
+      const privateLinks='a[href*="players.html"],a[href*="teams.html"],a[href*="member-login.html"],a[href*="simulator.html"],a[href*="draft-hub.html"],a[href*="player-compare.html"],a[href*="pamphlet-archive.html"]';
+      assert.equal(await plain.locator(privateLinks).count(),0);
+      assert.match(await plain.locator('h1').innerText(),/배구 일정과 결과/);
+      assert.ok(await plain.locator('a[href="/competition-calendar.html"]').count());
+      await plain.close();
       const errors=[];
       page.on('pageerror',err=>errors.push(err.message));
       await page.route('**/*',route=>{
@@ -87,11 +95,13 @@ console.log('robots checked',files.length,'files per crawler');
         const restricted='.kvl-global-nav [data-group="players"],.kvl-global-nav [data-group="tools"],.kvl-global-nav a[href*="forms.gle"]';
         assert.equal(await page.locator(restricted).count(),admin?3:0);
         assert.equal(await page.locator('.kvl-global-account').isVisible(),admin);
+        assert.equal(await page.locator(privateLinks).count()>0,admin);
         assert.equal(await page.locator('.home-bar a:visible').count(),admin?4:2);
         await page.fill('#q','선수 검색');
         assert.equal(await page.locator('#find-results a').count(),admin?1:0);
         if(admin){
           await page.evaluate(()=>window.dispatchEvent(new Event('testLogout')));
+          assert.equal(await page.locator(privateLinks).count(),0);
           assert.equal(await page.locator(restricted+',#find-results a,[data-admin-only]:visible,.kvl-admin-entry').count(),0);
         }
       }

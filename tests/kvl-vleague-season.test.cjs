@@ -87,7 +87,8 @@ test('home selects both new-season feeds and shortcuts without rewriting Cup or 
   assert(!requests.some(url=>url.includes('v-league-men-2026-27/data.json')));
   for(const link of w.document.querySelectorAll('.quick-tags a,.home-bar a'))if(link.textContent.includes('V-리그'))assert.equal(new URL(link.href).searchParams.get('competition'),'v-league-men-2027-28');
   assert(requests.some(url=>url.includes('kovo-cup-men-2026')));
-  assert(w.document.querySelector('a[href="/players.html"]'));
+  assert.equal(w.document.querySelector('a[href="/players.html"]'),null);
+  assert([...w.document.querySelectorAll('template[data-admin-slot]')].some(t=>t.content.querySelector('a[href="/players.html"]')));
   w.document.querySelector('#genders [data-gender="women"]').click();
   assert(w.document.querySelector('#events a[href="/competition-engine.html?competition=v-league-women-2027-28"]'));
  }finally{w.close();}
