@@ -1359,3 +1359,10 @@ IMPLEMENTED IN DRAFT / NOT DEPLOYED. #497 728de81 개발본의 확인된 프로 
 ## 2026-12-29 — 공개 배포본 분리 검증 (개발 전용)
 
 #517 개발본 4383ee3c 기반으로 기존 서버 조회 대상의 배포본 제외 여부를 확인한다. 관리자 전용 정책에 맞춰 안내 링크는 홈으로 연결한다. 로컬 분리본에서 44개 원본 및 동일 사본 제외, 모의 관리자와 비로그인 상태로 34개 화면 로딩을 확인했다. 실제 운영 Pages 원본 변경, 기존 Git 이력 처리, 원본 저장소 및 자동화 이관은 포함하지 않는다. 운영 전 별도 검증·승인이 필요하다.
+
+## 2026-12-30 KST — Private roster readback (PROTOTYPE, not deployed)
+
+- Based on directory-web-isolation dc9a6b49 over #517, production baseline eb3692e0. No data changes.
+- Keep blank/public KVL_ROSTER_VERIFY_MODE on the current public workflow. Only for a separately approved cutover with the existing source repository private and site hosted separately, set private. Never infer migration from an HTTP failure. Unknown modes stop verification.
+- Collector skips roster Pages requests and receipt uploads in private mode. Before Sheets authentication, check private repo metadata, local HEAD and remote main, authenticated season index and both roster files at that SHA, home HTTP 200, and both old paths 404/410 with and without query. Check main again. PRIVATE_SOURCE_VERIFIED cannot certify directory sync, all protected assets, historical Git copies or actual Sheets writes.
+- Local checks passed (34 roster, 4 tabs, 41 workflow, 24 Node). GitHub private API simulated, loopback HTTP tested, dry preparation M151/W138 linked. Actual private run NOT VERIFIED. No live configuration or deployment. Before migration verify separate site publication, all protected paths, directory sync and remaining automation dependencies. Revert this change before cutover if necessary. Do not republish private data to restore automation.
