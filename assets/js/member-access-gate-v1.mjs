@@ -37,21 +37,30 @@ function showGate(){
   delete window.KVLMemberAccess;
 }
 async function init(){
-  // Fail closed on known routes if the config cannot be loaded.
-  const protectedPaths=["players.html", "player.html", "player-search.html", "player-profile.html", "growth-timeline.html", "teams.html", "university-teams.html", "university-team.html", "draft-hub.html", "player-compare.html", "player-cohort.html", "records.html", "team-detail.html", "simulator.html", "danyang-qualification-calculator.html", "pamphlet-archive.html"];
-  if(protectedPaths.includes(path))showGate();
-  let config={protectedPaths,enabled:true};
-  try{
-    const r=await fetch(CONFIG_URL,{cache:'no-store'});
-    if(r.ok){
-      const remote=await r.json();
-      if(Array.isArray(remote.protectedPaths)&&!protectedPaths.includes(path))config=remote;
+  // Tools stay admin-only independently of the player membership rollout.
+  const tool=['simulator.html','danyang-qualification-calculator.html','pamphlet-archive.html'].includes(path);
+  let preview=false;
+  if(!tool){
+    // Keep known private pages blocked if configuration is unavailable.
+    const fallback=['players.html','player.html','player-search.html','player-profile.html',
+      'growth-timeline.html','teams.html','university-teams.html','university-team.html',
+      'draft-hub.html','player-compare.html','player-cohort.html','records.html','team-detail.html'];
+    if(fallback.includes(path))showGate();
+    let config={protectedPaths:fallback,enabled:true};
+    try{
+      const r=await fetch(CONFIG_URL,{cache:'no-store'});
+      if(r.ok){
+        const remote=await r.json();
+        if(Array.isArray(remote.protectedPaths)&&typeof remote.enabled==='boolean')config=remote;
+      }
+    }catch{}
+    preview=config.previewParam&&new URLSearchParams(location.search).get(config.previewParam)==='1';
+    if(!config.protectedPaths.map(x=>x.toLowerCase()).includes(path)||(!config.enabled&&!preview)){
+      document.querySelector('.kvl-member-gate')?.remove();
+      delete document.documentElement.dataset.memberAccess;
+      return;
     }
-  }catch{}
-
-  const preview=config.previewParam&&new URLSearchParams(location.search).get(config.previewParam)==='1';
-  if(!config.protectedPaths?.map(x=>x.toLowerCase()).includes(path))return;
-  if(config.enabled!==true&&!preview)return;
+  }
   document.documentElement.dataset.memberGateMode=preview?'preview':'live';
   function check(){
     const session=window.KVLMemberSession;
