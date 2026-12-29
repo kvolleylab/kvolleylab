@@ -1363,13 +1363,15 @@
         "KVL-SRC-VLEAGUE-2026-27-ROSTER-20261028",
         "KOVO-158242",
         "KOVO-157686",
-        "https://github.com/kvolleylab/kvolleylab/pull/498/commits/446b3bff59e50f1004871bc2086e64c8023ebbf9"
+        "https://github.com/kvolleylab/kvolleylab/pull/498/commits/446b3bff59e50f1004871bc2086e64c8023ebbf9",
+        "KOVO-155578",
+        "KOVO-162581",
+        "KOVO-162581-01"
       ],
-      "verified_at": "2026-12-20",
-      "sha256": "9d00f6d6ca8e69289b9f7602ff2bee25bbd7fe333e9e6aba71439cf491798c18",
-      "evidence": "data/sources/v-league-2026-27/reviewed-notices-20261028.json",
-      "review_note": "#494 이준 전역 등록 상태와 중복 안내문을 정리하고 김영태 포지션을 MB로 복원했다. 선수 ID와 다른 선수 값은 유지했다. #498 공개 검수 승인. 남자 프로 26명 통합 ID 연결 및 최민호 생년월일 정정.",
-      "reviewed_commit": "446b3bff59e50f1004871bc2086e64c8023ebbf9"
+      "verified_at": "2026-12-29",
+      "sha256": "7f8979972f7b1b37a5c65c05a35e9d5a73d567cead208c37e50b60ff5746bfb6",
+      "evidence": "docs/KVL_DECISION_LOG.md",
+      "review_note": "#494 이준 전역 등록 상태와 중복 안내문을 정리하고 김영태 포지션을 MB로 복원했다. 선수 ID와 다른 선수 값은 유지했다. #498 공개 검수 승인. 남자 프로 26명 통합 ID 연결 및 최민호 생년월일 정정. 2026-12-29 사용자 승인. 현대캐피탈 자유신분 공시 원문과 수집 본문 해시 및 사건 대조. 해당 팀 17번 한 행만 현역 명단에서 제외. 타 구단 동명이인, 시즌 등록 원장 및 과거 이력 유지."
     },
     "data/kovo/official-notices/2026-27/roster_projection.json": {
       "access_level": "PUBLIC",

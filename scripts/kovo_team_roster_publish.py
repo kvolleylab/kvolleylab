@@ -127,6 +127,66 @@ def event_names(event):
     } - {""}
 
 
+def free_agent_evidence(root, season, events, applied_ids, blocked_sources, existing_rows, today):
+    """Bind an applied release to one roster identity. The CSV can omit the club."""
+    path = root / Path(season["changeEvents"]).with_name("index.json")
+    if not path.is_file() or not any(e.get("kind") == "free_agent" for e in events):
+        return {}
+    archive = load_json(root, path)
+    if archive.get("season") != season["season"]:
+        return {}
+    by_url = {}
+    for notice in archive.get("notices", []):
+        by_url.setdefault(notice.get("source_url"), []).append(notice)
+    verified = {}
+    for event in events:
+        url = event.get("source_url")
+        if (event.get("kind") != "free_agent" or event.get("confidence") != "high"
+                or event.get("event_id") not in applied_ids or url in blocked_sources
+                or event.get("season") != season["season"] or len(by_url.get(url, [])) != 1):
+            continue
+        notice = by_url[url][0]
+        team = notice.get("team")
+        if (not team or notice.get("kind") != "free_agent" or notice.get("gender") != event.get("gender")
+                or event.get("from_team") not in ("", None, team)
+                or str(notice.get("id")) != event.get("notice_id")
+                or url != f"https://kovo.co.kr/news/official-notices/{notice['id']}"
+                or not re.fullmatch(r"[0-9a-f]{64}", notice.get("html_sha256") or "")):
+            continue
+        facts = [e for e in notice.get("events", []) if e.get("event_id") == event["event_id"]]
+        fields = ("season", "kind", "confidence", "source_url", "gender", "player_name",
+                  "registered_name", "effective_date", "notice_date")
+        if len(facts) != 1 or any((facts[0].get(k) or "") != (event.get(k) or "") for k in fields):
+            continue
+        try:
+            effective = date.fromisoformat(event.get("effective_date") or "")
+        except ValueError:
+            continue
+        if effective > today:
+            continue
+        matches = [row for row in existing_rows if row["team"] == team and row["gender"] == event["gender"]
+                   and normalize_name(row["player"].get("name")) in event_names(event)]
+        if len(matches) != 1 or not matches[0]["player"].get("playerId"):
+            continue
+        player = matches[0]["player"]
+        sources = source_set(player)
+        if not sources or any(len(by_url.get(src, [])) != 1 or src in blocked_sources for src in sources):
+            continue
+        # A newer registration supersedes an old release. Ambiguous dates require review.
+        latest = by_url[player.get("lastChangeSource") or player["registrationSource"]][0]
+        if latest.get("team") != team or latest.get("gender") != event["gender"]:
+            continue
+        try:
+            dates = [date.fromisoformat((by_url[src][0].get("published_at") or "")[:10]) for src in sources]
+            release = date.fromisoformat(event["notice_date"])
+        except (ValueError, KeyError):
+            continue
+        if max(dates) >= min(effective, release):
+            continue
+        verified[(team, event["gender"], player["playerId"])] = event
+    return verified
+
+
 def explicit_removal(existing, events, applied_ids):
     target = normalize_name(existing["player"].get("name"))
     team = existing["team"]
@@ -346,6 +406,7 @@ def publish(root: Path, write: bool, today: date | None = None):
         row.get("source_url") for row in review.get("blocked_events", []) if row.get("source_url")
     }
 
+    releases = free_agent_evidence(root, season, events, applied_ids, blocked_sources, existing_rows, today)
     output = {"남": deepcopy(men), "여": deepcopy(women)}
     for roster in output.values():
         for team in roster.values():
@@ -403,7 +464,8 @@ def publish(root: Path, write: bool, today: date | None = None):
             })
             continue
 
-        event = explicit_removal(existing, events, applied_ids)
+        key = (existing["team"], existing["gender"], player.get("playerId"))
+        event = releases.get(key) or explicit_removal(existing, events, applied_ids)
         if event:
             removals.append({
                 "gender": existing["gender"], "team": existing["team"],
@@ -416,6 +478,8 @@ def publish(root: Path, write: bool, today: date | None = None):
         held["recordStatus"] = "review-hold"
         note = str(held.get("sourceNote") or "").strip()
         suffix = " Projection에서 제외됐지만 high-confidence 비활성 이벤트가 없어 마지막 검증 명단을 유지합니다."
+        while note.endswith(suffix.strip()):
+            note = note[:-len(suffix.strip())].rstrip()
         held["sourceNote"] = (note + suffix).strip()
         output[existing["gender"]][existing["code"]]["players"].append(held)
         holds.append({

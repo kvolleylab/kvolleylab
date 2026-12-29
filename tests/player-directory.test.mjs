@@ -1,4 +1,5 @@
 import test from 'node:test';
+import {readFileSync} from 'node:fs';
 import assert from 'node:assert/strict';
 import {createRequire} from 'node:module';
 import {endpoint} from '../supabase/functions/player-directory/handler.mjs';
@@ -60,16 +61,18 @@ for(const width of [360,1180])test('search, profile, back, no public fallback, l
   fail=false;await search('pending');notify('SIGNED_OUT');finish(response);await ready();
   assert.doesNotMatch(root.textContent,/대학/);close();win.close();
 });
-test('reviewed catalog, 290 active profiles and league foreign players keep league scope',async()=>{
+test('reviewed catalog, active profiles and league foreign players keep league scope',async()=>{
   const source=await builder.catalog(),records=builder.directory(source);
   assert.deepEqual(builder.summary(records),{domestic:1534,vleague:292,international:221});
-  assert.equal(source.rows.length,290);
+  const expected=JSON.parse(readFileSync('data/kovo/official-notices/2026-27/roster_projection.json')).active_players.length;
+  assert.ok(expected>0);
+  assert.equal(source.rows.length,expected);
   const active=new Set(source.rows.map(r=>r.playerId));
-  assert.equal(records.filter(p=>active.has(p.id)&&p.scope==='vleague').length,290);
+  assert.equal(records.filter(p=>active.has(p.id)&&p.scope==='vleague').length,expected);
   assert.equal(records.filter(p=>active.has(p.id)&&p.nationality&&p.nationality!=='KOR').length,27);
   assert.ok(records.every(p=>!('birthDate' in p||'sourceIds' in p||'salary' in p)));
   assert.throws(()=>refresh.plan(source,'0/0/0/0'));
-  const plan=refresh.plan(source,'1534/292/221/290');
+  const plan=refresh.plan(source,`1534/292/221/${expected}`);
   assert.equal(plan.split('\n').filter(l=>l.startsWith('"KVL-')).length,2047);
   assert.throws(()=>builder.directory({...source,international:[]}));
   assert.throws(()=>builder.directory({...source,players:source.players.concat(source.players[0])}));
