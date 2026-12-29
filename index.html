@@ -37,7 +37,7 @@
 main.homeproto{max-width:1180px;margin:0 auto;padding:0 0 28px}
 .home-shell{border-radius:0 0 12px 12px;box-shadow:0 6px 20px #193f6410}
 .home-utility{height:44px;padding:0 22px;display:flex;justify-content:flex-end;align-items:center;gap:20px;background:#fff;color:#163251}
-.home-utility a{font-size:12px;font-weight:700}.home-utility>a:last-child{color:#fff;padding:9px 14px;border-radius:6px;background:#008e9b}.home-utility .mobile-brand{display:none}
+.home-utility a{font-size:12px;font-weight:700}.home-utility>a[data-kvl-auth-link]{color:#fff;padding:9px 14px;border-radius:6px;background:#008e9b}.home-utility .mobile-brand{display:none}
 .home-hero{position:relative;min-height:318px;padding:34px 46px 14px;background:#07182d url('/assets/img/home-hero/kvl-home-hero-pc-v01.webp?v=20261015-home-hero-v01') right center/cover no-repeat;color:#fff;border-radius:0;border-top:0}
 .home-hero> :not(.home-brand){position:relative;z-index:1}.eyebrow{font-size:10px;line-height:1.5;font-weight:650;letter-spacing:3.4px;color:#9ee7f1}
 .home-hero h1{margin:12px 0 12px;font-size:44px;line-height:1.17;letter-spacing:-.045em;font-weight:850;max-width:650px;text-shadow:0 2px 12px #00112640}.home-hero h1 span{color:var(--cyan)}
@@ -115,26 +115,26 @@ html:not([data-kvl-auth="admin"]) .home-bar{grid-template-columns:repeat(2,minma
 
 <main class="homeproto">
 <div class="home-shell">
-<div class="home-utility"><a class="mobile-brand" href="/index.html" aria-label="K-Volley Lab 홈"><img src="/assets/images/brand/kvl-ball-domestic-navywhite.webp" alt=""><b>K-Volley Lab</b></a><a href="/competition-calendar.html">경기일정</a><a href="/national-team.html">국가대표팀</a><a data-admin-only href="/players.html">선수 검색 ↗</a><a data-admin-only data-kvl-auth-link href="/member-login.html">로그인</a></div>
+<div class="home-utility"><a class="mobile-brand" href="/index.html" aria-label="K-Volley Lab 홈"><img src="/assets/images/brand/kvl-ball-domestic-navywhite.webp" alt=""><b>K-Volley Lab</b></a><a href="/competition-calendar.html">경기일정</a><a href="/national-team.html">국가대표팀</a><template data-admin-slot><a data-admin-only href="/players.html">선수 검색 ↗</a></template><template data-admin-slot><a data-admin-only data-kvl-auth-link href="/member-login.html">로그인</a></template></div>
 <header class="home-hero">
 <div class="eyebrow">KOREA VOLLEYBALL DATA PLATFORM</div>
-<h1>모든 배구 정보,<br><span>더 쉽게 찾으세요.</span></h1>
-<p>V-리그부터 대학배구, 국제대회까지.<span> 케이발리랩에서 경기 일정과 결과를 확인하세요.</span></p>
+<h1>배구 일정과 결과,<br><span>한눈에 확인하세요.</span></h1>
+<p>케이발리랩에서 V-리그, 대학배구, 국제대회를 찾아보세요.<span> 경기 시간은 한국시간 기준입니다.</span></p>
 <div class="finder-wrap"><form class="finder" id="finder" role="search"><button type="submit" aria-label="검색"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg></button><input id="q" type="search" aria-label="대회 및 사이트 메뉴 찾기" aria-controls="find-results" aria-expanded="false" autocomplete="off" placeholder="대회와 경기일정을 검색하세요"></form>
 <div id="find-results" class="find-results" aria-live="polite"></div></div>
-<div class="quick-tags" aria-label="자주 찾는 메뉴"><a href="/competition-engine.html?competition=v-league-men-2026-27">#V-리그</a><a data-admin-only href="/players.html">#선수기록</a><a href="/competition-calendar.html">#경기일정</a><a href="/national-team.html">#국가대표팀</a></div>
+<div class="quick-tags" aria-label="자주 찾는 메뉴"><a href="/competition-engine.html?competition=v-league-men-2026-27">#V-리그</a><template data-admin-slot><a data-admin-only href="/players.html">#선수기록</a></template><a href="/competition-calendar.html">#경기일정</a><a href="/national-team.html">#국가대표팀</a></div>
 <div class="home-brand" aria-hidden="true"><img src="/assets/images/brand/kvl-ball-domestic-navywhite.webp" alt=""><span>K-Volley Lab</span></div>
 </header>
 <nav class="home-bar" aria-label="핵심 기능 바로가기">
 <a href="/competition-calendar.html"><span class="symbol"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4M17 3v4M3 10h18M8 14h2M14 14h2M8 18h2"/></svg></span><span><b>경기일정</b><small>다가오는 경기 확인</small></span></a>
 <a href="/competition-engine.html?competition=v-league-men-2026-27"><span class="symbol"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v6a5 5 0 0 1-10 0V4ZM7 6H4v3a4 4 0 0 0 4 4M17 6h3v3a4 4 0 0 1-4 4M12 15v4M8 21h8"/></svg></span><span><b>V-리그</b><small>KOVO 리그 정보</small></span></a>
-<a data-admin-only href="/players.html"><span class="symbol"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="7" r="4"/><path d="M3 21v-3a7 7 0 0 1 11-5.7M20.5 20.5l-4-4M15 15a3 3 0 1 0 6 0 3 3 0 0 0-6 0Z"/></svg></span><span><b>선수 검색</b><small>선수 기록 및 통계</small></span></a>
-<a data-admin-only href="/simulator.html"><span class="symbol"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M8 6h8M8 10h2M14 10h2M8 14h2M14 14h2M8 18h2M14 18h2"/></svg></span><span><b>진출 계산기</b><small>포스트시즌 시나리오</small></span></a>
+<template data-admin-slot><a data-admin-only href="/players.html"><span class="symbol"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="7" r="4"/><path d="M3 21v-3a7 7 0 0 1 11-5.7M20.5 20.5l-4-4M15 15a3 3 0 1 0 6 0 3 3 0 0 0-6 0Z"/></svg></span><span><b>선수 검색</b><small>선수 기록 및 통계</small></span></a></template>
+<template data-admin-slot><a data-admin-only href="/simulator.html"><span class="symbol"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M8 6h8M8 10h2M14 10h2M8 14h2M14 14h2M8 18h2M14 18h2"/></svg></span><span><b>진출 계산기</b><small>포스트시즌 시나리오</small></span></a></template>
 </nav>
 </div>
 <div class="home-board">
 <section class="section" aria-labelledby="matches-heading">
-<div class="section-head"><h2 id="matches-heading">경기 일정 · 결과</h2><a href="/competition-calendar.html">전체보기 ›</a></div>
+<div class="section-head"><h2 id="matches-heading">경기 일정 · 결과</h2><a href="/competition-calendar.html">배구 대회 달력 ›</a></div>
 <div class="match-grid" id="home-matches" aria-live="polite" aria-busy="true">
 <article class="panel match-card"><div class="match-top"><strong>경기 기록</strong></div><div class="match-center"><div><b>확인된 경기 불러오는 중</b><small>기존 대회 기록을 확인하고 있습니다.</small></div></div><a class="match-cta" href="/competition-calendar.html">경기 일정 · 결과 보기 ›</a></article>
 </div>
@@ -146,15 +146,15 @@ html:not([data-kvl-auth="admin"]) .home-bar{grid-template-columns:repeat(2,minma
 <div class="events" id="events"></div>
 <div class="data-note">분류를 선택하면 해당 대회의 남자부·여자부 페이지를 볼 수 있습니다.</div>
 </section>
-<section data-admin-only class="section" aria-labelledby="people-heading">
+<template data-admin-slot><section data-admin-only class="section" aria-labelledby="people-heading">
 <div class="section-head"><h2 id="people-heading">선수 · 팀 · 국가대표팀</h2><a data-admin-only href="/players.html">전체보기 ›</a></div>
 <div class="people-grid">
 <a class="person-card" href="/players.html"><div class="person-art player-art"><img loading="lazy" src="/assets/images/competitions/university-hub-approved-pc-20261002.webp" alt="배구 경기 일러스트 · 특정 선수 사진이 아닙니다"></div><div class="person-meta"><b>선수 검색</b><small>선수 프로필과 기록을<br>한눈에 확인하세요.</small></div></a>
 <a class="person-card" href="/teams.html"><div class="person-art team-art"><img loading="lazy" src="/assets/img/team-logos/v-league/2026-27/men/OKF.svg" alt="OK저축은행 구단 엠블럼"><img loading="lazy" src="/assets/img/team-logos/v-league/2026-27/men/HDC.svg" alt="현대캐피탈 구단 엠블럼"></div><div class="person-meta"><b>팀 정보</b><small>구단별 선수 구성과<br>전력 정보를 확인하세요.</small></div></a>
 <a class="person-card" href="/national-team.html"><div class="person-art national-art"><img loading="lazy" src="/assets/images/competitions/senior-national-team-hub-hero.svg" alt=""><span aria-hidden="true">KOREA<small>NATIONAL TEAM</small></span></div><div class="person-meta"><b>국가대표팀</b><small>대한민국 대표팀의<br>대회와 역사를 살펴보세요.</small></div></a>
 </div>
-</section>
-<section data-admin-only class="section" aria-labelledby="tools-heading">
+</section></template>
+<template data-admin-slot><section data-admin-only class="section" aria-labelledby="tools-heading">
 <div class="section-head"><h2 id="tools-heading">분석 도구 · 자료</h2><a data-admin-only href="/simulator.html">전체보기 ›</a></div>
 <div class="tools-grid">
 <a class="tool-card" href="/player-compare.html"><span class="tool-symbol"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 19V5M3 19h18M6 15l4-5 4 3 5-7"/></svg></span><span><b>선수 비교</b><small>선수·팀 기록을 비교하세요.</small></span></a>
@@ -162,7 +162,7 @@ html:not([data-kvl-auth="admin"]) .home-bar{grid-template-columns:repeat(2,minma
 <a class="tool-card" href="/draft-hub.html"><span class="tool-symbol"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="7" r="4"/><path d="M3 21v-3a7 7 0 0 1 11-5.7M20.5 20.5l-4-4M15 15a3 3 0 1 0 6 0 3 3 0 0 0-6 0Z"/></svg></span><span><b>드래프트 정보</b><small>신인 선수와 드래프트 자료</small></span></a>
 <a class="tool-card" href="/pamphlet-archive.html"><span class="tool-symbol"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7a3 3 0 0 1 3 3v14a3 3 0 0 0-3-3H4V4ZM20 4h-7a3 3 0 0 0-3 3v14a3 3 0 0 1 3-3h7V4Z"/></svg></span><span><b>공식 자료</b><small>대회 팜플렛·자료 열람</small></span></a>
 </div>
-</section>
+</section></template>
 </div>
 
 </main>
@@ -219,11 +219,21 @@ genders.addEventListener('click',e=>{if(!e.target.matches('button'))return;gende
 const entries=competitions.flatMap(c=>[c.men,c.women].filter(Boolean).map(slug=>({text:c.name+' '+(slug.includes('-women')?'여자부':'남자부'),href:'/competition-engine.html?competition='+slug}))).concat([{text:'경기일정 통합 달력',href:'/competition-calendar.html'},{text:'선수 검색',href:'/players.html'},{text:'팀 정보',href:'/teams.html'},{text:'국가대표팀',href:'/national-team.html'},{text:'진출 계산기',href:'/simulator.html'},{text:'선수 비교',href:'/player-compare.html'},{text:'팜플렛',href:'/pamphlet-archive.html'}]);
 const q=document.querySelector('#q'),results=document.querySelector('#find-results');
 const publicEntries=entries.filter(e=>['/national-team.html','/competition-calendar.html','/competition-engine.html'].includes(e.href.split('?')[0]));
+// Keep private shortcuts out of the public link tree, including without JavaScript.
+const slots=[...document.querySelectorAll('template[data-admin-slot]')];
+function mountAdminLinks(enabled){
+ for(const slot of slots){
+   if(enabled)slot.before(slot.content.firstElementChild.cloneNode(true));
+   else if(slot.previousElementSibling?.hasAttribute('data-admin-only'))slot.previousElementSibling.remove();
+ }
+}
 let adminSearch=document.documentElement.dataset.kvlAuth==='admin';
+if(adminSearch)mountAdminLinks(true);
 window.addEventListener('kvl:member-session',()=>{
  const next=document.documentElement.dataset.kvlAuth==='admin';
  if(adminSearch===next)return;
  adminSearch=next;
+ mountAdminLinks(next);
  if(results.classList.contains('show'))search();
  else results.replaceChildren();
 });

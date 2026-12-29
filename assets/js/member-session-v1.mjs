@@ -22,7 +22,8 @@ function apply(state){
     const labelEl=link.querySelector('[data-kvl-auth-label]');
     if(labelEl){if(labelEl.textContent!==label)labelEl.textContent=label}
     else if(link.textContent!==label)link.textContent=label;
-    if(link.getAttribute('href')!==href)link.setAttribute('href',href);
+    if(!signedIn && link.closest('.kvl-global-account'))link.removeAttribute('href');
+    else if(link.getAttribute('href')!==href)link.setAttribute('href',href);
     if(signedIn){if(link.getAttribute('title')!==(state.email||'로그인 계정'))link.setAttribute('title',state.email||'로그인 계정')}
     else if(link.hasAttribute('title'))link.removeAttribute('title');
   });

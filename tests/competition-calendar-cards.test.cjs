@@ -426,7 +426,7 @@ test('the real calendar entry loads the card renderer and places an accessible h
   const header=doc.querySelector('.cc-brand-header');
   assert.equal(header.nextElementSibling.className,'cc-calendar-hero');
   const home=header.querySelector('a');
-  assert.equal(home.href,'https://kvolleylab.com/index.html');
+  assert.equal(home.href,'https://kvolleylab.com/');
   assert.match(home.getAttribute('aria-label'),/홈으로 이동/);
   for(const path of ['assets/js/competition-calendar-cards-v1.js','assets/css/competition-calendar-cards-v1.css','assets/js/kvl-global-sidebar-v1.js','assets/css/kvl-global-sidebar-v1.css']){
     assert.ok(doc.querySelector('script[src^="'+path+'"],link[href^="'+path+'"]'),path);
