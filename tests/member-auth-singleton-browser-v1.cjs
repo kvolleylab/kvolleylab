@@ -75,11 +75,13 @@ async function assertLogin(page){
  assert.equal(state.creates,1,'login page must also create one browser client');
  assert.equal(state.badge,'ADMIN');
  assert.equal(state.signedIn,true);
+ assert.equal(await page.locator('#memberLoginForm').isVisible(),false);
 }
 
 async function assertWrongPassword(page){
  await page.goto(BASE+'/member-login.html?authcase=wrong',{waitUntil:'domcontentloaded',timeout:30000});
  await page.locator('#memberLoginForm').waitFor({state:'visible',timeout:5000});
+ assert.equal(await page.locator('#memberSignedIn').isVisible(),false);
  await page.locator('#memberEmail').fill('admin@example.test');
  await page.locator('#memberPassword').fill('wrong-password');
  await page.locator('#memberLoginButton').click();
