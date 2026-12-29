@@ -61,6 +61,21 @@
       "url": "https://www.mk.co.kr/news/sports/12245145"
     },
     {
+      "candidate_id": "KVL-NEWS-07be2ac926f6246de4388fad",
+      "feed_url": "https://www.newsis.com/RSS/sports.xml",
+      "first_seen_at": "2026-12-29T18:53:54.570304+00:00",
+      "may_update_player_master": false,
+      "published_at": "2026-12-30T00:00:00+09:00",
+      "published_at_raw": "Wed, 30 Dec 2026 00:00:00 +0900",
+      "publisher": "뉴시스",
+      "revision_id": "e1e36e3847d3db9a54f5cea13df29c76e3dc1597e4a345d7011eaca1339a0611",
+      "source_id": "KVL-SRC-RSS-NEWSIS-SPORTS",
+      "source_type": "publisher_rss",
+      "status": "unverified_report",
+      "title": "'180㎝' 배구선수 이다영 남친…\"키가 얼마나 큰거야\"",
+      "url": "https://www.newsis.com/view/NISX20261229_0003927364"
+    },
+    {
       "candidate_id": "KVL-NEWS-0998e2b056b7ad8a0f6bbf05",
       "feed_url": "https://www.newsis.com/RSS/sports.xml",
       "first_seen_at": "2026-12-10T04:13:21.680119+00:00",
