@@ -145,11 +145,19 @@ def build(destination):
     write(workspace,body.rstrip()+'}\n')
     removed=legacy|set(paths)
     if len(removed)!=44: raise ValueError('Review protected path inventory')
+    # Registration batches and the legacy entry export are offline inputs.
+    # The live VNL reader uses the separate status resource in the server bundle.
+    offline={'data/entries/vnl-2026-men-v25.json'}
+    offline.update(p.relative_to(ROOT).as_posix() for p in (ROOT/'data/seed').rglob('*')
+                   if p.is_file() and p.suffix.lower()=='.json')
+    if len(offline)!=15 or offline & removed:
+        raise ValueError('Review offline input inventory')
+    removed.update(offline)
     # Compile only site assets. Never ship tools, SQL or the server bundle.
     for name in subprocess.check_output(['git','-c','core.quotePath=false','ls-files'],cwd=ROOT,text=True).splitlines():
         file=ROOT/name
         if name in removed or (web/name).exists(): continue
-        if name.startswith(('.', 'scripts/', 'tests/', 'supabase/', 'docs/')) and name!='.nojekyll': continue
+        if name.startswith(('.', 'data/seed/', 'scripts/', 'tests/', 'supabase/', 'docs/')) and name!='.nojekyll': continue
         if file.is_symlink() or not file.is_file(): raise ValueError(name)
         if file.suffix in ('.py','.sql','.sh','.cjs','.md'): continue
         (web/name).parent.mkdir(parents=True,exist_ok=True)
@@ -159,7 +167,10 @@ def build(destination):
         if candidate.is_file() and hashlib.sha256(candidate.read_bytes()).digest() in source_hashes:
             raise ValueError('Unretired duplicate '+str(candidate))
     for name in [*web.rglob('*.html'),*(web/'assets/js').glob('*.js'),*(web/'assets/js').glob('*.mjs')]:
-        if MASTER.search(name.read_bytes()): raise ValueError('Unconverted '+str(name))
+        body=name.read_bytes()
+        if any(marker in body for marker in (b'data/seed/', b'player_master_registration_batch_', b'vnl-2026-men-v25.json')):
+            raise ValueError('Offline input referenced by '+str(name))
+        if MASTER.search(body): raise ValueError('Unconverted '+str(name))
     (out/'omit.json').write_text(json.dumps(sorted(removed)))
     (out/'server.json').write_text(json.dumps(private,ensure_ascii=False,separators=(',',':')))
     print(f'{len(readers)} readers, {len(pages)} pages, {len(private)} protected resources')

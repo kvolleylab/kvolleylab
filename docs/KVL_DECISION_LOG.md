@@ -1359,3 +1359,9 @@ IMPLEMENTED IN DRAFT / NOT DEPLOYED. #497 728de81 개발본의 확인된 프로 
 ## 2026-12-29 — 공개 배포본 분리 검증 (개발 전용)
 
 #517 개발본 4383ee3c 기반으로 기존 서버 조회 대상의 배포본 제외 여부를 확인한다. 관리자 전용 정책에 맞춰 안내 링크는 홈으로 연결한다. 로컬 분리본에서 44개 원본 및 동일 사본 제외, 모의 관리자와 비로그인 상태로 34개 화면 로딩을 확인했다. 실제 운영 Pages 원본 변경, 기존 Git 이력 처리, 원본 저장소 및 자동화 이관은 포함하지 않는다. 운영 전 별도 검증·승인이 필요하다.
+
+## 2026-12-30 KST — Exclude offline inputs from isolated web export (PROTOTYPE)
+
+Based on dc9a6b49 over #517, main eb3692e0. The previous 44-file check covered directory inputs. Exclude another 14 reviewed registration batches and one legacy entry export from the web build only. Existing review and source retention decisions stand. Reject new seed JSON inventory changes, byte-identical copies and static reader dependencies. Keep the separate status resource on the server.
+
+The local build omitted 59 data paths and the seed placeholder. Loopback GET returned 404 for all 59 both with and without query and 200 for home, calendar, robots and sitemap. Server bundle unchanged byte for byte. Playwright mock checked five states and loaded all 34 admin pages without page errors. No live access change, migration, production data edit or new automation. Other competition, applicant and notice data still require field-level review before any cutover. Historical Git copies are outside the scope of the web export.

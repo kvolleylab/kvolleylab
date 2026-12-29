@@ -2,7 +2,11 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
 const out=process.argv[2], web=out+'/web/';
 const bundle=JSON.parse(fs.readFileSync(out+'/server.json'));
 const omit=new Set(JSON.parse(fs.readFileSync(out+'/omit.json')));
-assert.equal(omit.size,44);
+assert.equal(omit.size,59);
+assert.equal([...omit].filter(p=>p.startsWith('data/seed/player_master_registration_batch_')).length,14);
+assert.equal(fs.existsSync(web+'data/seed'),false);
+assert(omit.has('data/entries/vnl-2026-men-v25.json'));
+assert(bundle.entries?.admin && bundle.entries.value);
 for (const path of omit)assert.equal(fs.existsSync(web+path),false);
 const site='https://kvolleylab.com/';
 (async()=>{
