@@ -106,6 +106,21 @@
       "url": "https://www.mk.co.kr/news/sports/12238359"
     },
     {
+      "candidate_id": "KVL-NEWS-1fadb0688210ec76eae3ffce",
+      "feed_url": "https://www.newsis.com/RSS/sports.xml",
+      "first_seen_at": "2026-12-29T02:27:56.802637+00:00",
+      "may_update_player_master": false,
+      "published_at": "2026-12-29T09:58:00+09:00",
+      "published_at_raw": "Tue, 29 Dec 2026 09:58:00 +0900",
+      "publisher": "뉴시스",
+      "revision_id": "fa67bd62e2c541d951fecef41424f1632e77ce6fe780b6493ff81c3a4d375d6c",
+      "source_id": "KVL-SRC-RSS-NEWSIS-SPORTS",
+      "source_type": "publisher_rss",
+      "status": "unverified_report",
+      "title": "배구연맹, 구단 해체 언급한 OK저축은행에 공식 입장 요구",
+      "url": "https://www.newsis.com/view/NISX20261229_0003927036"
+    },
+    {
       "candidate_id": "KVL-NEWS-21c8d85f3ab141360a4edb53",
       "feed_url": "https://www.newsis.com/RSS/sports.xml",
       "first_seen_at": "2026-11-20T18:40:54.843918+00:00",
