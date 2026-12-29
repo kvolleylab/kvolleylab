@@ -94,7 +94,7 @@ def build(destination):
     for name in sorted(readers|{p.as_posix() for p in map(Path,subprocess.check_output(
             ['git','-c','core.quotePath=false','ls-files','*.html'],cwd=ROOT,text=True).splitlines())}):
         source=(ROOT/name).read_text()
-        if name not in readers and not any(s in source for s in scripts):
+        if name not in readers and not pattern.search(source) and not any(s in source for s in scripts):
             continue
         result=pattern.sub(lambda m:PREFIX+paths[m[1]],source)
         if name in readers and (source==result or MASTER.search(result.encode())):
@@ -119,7 +119,7 @@ def build(destination):
  }""")
         if name.endswith('.html'):
             for script in scripts:
-                result=re.sub(re.escape(script)+r'''(?:\?[^"'<>\s]*)?(?=["'])''',script+'?v=directory-read-1',result)
+                result=re.sub(re.escape(script)+r'''(?:\?[^"'<>\s]*)?(?=["'])''',script+'?v=directory-read-2',result)
             pages.add(name)
             if name.startswith('archive/'):
                 result=result.replace('<head>', '<head><base href="/">',1)
@@ -131,19 +131,20 @@ def build(destination):
                 call=loader+'();'
                 if result.count(call)!=1: raise ValueError(name)
                 result=result.replace(call,loader+"().catch(()=>{document.getElementById('"+target+"').textContent=document.getElementById('directory-notice')?'':'선수 정보를 불러오지 못했습니다.'});")
-            result,n=re.subn(r'(<head\b[^>]*>)',r'\1<script src="/assets/js/directory-reader.js"></script>',result,count=1,flags=re.I)
+            result,n=re.subn(r'(<head\b[^>]*>)',r'\1<script src="/assets/js/directory-reader.js?v=2"></script>',result,count=1,flags=re.I)
             if n!=1: raise ValueError(name)
         write(name,result)
     client=(ROOT/'scripts/directory_client.js').read_text()
     dynamic={'/'+p:k for p,k in paths.items() if k in ('league-men','league-women','pro-history')}
     write('assets/js/directory-reader.js',client.replace('/*ROUTES*/null',json.dumps(dynamic)))
     workspace='assets/js/player-workspace-v1.mjs'
-    body=(ROOT/workspace).read_text().replace('공개 DB','선수 DB')
+    body=pattern.sub(lambda m:PREFIX+paths[m[1]],(ROOT/workspace).read_text()).replace('공개 DB','선수 DB')
     body=body.replace("}catch(err){$('catalogCount').textContent='DB 로딩 오류';",
         "}catch(err){if(document.getElementById('directory-notice')){$('catalogCount').textContent='조회 제한';$('resultCount').textContent='';$('playerGrid').replaceChildren()}else{$('catalogCount').textContent='DB 로딩 오류';")
     if "textContent='조회 제한'" not in body: raise ValueError('Workspace changed')
     write(workspace,body.rstrip()+'}\n')
-    removed=legacy|{ADMIN["sample"], ADMIN["sample-history"], MEMBER["inha"], MEMBER["danyang"]}
+    removed=legacy|set(paths)
+    if len(removed)!=44: raise ValueError('Review protected path inventory')
     # Compile only site assets. Never ship tools, SQL or the server bundle.
     for name in subprocess.check_output(['git','-c','core.quotePath=false','ls-files'],cwd=ROOT,text=True).splitlines():
         file=ROOT/name

@@ -4,7 +4,7 @@
   const original=window.fetch.bind(window);
   const pending=new Map();
   let closed=false, session;
-  function notice(message,login=false){
+  function notice(message,home=false){
     const show=()=>{
       if(document.getElementById('directory-notice'))return;
       const box=document.createElement('aside');
@@ -12,12 +12,10 @@
       box.setAttribute('role','status');
       box.style.cssText='padding:14px 18px;background:#edf4fb;color:#122744;font:15px Arial,sans-serif';
       box.textContent=message;
-      if(login){
+      if(home){
         const link=document.createElement('a');
-        const next=location.pathname.lastIndexOf('/')===0?
-          location.pathname+location.search+location.hash:'/players.html';
-        link.href='/member-login.html?'+new URLSearchParams({next});
-        link.textContent=' 로그인';
+        link.href='/';
+        link.textContent=' 홈으로';
         box.append(link);
       }
       const main=document.querySelector('main');
@@ -47,7 +45,7 @@
     });
     const {data,error}=await supabase.auth.getSession();
     if(error||!data.session||closed){
-      notice('선수 정보는 로그인 후 조회할 수 있습니다.',true);
+      notice('선수 정보는 관리자 전용입니다.',true);
       throw Error('Authentication required');
     }
     current=data.session.user.id;

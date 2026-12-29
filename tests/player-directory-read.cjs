@@ -2,6 +2,8 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
 const out=process.argv[2], web=out+'/web/';
 const bundle=JSON.parse(fs.readFileSync(out+'/server.json'));
 const omit=new Set(JSON.parse(fs.readFileSync(out+'/omit.json')));
+assert.equal(omit.size,44);
+for (const path of omit)assert.equal(fs.existsSync(web+path),false);
 const site='https://kvolleylab.com/';
 (async()=>{
  const {endpoint}=await import('../supabase/functions/directory-read/handler.mjs');
@@ -98,6 +100,7 @@ const site='https://kvolleylab.com/';
          await page.goto(site+path);
          await page.locator('#directory-notice a').waitFor({state:'attached',timeout:5000});
          assert.ok(await page.locator('.kvl-member-gate:visible,#directory-notice:visible').count());
+         assert.equal(await page.locator('#directory-notice a').getAttribute('href'),'/');
          assert.equal(await page.locator('a[href*="player.html?id="]').count(),0);
        }
        assert.equal(keys.size,0);
@@ -107,7 +110,8 @@ const site='https://kvolleylab.com/';
    if(role==='admin'){
      const pages=fs.readdirSync(web,{recursive:true}).filter(p=>p.endsWith('.html')&&
        fs.readFileSync(web+p,'utf8').includes('/assets/js/directory-reader.js'));
-     assert.equal(pages.length,33);
+     assert.equal(pages.length,34);
+     assert.ok(pages.includes('university-women-rosters.html'));
      for(const name of pages){
        const response=await page.goto(site+name,{waitUntil:'load'});
        assert.equal(response.status(),200);
