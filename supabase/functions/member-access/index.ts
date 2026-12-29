@@ -31,11 +31,7 @@ Deno.serve(async req=>{
     const userId=data.user.id;
     const admins=await sql`select 1 from kvl_admin_private.admin_accounts where user_id=${userId}::uuid and active=true limit 1`;
     if(admins.length)return response(origin,200,{ok:true,access:true,role:"admin",account_status:"active"});
-    const members=await sql`select active,status,nickname,identity_verified,real_name_public from kvl_members_private.member_accounts where user_id=${userId}::uuid limit 1`;
-    if(!members.length)return response(origin,403,{ok:true,access:false,role:"member",account_status:"not_enrolled"});
-    const m=members[0];
-    if(!m.active||m.status!=="active")return response(origin,403,{ok:true,access:false,role:"member",account_status:m.status||"inactive"});
-    return response(origin,200,{ok:true,access:true,role:"member",account_status:"active",nickname:m.nickname||"",identity_verified:Boolean(m.identity_verified),real_name_public:Boolean(m.real_name_public)});
+    return response(origin,403,{ok:true,access:false,account_status:"admin_only"});
   }catch(err){
     console.error("member-access",err instanceof Error?err.message:String(err));
     return response(origin,500,{ok:false,error:"server_error"});

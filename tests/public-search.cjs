@@ -39,7 +39,19 @@ console.log('robots checked',files.length,'files per crawler');
         assert.equal(await page.locator('meta[name=robots]').getAttribute('content'),'index,follow');
         assert.equal(await page.locator('meta[content*="noindex"],.kvl-review-mode-badge').count(),0);
         assert.equal(JSON.parse(await page.locator('script[type="application/ld+json"]').textContent()).url,url);
+        const sidebar=page.locator('#kvlGlobalSidebar');
+        await sidebar.waitFor({state:'attached',timeout:5000});
+        assert.deepEqual(await sidebar.locator('[data-group]').evaluateAll(nodes=>nodes.map(n=>n.dataset.group)),
+          ['vleague','national','domestic','competition']);
+        assert.equal(await sidebar.locator('.kvl-global-divider').count(),1);
+        assert.equal(await sidebar.locator('a[href*="forms.gle"],a[href*="request.html"]').count(),0);
+        if(width===390)await page.locator('.kvl-global-toggle').click({timeout:5000});
+        const national=sidebar.locator('[data-group="national"] button');
+        await national.click({timeout:5000});
+        assert.equal(await national.getAttribute('aria-expanded'),'true');
+        if(width===390)await page.keyboard.press('Escape');
         if(url===site+'/'){
+          assert.ok(await page.locator('meta[name=naver-site-verification]').getAttribute('content'));
           await page.fill('#q','V-리그');
           await page.locator('#find-results a').first().waitFor({timeout:5000});
         }else{
@@ -50,6 +62,40 @@ console.log('robots checked',files.length,'files per crawler');
       await page.goto(site+'/players.html');
       assert.match(await page.locator('meta[name=robots]').getAttribute('content'),/noindex/);
       assert.equal(await page.locator('html').getAttribute('data-site-mode'),'private-review');
+      await page.waitForSelector('.kvl-member-gate');
+      for(const path of ["simulator.html","pamphlet-archive.html","danyang-qualification-calculator.html"]){
+        await page.goto(site+"/"+path);
+        await page.waitForSelector(".kvl-member-gate",{timeout:5000});
+      }
+      assert.equal(await page.locator('.kvl-member-gate a[href*="login"]').count(),0);
+      await page.route('**/kvl-supabase-browser-v1.mjs*',route=>route.fulfill({
+        contentType:'text/javascript',body:`
+          let active=true;
+          export const supabase={
+            auth:{
+              getUser:async()=>({data:{user:active?{}:null}}),
+              onAuthStateChange:fn=>window.addEventListener('testLogout',()=>{active=false;fn('SIGNED_OUT')})
+            },
+            functions:{invoke:async()=>({data:{access:true,role:location.search.slice(1)}})}
+          };`
+      }));
+      for(const role of ['member','admin']){
+        await page.goto(site+'/?'+role);
+        await page.waitForFunction(()=>window.KVLMemberSession?.authenticated,null,{timeout:5000});
+        await page.waitForSelector('.kvl-global-nav',{state:'attached'});
+        const admin=role==='admin';
+        const restricted='.kvl-global-nav [data-group="players"],.kvl-global-nav [data-group="tools"],.kvl-global-nav a[href*="forms.gle"]';
+        assert.equal(await page.locator(restricted).count(),admin?3:0);
+        assert.equal(await page.locator('.kvl-global-account').isVisible(),admin);
+        assert.equal(await page.locator('.home-bar a:visible').count(),admin?4:2);
+        await page.fill('#q','선수 검색');
+        assert.equal(await page.locator('#find-results a').count(),admin?1:0);
+        if(admin){
+          await page.evaluate(()=>window.dispatchEvent(new Event('testLogout')));
+          assert.equal(await page.locator(restricted+',#find-results a,[data-admin-only]:visible,.kvl-admin-entry').count(),0);
+        }
+      }
+      assert.deepEqual(errors,[]);
       await page.close();
       console.log(width,'public pages, search, calendar and player exclusion OK');
     }

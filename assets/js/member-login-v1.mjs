@@ -46,7 +46,7 @@ async function refresh(){
     if(error||!data.user){showSignedOut();return}
     const access=await accessStatus();
     if(epoch!==uiEpoch||submitting)return;
-    if(access?.access!==true){await supabase.auth.signOut({scope:'local'});if(epoch!==uiEpoch||submitting)return;showSignedOut();message('현재 허용된 관리자 계정만 이용할 수 있습니다.',true);return}
+    if(access?.access!==true||access.role!=='admin'){await supabase.auth.signOut({scope:'local'});if(epoch!==uiEpoch||submitting)return;showSignedOut();message('현재 허용된 관리자 계정만 이용할 수 있습니다.',true);return}
     showSignedIn(data.user,access);
   }catch{
     if(epoch!==uiEpoch||submitting)return;
@@ -75,7 +75,7 @@ $('memberLoginForm').addEventListener('submit',async ev=>{
     const {data,error:userError}=await supabase.auth.getUser();
     if(userError||!data.user)throw userError||new Error('계정을 확인할 수 없습니다.');
     const access=await accessStatus();
-    if(access?.access!==true){await supabase.auth.signOut({scope:'local'});throw new Error('현재 허용된 관리자 계정만 이용할 수 있습니다.')}
+    if(access?.access!==true||access.role!=='admin'){await supabase.auth.signOut({scope:'local'});throw new Error('현재 허용된 관리자 계정만 이용할 수 있습니다.')}
     if(epoch!==uiEpoch)return;
     showSignedIn(data.user,access);
     location.href=safeNext();
