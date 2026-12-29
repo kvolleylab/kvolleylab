@@ -16,6 +16,21 @@
       "url": "https://www.mk.co.kr/news/sports/12214467"
     },
     {
+      "candidate_id": "KVL-NEWS-018f2d5ce4cead166b6feacb",
+      "feed_url": "https://www.newsis.com/RSS/sports.xml",
+      "first_seen_at": "2026-12-29T11:03:01.341571+00:00",
+      "may_update_player_master": false,
+      "published_at": "2026-12-29T16:32:26+09:00",
+      "published_at_raw": "Tue, 29 Dec 2026 16:32:26 +0900",
+      "publisher": "뉴시스",
+      "revision_id": "7dccbbf45ea8ba8f0c1755d6fb980dd932bd565e9b6d4e8daa16d5ca4460de0f",
+      "source_id": "KVL-SRC-RSS-NEWSIS-SPORTS",
+      "source_type": "publisher_rss",
+      "status": "unverified_report",
+      "title": "'해체 언급' OK저축, 배구연맹과 갈등 격화…\"왜곡·겁박 중단하라\"(종합)",
+      "url": "https://www.newsis.com/view/NISX20261229_0003927826"
+    },
+    {
       "candidate_id": "KVL-NEWS-05ab117058b9724dd8c975b7",
       "feed_url": "https://www.newsis.com/RSS/sports.xml",
       "first_seen_at": "2026-11-04T03:01:37.962760+00:00",
@@ -29,6 +44,21 @@
       "status": "unverified_report",
       "title": "'빅토리아 21점' 여자배구 IBK기업은행, 현대건설 3-0 완파",
       "url": "https://www.newsis.com/view/NISX20261103_0003853473"
+    },
+    {
+      "candidate_id": "KVL-NEWS-06abe93122062eb3c9a1e4bf",
+      "feed_url": "https://www.mk.co.kr/rss/71000001/",
+      "first_seen_at": "2026-12-29T11:03:01.341571+00:00",
+      "may_update_player_master": false,
+      "published_at": "",
+      "published_at_raw": "Tue, 29 Dec 2026 16:13:14 +09:00",
+      "publisher": "매일경제",
+      "revision_id": "b9c159e3dcf48ef13d5e38c925e58972dd51960bd68568de1d24ab37ca534e12",
+      "source_id": "KVL-SRC-RSS-MK-SPORTS",
+      "source_type": "publisher_rss",
+      "status": "unverified_report",
+      "title": "“‘해체 발언’ 해명하라” vs “발언 취지 왜곡했다” OK저축은행과 KOVO 정면 충돌",
+      "url": "https://www.mk.co.kr/news/sports/12245145"
     },
     {
       "candidate_id": "KVL-NEWS-0998e2b056b7ad8a0f6bbf05",
