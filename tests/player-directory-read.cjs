@@ -2,16 +2,42 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
 const out=process.argv[2], web=out+'/web/';
 const bundle=JSON.parse(fs.readFileSync(out+'/server.json'));
 const omit=new Set(JSON.parse(fs.readFileSync(out+'/omit.json')));
-assert.equal(omit.size,79);
+assert.equal(omit.size,98);
 assert(!fs.existsSync(web+'data/player-updates'));
 const notices='data/kovo/official-notices/2026-27/';
-assert.deepEqual(fs.readdirSync(web+notices),['draft_registration_bridge.json']);
-const gamesPath='data/competitions/asian-games-women-2026/rosters.json';
-const games=JSON.parse(fs.readFileSync(gamesPath));
-for(const team of Object.values(games)){
-  for(const player of team.players)delete player.salaryUsd;
+assert(!fs.existsSync(web+notices));
+const protectedInputs={
+  "kovo-cup-men": "data/competitions/kovo-cup-men-2026/rosters.json",
+  "kovo-cup-women": "data/competitions/kovo-cup-women-2026/rosters.json",
+  "university-league-men": "data/competitions/university-league-men-2026/rosters.json",
+  "university-league-women": "data/competitions/university-league-women-2026/rosters.json",
+  "draft-applicants": "data/draft-applicants/2026-27/applicants.json",
+  "draft-player-links": "data/draft-applicants/2026-27/player-links.json",
+  "draft-results": "data/draft-applicants/2026-27/results.json",
+  "draft-education-v1": "data/draft-applicants/2026-27/education-v1.json",
+  "draft-list-details": "data/draft-applicants/2026-27/list-details.json",
+  "draft-women-list-details": "data/draft-applicants/2026-27/women-list-details.json",
+  "draft-bridge": "data/kovo/official-notices/2026-27/draft_registration_bridge.json",
+  "avc-cup": "data/competition/avc-men-cup-2026-men-rosters.json",
+  "japan-select": "data/competitions/west-japan-university-select-2026.json",
+  "games-women": "data/competitions/asian-games-women-2026/rosters.json",
+  "games-men": "data/competitions/asian-games-men-2026/rosters.json",
+  "vnl-men-data": "data/competitions/vnl-men-2026/data.json",
+  "avc-continental": "data/competitions/avc-men-continental-2026-rosters.json",
+  "avc-continental-a": "data/competitions/avc-men-continental-2026-rosters-a.json",
+  "avc-continental-b": "data/competitions/avc-men-continental-2026-rosters-b.json",
+  "avc-continental-c": "data/competitions/avc-men-continental-2026-rosters-c.json"
+};
+for(const [key,path] of Object.entries(protectedInputs)){
+  const source=JSON.parse(fs.readFileSync(path));
+  assert.equal(bundle[key].admin,true);
+  assert.deepEqual(bundle[key].value,source);
+  if(key==='vnl-men-data'){
+    assert(source.rosters && source.matches.length);
+    delete source.rosters;
+    assert.deepEqual(JSON.parse(fs.readFileSync(web+path)),source);
+  }else assert(omit.has(path));
 }
-assert.deepEqual(JSON.parse(fs.readFileSync(web+gamesPath)),games);
 const indexPath='data/team-rosters/v-league/index.json';
 const expectedIndex=JSON.parse(fs.readFileSync(indexPath));
 for(const season of expectedIndex.seasons){
@@ -39,8 +65,7 @@ const site='https://kvolleylab.com/';
    const serve=endpoint(async token=>token===role?{id:role,is_anonymous:false}:null,async(actor,key)=>{
      keys.add(key);
      if(actor==='offline')throw Error();
-     if(actor==='inactive')return;
-     if(actor==='member'&&key==='international')return {value:[]};
+     if(actor!=='admin')return;
      const row=bundle[actor==='admin'&&key==='timeline'?'timeline-all':key];
      if(row&&(!row.admin||actor==='admin'))return row;
    });
@@ -87,34 +112,34 @@ const site='https://kvolleylab.com/';
      await page.locator('.kvl-member-gate').waitFor({state:'visible',timeout:5000});
      assert.equal(await page.locator('#resultCount').isVisible(),false);
    }
-   if(role==='admin'||role==='member'){
+   if(role==='admin'){
      const actual=await page.evaluate(async()=>(await window.KVLPlayerCatalogReady).map(p=>[p.playerId,p.nameKo,p.clubTeam||p.school||p.team||'',p.position,String(p.jersey??''),p.season,p.level]).sort());
-     const ref=expected.filter(p=>role==='admin'||p.scope!=='international').map(p=>[p.id,p.name,p.team,p.position,p.jersey,p.season,p.level]).sort();
+     const ref=expected.map(p=>[p.id,p.name,p.team,p.position,p.jersey,p.season,p.level]).sort();
      assert.equal(JSON.stringify(actual)===JSON.stringify(ref),true,'catalog fields changed');
-     assert.deepEqual(result,role==='admin'?[2047,221,292]:[1826,0,292]);
-     if(role==='admin'){
-       await page.getByText(/검색 결과\s*2,047\s*명/).first().waitFor({timeout:6000});
-       assert.equal(await page.locator('.kvl-member-gate').count(),0);
-     }
+     assert.deepEqual(result,[2047,221,292]);
+     await page.getByText(/검색 결과\s*2,047\s*명/).first().waitFor({timeout:6000});
+     assert.equal(await page.locator('.kvl-member-gate').count(),0);
      await page.goto(site+'player.html?id=KVL-P-001659');
-     if(role==='admin'){
-       await page.getByText('나웅진',{exact:true}).first().waitFor({timeout:8000});
-       await page.getByText(/2026-12-21 공시/).first().waitFor({timeout:6000});
-     }else{
-       await page.locator('.kvl-member-gate').waitFor({state:'visible',timeout:5000});
-       assert.equal(await page.locator('.pd-title').first().isVisible(),false);
-     }
-     if(role==='member'){
-       await page.goto(site+'brazil.html');
-       await page.locator('#directory-notice').waitFor({timeout:5000});
-       assert.equal(await page.locator('#ntActiveBody .nt-pos').count(),0);
-       await page.goto(site+'player.html?id=KVL-I-000230');
-       await page.waitForLoadState('networkidle');
-       assert.equal(await page.locator('.pd-title').count(),0);
-     }
+     await page.getByText('나웅진',{exact:true}).first().waitFor({timeout:8000});
+     await page.getByText(/2026-12-21 공시/).first().waitFor({timeout:6000});
+     await page.goto(site+'competition-engine.html?competition=vnl-men-2026');
+     await page.locator('body[data-kvl-render-state="ready"]').waitFor({state:'attached',timeout:10000});
+     assert.equal(await page.evaluate(()=>Object.keys(window.KVL_COMPETITION_V2_DATA.rosters).length>0),true);
+     await page.goto(site+'draft-hub.html');
+     assert.equal(await page.evaluate(async()=>{
+       const mod=await import('/assets/js/draft-history-v1.mjs');
+       return (await mod.loadDraftSeason('2026-27')).rows.length;
+     }),117);
    }else{
      assert.deepEqual(result,[]);
      await page.locator('#directory-notice').waitFor({state:'attached',timeout:5000});
+     if(role==='member'){
+       for(const path of ['player.html?id=KVL-P-001659','player.html?id=KVL-I-000230','brazil.html']){
+         await page.goto(site+path);
+         await page.waitForLoadState('networkidle');
+         assert.equal(await page.locator('.pd-title, #ntActiveBody .nt-pos').count(),0);
+       }
+     }
      if(role==='guest'){
        for(const path of ['domestic/profile.html?id=KVL-P-000001','university-team.html?school=INHA','player-search.html','growth-timeline.html','domestic/timeline.html',
           'archive/university-competition-goseong-legacy-20260923.html',
@@ -132,7 +157,7 @@ const site='https://kvolleylab.com/';
    if(role==='admin'){
      const pages=fs.readdirSync(web,{recursive:true}).filter(p=>p.endsWith('.html')&&
        fs.readFileSync(web+p,'utf8').includes('/assets/js/directory-reader.js'));
-     assert.equal(pages.length,34);
+     assert.equal(pages.length,45);
      assert.ok(pages.includes('university-women-rosters.html'));
      for(const name of pages){
        const response=await page.goto(site+name,{waitUntil:'load'});
@@ -144,7 +169,7 @@ const site='https://kvolleylab.com/';
      }
      console.log('Page loads',pages.length,'errors',errors.slice(0,6));assert.deepEqual(errors,[]);
    }
-   if(role==='member'){
+   if(role==='admin'){
      await page.goto(site+'players.html');
      await page.evaluate(()=>window.KVLPlayerCatalogReady.then(()=>true));
      assert.equal(await page.evaluate(()=>{
@@ -152,6 +177,16 @@ const site='https://kvolleylab.com/';
        return document.documentElement.style.visibility;
      }),'hidden');
    }
+   await page.goto(site+'players.html');
+   const granted=await page.evaluate(async inputs=>Promise.all(inputs.map(async path=>{
+     try{
+       const r=await fetch('/'+path+'?verify=1');
+       if(!r.ok)return false;
+       const data=await r.json();
+       return path.includes('vnl-men-2026')?!!data.rosters:!!data;
+     }catch{return false}
+   })),Object.values(protectedInputs));
+   assert.deepEqual(granted,Object.keys(protectedInputs).map(()=>role==='admin'));
    assert.deepEqual(leaks,[]);
    await page.close();
  }
