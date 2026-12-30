@@ -2244,47 +2244,33 @@
       },
       "venueLabel": "화성종합실내체육관",
       "localTimeLabel": "한국 현지 19:00 KST",
-      "status": "live",
+      "status": "final",
       "officialSourceKey": "023:001:FEMALE:104",
       "source": "https://user-api.kovo.co.kr/stat/game-schedule?gcode=001&seasonCode=023&leagueCode=201&gender=2&page=0&size=200",
-      "updatedAt": "2026-12-30T12:09:50+00:00",
-      "liveScore": {
+      "updatedAt": "2026-12-30T12:29:29+00:00",
+      "score": {
         "home": 3,
         "away": 1,
-        "sourceKey": "023:001:FEMALE:104",
-        "observedAt": "2026-12-30T12:09:50+00:00",
-        "finalPending": true
+        "sets": [
+          {
+            "home": 25,
+            "away": 19
+          },
+          {
+            "home": 18,
+            "away": 25
+          },
+          {
+            "home": 25,
+            "away": 21
+          },
+          {
+            "home": 26,
+            "away": 24
+          }
+        ]
       },
-      "liveSets": [
-        {
-          "home": 25,
-          "away": 19,
-          "status": "completed",
-          "observedAt": "2026-12-30T12:09:50+00:00",
-          "sourceUrl": "https://user-api.kovo.co.kr/stat/real-time?season=023&round=3&gnum=104&gcode=001&hcode=2006&acode=2003&page=0&size=1"
-        },
-        {
-          "home": 18,
-          "away": 25,
-          "status": "completed",
-          "observedAt": "2026-12-30T12:09:50+00:00",
-          "sourceUrl": "https://user-api.kovo.co.kr/stat/real-time?season=023&round=3&gnum=104&gcode=001&hcode=2006&acode=2003&page=0&size=1"
-        },
-        {
-          "home": 25,
-          "away": 21,
-          "status": "completed",
-          "observedAt": "2026-12-30T12:09:50+00:00",
-          "sourceUrl": "https://user-api.kovo.co.kr/stat/real-time?season=023&round=3&gnum=104&gcode=001&hcode=2006&acode=2003&page=0&size=1"
-        },
-        {
-          "home": 26,
-          "away": 24,
-          "status": "completed",
-          "observedAt": "2026-12-30T12:09:50+00:00",
-          "sourceUrl": "https://user-api.kovo.co.kr/stat/real-time?season=023&round=3&gnum=104&gcode=001&hcode=2006&acode=2003&page=0&size=1"
-        }
-      ]
+      "scoreVerification": true
     },
     {
       "id": "VL2627-W-053",
@@ -3820,15 +3806,15 @@
           "en": "IBK"
         },
         "poolId": "LEAGUE",
-        "games": 14,
-        "wins": 8,
+        "games": 15,
+        "wins": 9,
         "losses": 6,
-        "points": 25,
-        "setWins": 29,
-        "setLosses": 22,
-        "pointsFor": 1195,
-        "pointsAgainst": 1135,
-        "setRatio": "1.318",
+        "points": 28,
+        "setWins": 32,
+        "setLosses": 23,
+        "pointsFor": 1289,
+        "pointsAgainst": 1224,
+        "setRatio": "1.391",
         "pointRatio": "1.053",
         "statusLabel": "3위"
       },
@@ -3883,16 +3869,16 @@
           "en": "RSP"
         },
         "poolId": "LEAGUE",
-        "games": 14,
+        "games": 15,
         "wins": 6,
-        "losses": 8,
+        "losses": 9,
         "points": 16,
-        "setWins": 21,
-        "setLosses": 32,
-        "pointsFor": 1118,
-        "pointsAgainst": 1204,
-        "setRatio": "0.656",
-        "pointRatio": "0.929",
+        "setWins": 22,
+        "setLosses": 35,
+        "pointsFor": 1207,
+        "pointsAgainst": 1298,
+        "setRatio": "0.629",
+        "pointRatio": "0.930",
         "statusLabel": "6위"
       },
       {
@@ -3986,14 +3972,14 @@
   },
   "activeOverviewNote": "KOVO 공식 경기 결과와 순위를 대조해 반영합니다.",
   "regularSeasonComplete": false,
-  "standingsNote": "KOVO 공식 결과·순위 대조 · 51/126경기 종료 · 2026-12-30 21:09 KST 반영",
-  "updatedAt": "2026-12-30T12:09:50+00:00",
+  "standingsNote": "KOVO 공식 결과·순위 대조 · 52/126경기 종료 · 2026-12-30 21:29 KST 반영",
+  "updatedAt": "2026-12-30T12:29:29+00:00",
   "automation": {
     "version": 2,
     "source": "KOVO_PUBLIC_STAT_API",
     "standingsSource": "https://user-api.kovo.co.kr/stat/league/team-rank?seasonCode=023&leagueCode=201&gender=2&round=0&page=0&size=30",
     "regularSeasonOnly": false,
-    "completedMatches": 51,
+    "completedMatches": 52,
     "postseason": {
       "matched": 0,
       "completed": 0,
