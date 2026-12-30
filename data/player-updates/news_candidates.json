@@ -91,6 +91,21 @@
       "url": "https://www.newsis.com/view/NISX20261209_0003902674"
     },
     {
+      "candidate_id": "KVL-NEWS-114417a3c4b954a8aea0d863",
+      "feed_url": "https://www.newsis.com/RSS/sports.xml",
+      "first_seen_at": "2026-12-30T07:58:10.406839+00:00",
+      "may_update_player_master": false,
+      "published_at": "2026-12-30T16:14:03+09:00",
+      "published_at_raw": "Wed, 30 Dec 2026 16:14:03 +0900",
+      "publisher": "뉴시스",
+      "revision_id": "26b2baad87397f0fe0b037bd0fe459153ef0305810f5e59727b19c20a22cff3b",
+      "source_id": "KVL-SRC-RSS-NEWSIS-SPORTS",
+      "source_type": "publisher_rss",
+      "status": "unverified_report",
+      "title": "남자배구 OK저축은행 \"구단 해체는 말도 안 되는 낭설\"",
+      "url": "https://www.newsis.com/view/NISX20261230_0003929683"
+    },
+    {
       "candidate_id": "KVL-NEWS-11b2225075836a18adf2ecae",
       "feed_url": "https://www.newsis.com/RSS/sports.xml",
       "first_seen_at": "2026-12-28T08:11:49.758888+00:00",
@@ -751,6 +766,21 @@
       "url": "https://www.mk.co.kr/news/sports/12237188"
     },
     {
+      "candidate_id": "KVL-NEWS-cabe3c1c5466ba77f6e6b8c6",
+      "feed_url": "https://www.newsis.com/RSS/sports.xml",
+      "first_seen_at": "2026-12-30T07:58:10.406839+00:00",
+      "may_update_player_master": false,
+      "published_at": "2026-12-30T15:59:27+09:00",
+      "published_at_raw": "Wed, 30 Dec 2026 15:59:27 +0900",
+      "publisher": "뉴시스",
+      "revision_id": "d4e44c9caedfd43f7aaf95213d15c054f08c4ec8796e5ea7cedc6417657b90eb",
+      "source_id": "KVL-SRC-RSS-NEWSIS-SPORTS",
+      "source_type": "publisher_rss",
+      "status": "unverified_report",
+      "title": "남자배구 OK저축은행, 대한항공 코치 출신 부오리넨 감독 선임",
+      "url": "https://www.newsis.com/view/NISX20261230_0003929480"
+    },
+    {
       "candidate_id": "KVL-NEWS-ce1eac523dc54e02c49af3b4",
       "feed_url": "https://www.newsis.com/RSS/sports.xml",
       "first_seen_at": "2026-11-19T10:26:19.146950+00:00",
@@ -809,6 +839,21 @@
       "status": "unverified_report",
       "title": "여자배구 GS칼텍스, 3-0 완승으로 현대건설 3연패 빠뜨려",
       "url": "https://www.newsis.com/view/NISX20261111_0003864490"
+    },
+    {
+      "candidate_id": "KVL-NEWS-e20f900e22642e64cab19f20",
+      "feed_url": "https://www.mk.co.kr/rss/71000001/",
+      "first_seen_at": "2026-12-30T07:58:10.406839+00:00",
+      "may_update_player_master": false,
+      "published_at": "",
+      "published_at_raw": "Wed, 30 Dec 2026 15:43:27 +09:00",
+      "publisher": "매일경제",
+      "revision_id": "bb59c4a31e2ab66a14f1ba7e4b254e71be9f088b371b6c6e70488392645f4a8a",
+      "source_id": "KVL-SRC-RSS-MK-SPORTS",
+      "source_type": "publisher_rss",
+      "status": "unverified_report",
+      "title": "“구단 해체는 낭설” KOVO와 갈등 진화나선 OK저축은행",
+      "url": "https://www.mk.co.kr/news/sports/12246082"
     },
     {
       "candidate_id": "KVL-NEWS-e873c98e6212e8eb71655b6e",
