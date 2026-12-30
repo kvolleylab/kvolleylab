@@ -2,7 +2,25 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
 const out=process.argv[2], web=out+'/web/';
 const bundle=JSON.parse(fs.readFileSync(out+'/server.json'));
 const omit=new Set(JSON.parse(fs.readFileSync(out+'/omit.json')));
-assert.equal(omit.size,59);
+assert.equal(omit.size,79);
+assert(!fs.existsSync(web+'data/player-updates'));
+const notices='data/kovo/official-notices/2026-27/';
+assert.deepEqual(fs.readdirSync(web+notices),['draft_registration_bridge.json']);
+const gamesPath='data/competitions/asian-games-women-2026/rosters.json';
+const games=JSON.parse(fs.readFileSync(gamesPath));
+for(const team of Object.values(games)){
+  for(const player of team.players)delete player.salaryUsd;
+}
+assert.deepEqual(JSON.parse(fs.readFileSync(web+gamesPath)),games);
+const indexPath='data/team-rosters/v-league/index.json';
+const expectedIndex=JSON.parse(fs.readFileSync(indexPath));
+for(const season of expectedIndex.seasons){
+  for(const key of ['projection','reviewQueue','changeEvents']){
+    if(key in season)assert(omit.has(season[key]));
+    delete season[key];
+  }
+}
+assert.deepEqual(JSON.parse(fs.readFileSync(web+indexPath)),expectedIndex);
 assert.equal([...omit].filter(p=>p.startsWith('data/seed/player_master_registration_batch_')).length,14);
 assert.equal(fs.existsSync(web+'data/seed'),false);
 assert(omit.has('data/entries/vnl-2026-men-v25.json'));
