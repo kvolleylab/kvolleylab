@@ -61,6 +61,21 @@
       "url": "https://www.mk.co.kr/news/sports/12245145"
     },
     {
+      "candidate_id": "KVL-NEWS-07be2ac926f6246de4388fad",
+      "feed_url": "https://www.newsis.com/RSS/sports.xml",
+      "first_seen_at": "2026-12-29T18:53:54.570304+00:00",
+      "may_update_player_master": false,
+      "published_at": "2026-12-30T00:00:00+09:00",
+      "published_at_raw": "Wed, 30 Dec 2026 00:00:00 +0900",
+      "publisher": "뉴시스",
+      "revision_id": "e1e36e3847d3db9a54f5cea13df29c76e3dc1597e4a345d7011eaca1339a0611",
+      "source_id": "KVL-SRC-RSS-NEWSIS-SPORTS",
+      "source_type": "publisher_rss",
+      "status": "unverified_report",
+      "title": "'180㎝' 배구선수 이다영 남친…\"키가 얼마나 큰거야\"",
+      "url": "https://www.newsis.com/view/NISX20261229_0003927364"
+    },
+    {
       "candidate_id": "KVL-NEWS-0998e2b056b7ad8a0f6bbf05",
       "feed_url": "https://www.newsis.com/RSS/sports.xml",
       "first_seen_at": "2026-12-10T04:13:21.680119+00:00",
@@ -269,6 +284,21 @@
       "status": "unverified_report",
       "title": "[공식발표] 개막 후 3경기, 건강상의 이유로 자진 사퇴…OK저축은행, ‘봄배구 전도사’ 신영철 감독과 결별",
       "url": "https://www.mk.co.kr/news/sports/12211447"
+    },
+    {
+      "candidate_id": "KVL-NEWS-3e32e2de8dfdb59b022b722a",
+      "feed_url": "https://www.mk.co.kr/rss/71000001/",
+      "first_seen_at": "2026-12-30T00:42:51.821767+00:00",
+      "may_update_player_master": false,
+      "published_at": "",
+      "published_at_raw": "Wed, 30 Dec 2026 09:00:00 +09:00",
+      "publisher": "매일경제",
+      "revision_id": "fc57f412bc5f988330e874a5785c7e8e67a722a15aa605fbbf3e5380109b2896",
+      "source_id": "KVL-SRC-RSS-MK-SPORTS",
+      "source_type": "publisher_rss",
+      "status": "unverified_report",
+      "title": "“지난 시즌은 ‘몰빵 배구’ 인정합니다. 하지만...” GS 세터 김지원의 생각 [현장인터뷰]",
+      "url": "https://www.mk.co.kr/news/sports/12245704"
     },
     {
       "candidate_id": "KVL-NEWS-4279e48e3edded6deb400068",
