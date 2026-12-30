@@ -286,6 +286,21 @@
       "url": "https://www.mk.co.kr/news/sports/12211447"
     },
     {
+      "candidate_id": "KVL-NEWS-3e32e2de8dfdb59b022b722a",
+      "feed_url": "https://www.mk.co.kr/rss/71000001/",
+      "first_seen_at": "2026-12-30T00:42:51.821767+00:00",
+      "may_update_player_master": false,
+      "published_at": "",
+      "published_at_raw": "Wed, 30 Dec 2026 09:00:00 +09:00",
+      "publisher": "매일경제",
+      "revision_id": "fc57f412bc5f988330e874a5785c7e8e67a722a15aa605fbbf3e5380109b2896",
+      "source_id": "KVL-SRC-RSS-MK-SPORTS",
+      "source_type": "publisher_rss",
+      "status": "unverified_report",
+      "title": "“지난 시즌은 ‘몰빵 배구’ 인정합니다. 하지만...” GS 세터 김지원의 생각 [현장인터뷰]",
+      "url": "https://www.mk.co.kr/news/sports/12245704"
+    },
+    {
       "candidate_id": "KVL-NEWS-4279e48e3edded6deb400068",
       "feed_url": "https://www.newsis.com/RSS/sports.xml",
       "first_seen_at": "2026-12-22T08:58:59.546526+00:00",
