@@ -167,7 +167,17 @@ test('reviewed pro split keeps original national owners and canonical birth date
   assert.deepEqual(again.aliases,result.aliases);
   const dates=new Map([['KVL-P-001608','1988-04-19'],['KVL-P-001513','2006-04-24']]);
   const unique=new Set();
-  assert.equal(result.aliases.size,26);
+  // A released player retains the migrated master ID but has no active team row.
+  const migrated=result.players.filter(p=>p.system?.legacy_pro_id);
+  assert.equal(migrated.length,26);
+  const current=new Set(result.rows.map(r=>r.q.playerId));
+  for(const p of migrated){
+    const old=p.system.legacy_pro_id,id=p.system.player_id;
+    const owner=links.find(n=>n.player_id===old);
+    assert.ok(owner && owner.name_ko!==p.identity.name_ko);
+    assert.equal(result.aliases.get(old),current.has(id)?id:undefined);
+  }
+  assert.equal(result.aliases.size,migrated.filter(p=>current.has(p.system.player_id)).length);
   for(const [old,id] of result.aliases){
     assert.ok(!unique.has(id));
     unique.add(id);

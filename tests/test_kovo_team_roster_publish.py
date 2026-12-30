@@ -134,6 +134,34 @@ class TeamRosterPublishTests(unittest.TestCase):
         self.assertEqual(held["recordStatus"],"review-hold")
         self.assertEqual(published["KBI"]["players"],[])
 
+    def test_release_requires_applied_same_team_archive_and_prior_registration(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp)
+            season={"season":"2026-27","changeEvents":"changes.csv"}
+            url="https://kovo.co.kr/news/official-notices/200"
+            prior="https://kovo.co.kr/news/official-notices/100"
+            event=dict(kind="free_agent",player_name="동명이인",gender="남",event_id="200-01",
+                       confidence="high",source_url=url,notice_id="200",season="2026-27",
+                       notice_date="2026-12-28",effective_date="2026-12-28")
+            registration=dict(team="현대캐피탈",gender="남",source_url=prior,published_at="2026-06-30")
+            release=dict(team="현대캐피탈",gender="남",source_url=url,kind="free_agent",
+                         id=200,html_sha256="a"*64,events=[event])
+            rows=[dict(team=club,gender="남",player=dict(name="동명이인",playerId=pid,registrationSource=prior))
+                  for club,pid in [("현대캐피탈","P1"),("삼성화재","P2")]]
+            def check(events=None,applied=("200-01",),blocked=(),players=rows):
+                self.write_json(root,"index.json",dict(season="2026-27",notices=[registration,release]))
+                return roster_publish.free_agent_evidence(root,season,events or [event],applied,
+                                                          blocked,players,datetime(2026,12,29).date())
+            self.assertEqual(check(),{("현대캐피탈","남","P1"):event})
+            self.assertEqual(check(applied=()),{})
+            self.assertEqual(check(blocked=(url,)),{})
+            self.assertEqual(check(players=rows+[rows[0]]),{})
+            for patch in [dict(season="2025-26"),dict(confidence="low"),dict(player_name="변경"),
+                          dict(from_team="삼성화재"),dict(effective_date="2027-01-01")]:
+                self.assertEqual(check(events=[dict(event,**patch)]),{})
+            registration["published_at"]="2026-12-29"
+            self.assertEqual(check(),{})
+
     def test_cadence_is_hourly_after_recent_change(self):
         tmp,root=self.make_root()
         self.addCleanup(tmp.cleanup)
