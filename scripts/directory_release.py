@@ -153,8 +153,33 @@ def build(destination):
     if len(offline)!=15 or offline & removed:
         raise ValueError('Review offline input inventory')
     removed.update(offline)
+    # These inputs stay in the automation checkout. The draft reader needs
+    # only its dedicated bridge, never the notice ledger or working queues.
+    bridge='data/kovo/official-notices/2026-27/draft_registration_bridge.json'
+    prefixes=('data/player-updates/', 'data/kovo/official-notices/')
+    tracked=subprocess.check_output(['git','-c','core.quotePath=false','ls-files','-z'],cwd=ROOT,text=True).split('\0')[:-1]
+    internal={n for n in tracked if n.startswith(prefixes) and n!=bridge}
+    internal.update({'data/sources/v-league-2026-27/roster-audit.json',
+                     'data/sources/v-league-2026-27/reviewed-notices-20261028.json'})
+    if bridge not in tracked or internal & removed or len(internal)!=20:
+        raise ValueError('Review automation input inventory')
+    removed.update(internal)
+    index_path='data/team-rosters/v-league/index.json'
+    index=json.loads((ROOT/index_path).read_text())
+    for season in index['seasons']:
+        for key in ('projection','reviewQueue','changeEvents'):
+            if key in season and season.pop(key) not in internal:
+                raise ValueError('Review notice index links')
+    write(index_path,json.dumps(index,ensure_ascii=False,indent=2)+'\n')
+    # Preserve competition roster structure without exporting salary values.
+    games_path='data/competitions/asian-games-women-2026/rosters.json'
+    teams=json.loads((ROOT/games_path).read_text())
+    for team in teams.values():
+        for player in team['players']:
+            player.pop('salaryUsd',None)
+    write(games_path,json.dumps(teams,ensure_ascii=False,indent=2)+'\n')
     # Compile only site assets. Never ship tools, SQL or the server bundle.
-    for name in subprocess.check_output(['git','-c','core.quotePath=false','ls-files'],cwd=ROOT,text=True).splitlines():
+    for name in tracked:
         file=ROOT/name
         if name in removed or (web/name).exists(): continue
         if name.startswith(('.', 'data/seed/', 'scripts/', 'tests/', 'supabase/', 'docs/')) and name!='.nojekyll': continue
@@ -162,14 +187,26 @@ def build(destination):
         if file.suffix in ('.py','.sql','.sh','.cjs','.md'): continue
         (web/name).parent.mkdir(parents=True,exist_ok=True)
         shutil.copyfile(file,web/name)
+    if any((web/name).exists() for name in removed):
+        raise ValueError('Protected path present in web output')
     source_hashes={hashlib.sha256((ROOT/name).read_bytes()).digest() for name in removed}
     for candidate in web.rglob('*'):
         if candidate.is_file() and hashlib.sha256(candidate.read_bytes()).digest() in source_hashes:
             raise ValueError('Unretired duplicate '+str(candidate))
+    def check_fields(obj):
+        if any(k.lower() in ('salaryusd','salary_krw') for k in obj):
+            raise ValueError('Unexpected salary field in web data')
+        return obj
+    for candidate in (web/'data').rglob('*.json'):
+        json.loads(candidate.read_text(encoding='utf-8-sig'),object_hook=check_fields)
     for name in [*web.rglob('*.html'),*(web/'assets/js').glob('*.js'),*(web/'assets/js').glob('*.mjs')]:
         body=name.read_bytes()
         if any(marker in body for marker in (b'data/seed/', b'player_master_registration_batch_', b'vnl-2026-men-v25.json')):
             raise ValueError('Offline input referenced by '+str(name))
+        without_bridge=body.replace(bridge.encode(),b'')
+        if any(prefix.encode() in without_bridge for prefix in prefixes) or any(
+                n.encode() in body for n in internal):
+            raise ValueError('Automation input referenced by '+str(name))
         if MASTER.search(body): raise ValueError('Unconverted '+str(name))
     (out/'omit.json').write_text(json.dumps(sorted(removed)))
     (out/'server.json').write_text(json.dumps(private,ensure_ascii=False,separators=(',',':')))
