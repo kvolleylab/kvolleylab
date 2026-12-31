@@ -151,6 +151,21 @@
       "url": "https://www.newsis.com/view/NISX20261213_0003906882"
     },
     {
+      "candidate_id": "KVL-NEWS-1b1108365fd4176cc9a73a1c",
+      "feed_url": "https://www.newsis.com/RSS/sports.xml",
+      "first_seen_at": "2026-12-31T18:50:18.299377+00:00",
+      "may_update_player_master": false,
+      "published_at": "2026-12-31T22:29:21+09:00",
+      "published_at_raw": "Thu, 31 Dec 2026 22:29:21 +0900",
+      "publisher": "뉴시스",
+      "revision_id": "0e2fa46bbd2067af52c38e0668ec0ad48a20a93400086dd9c4aa4a767af7784e",
+      "source_id": "KVL-SRC-RSS-NEWSIS-SPORTS",
+      "source_type": "publisher_rss",
+      "status": "unverified_report",
+      "title": "'눈물의 은퇴' 황연주 \"배구 선수 생활, 가장 뜨겁고 행복했던 시간\"",
+      "url": "https://www.newsis.com/view/NISX20261231_0003931995"
+    },
+    {
       "candidate_id": "KVL-NEWS-1b4c959ebebdd0674daff203",
       "feed_url": "https://www.mk.co.kr/rss/71000001/",
       "first_seen_at": "2026-12-20T02:46:17.440440+00:00",
@@ -584,6 +599,21 @@
       "status": "unverified_report",
       "title": "여자배구 현대건설, 흥국생명 꺾고 4연패 뒤 2연승",
       "url": "https://www.newsis.com/view/NISX20261122_0003878152"
+    },
+    {
+      "candidate_id": "KVL-NEWS-880c1e5d00ea918006dfd462",
+      "feed_url": "https://www.newsis.com/RSS/sports.xml",
+      "first_seen_at": "2026-12-31T18:50:18.299377+00:00",
+      "may_update_player_master": false,
+      "published_at": "2026-12-31T22:02:47+09:00",
+      "published_at_raw": "Thu, 31 Dec 2026 22:02:47 +0900",
+      "publisher": "뉴시스",
+      "revision_id": "e2958298cf6546447ef690575b439c4078d86991faf8f6b17cb5e1677008ba09",
+      "source_id": "KVL-SRC-RSS-NEWSIS-SPORTS",
+      "source_type": "publisher_rss",
+      "status": "unverified_report",
+      "title": "女배구 '전설' 황연주, 정든 코트와 작별…22시즌 여정 마침표",
+      "url": "https://www.newsis.com/view/NISX20261231_0003931720"
     },
     {
       "candidate_id": "KVL-NEWS-892d083ed9f035eb172c8e35",
