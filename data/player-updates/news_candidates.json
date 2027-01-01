@@ -691,6 +691,21 @@
       "url": "https://www.mk.co.kr/news/sports/12223371"
     },
     {
+      "candidate_id": "KVL-NEWS-9f456591849180397f471000",
+      "feed_url": "https://www.newsis.com/RSS/sports.xml",
+      "first_seen_at": "2027-01-01T17:29:40.827097+00:00",
+      "may_update_player_master": false,
+      "published_at": "2027-01-01T10:39:38+09:00",
+      "published_at_raw": "Fri, 01 Jan 2027 10:39:38 +0900",
+      "publisher": "뉴시스",
+      "revision_id": "1289d538f0562ce1b2ab5ff7f0220e33ce8593bb22cab826ae0b07db305eea12",
+      "source_id": "KVL-SRC-RSS-NEWSIS-SPORTS",
+      "source_type": "publisher_rss",
+      "status": "unverified_report",
+      "title": "은퇴한 여자배구 '꽃사슴' 황연주, 통산 서브 461개 신기록상",
+      "url": "https://www.newsis.com/view/NISX20270101_0003932176"
+    },
+    {
       "candidate_id": "KVL-NEWS-a6304d16531116e3207d8bb1",
       "feed_url": "https://www.newsis.com/RSS/sports.xml",
       "first_seen_at": "2026-12-17T05:57:29.881481+00:00",
