@@ -1,5 +1,12 @@
 # K-Volley Lab — Decision Log & Session Handoff
 
+## 2026-11-30 · 성인 여자대표팀 로드맵 v1
+
+Status: USER REQUESTED / IMPLEMENTED ON FEATURE BRANCH / QA PENDING / NOT DEPLOYED.
+남자와 동일한 로드맵·필터·상단 출전권 양식을 재사용하고 여자 로즈 성별 선택을 제공. 남자 65건 원본 및 VNL PR #446/#445 보호. 여자 75건 선별 기록/공식 출처와 미확인 목록을 별도 저장하고 여자 대표팀 홈 및 검증 목록 연결. LA28 본선 미확정. MASTER 행별 검증 및 실제 브라우저/CI/운영 배포는 미실시. [검증 준비](validation/women-senior-roadmap-v1-20261130.md). 별도 배포 승인 필요.
+
+2026-11-30 후속: 사용자 운영 반영 승인 완료. 이전 head 54b356cf3ceb9b6ed71474fa1f51900d3ccbe49b에서 모델·회귀 54/54, 실제 브랜치 PC1440/모바일390·360 및 연령별 대표팀 QA 통과. 전체 감사 46278281267은 취소되어 완료 증거 없음. 최신 main 596700caafa1537daf55cced22066bb34d2129d3의 새 시즌 결정과 양쪽 기존 기록을 모두 보존하며 별도 #449 브랜치에 동기화. 최신 통합 head에서 재검증하기 전 운영 배포 금지. #445/#446, 남자 원본, MASTER 미변경.
+
 
 ## 2026-11-29 · 공식 새 시즌 준비 및 소유자 승인 전환 v1
 
