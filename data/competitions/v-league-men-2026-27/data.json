@@ -2426,39 +2426,33 @@
       },
       "venueLabel": "수원체육관",
       "localTimeLabel": "한국 현지 14:00 KST",
-      "status": "live",
+      "status": "final",
       "officialSourceKey": "023:001:MALE:109",
       "source": "https://user-api.kovo.co.kr/stat/game-schedule?gcode=001&seasonCode=023&leagueCode=201&gender=1&page=0&size=200",
-      "updatedAt": "2027-01-02T06:59:38+00:00",
-      "liveScore": {
-        "home": 2,
+      "updatedAt": "2027-01-02T07:19:36+00:00",
+      "score": {
+        "home": 3,
         "away": 1,
-        "sourceKey": "023:001:MALE:109",
-        "observedAt": "2027-01-02T06:59:38+00:00"
+        "sets": [
+          {
+            "home": 25,
+            "away": 23
+          },
+          {
+            "home": 23,
+            "away": 25
+          },
+          {
+            "home": 25,
+            "away": 22
+          },
+          {
+            "home": 25,
+            "away": 17
+          }
+        ]
       },
-      "liveSets": [
-        {
-          "home": 25,
-          "away": 23,
-          "status": "completed",
-          "observedAt": "2027-01-02T06:59:38+00:00",
-          "sourceUrl": "https://user-api.kovo.co.kr/stat/real-time?season=023&round=3&gnum=109&gcode=001&hcode=1006&acode=1004&page=0&size=1"
-        },
-        {
-          "home": 23,
-          "away": 25,
-          "status": "completed",
-          "observedAt": "2027-01-02T06:59:38+00:00",
-          "sourceUrl": "https://user-api.kovo.co.kr/stat/real-time?season=023&round=3&gnum=109&gcode=001&hcode=1006&acode=1004&page=0&size=1"
-        },
-        {
-          "home": 25,
-          "away": 22,
-          "status": "completed",
-          "observedAt": "2027-01-02T06:59:38+00:00",
-          "sourceUrl": "https://user-api.kovo.co.kr/stat/real-time?season=023&round=3&gnum=109&gcode=001&hcode=1006&acode=1004&page=0&size=1"
-        }
-      ]
+      "scoreVerification": true
     },
     {
       "id": "VL2627-M-056",
@@ -3892,16 +3886,16 @@
           "en": "KEP"
         },
         "poolId": "LEAGUE",
-        "games": 15,
-        "wins": 11,
+        "games": 16,
+        "wins": 12,
         "losses": 4,
-        "points": 32,
-        "setWins": 38,
-        "setLosses": 22,
-        "pointsFor": 1388,
-        "pointsAgainst": 1332,
-        "setRatio": "1.727",
-        "pointRatio": "1.042",
+        "points": 35,
+        "setWins": 41,
+        "setLosses": 23,
+        "pointsFor": 1486,
+        "pointsAgainst": 1419,
+        "setRatio": "1.783",
+        "pointRatio": "1.047",
         "statusLabel": "1위"
       },
       {
@@ -4018,16 +4012,16 @@
           "en": "KBI"
         },
         "poolId": "LEAGUE",
-        "games": 15,
+        "games": 16,
         "wins": 4,
-        "losses": 11,
+        "losses": 12,
         "points": 12,
-        "setWins": 23,
-        "setLosses": 37,
-        "pointsFor": 1385,
-        "pointsAgainst": 1464,
-        "setRatio": "0.622",
-        "pointRatio": "0.946",
+        "setWins": 24,
+        "setLosses": 40,
+        "pointsFor": 1472,
+        "pointsAgainst": 1562,
+        "setRatio": "0.600",
+        "pointRatio": "0.942",
         "statusLabel": "7위"
       }
     ]
@@ -4099,14 +4093,14 @@
   },
   "activeOverviewNote": "KOVO 공식 경기 결과와 순위를 대조해 반영합니다.",
   "regularSeasonComplete": false,
-  "standingsNote": "KOVO 공식 결과·순위 대조 · 54/126경기 종료 · 2027-01-02 15:59 KST 반영",
-  "updatedAt": "2027-01-02T06:59:38+00:00",
+  "standingsNote": "KOVO 공식 결과·순위 대조 · 55/126경기 종료 · 2027-01-02 16:19 KST 반영",
+  "updatedAt": "2027-01-02T07:19:36+00:00",
   "automation": {
     "version": 2,
     "source": "KOVO_PUBLIC_STAT_API",
     "standingsSource": "https://user-api.kovo.co.kr/stat/league/team-rank?seasonCode=023&leagueCode=201&gender=1&round=0&page=0&size=30",
     "regularSeasonOnly": false,
-    "completedMatches": 54,
+    "completedMatches": 55,
     "postseason": {
       "matched": 0,
       "completed": 0,
